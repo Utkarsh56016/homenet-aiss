@@ -1,0 +1,85 @@
+# ============================================================
+# GSD runtime / multi-agent installation artifacts
+# Project-specific GSD state under .planning/ remains tracked.
+# ============================================================
+
+.agents/
+.augment/
+.claude/
+.clinerules/
+.codebuddy/
+.codex/
+.cursor/
+.github/
+.hermes/
+.kilo/
+.opencode/
+.pi/
+.qwen/
+.trae/
+.windsurf/
+.zcode/
+
+agents/
+gsd-core/
+scripts/
+
+AGENTS.md
+.gsd-profile
+gsd-file-manifest.json
+gsd-install-state.json
+
+# ============================================================
+# Local editor / OS artifacts
+# ============================================================
+
+.vscode/
+.idea/
+.DS_Store
+
+# ============================================================
+# Python / local environments
+# ============================================================
+
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+
+# ============================================================
+# Secrets / environment files
+# ============================================================
+
+.env
+.env.*
+!.env.example
+
+# ============================================================
+# Logs / local DB runtime files
+# ============================================================
+
+*.log
+*.sqlite
+*.sqlite3
+*.db
+
+# ============================================================
+# Large / generated research artifacts
+# Exact data policy will be refined during Phase 0.
+# ============================================================
+
+data/raw/
+data/processed/
+data/pcap/
+data/honeypot/
+models/
+
+# Allow manifests / documentation where explicitly created later
+!data/manifests/
+!data/manifests/**
+!data/**/README.md
+!data/**/.gitkeep
+!models/README.md
