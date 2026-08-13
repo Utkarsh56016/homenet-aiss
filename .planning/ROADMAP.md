@@ -1,0 +1,117 @@
+# Roadmap: HomeNet-AiSS
+
+## Overview
+
+HomeNet-AiSS moves from a hard research lock to traceable foundations, validated observation, a frozen offline policy comparison, controlled network actuation, separately gated deception/adaptation, and final Jetson evidence. An engineering increment can ship only after its acceptance criteria pass; that status never implies a research gate passed, a hypothesis was supported, or a capstone claim was validated.
+
+## Phases
+
+**Phase Numbering:**
+- Integer phases (0, 1, 2): Planned milestone work.
+- Decimal phases (for example, 2.1): Urgent inserted work.
+
+- [ ] **Phase 0: Research Lock and Experiment Contract** - Establish the defensible research, safety, data, evaluation, and gate contracts that control all later implementation.
+- [ ] **Phase 1: Reproducibility Foundations and Versioned Contracts** - Make every engineering and experiment artifact traceable, validated, and independently reproducible.
+- [ ] **Phase 2: Observation and Data-Quality Vertical Slice** - Produce the locked flow schema from replay and approved passive capture with measurable data quality.
+- [ ] **Phase 3: Frozen Baseline Decision and Evaluation Harness** - Compare the locked offline detector and response-policy baselines on matched, traceable evaluation episodes.
+- [ ] **Phase 4: Safe Controlled Actuation and Re-evaluation** - Apply and reverse approved actions only inside an isolated testbed while recording their outcomes.
+- [ ] **Phase 5: Deception, Optional Models, and Controlled Adaptation** - Test separately approved deception, AE, and adaptation variants without contaminating baseline evidence.
+- [ ] **Phase 6: Edge Validation, Reproduction, and Reporting** - Reproduce evidence cleanly and establish end-to-end Jetson Nano feasibility and claim boundaries.
+
+## Phase Details
+
+### Phase 0: Research Lock and Experiment Contract
+**Goal**: Establish a defensible, approved experiment contract that makes later detector, policy, actuation, deception, and adaptation work research-ready only when their relevant gates are satisfied.
+**Depends on**: Nothing (first phase; hard gate)
+**Requirements**: RP-01, RP-02, RP-03, RP-04, EC-01, EC-02, EC-03, EC-04, EC-05, EC-06, EC-07, EC-08, EC-09, EM-01, EM-02, EM-03, EM-04, EM-05, EM-06, SV-01, SV-02, SV-03, SV-04, SV-05, SV-06, SV-07, MF-05
+**Success Criteria** (what must be TRUE):
+  1. A reviewer can inspect a current literature/nearest-work matrix and research-position dossier that distinguishes provisional candidate claims from the defensible research gap, RQs, hypotheses, and contribution statement.
+  2. A reviewer can reproduce the approved data contract: exact dataset sources/versions and available hashes, device and attack mappings, canonical versioned feature schema, public-to-live mapping caveats, train/validation/test and held-out-variant splits, and leakage controls.
+  3. An experimenter can follow a locked evaluation protocol that defines training-only preprocessing and threshold selection, detector and policy comparison baselines, metrics, aggregation/statistical treatment, and the IF vs AE vs IF+AE candidate comparison without using the final test set for selection.
+  4. A safety reviewer can determine the permitted isolated-testbed topology and action semantics, including passive capture preference, BLOCK/CONTAIN terminology, heuristic-risk limits, detector-consensus terminology, and trusted-benign learning boundaries.
+  5. If RQ3 survives, an approved adaptation contract states the adaptation hypothesis, confirmed-malicious/deception-evidence provenance, held-out-variant protocol, and leakage protections; otherwise deception/adaptation is explicitly deferred. Engineering Ship status is explicitly separate from research-gate and hypothesis outcomes.
+**Plans**: TBD
+
+### Phase 1: Reproducibility Foundations and Versioned Contracts
+**Goal**: Give researchers a validated evidence chain and neutral project foundation that records exactly how every approved experiment was run.
+**Depends on**: Phase 0
+**Requirements**: RE-01, RE-02, RE-03, RE-04, RE-05, MF-01, MF-02, MF-03
+**Success Criteria** (what must be TRUE):
+  1. An experimenter can create a run whose ID, Git state, config, dataset identity, seed, environment, hardware/OS, command, split, artifact references, and status are captured in a validated manifest.
+  2. A reviewer can locate immutable raw evidence separately from derived figures, tables, and summaries, including failure records that have not been overwritten or deleted.
+  3. A developer can validate versioned dataset, feature, split, manifest, model-artifact, result, and action-receipt contracts before an experiment consumes them.
+  4. A contributor can set up the pinned local or Jetson-oriented environment and use a repository layout that keeps research documents, configs, source, tests, artifacts, raw outputs, and derived outputs distinct.
+**Plans**: TBD
+
+### Phase 2: Observation and Data-Quality Vertical Slice
+**Goal**: Let researchers obtain the locked feature schema from approved replay and passive capture paths while seeing whether the evidence is fit for later experiments.
+**Depends on**: Phase 1
+**Requirements**: MF-04, GI-01
+**Success Criteria** (what must be TRUE):
+  1. An experimenter can safely replay representative fixtures through flow construction and validate schema and evaluation-tool behavior before a live experiment.
+  2. An operator can use the approved passive gateway/bridge or SPAN/mirror path to produce canonical flow records without treating live and public traffic as inherently equivalent.
+  3. A researcher can inspect capture loss, flow timeout, missingness, feature coverage, mapping/drift, and split/leakage diagnostics for each observation run.
+  4. Detector implementation remains blocked until the Phase 0 feature-schema, capture-topology, data-mapping, and data-quality gates are demonstrably satisfied.
+**Plans**: TBD
+
+### Phase 3: Frozen Baseline Decision and Evaluation Harness
+**Goal**: Let researchers compare a frozen, traceable offline detector and response-policy suite on equal evaluation episodes before any live containment is attempted.
+**Depends on**: Phase 2
+**Requirements**: GI-02, GI-03
+**Success Criteria** (what must be TRUE):
+  1. A researcher can run the approved RQ1 detector comparison—Isolation Forest, autoencoder, and IF+AE—under the Phase 0 frozen comparison protocol, unless the literature review has defensibly revised it.
+  2. A researcher can compare anomaly-threshold, contextual-risk, and detector-consensus-aware response policies on matched episodes using training/validation-only transforms and threshold selection.
+  3. A reviewer can inspect per-episode predictions, proposals, action-cost semantics, detector-consensus/reliability-proxy evidence, and outcome metrics without any claim that agreement is calibrated confidence.
+  4. A researcher can regenerate detection, policy-burden, containment-effectiveness, resource, uncertainty/statistical, and ablation results from the recorded evaluation evidence before enabling live action.
+**Plans**: TBD
+
+### Phase 4: Safe Controlled Actuation and Re-evaluation
+**Goal**: Let an approved isolated testbed apply, verify, expire, and roll back network actions while making their service and containment outcomes auditable.
+**Depends on**: Phase 3
+**Requirements**: GI-04
+**Success Criteria** (what must be TRUE):
+  1. An operator can submit only validated MONITOR, RATE_LIMIT, or BLOCK/CONTAIN action proposals to a narrowly privileged, isolated-testbed actuator; unsupported or unsafe actions are rejected.
+  2. Each applied action has an ownership tag, TTL, verification probe, receipt, and deterministic expiry or rollback that restores the approved testbed state.
+  3. A researcher can observe containment latency, reachability/service impact, recovery, failed application, and post-action outcome evidence for each action episode.
+  4. Live network-control remains unavailable until safe-actuation contracts, accurate terminology, rollback, verification probes, and isolated-testbed approval have passed their gates.
+**Plans**: TBD
+
+### Phase 5: Deception, Optional Models, and Controlled Adaptation
+**Goal**: Let researchers test separately approved deception, autoencoder, and adaptation variants as provenance-safe ablations rather than as unvalidated baseline behavior.
+**Depends on**: Phase 4
+**Requirements**: GI-05, GI-06
+**Success Criteria** (what must be TRUE):
+  1. If RQ3 passed Phase 0, a researcher can run the approved deception/adaptation hypothesis against held-out variants using only confirmed-malicious, provenance-tagged evidence and the locked leakage protections.
+  2. A reviewer can compare frozen and adapted runs, including the optional AE/IF+AE variants, as distinct ablations with rollbackable model artifacts and resource evidence.
+  3. Trusted-benign normality training remains separate from honeypot or other adversarial observations unless the approved experiment explicitly authorizes and records an exception.
+  4. Any Cowrie or replacement deception component can be changed behind a locked evidence/architecture contract; no particular honeypot is treated as scientifically required before that decision.
+**Plans**: TBD
+
+### Phase 6: Edge Validation, Reproduction, and Reporting
+**Goal**: Give reviewers reproducible end-to-end Jetson Nano evidence and a capstone claim package whose scope matches the observed results.
+**Depends on**: Phase 5
+**Requirements**: RE-06
+**Success Criteria** (what must be TRUE):
+  1. A reviewer can regenerate at least one representative table or figure from preserved raw outputs in a clean, documented environment.
+  2. A researcher can inspect an end-to-end Jetson Nano replay or isolated-live-testbed profile covering latency, throughput, CPU, RAM, queue depth, loss, and storage behavior where applicable.
+  3. A reader can trace each capstone conclusion to its evidence artifacts, experiment contract, and limitations, including public-to-live mapping and cross-domain boundaries.
+  4. Engineering Ship records show only acceptance-criteria completion; research-gate decisions and hypothesis support remain separately evidenced in the final report.
+**Plans**: TBD
+
+## Progress
+
+**Execution Order:**
+Phase 0 is a hard gate. Execute in numeric order: 0 → 1 → 2 → 3 → 4 → 5 → 6.
+
+| Phase | Plans Complete | Status | Completed |
+|-------|----------------|--------|-----------|
+| 0. Research Lock and Experiment Contract | 0/TBD | Not started | - |
+| 1. Reproducibility Foundations and Versioned Contracts | 0/TBD | Not started | - |
+| 2. Observation and Data-Quality Vertical Slice | 0/TBD | Not started | - |
+| 3. Frozen Baseline Decision and Evaluation Harness | 0/TBD | Not started | - |
+| 4. Safe Controlled Actuation and Re-evaluation | 0/TBD | Not started | - |
+| 5. Deception, Optional Models, and Controlled Adaptation | 0/TBD | Not started | - |
+| 6. Edge Validation, Reproduction, and Reporting | 0/TBD | Not started | - |
+
+---
+*Roadmap created: 2026-08-14*

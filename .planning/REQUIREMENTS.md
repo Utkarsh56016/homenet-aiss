@@ -115,55 +115,55 @@ Which phases cover which requirements. Updated during roadmap creation.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| RP-01 | TBD | Pending |
-| RP-02 | TBD | Pending |
-| RP-03 | TBD | Pending |
-| RP-04 | TBD | Pending |
-| EC-01 | TBD | Pending |
-| EC-02 | TBD | Pending |
-| EC-03 | TBD | Pending |
-| EC-04 | TBD | Pending |
-| EC-05 | TBD | Pending |
-| EC-06 | TBD | Pending |
-| EC-07 | TBD | Pending |
-| EC-08 | TBD | Pending |
-| EC-09 | TBD | Pending |
-| EM-01 | TBD | Pending |
-| EM-02 | TBD | Pending |
-| EM-03 | TBD | Pending |
-| EM-04 | TBD | Pending |
-| EM-05 | TBD | Pending |
-| EM-06 | TBD | Pending |
-| RE-01 | TBD | Pending |
-| RE-02 | TBD | Pending |
-| RE-03 | TBD | Pending |
-| RE-04 | TBD | Pending |
-| RE-05 | TBD | Pending |
-| RE-06 | TBD | Pending |
-| SV-01 | TBD | Pending |
-| SV-02 | TBD | Pending |
-| SV-03 | TBD | Pending |
-| SV-04 | TBD | Pending |
-| SV-05 | TBD | Pending |
-| SV-06 | TBD | Pending |
-| SV-07 | TBD | Pending |
-| MF-01 | TBD | Pending |
-| MF-02 | TBD | Pending |
-| MF-03 | TBD | Pending |
-| MF-04 | TBD | Pending |
-| MF-05 | TBD | Pending |
-| GI-01 | TBD | Pending |
-| GI-02 | TBD | Pending |
-| GI-03 | TBD | Pending |
-| GI-04 | TBD | Pending |
-| GI-05 | TBD | Pending |
-| GI-06 | TBD | Pending |
+| RP-01 | Phase 0 | Pending |
+| RP-02 | Phase 0 | Pending |
+| RP-03 | Phase 0 | Pending |
+| RP-04 | Phase 0 | Pending |
+| EC-01 | Phase 0 | Pending |
+| EC-02 | Phase 0 | Pending |
+| EC-03 | Phase 0 | Pending |
+| EC-04 | Phase 0 | Pending |
+| EC-05 | Phase 0 | Pending |
+| EC-06 | Phase 0 | Pending |
+| EC-07 | Phase 0 | Pending |
+| EC-08 | Phase 0 | Pending |
+| EC-09 | Phase 0 | Pending |
+| EM-01 | Phase 0 | Pending |
+| EM-02 | Phase 0 | Pending |
+| EM-03 | Phase 0 | Pending |
+| EM-04 | Phase 0 | Pending |
+| EM-05 | Phase 0 | Pending |
+| EM-06 | Phase 0 | Pending |
+| RE-01 | Phase 1 | Pending |
+| RE-02 | Phase 1 | Pending |
+| RE-03 | Phase 1 | Pending |
+| RE-04 | Phase 1 | Pending |
+| RE-05 | Phase 1 | Pending |
+| RE-06 | Phase 6 | Pending |
+| SV-01 | Phase 0 | Pending |
+| SV-02 | Phase 0 | Pending |
+| SV-03 | Phase 0 | Pending |
+| SV-04 | Phase 0 | Pending |
+| SV-05 | Phase 0 | Pending |
+| SV-06 | Phase 0 | Pending |
+| SV-07 | Phase 0 | Pending |
+| MF-01 | Phase 1 | Pending |
+| MF-02 | Phase 1 | Pending |
+| MF-03 | Phase 1 | Pending |
+| MF-04 | Phase 2 | Pending |
+| MF-05 | Phase 0 | Pending |
+| GI-01 | Phase 2 | Pending |
+| GI-02 | Phase 3 | Pending |
+| GI-03 | Phase 3 | Pending |
+| GI-04 | Phase 4 | Pending |
+| GI-05 | Phase 5 | Pending |
+| GI-06 | Phase 5 | Pending |
 
 **Coverage:**
 - v1 requirements: 43 total
-- Mapped to phases: 0
-- Unmapped: 43
+- Mapped to phases: 43
+- Unmapped: 0
 
 ---
 *Requirements defined: 2026-08-14*
-*Last updated: 2026-08-14 after initial definition*
+*Last updated: 2026-08-14 after roadmap creation*
