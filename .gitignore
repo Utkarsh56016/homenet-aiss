@@ -24,7 +24,6 @@ agents/
 gsd-core/
 scripts/
 
-AGENTS.md
 .gsd-profile
 gsd-file-manifest.json
 gsd-install-state.json
