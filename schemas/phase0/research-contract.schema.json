@@ -59,8 +59,24 @@
     "experiment": {
       "files": [
         {
-          "path": "research/contracts/experiment-contract.yaml",
-          "fields": ["evidence_refs", "gate_ref", "contract_status"]
+          "path": "research/contracts/dataset-registry.json",
+          "fields": ["record_id", "record_kind", "schema_version", "record_version", "artifact_status", "decision_evidence", "gate_ref", "contract_status", "records"]
+        },
+        {
+          "path": "research/contracts/mapping-contract.json",
+          "fields": ["record_id", "record_kind", "schema_version", "record_version", "artifact_status", "decision_evidence", "gate_ref", "contract_status", "records"]
+        },
+        {
+          "path": "research/contracts/split-leakage-contract.json",
+          "fields": ["record_id", "record_kind", "schema_version", "record_version", "artifact_status", "decision_evidence", "gate_ref", "contract_status", "records"]
+        },
+        {
+          "path": "research/contracts/feature-public-live-contract.json",
+          "fields": ["record_id", "record_kind", "schema_version", "record_version", "artifact_status", "decision_evidence", "gate_ref", "contract_status", "records"]
+        },
+        {
+          "path": "research/contracts/model-threshold-policy-contract.json",
+          "fields": ["record_id", "record_kind", "schema_version", "record_version", "artifact_status", "decision_evidence", "gate_ref", "contract_status", "records"]
         }
       ]
     },

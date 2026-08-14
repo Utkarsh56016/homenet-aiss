@@ -1,0 +1,180 @@
+{
+  "record_id": "mapping-contract-00",
+  "record_kind": "mapping_contract",
+  "schema_version": "1.0.0",
+  "record_version": 1,
+  "artifact_status": "NON-FINAL",
+  "claim_status": "provisional",
+  "contract_status": "proposed",
+  "engineering_acceptance_status": "pending",
+  "research_gate_status": "pending",
+  "hypothesis_outcome": "not_evaluated",
+  "decision_evidence": {
+    "engineering_acceptance": [],
+    "research_gate": [],
+    "hypothesis": []
+  },
+  "gate_ref": "EXP-GATE-00",
+  "id_conventions": {
+    "mapping": "MAP-DATASET-SCOPE-NNN",
+    "device": "DEV-DATASET-SLUG",
+    "device_class": "CLASS-SLUG",
+    "attack_family": "AF-SLUG",
+    "attack_variant": "AV-SLUG",
+    "label_rule": "LBL-DATASET-SLUG-NNN"
+  },
+  "records": [
+    {
+      "record_id": "MAP-IOT23-V2-001",
+      "record_kind": "dataset_mapping",
+      "schema_version": "1.0.0",
+      "record_version": 1,
+      "artifact_status": "NON-FINAL",
+      "claim_status": "provisional",
+      "contract_status": "proposed",
+      "engineering_acceptance_status": "pending",
+      "research_gate_status": "pending",
+      "hypothesis_outcome": "not_evaluated",
+      "decision_evidence": {
+        "engineering_acceptance": [],
+        "research_gate": [],
+        "hypothesis": []
+      },
+      "gate_ref": "EXP-GATE-00",
+      "references": [
+        "mapping-contract-00",
+        "DS-IOT23-V2"
+      ],
+      "dataset_id": "DS-IOT23-V2",
+      "source_label_locations": [
+        "scenario README.md",
+        "scenario labels.config",
+        "scenario zeek-conn.log.labeled"
+      ],
+      "device_mappings": [
+        {
+          "mapping_id": "DEV-IOT23-RASPBERRY-PI",
+          "source_device": "Raspberry Pi",
+          "canonical_device": "iot23-malware-execution-raspberry-pi",
+          "device_class": "CLASS-IOT-GENERIC-LINUX-SBC",
+          "status": "proposed",
+          "rationale": "Official v2 summary lists malware captures as Raspberry Pi; do not infer consumer product model beyond that."
+        },
+        {
+          "mapping_id": "DEV-IOT23-PHILIPS-HUE-BRIDGE",
+          "source_device": "Philips Hue Bridge",
+          "canonical_device": "iot23-benign-philips-hue-bridge",
+          "device_class": "CLASS-IOT-SMART-LIGHTING-BRIDGE",
+          "status": "proposed"
+        },
+        {
+          "mapping_id": "DEV-IOT23-AMAZON-ECHO-DOT",
+          "source_device": "Amazon Echo Dot",
+          "canonical_device": "iot23-benign-amazon-echo-dot",
+          "device_class": "CLASS-IOT-VOICE-ASSISTANT",
+          "status": "proposed"
+        },
+        {
+          "mapping_id": "DEV-IOT23-SOMFY-LOCK-GATEWAY",
+          "source_device": "Somfy Smart Door Lock And Gateway",
+          "canonical_device": "iot23-benign-somfy-lock-gateway",
+          "device_class": "CLASS-IOT-SMART-LOCK-GATEWAY",
+          "status": "proposed"
+        }
+      ],
+      "attack_mappings": [
+        {
+          "mapping_id": "AV-IOT23-MIRAI-FAMILY",
+          "source_scenario_examples": [
+            "CTU-IoT-Malware-Capture-7-1",
+            "CTU-IoT-Malware-Capture-34-1",
+            "CTU-IoT-Malware-Capture-35-1",
+            "CTU-IoT-Malware-Capture-43-1",
+            "CTU-IoT-Malware-Capture-44-1",
+            "CTU-IoT-Malware-Capture-48-1",
+            "CTU-IoT-Malware-Capture-49-1",
+            "CTU-IoT-Malware-Capture-52-1"
+          ],
+          "source_malware_name": "Mirai or Linux.Mirai according to official v2 summary rows",
+          "canonical_attack_family": "AF-BOTNET",
+          "canonical_attack_variant": "AV-BOTNET-MIRAI-IOT23-SCENARIO",
+          "status": "proposed",
+          "held_out_unit_candidate": "malware family or scenario group, not random row split"
+        },
+        {
+          "mapping_id": "AV-IOT23-DDOS-LABEL",
+          "source_label": "DDoS",
+          "canonical_attack_family": "AF-DOS-DDOS",
+          "canonical_attack_variant": "AV-DDOS-IOT23-LABEL",
+          "status": "proposed"
+        },
+        {
+          "mapping_id": "AV-IOT23-C2-HEARTBEAT-LABEL",
+          "source_label": "C&C-HeartBeat",
+          "canonical_attack_family": "AF-COMMAND-AND-CONTROL",
+          "canonical_attack_variant": "AV-C2-HEARTBEAT-IOT23-LABEL",
+          "status": "proposed"
+        }
+      ],
+      "label_rules": [
+        {
+          "rule_id": "LBL-IOT23-BENIGN-001",
+          "source_label": "Benign",
+          "canonical_binary_label": "benign",
+          "trusted_benign_allowed": true,
+          "status": "proposed",
+          "caveat": "Trusted-benign use is allowed only after split and scenario approval; malicious or deception-derived observations are not trusted-benign normality data unless an explicitly approved exception experiment exists."
+        },
+        {
+          "rule_id": "LBL-IOT23-ATTACK-001",
+          "source_label_pattern": "Attack or source labels describing malicious activity",
+          "canonical_binary_label": "malicious",
+          "trusted_benign_allowed": false,
+          "status": "proposed"
+        },
+        {
+          "rule_id": "LBL-IOT23-UNKNOWN-001",
+          "source_label": "unknown or missing",
+          "canonical_binary_label": "unknown",
+          "handling": "exclude from training and final metrics until reviewed; may be counted in data-quality diagnostics",
+          "status": "proposed"
+        },
+        {
+          "rule_id": "LBL-IOT23-AMBIGUOUS-001",
+          "source_label": "ambiguous or conflicting",
+          "canonical_binary_label": "ambiguous",
+          "handling": "exclude from final evaluation unless a documented adjudication rule is approved",
+          "status": "proposed"
+        }
+      ],
+      "tracer_path": {
+        "source_scenario": "CTU-IoT-Malware-Capture-7-1",
+        "source_device": "Raspberry Pi",
+        "source_label": "DDoS",
+        "canonical_device": "iot23-malware-execution-raspberry-pi",
+        "canonical_device_class": "CLASS-IOT-GENERIC-LINUX-SBC",
+        "canonical_attack_family": "AF-DOS-DDOS",
+        "canonical_attack_variant": "AV-DDOS-IOT23-LABEL",
+        "canonical_binary_label": "malicious",
+        "status": "proposed"
+      },
+      "vulnerability_context_precision": {
+        "controlled_exact_device_mode": "unresolved; requires known device/software identity and approved CVE/CVSS source",
+        "unknown_device_vendor_prior_mode": "proposed for sensitivity/context experiments only; vendor or OUI-style priors are not exact device-specific CVE/CVSS attribution",
+        "status": "unresolved"
+      }
+    }
+  ],
+  "unresolved_items": [
+    {
+      "id": "UR-MAP-IOT23-LABEL-VOCAB-001",
+      "status": "unresolved",
+      "description": "Exact v2 label vocabulary and rare labels must be enumerated from acquired files before freeze."
+    },
+    {
+      "id": "UR-MAP-IOT23-RQ3-VARIANT-001",
+      "status": "unresolved",
+      "description": "Whether IoT-23 supports a leakage-safe RQ3 held-out variant/family protocol remains pending Plan 00-05."
+    }
+  ]
+}

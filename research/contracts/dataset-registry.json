@@ -1,0 +1,185 @@
+{
+  "record_id": "dataset-registry-00",
+  "record_kind": "dataset_registry",
+  "schema_version": "1.0.0",
+  "record_version": 1,
+  "artifact_status": "NON-FINAL",
+  "claim_status": "provisional",
+  "contract_status": "proposed",
+  "engineering_acceptance_status": "pending",
+  "research_gate_status": "pending",
+  "hypothesis_outcome": "not_evaluated",
+  "decision_evidence": {
+    "engineering_acceptance": [],
+    "research_gate": [],
+    "hypothesis": []
+  },
+  "gate_ref": "EXP-GATE-00",
+  "id_conventions": {
+    "dataset": "DS-SLUG-YEAR-OR-VERSION",
+    "dataset_role": "ROLE-DATASET-SCOPE-NNN",
+    "source_evidence": "SRC-DATASET-NNN"
+  },
+  "records": [
+    {
+      "record_id": "DS-IOT23-V2",
+      "record_kind": "dataset_source",
+      "schema_version": "1.0.0",
+      "record_version": 1,
+      "artifact_status": "NON-FINAL",
+      "claim_status": "provisional",
+      "contract_status": "proposed",
+      "engineering_acceptance_status": "pending",
+      "research_gate_status": "pending",
+      "hypothesis_outcome": "not_evaluated",
+      "decision_evidence": {
+        "engineering_acceptance": [],
+        "research_gate": [],
+        "hypothesis": []
+      },
+      "gate_ref": "EXP-GATE-00",
+      "references": [
+        "dataset-registry-00"
+      ],
+      "canonical_name": "IoT-23 v2: a labeled dataset with malicious and benign IoT network traffic",
+      "authoritative_sources": [
+        {
+          "source_id": "SRC-IOT23-V2-001",
+          "kind": "official_dataset_index",
+          "url": "https://mcfp.felk.cvut.cz/publicDatasets/IoT-23-Dataset-v2/",
+          "verified_date": "2026-08-14",
+          "verified_facts": [
+            "version 2 index states the dataset contains 20 malware captures and 8 benign captures",
+            "version 2 index states it is an improvement of IoT-23 v1",
+            "scenario directories and README.md are available from the public index",
+            "scenario files include original packet captures, Zeek conn logs with labels, labels.config, and README.md"
+          ]
+        },
+        {
+          "source_id": "SRC-IOT23-V1-001",
+          "kind": "zenodo_record_for_original_version",
+          "url": "https://zenodo.org/records/4743746",
+          "doi": "10.5281/zenodo.4743746",
+          "verified_date": "2026-08-14",
+          "verified_facts": [
+            "version 1.0.0 published 2020-01-20",
+            "original record describes 20 malware captures and 3 benign captures",
+            "original full archive md5 is 7132e603f9750b8580b6cebdbcd43e9c"
+          ]
+        },
+        {
+          "source_id": "SRC-IOT23-LIT-001",
+          "kind": "plan_00_02_evidence",
+          "ref": "EVID-0006",
+          "url": "https://doi.org/10.5281/zenodo.4743746"
+        }
+      ],
+      "release": {
+        "version": "v2",
+        "date_or_last_modified": "2022-11-18 README timestamp on official index; scenario directory timestamps vary",
+        "version_caveat": "The official v2 README states the dataset is a work in progress and not fully finished yet; Plan 00-03 does not treat v2 as frozen final-test material until Plan 00-06 approval."
+      },
+      "access": {
+        "method": "public HTTP directory from Stratosphere Laboratory / CTU",
+        "download_policy": "metadata-only in repository; raw archives and packet captures are not committed",
+        "license_or_terms": "unresolved for v2 from the inspected official index; original Zenodo record is open but license field was not resolved in the crawled view",
+        "required_action": "Before final approval, record exact license or terms accepted for the acquired v2 files."
+      },
+      "hash_or_manifest": {
+        "status": "manifest-required-before-freeze",
+        "verified_available_hashes": [
+          {
+            "scope": "original v1 full archive",
+            "algorithm": "md5",
+            "value": "7132e603f9750b8580b6cebdbcd43e9c",
+            "source_id": "SRC-IOT23-V1-001"
+          }
+        ],
+        "v2_hash_status": "unresolved",
+        "manifest_procedure": "For v2, acquire only through the official index, record URL, byte size, last-modified timestamp, SHA-256 for every downloaded scenario file, and the acquisition command output in a dataset manifest before any publication-grade run."
+      },
+      "proposed_roles": [
+        {
+          "role_id": "ROLE-IOT23-EXPLORATORY-001",
+          "role": "exploratory",
+          "status": "proposed",
+          "rationale_refs": [
+            "GAP-0003",
+            "RU-0002",
+            "RU-0014"
+          ]
+        },
+        {
+          "role_id": "ROLE-IOT23-RQ1-TRAIN-001",
+          "role": "training",
+          "status": "proposed",
+          "scope": "trusted-benign normality learning only from benign scenarios after split approval",
+          "rationale_refs": [
+            "RQ1",
+            "H1",
+            "COMP-0002",
+            "COMP-0003",
+            "COMP-0009"
+          ]
+        },
+        {
+          "role_id": "ROLE-IOT23-RQ1-VALIDATION-001",
+          "role": "validation",
+          "status": "proposed",
+          "scope": "model selection, preprocessing checks, and threshold selection using non-final approved validation scenarios only"
+        },
+        {
+          "role_id": "ROLE-IOT23-RQ1-FINAL-TEST-001",
+          "role": "final_test",
+          "status": "unresolved",
+          "scope": "candidate final-test source only after scenario-level holdout is approved and manifest hash is recorded"
+        },
+        {
+          "role_id": "ROLE-IOT23-RQ3-HOLDOUT-001",
+          "role": "held-out_attack_family_or_variant",
+          "status": "unresolved",
+          "scope": "candidate malware-family/scenario holdout; exact variant unit is unresolved and routed to Plan 00-05"
+        }
+      ],
+      "device_and_label_evidence": {
+        "malware_capture_device": "Raspberry Pi according to official v2 summary rows",
+        "benign_devices": [
+          "Philips Hue Bridge",
+          "Amazon Echo Dot",
+          "Somfy Smart Door Lock And Gateway"
+        ],
+        "label_source": "Zeek conn logs with expert labels and scenario labels.config files according to official v2 README",
+        "label_caveat": "The exact label vocabulary and per-scenario class distribution must be re-read from acquired v2 files before freeze."
+      },
+      "exclusions": [
+        {
+          "exclusion_id": "EXCL-IOT23-RAW-COMMIT-001",
+          "rule": "Do not commit downloaded archives, packet captures, Zeek logs, or extracted raw evidence to git.",
+          "status": "proposed"
+        }
+      ],
+      "provenance": {
+        "created_by_plan": "00-03",
+        "created_date": "2026-08-14",
+        "source_priority": "official dataset index first, Zenodo original record second, Plan 00-02 literature evidence for rationale"
+      }
+    }
+  ],
+  "unresolved_items": [
+    {
+      "id": "UR-DATASET-IOT23-LICENSE-001",
+      "status": "unresolved",
+      "description": "Exact IoT-23 v2 license or terms must be recorded before final approval."
+    },
+    {
+      "id": "UR-DATASET-IOT23-HASH-001",
+      "status": "unresolved",
+      "description": "A SHA-256 manifest for acquired v2 scenario files must be generated before publication-grade use."
+    },
+    {
+      "id": "UR-DATASET-IOT23-ROLE-001",
+      "status": "unresolved",
+      "description": "Final dataset roles and scenario assignments remain pending human scientific review."
+    }
+  ]
+}

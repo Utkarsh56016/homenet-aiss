@@ -1,0 +1,192 @@
+{
+  "record_id": "split-leakage-contract-00",
+  "record_kind": "split_leakage_contract",
+  "schema_version": "1.0.0",
+  "record_version": 1,
+  "artifact_status": "NON-FINAL",
+  "claim_status": "provisional",
+  "contract_status": "proposed",
+  "engineering_acceptance_status": "pending",
+  "research_gate_status": "pending",
+  "hypothesis_outcome": "not_evaluated",
+  "decision_evidence": {
+    "engineering_acceptance": [],
+    "research_gate": [],
+    "hypothesis": []
+  },
+  "gate_ref": "EXP-GATE-00",
+  "records": [
+    {
+      "record_id": "SPLIT-IOT23-V2-PROPOSED-001",
+      "record_kind": "split_contract",
+      "schema_version": "1.0.0",
+      "record_version": 1,
+      "artifact_status": "NON-FINAL",
+      "claim_status": "provisional",
+      "contract_status": "proposed",
+      "engineering_acceptance_status": "pending",
+      "research_gate_status": "pending",
+      "hypothesis_outcome": "not_evaluated",
+      "decision_evidence": {
+        "engineering_acceptance": [],
+        "research_gate": [],
+        "hypothesis": []
+      },
+      "gate_ref": "EXP-GATE-00",
+      "references": [
+        "split-leakage-contract-00",
+        "DS-IOT23-V2",
+        "MAP-IOT23-V2-001"
+      ],
+      "dataset_id": "DS-IOT23-V2",
+      "mapping_id": "MAP-IOT23-V2-001",
+      "split_status": "proposed",
+      "holdout_unit": {
+        "candidate_units": [
+          "scenario directory",
+          "capture start date",
+          "malware family where verified",
+          "benign device where verified"
+        ],
+        "prohibited_unit": "random row or random flow alone cannot be called a held-out attack variant",
+        "exact_assignment": "unresolved"
+      },
+      "role_assignment_rules": [
+        {
+          "split_role": "training",
+          "allowed_sources": "approved trusted-benign scenarios only for benign-normality models",
+          "selection_permissions": {
+            "fit_preprocessing": true,
+            "select_features": false,
+            "fit_model": true,
+            "select_threshold": false,
+            "select_policy_parameters": false,
+            "final_test_access": false
+          },
+          "status": "proposed"
+        },
+        {
+          "split_role": "validation",
+          "allowed_sources": "approved validation scenarios; may include benign and allowed attack labels for threshold, model, and policy selection",
+          "selection_permissions": {
+            "fit_preprocessing": false,
+            "select_features": true,
+            "fit_model": false,
+            "select_threshold": true,
+            "select_policy_parameters": true,
+            "final_test_access": false
+          },
+          "status": "proposed"
+        },
+        {
+          "split_role": "final_test",
+          "allowed_sources": "approved final-test scenarios only after freeze",
+          "selection_permissions": {
+            "fit_preprocessing": false,
+            "select_features": false,
+            "fit_model": false,
+            "select_threshold": false,
+            "select_policy_parameters": false,
+            "final_test_access": true
+          },
+          "use_restriction": "final-test labels and outcomes are evaluation-only and cannot change preprocessing, features, hyperparameters, thresholds, ensemble weights, policy weights, policy thresholds, or action costs",
+          "status": "unresolved"
+        },
+        {
+          "split_role": "held_out_attack_family_or_variant",
+          "allowed_sources": "only verified scenario, malware-family, or attack-variant units withheld from selection and adaptation",
+          "selection_permissions": {
+            "fit_preprocessing": false,
+            "select_features": false,
+            "fit_model": false,
+            "select_threshold": false,
+            "select_policy_parameters": false,
+            "adaptation_mechanism_selection": false,
+            "final_test_access": true
+          },
+          "status": "unresolved",
+          "gate_ref": "RQ3-SAFETY-GATE-00"
+        }
+      ],
+      "leakage_register": [
+        {
+          "leakage_id": "LEAK-IOT23-DUPLICATE-FLOWS",
+          "vector": "duplicate or near-duplicate flows/windows",
+          "prevention": "group by scenario and flow identity before split; exact duplicate key unresolved until acquired schema inspection",
+          "status": "unresolved"
+        },
+        {
+          "leakage_id": "LEAK-IOT23-SESSIONS",
+          "vector": "session leakage",
+          "prevention": "keep correlated Zeek uid/session records in one split where uid or tuple/time grouping is available",
+          "status": "proposed"
+        },
+        {
+          "leakage_id": "LEAK-IOT23-DEVICE",
+          "vector": "device leakage",
+          "prevention": "do not use same physical benign device identity in train and final-test unless the approved question explicitly tests within-device generalization",
+          "status": "proposed"
+        },
+        {
+          "leakage_id": "LEAK-IOT23-SCENARIO",
+          "vector": "attack-scenario leakage",
+          "prevention": "scenario directories are atomic grouping candidates for validation, final test, and held-out variant assignments",
+          "status": "proposed"
+        },
+        {
+          "leakage_id": "LEAK-IOT23-TEMPORAL",
+          "vector": "future-information or temporal leakage",
+          "prevention": "capture start date and intra-scenario time must not be used to tune after final-test inspection; exact temporal split remains unresolved",
+          "status": "unresolved"
+        },
+        {
+          "leakage_id": "LEAK-IOT23-PREPROCESSING",
+          "vector": "preprocessing leakage",
+          "prevention": "fit scalers, imputers, encoders, and learned transformations on training data only",
+          "status": "proposed"
+        },
+        {
+          "leakage_id": "LEAK-IOT23-FEATURE-SELECTION",
+          "vector": "feature-selection leakage",
+          "prevention": "feature inclusion decisions may use training/validation evidence only before final-test freeze",
+          "status": "proposed"
+        },
+        {
+          "leakage_id": "LEAK-IOT23-THRESHOLD",
+          "vector": "threshold-selection leakage",
+          "prevention": "thresholds are selected on validation data only and frozen before final-test evaluation",
+          "status": "proposed"
+        },
+        {
+          "leakage_id": "LEAK-IOT23-ENSEMBLE-POLICY",
+          "vector": "ensemble-weight and policy-parameter leakage",
+          "prevention": "ensemble weights and policy parameters are selected on validation data only",
+          "status": "proposed"
+        },
+        {
+          "leakage_id": "LEAK-IOT23-ADAPTATION",
+          "vector": "adaptation leakage",
+          "prevention": "held-out adaptation target must not influence adaptation data, mechanism selection, thresholds, features, or policy parameters",
+          "status": "unresolved",
+          "gate_ref": "RQ3-SAFETY-GATE-00"
+        }
+      ],
+      "contamination_record_policy": {
+        "status": "proposed",
+        "rule": "If final-test or held-out labels/features are inspected in a way that can influence decisions, record contamination, invalidate affected selection, and create a replacement holdout where feasible."
+      }
+    }
+  ],
+  "unresolved_items": [
+    {
+      "id": "UR-SPLIT-IOT23-ASSIGNMENT-001",
+      "status": "unresolved",
+      "description": "Exact train/validation/final-test scenario assignments are not frozen in Task 1."
+    },
+    {
+      "id": "UR-SPLIT-IOT23-RQ3-HOLDOUT-001",
+      "status": "unresolved",
+      "description": "A genuine held-out attack variant/family unit must be approved before RQ3 can use IoT-23."
+    }
+  ]
+}
