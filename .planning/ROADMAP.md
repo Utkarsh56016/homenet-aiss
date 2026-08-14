@@ -34,7 +34,7 @@ HomeNet-AiSS moves from a hard research lock to traceable foundations, validated
   4. A safety reviewer can determine the permitted isolated-testbed topology and action semantics, including passive capture preference, BLOCK/CONTAIN terminology, heuristic-risk limits, detector-consensus terminology, and trusted-benign learning boundaries.
   5. If RQ3 survives, an approved adaptation contract states the adaptation hypothesis, confirmed-malicious/deception-evidence provenance, held-out-variant protocol, and leakage protections; otherwise deception/adaptation is explicitly deferred. Engineering Ship status is explicitly separate from research-gate and hypothesis outcomes.
 
-**Plans**: 3/6 plans executed
+**Plans**: 4/6 plans executed
 
 Plans:
 **Wave 1**
@@ -51,7 +51,7 @@ Plans:
 
 **Wave 4** *(blocked on Wave 3 completion)*
 
-- [ ] 00-04-PLAN.md — Lock the evaluation/statistics/ablation protocol and publication-grade evidence ledger contract.
+- [x] 00-04-PLAN.md — Lock the evaluation/statistics/ablation protocol and publication-grade evidence ledger contract.
 - [ ] 00-05-PLAN.md — Define isolated-testbed safety/terminology boundaries and the evidence-based RQ3 survival/defer proposal.
 
 **Wave 5** *(blocked on Wave 4 completion)*
@@ -149,7 +149,7 @@ Phase 0 is a hard gate. Execute in numeric order: 0 → 1 → 2 → 3 → 4 → 
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 0. Research Lock and Experiment Contract | 3/6 | In Progress|  |
+| 0. Research Lock and Experiment Contract | 4/6 | In Progress|  |
 | 1. Reproducibility Foundations and Versioned Contracts | 0/TBD | Not started | - |
 | 2. Observation and Data-Quality Vertical Slice | 0/TBD | Not started | - |
 | 3. Frozen Baseline Decision and Evaluation Harness | 0/TBD | Not started | - |
