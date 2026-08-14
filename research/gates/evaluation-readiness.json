@@ -2,7 +2,7 @@
   "record_id": "EVAL-GATE-00",
   "record_kind": "evaluation_readiness_gate",
   "schema_version": "1.0.0",
-  "record_version": 1,
+  "record_version": 2,
   "artifact_status": "NON-FINAL",
   "claim_status": "provisional",
   "contract_status": "proposed",
@@ -18,9 +18,9 @@
   "decision_authority": "Human scientific reviewer during Plan 00-06 approval gate",
   "created_by_plan": "00-04",
   "created_date": "2026-08-14",
-  "scope": "Task 1 matched evaluation tracer only; full metric, statistics, ablation, and evidence-ledger completion remains pending Task 2 and Task 3.",
+  "scope": "Task 2 metric dictionary, statistical protocol, and candidate ablation matrix. Task 3 evidence-ledger completion remains pending.",
   "readiness_status": "pending",
-  "readiness_semantics": "The tracer proves schema coherence only. It does not freeze metrics, statistical tests, ablations, methodology, hypotheses, research gates, or publication evidence.",
+  "readiness_semantics": "The protocol defines proposed evaluation procedures before outcomes exist. It does not freeze primary metrics, statistical tests, ablations, methodology, hypotheses, research gates, or publication evidence.",
   "tracer_episode": {
     "episode_id": "EVAL-EP-RQ2-MATCHED-P1-P2-001",
     "pairing_key_ref": "PAIR-RQ2-POLICY-MATCHED-001",
@@ -36,31 +36,45 @@
       "POLICY-RQ2-P2-001"
     ]
   },
+  "coverage": {
+    "detection_metrics": "complete_for_task_2",
+    "response_policy_metrics": "complete_with_action_utility_and_cost_unresolved",
+    "resource_metrics": "complete_for_task_2_with_load_points_unresolved",
+    "aggregation_semantics": "complete_for_task_2",
+    "pairing": "complete_for_task_2",
+    "statistical_decision_tree": "proposed_interface_complete_exact_methods_unresolved",
+    "confidence_intervals": "required_where_meaningful_method_and_level_unresolved",
+    "effect_sizes": "required_where_applicable_family_specific_proposed",
+    "multiplicity": "comparison_families_proposed_exact_correction_unresolved",
+    "failed_missing_handling": "complete_for_task_2",
+    "precision": "complete_for_task_2",
+    "ablation_matrix": "complete_candidate_matrix_with_conditional_RQ3"
+  },
   "artifact_hashes": [
     {
       "path": "research/evaluation/metric-dictionary.json",
-      "sha256": "4791f8254d834c342c85dc0467ba5ae9c449ca2bef7b9496e3e160b1aed60ad6",
-      "status": "task1-tracer-proposed"
+      "sha256": "dcde524759c7f1178491896cf6736e362f6f7324a5879263826999ffc382234a",
+      "status": "task2-proposed"
     },
     {
       "path": "research/evaluation/evaluation-protocol.md",
-      "sha256": "90594b6c487b4357fd18c6f394646a9d4a08b9661a4f99e13dcd45817314b72d",
-      "status": "task1-tracer-proposed"
+      "sha256": "51859bf10c2d1c2919779ab0d14e5f921015f57c2f3c6a0092d9cb13a8dc8569",
+      "status": "task2-proposed"
     },
     {
       "path": "research/evaluation/ablation-matrix.json",
-      "sha256": "e73a39f22a84080d2a1fe1d88dd27a96c213aa40196b0a3a39980409fca7b206",
-      "status": "task1-placeholder-pending-task2"
+      "sha256": "b7caeadd7e2dc6984d2f04eb6c2daa2975967be969dfd0a0a0b6adf1d44a15ed",
+      "status": "task2-proposed"
     },
     {
       "path": "research/reproducibility/evidence-ledger-contract.json",
       "sha256": "4cc7b8d8c280c6bb050f21a09402be61fd5ad977ae80bc8f6531ce77acf61769",
-      "status": "task1-tracer-proposed"
+      "status": "task1-tracer-proposed-task3-pending"
     },
     {
       "path": "research/reproducibility/raw-derived-protocol.md",
       "sha256": "0a75fbc00f13f978623c57c9e904fd28e1a49f07a4ef193e13c23df230acf445",
-      "status": "task1-tracer-proposed"
+      "status": "task1-tracer-proposed-task3-pending"
     }
   ],
   "freeze_criteria": [
@@ -76,27 +90,44 @@
     },
     {
       "id": "EVAL-FREEZE-02",
-      "criterion": "Full detection, response-policy, and system/resource metric dictionary is complete.",
-      "ready": false,
-      "blocker_refs": [
-        "UR-EVAL-METRIC-DICTIONARY-001"
-      ]
+      "criterion": "Full detection, response-policy, and system/resource metric dictionary is complete for proposed Phase 0 review.",
+      "ready": true,
+      "evidence_refs": [
+        "MET-DETECT-CONFUSION-COUNTS-001",
+        "MET-DETECT-PRECISION-001",
+        "MET-DETECT-RECALL-TRACE-001",
+        "MET-DETECT-FPR-001",
+        "MET-DETECT-F1-001",
+        "MET-DETECT-PR-AUC-001",
+        "MET-DETECT-ROC-AUC-001",
+        "MET-POLICY-BENIGN-FALSE-CONTAIN-001",
+        "MET-SYSTEM-JETSON-FEASIBILITY-001"
+      ],
+      "approval_semantics": "Completeness for proposed review only; primary metrics remain unresolved."
     },
     {
       "id": "EVAL-FREEZE-03",
-      "criterion": "Statistical decision tree is complete and selected before viewing favorable final outcomes.",
-      "ready": false,
-      "blocker_refs": [
-        "UR-EVAL-STATISTICAL-DECISION-TREE-001"
-      ]
+      "criterion": "Statistical decision protocol is pre-result, assumption-driven, and records unresolved exact method choices.",
+      "ready": true,
+      "evidence_refs": [
+        "evaluation-protocol.md#Statistical Decision Protocol",
+        "evaluation-protocol.md#Assumption Checks"
+      ],
+      "approval_semantics": "Decision interface ready; exact branch/method choices remain unresolved until assumptions and human review."
     },
     {
       "id": "EVAL-FREEZE-04",
       "criterion": "Ablation matrix distinguishes anomaly-threshold, contextual-risk, detector-consensus/model-agreement policy, IF, AE, IF+AE, deception, adaptation, and resource factors.",
-      "ready": false,
-      "blocker_refs": [
-        "UR-EVAL-ABLATION-MATRIX-001"
-      ]
+      "ready": true,
+      "evidence_refs": [
+        "ABL-RQ1-DETECTOR-FAMILY-001",
+        "ABL-RQ2-POLICY-P0-P1-001",
+        "ABL-RQ2-POLICY-P1-P2-001",
+        "ABL-RQ3-DECEPTION-PRESENCE-001",
+        "ABL-RQ3-ADAPTATION-PRESENCE-001",
+        "ABL-SYSTEM-RESOURCE-LOAD-001"
+      ],
+      "approval_semantics": "Candidate matrix only; RQ3 factors are conditional and gated."
     },
     {
       "id": "EVAL-FREEZE-05",
@@ -115,36 +146,46 @@
   ],
   "unresolved_blockers": [
     {
-      "blocker_id": "UR-EVAL-METRIC-DICTIONARY-001",
-      "required_action": "Task 2 must complete all required EM-01 through EM-03 detection, policy, and resource metrics."
+      "blocker_id": "UR-EVAL-PRIMARY-METRIC-001",
+      "required_action": "Human scientific review must approve primary RQ1/RQ2 metric priorities before final evaluation."
     },
     {
-      "blocker_id": "UR-EVAL-STATISTICAL-DECISION-TREE-001",
-      "required_action": "Task 2 must define assumption-driven statistical choices, interval estimates, effect sizes, missing/failed-run handling, and multiplicity handling."
+      "blocker_id": "UR-EVAL-CI-LEVEL-METHOD-001",
+      "required_action": "Approve confidence level and interval method before inferential reporting."
     },
     {
-      "blocker_id": "UR-EVAL-ABLATION-MATRIX-001",
-      "required_action": "Task 2 must complete the ablation matrix without declaring winners."
+      "blocker_id": "UR-EVAL-STATISTICAL-BRANCH-001",
+      "required_action": "Approve statistical branch after assumptions are recorded and before final outcome inspection."
+    },
+    {
+      "blocker_id": "UR-EVAL-MULTIPLICITY-CORRECTION-001",
+      "required_action": "Approve comparison families and exact multiplicity handling before inferential claims."
+    },
+    {
+      "blocker_id": "UR-EVAL-RESPONSE-UTILITY-001",
+      "required_action": "Resolve or explicitly defer response-utility/action-cost semantics before action-utility or cost-weighted comparisons."
+    },
+    {
+      "blocker_id": "UR-EVAL-RQ3-CONDITIONAL-001",
+      "required_action": "Plan 00-05 must decide whether RQ3 deception/adaptation factors remain active, deferred, or removed."
     },
     {
       "blocker_id": "UR-EVAL-LEDGER-COMPLETION-001",
       "required_action": "Task 3 must complete publication-grade ledger and raw/derived evidence protocol coverage."
-    },
-    {
-      "blocker_id": "UR-EVAL-RESPONSE-UTILITY-001",
-      "required_action": "Plan 00-04 or Plan 00-06 must resolve or explicitly defer response-utility/action-cost semantics before final policy comparison."
     }
   ],
   "human_decisions_required": [
-    "Approve the matched episode identity and pairing key before broad metric expansion.",
-    "Approve denominator and undefined/empty-input semantics.",
-    "Approve that attack labels define eligibility but not unique response-action ground truth.",
-    "Approve experiment ID and failed-run/rerun semantics.",
-    "Approve remaining Task 2 and Task 3 completion before Plan 00-06."
+    "Approve primary/secondary/exploratory comparison families.",
+    "Approve exact CI confidence level and interval procedures.",
+    "Approve exact statistical branches before final outcomes are inspected.",
+    "Approve multiplicity handling for inferential comparison families.",
+    "Approve or defer response-utility/action-cost semantics.",
+    "Approve conditional RQ3 ablation status after Plan 00-05."
   ],
+  "methodology_change_rule": "Any later statistical-protocol change must record rationale, impact assessment, methodology-change record, and whether final evidence had already been inspected.",
   "downstream_unlocks": {
-    "after_task_1": [
-      "Task 2 may complete the metric dictionary, statistical decision protocol, and ablation matrix after human verification."
+    "after_task_2": [
+      "Task 3 may complete publication-grade evidence-ledger and raw/derived protocol coverage after human verification."
     ],
     "not_unlocked": [
       "publication-grade experiments",
