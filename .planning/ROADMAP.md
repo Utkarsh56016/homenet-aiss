@@ -34,7 +34,7 @@ HomeNet-AiSS moves from a hard research lock to traceable foundations, validated
   4. A safety reviewer can determine the permitted isolated-testbed topology and action semantics, including passive capture preference, BLOCK/CONTAIN terminology, heuristic-risk limits, detector-consensus terminology, and trusted-benign learning boundaries.
   5. If RQ3 survives, an approved adaptation contract states the adaptation hypothesis, confirmed-malicious/deception-evidence provenance, held-out-variant protocol, and leakage protections; otherwise deception/adaptation is explicitly deferred. Engineering Ship status is explicitly separate from research-gate and hypothesis outcomes.
 
-**Plans**: 1/6 plans executed
+**Plans**: 2/6 plans executed
 
 Plans:
 **Wave 1**
@@ -43,7 +43,7 @@ Plans:
 
 **Wave 2** *(blocked on Wave 1 completion)*
 
-- [ ] 00-02-PLAN.md — Build the bounded literature matrix, nearest-work dossier, and provisional research-position lock evidence.
+- [x] 00-02-PLAN.md — Build the bounded literature matrix, nearest-work dossier, and provisional research-position lock evidence.
 
 **Wave 3** *(blocked on Wave 2 completion)*
 

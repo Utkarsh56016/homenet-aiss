@@ -3,7 +3,7 @@
   "record_id": "literature-lock-00",
   "record_kind": "literature_gate",
   "schema_version": "1.0.0",
-  "record_version": 1,
+  "record_version": 2,
   "artifact_status": "NON-FINAL",
   "claim_status": "provisional",
   "contract_status": "proposed",
@@ -20,14 +20,26 @@
   "created": "2026-08-14",
   "supervised_workflow": {
     "discovery": {
-      "preferred_sources": ["Consensus or equivalent scholarly discovery tooling"],
+      "preferred_sources": [
+        "Consensus or equivalent scholarly discovery tooling"
+      ],
       "status": "pass-a-pass-b-pass-c-approved-for-persistence"
     },
     "primary_review": {
-      "preferred_sources": ["SciSpace or primary-paper review", "publisher paper", "official repository where available"],
+      "preferred_sources": [
+        "SciSpace or primary-paper review",
+        "publisher paper",
+        "official repository where available"
+      ],
       "status": "pass-c-mini-pass-complete-partial-fields-remain"
     },
-    "authority_boundary": "Search/plugin summaries are discovery aids; primary paper, DOI/publisher, or official repository evidence is required for important scientific claims."
+    "authority_boundary": "Search/plugin summaries are discovery aids; primary paper, DOI/publisher, or official repository evidence is required for important scientific claims.",
+    "final_synthesis": {
+      "status": "complete-after-human-review",
+      "decision": "READY_TO_CLOSE_00_02",
+      "date": "2026-08-14",
+      "scope": "PASS A/B/C literature, nearest-work, research-position, baseline-family, gap-chain, and residual-uncertainty synthesis only"
+    }
   },
   "id_conventions": {
     "paper": "P-0001",
@@ -44,30 +56,377 @@
     "residual_uncertainty": "RU-0001"
   },
   "d01_dimensions": [
-    {"id": "D01-CAT-01", "name": "IoT anomaly detection / per-device / per-class approaches", "status": "pass-a-reviewed", "evidence_refs": ["P-0002", "P-0003", "P-0010", "P-0011"]},
-    {"id": "D01-CAT-02", "name": "Isolation Forest", "status": "pass-a-reviewed", "evidence_refs": ["P-0004", "P-0010", "P-0011"]},
-    {"id": "D01-CAT-03", "name": "Autoencoder", "status": "pass-a-reviewed", "evidence_refs": ["P-0002", "P-0003", "P-0005", "P-0010", "P-0011"]},
-    {"id": "D01-CAT-04", "name": "IF + AE / ensemble-style anomaly detection", "status": "pass-a-reviewed", "evidence_refs": ["P-0003", "P-0010", "P-0011"]},
-    {"id": "D01-CAT-05", "name": "contextual risk fusion", "status": "pass-b-reviewed", "evidence_refs": ["P-0012", "P-0013", "P-0014", "P-0015", "P-0016", "P-0017", "P-0018", "P-0019", "P-0020", "P-0022"]},
-    {"id": "D01-CAT-06", "name": "vulnerability context", "status": "pass-b-reviewed", "evidence_refs": ["P-0012", "P-0013", "P-0014", "P-0019", "P-0020"]},
-    {"id": "D01-CAT-07", "name": "device criticality / importance context", "status": "pass-b-reviewed", "evidence_refs": ["P-0012", "P-0013", "P-0014", "P-0019", "P-0020"]},
-    {"id": "D01-CAT-08", "name": "uncertainty / calibration", "status": "pass-b-reviewed", "evidence_refs": ["P-0015", "P-0021"]},
-    {"id": "D01-CAT-09", "name": "detector disagreement / consensus / model agreement", "status": "pass-b-reviewed", "evidence_refs": ["P-0021"]},
-    {"id": "D01-CAT-10", "name": "confidence-aware or uncertainty-aware response", "status": "pass-b-reviewed", "evidence_refs": ["P-0015"]},
-    {"id": "D01-CAT-11", "name": "autonomous/adaptive intrusion response and containment", "status": "pass-b-reviewed", "evidence_refs": ["P-0001", "P-0012", "P-0013", "P-0014", "P-0015", "P-0016", "P-0017", "P-0018", "P-0019", "P-0022"]},
-    {"id": "D01-CAT-12", "name": "IoT honeypots / cyber deception", "status": "pass-c-reviewed", "evidence_refs": ["P-0023", "P-0024", "P-0025", "P-0026", "P-0027", "P-0031", "P-0032", "P-0033"]},
-    {"id": "D01-CAT-13", "name": "deception-assisted / adversarial-feedback adaptation", "status": "pass-c-reviewed", "evidence_refs": ["P-0023", "P-0024", "P-0025", "P-0026", "P-0027", "P-0028", "P-0029", "P-0030", "P-0031", "P-0032", "P-0033"]},
-    {"id": "D01-CAT-14", "name": "resource-constrained / edge IDS", "status": "pass-a-pass-b-pass-c-reviewed", "evidence_refs": ["P-0001", "P-0003", "P-0004", "P-0005", "P-0010", "P-0015", "P-0016", "P-0019", "P-0022", "P-0023", "P-0029", "P-0032", "P-0033"]},
-    {"id": "D01-CAT-15", "name": "IoT benchmark and dataset limitations", "status": "pass-a-reviewed", "evidence_refs": ["P-0006", "P-0007", "P-0008", "P-0009"]}
+    {
+      "id": "D01-CAT-01",
+      "name": "IoT anomaly detection / per-device / per-class approaches",
+      "status": "pass-a-reviewed",
+      "evidence_refs": [
+        "P-0002",
+        "P-0003",
+        "P-0010",
+        "P-0011"
+      ]
+    },
+    {
+      "id": "D01-CAT-02",
+      "name": "Isolation Forest",
+      "status": "pass-a-reviewed",
+      "evidence_refs": [
+        "P-0004",
+        "P-0010",
+        "P-0011"
+      ]
+    },
+    {
+      "id": "D01-CAT-03",
+      "name": "Autoencoder",
+      "status": "pass-a-reviewed",
+      "evidence_refs": [
+        "P-0002",
+        "P-0003",
+        "P-0005",
+        "P-0010",
+        "P-0011"
+      ]
+    },
+    {
+      "id": "D01-CAT-04",
+      "name": "IF + AE / ensemble-style anomaly detection",
+      "status": "pass-a-reviewed",
+      "evidence_refs": [
+        "P-0003",
+        "P-0010",
+        "P-0011"
+      ]
+    },
+    {
+      "id": "D01-CAT-05",
+      "name": "contextual risk fusion",
+      "status": "pass-b-reviewed",
+      "evidence_refs": [
+        "P-0012",
+        "P-0013",
+        "P-0014",
+        "P-0015",
+        "P-0016",
+        "P-0017",
+        "P-0018",
+        "P-0019",
+        "P-0020",
+        "P-0022"
+      ]
+    },
+    {
+      "id": "D01-CAT-06",
+      "name": "vulnerability context",
+      "status": "pass-b-reviewed",
+      "evidence_refs": [
+        "P-0012",
+        "P-0013",
+        "P-0014",
+        "P-0019",
+        "P-0020"
+      ]
+    },
+    {
+      "id": "D01-CAT-07",
+      "name": "device criticality / importance context",
+      "status": "pass-b-reviewed",
+      "evidence_refs": [
+        "P-0012",
+        "P-0013",
+        "P-0014",
+        "P-0019",
+        "P-0020"
+      ]
+    },
+    {
+      "id": "D01-CAT-08",
+      "name": "uncertainty / calibration",
+      "status": "pass-b-reviewed",
+      "evidence_refs": [
+        "P-0015",
+        "P-0021"
+      ]
+    },
+    {
+      "id": "D01-CAT-09",
+      "name": "detector disagreement / consensus / model agreement",
+      "status": "pass-b-reviewed",
+      "evidence_refs": [
+        "P-0021"
+      ]
+    },
+    {
+      "id": "D01-CAT-10",
+      "name": "confidence-aware or uncertainty-aware response",
+      "status": "pass-b-reviewed",
+      "evidence_refs": [
+        "P-0015"
+      ]
+    },
+    {
+      "id": "D01-CAT-11",
+      "name": "autonomous/adaptive intrusion response and containment",
+      "status": "pass-b-reviewed",
+      "evidence_refs": [
+        "P-0001",
+        "P-0012",
+        "P-0013",
+        "P-0014",
+        "P-0015",
+        "P-0016",
+        "P-0017",
+        "P-0018",
+        "P-0019",
+        "P-0022"
+      ]
+    },
+    {
+      "id": "D01-CAT-12",
+      "name": "IoT honeypots / cyber deception",
+      "status": "pass-c-reviewed",
+      "evidence_refs": [
+        "P-0023",
+        "P-0024",
+        "P-0025",
+        "P-0026",
+        "P-0027",
+        "P-0031",
+        "P-0032",
+        "P-0033"
+      ]
+    },
+    {
+      "id": "D01-CAT-13",
+      "name": "deception-assisted / adversarial-feedback adaptation",
+      "status": "pass-c-reviewed",
+      "evidence_refs": [
+        "P-0023",
+        "P-0024",
+        "P-0025",
+        "P-0026",
+        "P-0027",
+        "P-0028",
+        "P-0029",
+        "P-0030",
+        "P-0031",
+        "P-0032",
+        "P-0033"
+      ]
+    },
+    {
+      "id": "D01-CAT-14",
+      "name": "resource-constrained / edge IDS",
+      "status": "pass-a-pass-b-pass-c-reviewed",
+      "evidence_refs": [
+        "P-0001",
+        "P-0003",
+        "P-0004",
+        "P-0005",
+        "P-0010",
+        "P-0015",
+        "P-0016",
+        "P-0019",
+        "P-0022",
+        "P-0023",
+        "P-0029",
+        "P-0032",
+        "P-0033"
+      ]
+    },
+    {
+      "id": "D01-CAT-15",
+      "name": "IoT benchmark and dataset limitations",
+      "status": "pass-a-reviewed",
+      "evidence_refs": [
+        "P-0006",
+        "P-0007",
+        "P-0008",
+        "P-0009"
+      ]
+    }
   ],
   "freeze_criteria": [
-    {"id": "D03-FREEZE-01", "criterion": "nearest prior work is identifiable", "ready": false, "evidence_refs": ["NW-0001", "NW-0002", "NW-0003", "NW-0004", "NW-0005", "NW-0006", "NW-0007", "NW-0008", "NW-0009", "NW-0010", "NW-0011", "NW-0012", "NW-0013", "NW-0014"], "blocker": "PASS A/B/C nearest detector, response, deception, and adaptation work identified; final synthesis still pending."},
-    {"id": "D03-FREEZE-02", "criterion": "major novelty threats documented", "ready": false, "evidence_refs": ["NT-0001", "NT-0002", "NT-0003", "NT-0004", "NT-0005", "NT-0006", "NT-0009", "NT-0010", "NT-0011", "NT-0012", "NT-0013", "NT-0014", "NT-0015", "NT-0016", "NT-0017", "NT-0018", "NT-0019", "NT-0020", "NT-0021", "NT-0022", "NT-0023", "NT-0024"], "blocker": "PASS A/B/C novelty threats documented; final synthesis still pending."},
-    {"id": "D03-FREEZE-03", "criterion": "each final RQ has literature motivation", "ready": false, "evidence_refs": [], "blocker": "RQs remain provisional."},
-    {"id": "D03-FREEZE-04", "criterion": "each contribution candidate has a meaningful comparator", "ready": false, "evidence_refs": ["COMP-0001", "COMP-0002", "COMP-0003", "COMP-0004", "COMP-0005", "COMP-0006", "COMP-0007", "COMP-0008", "COMP-0009", "COMP-0010", "COMP-0011", "COMP-0012", "COMP-0013", "COMP-0014", "COMP-0015", "COMP-0016", "COMP-0017", "COMP-0018", "COMP-0019", "COMP-0020", "COMP-0021", "COMP-0022", "COMP-0023", "COMP-0024", "COMP-0025", "COMP-0026", "COMP-0027", "COMP-0028", "COMP-0029", "COMP-0030", "COMP-0031", "COMP-0032", "COMP-0033", "COMP-0034"], "blocker": "PASS A/B/C comparators exist but final experimental comparators are not frozen."},
-    {"id": "D03-FREEZE-05", "criterion": "claimed gaps supported by evidence rather than absence of search results", "ready": false, "evidence_refs": ["GAP-0001", "GAP-0002", "GAP-0003", "GAP-0004", "GAP-0005"], "blocker": "PASS A/B/C support narrowing findings, but final gap remains provisional."},
-    {"id": "D03-FREEZE-06", "criterion": "contradictions or overlapping prior work reconciled", "ready": false, "evidence_refs": ["CONTRA-0001", "CONTRA-0002", "CONTRA-0003", "CONTRA-0004", "OVERLAP-0001", "OVERLAP-0002", "OVERLAP-0003", "OVERLAP-0004", "OVERLAP-0005", "OVERLAP-0006", "OVERLAP-0007", "OVERLAP-0008", "OVERLAP-0009", "OVERLAP-0010", "OVERLAP-0011", "OVERLAP-0012", "OVERLAP-0013", "OVERLAP-0014", "OVERLAP-0015", "OVERLAP-0016"], "blocker": "PASS A/B/C contradictions and overlaps recorded; final reconciliation pending."},
-    {"id": "D03-FREEZE-07", "criterion": "remaining literature uncertainty unlikely to materially change RQs or experiment design", "ready": false, "evidence_refs": ["RU-0001", "RU-0002", "RU-0003", "RU-0004", "RU-0005", "RU-0006", "RU-0007", "RU-0008", "RU-0009", "RU-0010", "RU-0011", "RU-0012", "RU-0013", "RU-0014", "RU-0015", "RU-0016", "RU-0017", "RU-0018", "RU-0019"], "blocker": "PASS C leaves RQ3 provisional and may still change experiment design."}
+    {
+      "id": "D03-FREEZE-01",
+      "criterion": "nearest prior work is identifiable",
+      "ready": true,
+      "evidence_refs": [
+        "NW-0002",
+        "NW-0003",
+        "NW-0004",
+        "NW-0005",
+        "NW-0006",
+        "NW-0007",
+        "NW-0008",
+        "NW-0009",
+        "NW-0010",
+        "NW-0011",
+        "NW-0012",
+        "NW-0013",
+        "NW-0014"
+      ],
+      "rationale": "Nearest work is identified by RQ/mechanism rather than as one universal paper.",
+      "approval_semantics": "literature-ready only; does not freeze methodology, approve Phase 0, or support hypotheses"
+    },
+    {
+      "id": "D03-FREEZE-02",
+      "criterion": "major novelty threats documented",
+      "ready": true,
+      "evidence_refs": [
+        "NT-0001",
+        "NT-0002",
+        "NT-0003",
+        "NT-0004",
+        "NT-0005",
+        "NT-0006",
+        "NT-0009",
+        "NT-0010",
+        "NT-0011",
+        "NT-0012",
+        "NT-0013",
+        "NT-0014",
+        "NT-0015",
+        "NT-0016",
+        "NT-0017",
+        "NT-0018",
+        "NT-0019",
+        "NT-0020",
+        "NT-0021",
+        "NT-0022",
+        "NT-0023",
+        "NT-0024"
+      ],
+      "rationale": "Major novelty threats from PASS A/B/C are documented and reflected in narrowed contribution boundaries.",
+      "approval_semantics": "literature-ready only; does not freeze methodology, approve Phase 0, or support hypotheses"
+    },
+    {
+      "id": "D03-FREEZE-03",
+      "criterion": "each retained research direction has literature motivation",
+      "ready": true,
+      "evidence_refs": [
+        "RQ1",
+        "RQ2",
+        "RQ3",
+        "C-SECONDARY-3"
+      ],
+      "rationale": "Retained directions are literature-motivated but remain provisional; this is not hypothesis support or experiment approval.",
+      "approval_semantics": "literature-ready only; does not freeze methodology, approve Phase 0, or support hypotheses"
+    },
+    {
+      "id": "D03-FREEZE-04",
+      "criterion": "each contribution candidate has a meaningful comparator",
+      "ready": true,
+      "evidence_refs": [
+        "COMP-0001",
+        "COMP-0002",
+        "COMP-0003",
+        "COMP-0004",
+        "COMP-0005",
+        "COMP-0006",
+        "COMP-0007",
+        "COMP-0008",
+        "COMP-0009",
+        "COMP-0010",
+        "COMP-0011",
+        "COMP-0012",
+        "COMP-0013",
+        "COMP-0014",
+        "COMP-0015",
+        "COMP-0016",
+        "COMP-0017",
+        "COMP-0018",
+        "COMP-0019",
+        "COMP-0020",
+        "COMP-0021",
+        "COMP-0022",
+        "COMP-0023",
+        "COMP-0024",
+        "COMP-0025",
+        "COMP-0026",
+        "COMP-0027",
+        "COMP-0028",
+        "COMP-0029",
+        "COMP-0030",
+        "COMP-0031",
+        "COMP-0032",
+        "COMP-0033",
+        "COMP-0034"
+      ],
+      "rationale": "Comparator families exist for primary and secondary contribution candidates; exact implementations remain later contract work.",
+      "approval_semantics": "literature-ready only; does not freeze methodology, approve Phase 0, or support hypotheses"
+    },
+    {
+      "id": "D03-FREEZE-05",
+      "criterion": "claimed gaps are evidence-backed",
+      "ready": true,
+      "evidence_refs": [
+        "GAP-0002",
+        "GAP-0003",
+        "GAP-0004",
+        "GAP-0005"
+      ],
+      "rationale": "Final synthesis narrows gaps to evidence-backed, testable questions rather than absence-of-search claims.",
+      "approval_semantics": "literature-ready only; does not freeze methodology, approve Phase 0, or support hypotheses"
+    },
+    {
+      "id": "D03-FREEZE-06",
+      "criterion": "contradictions or overlapping prior work reconciled",
+      "ready": true,
+      "evidence_refs": [
+        "CONTRA-0001",
+        "CONTRA-0002",
+        "CONTRA-0003",
+        "CONTRA-0004",
+        "OVERLAP-0001",
+        "OVERLAP-0002",
+        "OVERLAP-0003",
+        "OVERLAP-0004",
+        "OVERLAP-0005",
+        "OVERLAP-0006",
+        "OVERLAP-0007",
+        "OVERLAP-0008",
+        "OVERLAP-0009",
+        "OVERLAP-0010",
+        "OVERLAP-0011",
+        "OVERLAP-0012",
+        "OVERLAP-0013",
+        "OVERLAP-0014",
+        "OVERLAP-0015",
+        "OVERLAP-0016"
+      ],
+      "rationale": "Contradictions and overlaps are preserved as narrowing evidence and no broad invalidated novelty claim remains.",
+      "approval_semantics": "literature-ready only; does not freeze methodology, approve Phase 0, or support hypotheses"
+    },
+    {
+      "id": "D03-FREEZE-07",
+      "criterion": "remaining literature uncertainty unlikely to materially change RQs or experiment design",
+      "ready": true,
+      "evidence_refs": [
+        "RU-0001",
+        "RU-0002",
+        "RU-0003",
+        "RU-0004",
+        "RU-0005",
+        "RU-0006",
+        "RU-0007",
+        "RU-0008",
+        "RU-0009",
+        "RU-0010",
+        "RU-0011",
+        "RU-0012",
+        "RU-0013",
+        "RU-0014",
+        "RU-0015",
+        "RU-0016",
+        "RU-0017",
+        "RU-0018",
+        "RU-0019"
+      ],
+      "rationale": "Residual uncertainties are routed to Plan 00-03, Plan 00-04/00-05, later experiments, paper limitations/future work, or low-priority future literature review.",
+      "approval_semantics": "literature-ready only; does not freeze methodology, approve Phase 0, or support hypotheses"
+    }
   ],
   "candidate_statuses": {
     "research_questions": {
@@ -90,112 +449,295 @@
   "pass_a_provisional_conclusion": "Combining Isolation Forest and Autoencoder methods, including hybrid or ensemble use on edge/smart-home IoT workloads, is not presently defensible as a standalone HomeNet-AiSS novelty claim.",
   "pass_b_provisional_conclusion": "Broad contextual risk-aware automated response is established prior art; RQ2 is narrowed to a provisional detector-reliability-gating or reproducible empirical evaluation contribution under constrained home-IoT conditions.",
   "pass_c_provisional_conclusion": "IoT honeypots, adaptive honeypots, honeypot data for ML, continual/adaptive IDS, adaptive deception orchestration, and deception plus automated containment are established prior art; the reviewed PASS C corpus did not verify the complete HomeNet-AiSS RQ3 chain from confirmed deception evidence to leakage-safe post-adaptation held-out evaluation with benign-safety checks.",
-  "evidence_refs": ["EVID-0001", "EVID-0002", "EVID-0003", "EVID-0004", "EVID-0005", "EVID-0006", "EVID-0007", "EVID-0008", "EVID-0009", "EVID-0010", "EVID-0011", "EVID-0012", "EVID-0013", "EVID-0014", "EVID-0015", "EVID-0016", "EVID-0017", "EVID-0018", "EVID-0019", "EVID-0020", "EVID-0021", "EVID-0022", "EVID-0023", "EVID-0024", "EVID-0025", "EVID-0026", "EVID-0027", "EVID-0028", "EVID-0029", "EVID-0030", "EVID-0031", "EVID-0032", "EVID-0033"],
-  "gap_chain_refs": ["GAP-0001", "GAP-0002", "GAP-0003", "GAP-0004", "GAP-0005"],
-  "nearest_work_refs": ["NW-0001", "NW-0002", "NW-0003", "NW-0004", "NW-0005", "NW-0006", "NW-0007", "NW-0008", "NW-0009", "NW-0010", "NW-0011", "NW-0012", "NW-0013", "NW-0014"],
-  "comparator_refs": ["COMP-0001", "COMP-0002", "COMP-0003", "COMP-0004", "COMP-0005", "COMP-0006", "COMP-0007", "COMP-0008", "COMP-0009", "COMP-0010", "COMP-0011", "COMP-0012", "COMP-0013", "COMP-0014", "COMP-0015", "COMP-0016", "COMP-0017", "COMP-0018", "COMP-0019", "COMP-0020", "COMP-0021", "COMP-0022", "COMP-0023", "COMP-0024", "COMP-0025", "COMP-0026", "COMP-0027", "COMP-0028", "COMP-0029", "COMP-0030", "COMP-0031", "COMP-0032", "COMP-0033", "COMP-0034"],
-  "contradiction_refs": ["CONTRA-0001", "CONTRA-0002", "CONTRA-0003", "CONTRA-0004"],
-  "overlap_refs": ["OVERLAP-0001", "OVERLAP-0002", "OVERLAP-0003", "OVERLAP-0004", "OVERLAP-0005", "OVERLAP-0006", "OVERLAP-0007", "OVERLAP-0008", "OVERLAP-0009", "OVERLAP-0010", "OVERLAP-0011", "OVERLAP-0012", "OVERLAP-0013", "OVERLAP-0014", "OVERLAP-0015", "OVERLAP-0016"],
-  "novelty_threat_refs": ["NT-0001", "NT-0002", "NT-0003", "NT-0004", "NT-0005", "NT-0006", "NT-0009", "NT-0010", "NT-0011", "NT-0012", "NT-0013", "NT-0014", "NT-0015", "NT-0016", "NT-0017", "NT-0018", "NT-0019", "NT-0020", "NT-0021", "NT-0022", "NT-0023", "NT-0024"],
+  "evidence_refs": [
+    "EVID-0001",
+    "EVID-0002",
+    "EVID-0003",
+    "EVID-0004",
+    "EVID-0005",
+    "EVID-0006",
+    "EVID-0007",
+    "EVID-0008",
+    "EVID-0009",
+    "EVID-0010",
+    "EVID-0011",
+    "EVID-0012",
+    "EVID-0013",
+    "EVID-0014",
+    "EVID-0015",
+    "EVID-0016",
+    "EVID-0017",
+    "EVID-0018",
+    "EVID-0019",
+    "EVID-0020",
+    "EVID-0021",
+    "EVID-0022",
+    "EVID-0023",
+    "EVID-0024",
+    "EVID-0025",
+    "EVID-0026",
+    "EVID-0027",
+    "EVID-0028",
+    "EVID-0029",
+    "EVID-0030",
+    "EVID-0031",
+    "EVID-0032",
+    "EVID-0033"
+  ],
+  "gap_chain_refs": [
+    "GAP-0001",
+    "GAP-0002",
+    "GAP-0003",
+    "GAP-0004",
+    "GAP-0005"
+  ],
+  "nearest_work_refs": [
+    "NW-0001",
+    "NW-0002",
+    "NW-0003",
+    "NW-0004",
+    "NW-0005",
+    "NW-0006",
+    "NW-0007",
+    "NW-0008",
+    "NW-0009",
+    "NW-0010",
+    "NW-0011",
+    "NW-0012",
+    "NW-0013",
+    "NW-0014"
+  ],
+  "comparator_refs": [
+    "COMP-0001",
+    "COMP-0002",
+    "COMP-0003",
+    "COMP-0004",
+    "COMP-0005",
+    "COMP-0006",
+    "COMP-0007",
+    "COMP-0008",
+    "COMP-0009",
+    "COMP-0010",
+    "COMP-0011",
+    "COMP-0012",
+    "COMP-0013",
+    "COMP-0014",
+    "COMP-0015",
+    "COMP-0016",
+    "COMP-0017",
+    "COMP-0018",
+    "COMP-0019",
+    "COMP-0020",
+    "COMP-0021",
+    "COMP-0022",
+    "COMP-0023",
+    "COMP-0024",
+    "COMP-0025",
+    "COMP-0026",
+    "COMP-0027",
+    "COMP-0028",
+    "COMP-0029",
+    "COMP-0030",
+    "COMP-0031",
+    "COMP-0032",
+    "COMP-0033",
+    "COMP-0034"
+  ],
+  "contradiction_refs": [
+    "CONTRA-0001",
+    "CONTRA-0002",
+    "CONTRA-0003",
+    "CONTRA-0004"
+  ],
+  "overlap_refs": [
+    "OVERLAP-0001",
+    "OVERLAP-0002",
+    "OVERLAP-0003",
+    "OVERLAP-0004",
+    "OVERLAP-0005",
+    "OVERLAP-0006",
+    "OVERLAP-0007",
+    "OVERLAP-0008",
+    "OVERLAP-0009",
+    "OVERLAP-0010",
+    "OVERLAP-0011",
+    "OVERLAP-0012",
+    "OVERLAP-0013",
+    "OVERLAP-0014",
+    "OVERLAP-0015",
+    "OVERLAP-0016"
+  ],
+  "novelty_threat_refs": [
+    "NT-0001",
+    "NT-0002",
+    "NT-0003",
+    "NT-0004",
+    "NT-0005",
+    "NT-0006",
+    "NT-0009",
+    "NT-0010",
+    "NT-0011",
+    "NT-0012",
+    "NT-0013",
+    "NT-0014",
+    "NT-0015",
+    "NT-0016",
+    "NT-0017",
+    "NT-0018",
+    "NT-0019",
+    "NT-0020",
+    "NT-0021",
+    "NT-0022",
+    "NT-0023",
+    "NT-0024"
+  ],
   "remaining_uncertainty": [
     {
       "id": "RU-0001",
-      "description": "D-01 literature dimensions have not yet been reviewed under the supervised workflow.",
-      "blocking": true
+      "description": "Broad D-01 corpus has now been reviewed under PASS A/B/C; historical blocker reconciled by final synthesis.",
+      "blocking": false,
+      "classification": "superseded-reconciled-by-final-synthesis",
+      "blocking_semantics": "not a Plan 00-02 literature blocker after final synthesis"
     },
     {
       "id": "RU-0002",
-      "description": "PASS A narrows anomaly-detector novelty, but exact RQ1 baselines/resources/datasets/features remain unresolved.",
-      "blocking": true
+      "description": "Exact RQ1 baselines/resources/datasets/features must be locked by the experiment contract.",
+      "blocking": false,
+      "classification": "plan-00-03-resolution",
+      "blocking_semantics": "not a Plan 00-02 literature blocker after final synthesis"
     },
     {
       "id": "RU-0003",
-      "description": "PASS B narrowed broad RQ2 novelty, but final RQ2 synthesis remains pending.",
-      "blocking": true
+      "description": "RQ2 final synthesis is complete and narrowed to empirical/narrow mechanism candidate.",
+      "blocking": false,
+      "classification": "superseded-reconciled-by-final-synthesis",
+      "blocking_semantics": "not a Plan 00-02 literature blocker after final synthesis"
     },
     {
       "id": "RU-0004",
-      "description": "PASS C deception/adaptation literature narrows broad RQ3 novelty but final RQ3 survival and experiment feasibility remain unresolved.",
-      "blocking": true
+      "description": "PASS C literature synthesis is complete; RQ3 survival/feasibility moves to Plan 00-05/00-06.",
+      "blocking": false,
+      "classification": "superseded-reconciled-by-final-synthesis",
+      "blocking_semantics": "not a Plan 00-02 literature blocker after final synthesis"
     },
     {
       "id": "RU-0005",
-      "description": "Whether stronger primary evidence exists for detector reliability directly gating response severity remains unresolved.",
-      "blocking": true
+      "description": "May be revisited later but does not block Plan 00-03 because RQ2 is bounded to reviewed evidence.",
+      "blocking": false,
+      "classification": "low-priority-literature-uncertainty",
+      "blocking_semantics": "not a Plan 00-02 literature blocker after final synthesis"
     },
     {
       "id": "RU-0006",
-      "description": "Whether any reviewed system already evaluates an equivalent A+V+D+C response mechanism remains unresolved.",
-      "blocking": true
+      "description": "May be revisited later but does not block Plan 00-03 because baseline architecture and claim boundaries are narrowed.",
+      "blocking": false,
+      "classification": "low-priority-literature-uncertainty",
+      "blocking_semantics": "not a Plan 00-02 literature blocker after final synthesis"
     },
     {
       "id": "RU-0007",
-      "description": "Comparability of SH-IDS 5G evaluation to home-IoT gateway conditions remains unresolved.",
-      "blocking": true
+      "description": "Home-IoT comparability of SH-IDS/5G evidence affects comparator status and contract scoping.",
+      "blocking": false,
+      "classification": "plan-00-03-resolution",
+      "blocking_semantics": "not a Plan 00-02 literature blocker after final synthesis"
     },
     {
       "id": "RU-0008",
-      "description": "Exact automation depth for partially verified IRS papers remains unresolved.",
-      "blocking": true
+      "description": "Some partially verified IRS records remain conceptual prior art only.",
+      "blocking": false,
+      "classification": "paper-limitation-future-work",
+      "blocking_semantics": "not a Plan 00-02 literature blocker after final synthesis"
     },
     {
       "id": "RU-0009",
-      "description": "Exact device-specific vulnerability attribution requirements remain unresolved.",
-      "blocking": true
+      "description": "Device-specific vulnerability attribution must be constrained in the experiment contract.",
+      "blocking": false,
+      "classification": "plan-00-03-resolution",
+      "blocking_semantics": "not a Plan 00-02 literature blocker after final synthesis"
     },
     {
       "id": "RU-0010",
-      "description": "Whether benign false-containment should remain the primary RQ2 outcome after final literature synthesis remains unresolved.",
-      "blocking": true
+      "description": "Benign false-containment outcome priority requires evaluation evidence and later analysis.",
+      "blocking": false,
+      "classification": "later-experiment-resolution",
+      "blocking_semantics": "not a Plan 00-02 literature blocker after final synthesis"
     },
     {
       "id": "RU-0011",
-      "description": "Whether additional primary literature exists specifically on honeypot-fed post-deployment detector retraining remains unresolved.",
-      "blocking": true
+      "description": "Further honeypot-fed retraining literature may be checked later; RQ3 remains bounded and gated.",
+      "blocking": false,
+      "classification": "low-priority-literature-uncertainty",
+      "blocking_semantics": "not a Plan 00-02 literature blocker after final synthesis"
     },
     {
       "id": "RU-0012",
-      "description": "The final scientific adaptation target is unresolved.",
-      "blocking": true
+      "description": "Final adaptation target candidates must be represented as proposed/unresolved in contracts.",
+      "blocking": false,
+      "classification": "plan-00-03-resolution",
+      "blocking_semantics": "not a Plan 00-02 literature blocker after final synthesis"
     },
     {
       "id": "RU-0013",
-      "description": "Whether attack-memory or secondary-classifier adaptation provides the cleanest separation from benign-normality learning remains unresolved.",
-      "blocking": true
+      "description": "Cleanest adaptation mechanism separation requires empirical/evaluation-contract evidence.",
+      "blocking": false,
+      "classification": "later-experiment-resolution",
+      "blocking_semantics": "not a Plan 00-02 literature blocker after final synthesis"
     },
     {
       "id": "RU-0014",
-      "description": "Exact held-out attack variant/family or temporal-future unit remains unresolved.",
-      "blocking": true
+      "description": "Held-out attack variant/family or temporal-future unit must be defined in the data/split contract.",
+      "blocking": false,
+      "classification": "plan-00-03-resolution",
+      "blocking_semantics": "not a Plan 00-02 literature blocker after final synthesis"
     },
     {
       "id": "RU-0015",
-      "description": "Acceptable benign degradation criterion is not locked.",
-      "blocking": true
+      "description": "Benign degradation criterion must be locked by evaluation/safety contracts.",
+      "blocking": false,
+      "classification": "plan-00-04-plan-00-05-resolution",
+      "blocking_semantics": "not a Plan 00-02 literature blocker after final synthesis"
     },
     {
       "id": "RU-0016",
-      "description": "Whether a continual-learning baseline is scientifically necessary and feasible remains unresolved.",
-      "blocking": true
+      "description": "Need for continual-learning baseline must be resolved by evaluation/RQ3 feasibility work.",
+      "blocking": false,
+      "classification": "plan-00-04-plan-00-05-resolution",
+      "blocking_semantics": "not a Plan 00-02 literature blocker after final synthesis"
     },
     {
       "id": "RU-0017",
-      "description": "Poisoning and trusted-label requirements for deception-derived evidence remain unresolved.",
-      "blocking": true
+      "description": "Poisoning and trusted-label requirements belong to RQ3 safety/provenance contract.",
+      "blocking": false,
+      "classification": "plan-00-04-plan-00-05-resolution",
+      "blocking_semantics": "not a Plan 00-02 literature blocker after final synthesis"
     },
     {
       "id": "RU-0018",
-      "description": "Resource feasibility of adaptation on the target edge platform remains unresolved.",
-      "blocking": true
+      "description": "Edge feasibility of adaptation belongs to evaluation/safety/RQ3 feasibility work.",
+      "blocking": false,
+      "classification": "plan-00-04-plan-00-05-resolution",
+      "blocking_semantics": "not a Plan 00-02 literature blocker after final synthesis"
     },
     {
       "id": "RU-0019",
-      "description": "Whether RQ3 should survive Phase 0 or be deferred after dataset/protocol feasibility review remains unresolved.",
-      "blocking": true
+      "description": "RQ3 survival/defer decision belongs to Plan 00-05 proposal and Plan 00-06 approval.",
+      "blocking": false,
+      "classification": "plan-00-04-plan-00-05-resolution",
+      "blocking_semantics": "not a Plan 00-02 literature blocker after final synthesis"
     }
   ],
   "unlocks": {
-    "on_approval": ["Plan 00-03 experiment contract authoring may consume frozen/freeze-ready literature position."],
-    "while_pending": ["Plan 00-03 must not be treated as research-ready and must preserve provisional/unresolved items."]
-  }
+    "on_approval": [
+      "Plan 00-03 experiment contract authoring may consume frozen/freeze-ready literature position."
+    ],
+    "while_pending": [
+      "Plan 00-03 may proceed after Plan 00-02 completion but must not treat literature readiness as Phase 0 approval or hypothesis support."
+    ],
+    "on_plan_00_02_completion": [
+      "Plan 00-03 may consume the literature-ready provisional research position while preserving unresolved methodology choices."
+    ]
+  },
+  "literature_readiness_status": "ready_to_close_00_02",
+  "literature_readiness_semantics": "Plan 00-02 literature synthesis is complete and ready to hand to Plan 00-03/00-05; research_gate_status remains pending because final Phase 0 gate approval belongs to Plan 00-06.",
+  "pass_final_synthesis_conclusion": "The reviewed literature establishes lightweight IoT anomaly detection, risk/cost-aware automated response, adaptive cyber deception, honeypot-derived ML, and continual IDS as prior art. HomeNet-AiSS is therefore positioned as a bounded reproducible evaluation under constrained home-IoT edge contracts, not as broad component novelty."
 }

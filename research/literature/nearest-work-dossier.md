@@ -28,6 +28,20 @@ decision_evidence.hypothesis: []
 | NW-0013 | P-0028, P-0029, P-0030 | Continual and online IDS adaptation independent of honeypot feedback. | Shows detector adaptation, drift handling, and catastrophic-forgetting concerns without deception-derived evidence. | Whether RQ3 needs a continual-learning baseline and benign-degradation/forgetting safeguards. | comparator-family-pass-c |
 | NW-0014 | P-0031, P-0032, P-0033 | Honeypot-generated data used for ML training or IDS/IPS pipelines. | Uses honeypot-derived or honeypot-intelligence evidence in ML detection/prevention pipelines, mostly static/offline in reviewed evidence. | Whether the surviving question is post-deployment confirmed-evidence adaptation rather than one-time honeypot-data training. | partial-overlap-pass-c |
 
+## Final Nearest-Work Synthesis
+
+No single paper is treated as universally nearest to HomeNet-AiSS. Plan 00-02 closes with nearest work organized by mechanism and research direction.
+
+| Synthesis group | Primary refs | Role | Comparator interpretation |
+|-----------------|--------------|------|---------------------------|
+| RQ1 detector / edge | NW-0002, NW-0003, NW-0004, NW-0005; supporting P-0004, P-0005 | Detector/resource prior art and novelty threats. | True experimental comparators where dataset/features make them fair; no detector-method novelty claim. |
+| RQ2 foundational response | NW-0008 | Risk/cost/asset/service-aware automated response prior art. | Mostly conceptual prior art; cost-sensitive variants may inform feasible baselines. |
+| RQ2 direct / adjacent IoT response | NW-0006, NW-0007, NW-0009 | IoT/5G/CPS/embedded response-policy novelty threats. | Direct or adjacent comparators; full RL/CMDP reproduction is not required unless later claims demand it. |
+| RQ3 adaptive deception | NW-0010, NW-0011, NW-0012 | Adaptive deception, adaptive honeypots, and coordinated IoT honeypot prior art. | Novelty threats and deception comparators; do not collapse honeypot/deception adaptation into detector adaptation. |
+| RQ3 continual IDS | NW-0013 | Detector adaptation independent of honeypot feedback. | Candidate B4 family only if Plan 00-05 justifies complexity. |
+| RQ3 honeypot-derived ML | NW-0014 | Static/offline honeypot-derived ML and IDS/IPS pipeline prior art. | Comparator for one-time training/pipeline use, not verified post-deployment adaptation. |
+| Resource / edge | P-0003, P-0004, P-0005, P-0010, P-0015, P-0016, P-0019, P-0022, P-0023, P-0029, P-0032, P-0033 | Cross-cutting systems/resource evidence. | Supporting background for later CPU/RAM/latency/throughput/model-size/adaptation-cost/action-overhead contracts. |
+
 ## Meaningful Comparator Register
 
 | Comparator ID | Based on | Comparator candidate | What it tests | Status |
@@ -128,25 +142,25 @@ decision_evidence.hypothesis: []
 
 | Uncertainty ID | Affected IDs | Uncertainty | Potential impact | Status |
 |----------------|--------------|-------------|------------------|--------|
-| RU-0001 | RQ1, RQ2, RQ3, C-PRIMARY | Broad D-01 corpus has not yet been reviewed under the supervised workflow. | Could change RQs, hypotheses, comparators, contribution boundaries, or RQ3 survival. | blocking |
-| RU-0002 | RQ1, H1, C-SECONDARY-1 | PASS A narrows anomaly-detector novelty, but exact baselines, resources, datasets, and feature schemas remain unresolved. | RQ1 should be framed as empirical baseline/resource comparison required by the system study. | blocking-until-contract |
-| RU-0003 | RQ2, C-PRIMARY | PASS B narrows broad response-policy novelty but does not complete final synthesis. | RQ2 should be treated as a narrow reliability-gating question or reproducible empirical evaluation contribution, subject to final literature synthesis. | blocking-until-synthesis |
-| RU-0004 | RQ3, C-SECONDARY-2 | PASS A does not address deception/adaptation. | PASS C and Plan 00-05 are required before RQ3 survival/defer proposal. | blocking |
-| RU-0005 | RQ2, H2, C-PRIMARY | Whether stronger primary evidence exists for detector reliability directly gating response severity remains unresolved. | Could further narrow or replace the current RQ2 candidate. | blocking |
-| RU-0006 | RQ2, H2, C-PRIMARY | Whether any reviewed or later-discovered system already evaluates the equivalent A+V+D+C mechanism remains unresolved. | Could turn RQ2 primarily into replication/evaluation rather than mechanism contribution. | blocking |
-| RU-0007 | RQ2, C-PRIMARY | Comparability of SH-IDS 5G evaluation to home-IoT gateway conditions remains unresolved. | Affects whether SH-IDS is a conceptual prior art record or direct experimental comparator. | blocking-until-contract |
-| RU-0008 | RQ2 | Exact automation depth for partially verified IRS papers remains unresolved. | Some baselines may be conceptual only rather than feasible replay baselines. | blocking-until-primary-review |
-| RU-0009 | RQ2, Plan-00-03 | Exact device-specific vulnerability attribution requirements remain unresolved. | Affects whether vulnerability context can be used as V evidence without overclaiming OUI/manufacturer heuristics. | blocking-until-contract |
-| RU-0010 | RQ2, H2 | Whether benign false-containment should remain the primary RQ2 outcome after final literature synthesis remains unresolved. | May shift H2 metrics and policy-baseline priorities. | blocking |
-| RU-0011 | RQ3, C-SECONDARY-2 | Whether additional primary literature exists specifically on honeypot-fed post-deployment detector retraining remains unresolved. | Could further narrow RQ3 from evaluation contribution to replication or deferral. | blocking |
-| RU-0012 | RQ3, H3 | The final scientific adaptation target is unresolved: threshold, attack-memory classifier, secondary malicious classifier, response policy, or another mechanism. | Affects Plan 00-03/00-05 contracts and implementation boundaries. | blocking-until-contract |
-| RU-0013 | RQ3, H3 | Whether attack-memory or secondary-classifier adaptation provides the cleanest separation from trusted-benign normality learning remains unresolved. | Affects benign-normality safety and comparator fairness. | blocking-until-contract |
-| RU-0014 | RQ3, Plan-00-03 | Exact definition of held-out attack variant/family or temporal future segment for selected datasets remains unresolved. | Could determine whether RQ3 is reproducible and leakage-safe. | blocking-until-contract |
-| RU-0015 | RQ3, H3 | Acceptable benign degradation criterion is not locked. | Prevents research-ready adaptation implementation. | blocking-until-evaluation-contract |
-| RU-0016 | RQ3 | Whether a continual-learning baseline is scientifically necessary and feasible remains unresolved. | Could increase implementation burden or require RQ3 deferral. | blocking |
-| RU-0017 | RQ3, H3 | Poisoning and trusted-label requirements for deception-derived evidence remain unresolved. | Affects confirmed-malicious criteria and evidence-provenance contract. | blocking |
-| RU-0018 | RQ3, C-SECONDARY-3 | Resource feasibility of adaptation on the target edge platform remains unresolved. | Could constrain adaptation mechanism or defer RQ3. | blocking |
-| RU-0019 | RQ3, C-SECONDARY-2 | Whether RQ3 should survive Phase 0 or be deferred after dataset/protocol feasibility review remains unresolved. | Plan 00-05 and Plan 00-06 must make the survival/defer decision. | blocking |
+| RU-0001 | RQ1, RQ2, RQ3, C-PRIMARY | Broad D-01 corpus has now been reviewed under the supervised PASS A/B/C workflow. | Historical blocker reconciled by final Plan 00-02 synthesis. | superseded-reconciled-by-final-synthesis |
+| RU-0002 | RQ1, H1, C-SECONDARY-1 | PASS A narrows anomaly-detector novelty, but exact baselines, resources, datasets, and feature schemas remain unresolved. | RQ1 should be framed as empirical baseline/resource comparison required by the system study. | plan-00-03-resolution |
+| RU-0003 | RQ2, C-PRIMARY | PASS B narrowed broad response-policy novelty and final synthesis now classifies RQ2 as empirical/narrow mechanism candidate. | Historical synthesis blocker reconciled by final Plan 00-02 synthesis. | superseded-reconciled-by-final-synthesis |
+| RU-0004 | RQ3, C-SECONDARY-2 | PASS C deception/adaptation literature narrows broad RQ3 novelty but final RQ3 survival and experiment feasibility remain unresolved. | Literature synthesis is complete; survival/defer moves to Plan 00-05 and Plan 00-06. | superseded-reconciled-by-final-synthesis |
+| RU-0005 | RQ2, H2, C-PRIMARY | Whether stronger primary evidence exists for detector reliability directly gating response severity remains unresolved. | Could be revisited later but does not block the literature freeze because RQ2 is already bounded to the reviewed corpus. | low-priority-literature-uncertainty |
+| RU-0006 | RQ2, H2, C-PRIMARY | Whether any reviewed or later-discovered system already evaluates the equivalent A+V+D+C mechanism remains unresolved. | Could be revisited later but does not block Plan 00-03 because baselines and claim boundaries are already narrowed. | low-priority-literature-uncertainty |
+| RU-0007 | RQ2, C-PRIMARY | Comparability of SH-IDS 5G evaluation to home-IoT gateway conditions remains unresolved. | Affects comparator status and experiment-contract scoping rather than requiring more literature. | plan-00-03-resolution |
+| RU-0008 | RQ2 | Exact automation depth for partially verified IRS papers remains unresolved. | Some records remain conceptual prior art only; this does not block literature closure. | paper-limitation-future-work |
+| RU-0009 | RQ2, Plan-00-03 | Exact device-specific vulnerability attribution requirements remain unresolved. | Affects whether vulnerability context can be used as V evidence without overclaiming OUI/manufacturer heuristics. | plan-00-03-resolution |
+| RU-0010 | RQ2, H2 | Whether benign false-containment should remain the primary RQ2 outcome after final literature synthesis remains unresolved. | Final outcome priority requires empirical/evaluation-contract evidence, not more literature. | later-experiment-resolution |
+| RU-0011 | RQ3, C-SECONDARY-2 | Whether additional primary literature exists specifically on honeypot-fed post-deployment detector retraining remains unresolved. | Could be revisited later but does not block literature closure because RQ3 is explicitly bounded and gated. | low-priority-literature-uncertainty |
+| RU-0012 | RQ3, H3 | The final scientific adaptation target is unresolved: threshold, attack-memory classifier, secondary malicious classifier, response policy, or another mechanism. | Affects Plan 00-03/00-05 contracts and implementation boundaries. | plan-00-03-resolution |
+| RU-0013 | RQ3, H3 | Whether attack-memory or secondary-classifier adaptation provides the cleanest separation from trusted-benign normality learning remains unresolved. | Empirical/evaluation-contract evidence should decide this; no literature blocker remains. | later-experiment-resolution |
+| RU-0014 | RQ3, Plan-00-03 | Exact definition of held-out attack variant/family or temporal future segment for selected datasets remains unresolved. | Could determine whether RQ3 is reproducible and leakage-safe. | plan-00-03-resolution |
+| RU-0015 | RQ3, H3 | Acceptable benign degradation criterion is not locked. | Prevents research-ready adaptation implementation until evaluation/safety contracts are authored. | plan-00-04-plan-00-05-resolution |
+| RU-0016 | RQ3 | Whether a continual-learning baseline is scientifically necessary and feasible remains unresolved. | Could increase implementation burden or require RQ3 deferral. | plan-00-04-plan-00-05-resolution |
+| RU-0017 | RQ3, H3 | Poisoning and trusted-label requirements for deception-derived evidence remain unresolved. | Affects confirmed-malicious criteria and evidence-provenance contract. | plan-00-04-plan-00-05-resolution |
+| RU-0018 | RQ3, C-SECONDARY-3 | Resource feasibility of adaptation on the target edge platform remains unresolved. | Could constrain adaptation mechanism or defer RQ3. | plan-00-04-plan-00-05-resolution |
+| RU-0019 | RQ3, C-SECONDARY-2 | Whether RQ3 should survive Phase 0 or be deferred after dataset/protocol feasibility review remains unresolved. | Plan 00-05 and Plan 00-06 must make the survival/defer decision. | plan-00-04-plan-00-05-resolution |
 
 ## Evidence Links
 
