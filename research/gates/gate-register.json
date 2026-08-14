@@ -1,0 +1,515 @@
+{
+  "record_id": "phase0-gate-register-00",
+  "record_kind": "phase0_gate_register",
+  "schema_version": "1.0.0",
+  "record_version": 1,
+  "artifact_status": "NON-FINAL",
+  "claim_status": "provisional",
+  "contract_status": "proposed",
+  "engineering_acceptance_status": "pending",
+  "research_gate_status": "pending",
+  "hypothesis_outcome": "not_evaluated",
+  "gate_status": "pending",
+  "decision_evidence": {
+    "engineering_acceptance": [],
+    "research_gate": [],
+    "hypothesis": []
+  },
+  "gate_ref": "phase0-gate-register-00",
+  "created_by_plan": "00-06",
+  "created_date": "2026-08-14",
+  "scope": "Plan 00-06 Task 1 canonical gate register with one complete hash-frozen literature-lock tracer. This register does not approve any Phase 0 research gate.",
+  "status_separation_rule": "Engineering acceptance does not imply research-gate approval, hypothesis support, publication evidence, scientific validation, or paper claim validity.",
+  "change_control_rule_ref": "D-16-CHANGE-CONTROL-00",
+  "records": [
+    {
+      "record_id": "LIT-GATE-00",
+      "record_kind": "literature_lock_gate_register_entry",
+      "schema_version": "1.0.0",
+      "record_version": 1,
+      "artifact_status": "NON-FINAL",
+      "claim_status": "provisional",
+      "contract_status": "proposed",
+      "engineering_acceptance_status": "pending",
+      "research_gate_status": "pending",
+      "hypothesis_outcome": "not_evaluated",
+      "gate_status": "pending",
+      "decision_evidence": {
+        "engineering_acceptance": [],
+        "research_gate": [],
+        "hypothesis": []
+      },
+      "gate_ref": "phase0-gate-register-00",
+      "source_gate_record": {
+        "path": "research/gates/literature-lock.json",
+        "record_id": "literature-lock-00",
+        "gate_id": "LIT-GATE-00",
+        "sha256": "a9272c852e62c24ad5410db149940e4c44dace7feae2842570bcc8e79f1d2e25",
+        "source_relation": "source_of_truth_for_d03_predicates_candidate_statuses_and_literature_readiness"
+      },
+      "decision_fields": {
+        "gate_status": "pending",
+        "decision_option": null,
+        "decision_timestamp": null,
+        "decision_authority": "Human scientific reviewer during Plan 00-06 approval gate",
+        "decision_ref": null,
+        "rationale": null
+      },
+      "governed_artifacts": [
+        {
+          "path": "research/literature/literature-matrix.md",
+          "sha256": "2f91d380c591e601b0a085452ffd72e81d369089f61a4dff0ee32875c385498e",
+          "artifact_role": "bounded literature matrix and gap-chain evidence",
+          "source_gate_relation": "governed_literature_source",
+          "version_or_status": "Plan 00-02 literature-ready; research gate pending"
+        },
+        {
+          "path": "research/literature/search-log.md",
+          "sha256": "edb11f3cb529c45e241fb100dee756abb30826c0ffa4fca21da163ab28d90096",
+          "artifact_role": "canonical bounded search log with discovery and verification records",
+          "source_gate_relation": "governed_literature_source",
+          "version_or_status": "Plan 00-02 literature-ready; repository canonical path"
+        },
+        {
+          "path": "research/literature/nearest-work-dossier.md",
+          "sha256": "58f1f8ff270141f31a019a1bbfca685471e5a1454843d5685a9add6c25dc81ee",
+          "artifact_role": "nearest-work, novelty-threat, comparator, overlap, contradiction, and residual-uncertainty dossier",
+          "source_gate_relation": "governed_literature_source",
+          "version_or_status": "Plan 00-02 literature-ready; research gate pending"
+        },
+        {
+          "path": "research/position/research-position.md",
+          "sha256": "214b5d7d7012f1d5de38d0370674f702822f078e4ce963058220786809bd13ee",
+          "artifact_role": "provisional research-position, RQ, hypothesis, gap, and contribution dossier",
+          "source_gate_relation": "governed_position_source",
+          "version_or_status": "all RQs, hypotheses, and contributions remain provisional"
+        },
+        {
+          "path": "research/gates/literature-lock.json",
+          "sha256": "a9272c852e62c24ad5410db149940e4c44dace7feae2842570bcc8e79f1d2e25",
+          "artifact_role": "literature-lock source record with D-03 predicates and readiness semantics",
+          "source_gate_relation": "governed_gate_source",
+          "version_or_status": "literature_readiness_status ready_to_close_00_02; research_gate_status pending"
+        }
+      ],
+      "hash_freeze_semantics": {
+        "approval_applies_to": "exact governed artifact paths and SHA-256 values in this entry",
+        "approval_does_not_apply_to": "future mutable file contents at the same paths after any byte change",
+        "hash_algorithm": "SHA-256 over current repository file bytes",
+        "hash_case": "lowercase hexadecimal",
+        "old_approval_after_change": "does_not_silently_apply"
+      },
+      "d03_predicates": [
+        {
+          "predicate_id": "D03-FREEZE-01",
+          "requirement": "nearest prior work is identifiable",
+          "status": "ready_for_human_review_not_approved",
+          "evidence_refs": [
+            "NW-0002",
+            "NW-0003",
+            "NW-0004",
+            "NW-0005",
+            "NW-0006",
+            "NW-0007",
+            "NW-0008",
+            "NW-0009",
+            "NW-0010",
+            "NW-0011",
+            "NW-0012",
+            "NW-0013",
+            "NW-0014"
+          ],
+          "blocker_refs": [],
+          "residual_uncertainty_refs": [],
+          "decision_authority": "Human scientific reviewer during Plan 00-06 approval gate",
+          "downstream_unlock_block_effect": "If approved, later experiment-contract review may rely on the nearest-work map; this does not approve methodology or hypotheses.",
+          "source_rationale": "Nearest work is identified by RQ/mechanism rather than as one universal paper."
+        },
+        {
+          "predicate_id": "D03-FREEZE-02",
+          "requirement": "major novelty threats documented",
+          "status": "ready_for_human_review_not_approved",
+          "evidence_refs": [
+            "NT-0001",
+            "NT-0002",
+            "NT-0003",
+            "NT-0004",
+            "NT-0005",
+            "NT-0006",
+            "NT-0009",
+            "NT-0010",
+            "NT-0011",
+            "NT-0012",
+            "NT-0013",
+            "NT-0014",
+            "NT-0015",
+            "NT-0016",
+            "NT-0017",
+            "NT-0018",
+            "NT-0019",
+            "NT-0020",
+            "NT-0021",
+            "NT-0022",
+            "NT-0023",
+            "NT-0024"
+          ],
+          "blocker_refs": [],
+          "residual_uncertainty_refs": [],
+          "decision_authority": "Human scientific reviewer during Plan 00-06 approval gate",
+          "downstream_unlock_block_effect": "If approved, narrowed contribution boundaries may be reviewed against documented novelty threats; broad component novelty remains retired.",
+          "source_rationale": "Major novelty threats from PASS A/B/C are documented and reflected in narrowed contribution boundaries."
+        },
+        {
+          "predicate_id": "D03-FREEZE-03",
+          "requirement": "each retained research direction has literature motivation",
+          "status": "ready_for_human_review_not_approved",
+          "evidence_refs": [
+            "RQ1",
+            "RQ2",
+            "RQ3",
+            "C-SECONDARY-3"
+          ],
+          "blocker_refs": [],
+          "residual_uncertainty_refs": [
+            "RU-0019"
+          ],
+          "decision_authority": "Human scientific reviewer during Plan 00-06 approval gate",
+          "downstream_unlock_block_effect": "If approved, retained directions remain literature-motivated and provisional; RQ3 disposition is handled separately.",
+          "source_rationale": "Retained directions are literature-motivated but remain provisional; this is not hypothesis support or experiment approval."
+        },
+        {
+          "predicate_id": "D03-FREEZE-04",
+          "requirement": "each contribution candidate has a meaningful comparator",
+          "status": "ready_for_human_review_not_approved",
+          "evidence_refs": [
+            "COMP-0001",
+            "COMP-0002",
+            "COMP-0003",
+            "COMP-0004",
+            "COMP-0005",
+            "COMP-0006",
+            "COMP-0007",
+            "COMP-0008",
+            "COMP-0009",
+            "COMP-0010",
+            "COMP-0011",
+            "COMP-0012",
+            "COMP-0013",
+            "COMP-0014",
+            "COMP-0015",
+            "COMP-0016",
+            "COMP-0017",
+            "COMP-0018",
+            "COMP-0019",
+            "COMP-0020",
+            "COMP-0021",
+            "COMP-0022",
+            "COMP-0023",
+            "COMP-0024",
+            "COMP-0025",
+            "COMP-0026",
+            "COMP-0027",
+            "COMP-0028",
+            "COMP-0029",
+            "COMP-0030",
+            "COMP-0031",
+            "COMP-0032",
+            "COMP-0033",
+            "COMP-0034"
+          ],
+          "blocker_refs": [],
+          "residual_uncertainty_refs": [],
+          "decision_authority": "Human scientific reviewer during Plan 00-06 approval gate",
+          "downstream_unlock_block_effect": "If approved, later experiment gates may choose exact comparator implementations; this predicate does not freeze implementation details.",
+          "source_rationale": "Comparator families exist for primary and secondary contribution candidates; exact implementations remain later contract work."
+        },
+        {
+          "predicate_id": "D03-FREEZE-05",
+          "requirement": "claimed gaps are evidence-backed",
+          "status": "ready_for_human_review_not_approved",
+          "evidence_refs": [
+            "GAP-0002",
+            "GAP-0003",
+            "GAP-0004",
+            "GAP-0005"
+          ],
+          "blocker_refs": [],
+          "residual_uncertainty_refs": [],
+          "decision_authority": "Human scientific reviewer during Plan 00-06 approval gate",
+          "downstream_unlock_block_effect": "If approved, gap chains may be used by the final Phase 0 packet; this does not prove any hypothesis.",
+          "source_rationale": "Final synthesis narrows gaps to evidence-backed, testable questions rather than absence-of-search claims."
+        },
+        {
+          "predicate_id": "D03-FREEZE-06",
+          "requirement": "contradictions or overlapping prior work reconciled",
+          "status": "ready_for_human_review_not_approved",
+          "evidence_refs": [
+            "CONTRA-0001",
+            "CONTRA-0002",
+            "CONTRA-0003",
+            "CONTRA-0004",
+            "OVERLAP-0001",
+            "OVERLAP-0002",
+            "OVERLAP-0003",
+            "OVERLAP-0004",
+            "OVERLAP-0005",
+            "OVERLAP-0006",
+            "OVERLAP-0007",
+            "OVERLAP-0008",
+            "OVERLAP-0009",
+            "OVERLAP-0010",
+            "OVERLAP-0011",
+            "OVERLAP-0012",
+            "OVERLAP-0013",
+            "OVERLAP-0014",
+            "OVERLAP-0015",
+            "OVERLAP-0016"
+          ],
+          "blocker_refs": [],
+          "residual_uncertainty_refs": [],
+          "decision_authority": "Human scientific reviewer during Plan 00-06 approval gate",
+          "downstream_unlock_block_effect": "If approved, overlap/contradiction records may constrain final wording; invalidated broad novelty claims remain blocked.",
+          "source_rationale": "Contradictions and overlaps are preserved as narrowing evidence and no broad invalidated novelty claim remains."
+        },
+        {
+          "predicate_id": "D03-FREEZE-07",
+          "requirement": "remaining literature uncertainty unlikely to materially change RQs or experiment design",
+          "status": "ready_for_human_review_not_approved",
+          "evidence_refs": [
+            "RU-0001",
+            "RU-0002",
+            "RU-0003",
+            "RU-0004",
+            "RU-0005",
+            "RU-0006",
+            "RU-0007",
+            "RU-0008",
+            "RU-0009",
+            "RU-0010",
+            "RU-0011",
+            "RU-0012",
+            "RU-0013",
+            "RU-0014",
+            "RU-0015",
+            "RU-0016",
+            "RU-0017",
+            "RU-0018",
+            "RU-0019"
+          ],
+          "blocker_refs": [],
+          "residual_uncertainty_refs": [
+            "RU-0001",
+            "RU-0002",
+            "RU-0003",
+            "RU-0004",
+            "RU-0005",
+            "RU-0006",
+            "RU-0007",
+            "RU-0008",
+            "RU-0009",
+            "RU-0010",
+            "RU-0011",
+            "RU-0012",
+            "RU-0013",
+            "RU-0014",
+            "RU-0015",
+            "RU-0016",
+            "RU-0017",
+            "RU-0018",
+            "RU-0019"
+          ],
+          "decision_authority": "Human scientific reviewer during Plan 00-06 approval gate",
+          "downstream_unlock_block_effect": "If approved, residual uncertainties are accepted only as routed limitations or downstream contract work, not as hidden literature blockers.",
+          "source_rationale": "Residual uncertainties are routed to Plan 00-03, Plan 00-04/00-05, later experiments, paper limitations/future work, or low-priority future literature review."
+        }
+      ],
+      "d04_no_forced_freeze": {
+        "rule": "If evidence is insufficient, keep the relevant RQ or contribution provisional rather than forcing a freeze.",
+        "visible_statuses": {
+          "research_questions": {
+            "RQ1": "provisional",
+            "RQ2": "provisional",
+            "RQ3": "provisional"
+          },
+          "hypotheses": {
+            "H1": "provisional",
+            "H2": "provisional",
+            "H3": "provisional"
+          },
+          "contributions": {
+            "C-PRIMARY": "provisional",
+            "C-SECONDARY-1": "provisional",
+            "C-SECONDARY-2": "provisional",
+            "C-SECONDARY-3": "provisional"
+          }
+        },
+        "approval_effect": "A literature-gate approval may approve the reviewed evidence snapshot; it does not convert provisional RQs, hypotheses, or contributions into supported results."
+      },
+      "literature_claim_boundaries": {
+        "RQ1": "IF/AE/ensemble is an empirical comparator and resource question, not standalone detector-method novelty.",
+        "RQ2": "Broad contextual and risk-aware automated response is prior art; the narrowed question concerns contextual plus detector-reliability/model-agreement evaluation under constrained home-IoT conditions.",
+        "RQ3": "Broad honeypot, adaptation, and continual-learning novelty is retired; Plan 00-05 proposes deferral.",
+        "final_synthesis": "HomeNet-AiSS is positioned as a bounded reproducible evaluation under constrained home-IoT edge contracts, not as broad component novelty."
+      },
+      "blockers": [],
+      "blocker_semantics": "Zero blocking literature-lock items are recorded for Plan 00-02's literature scope. Other Phase 0 gates may still have blockers and must be reviewed separately.",
+      "residual_uncertainties": [
+        {
+          "id": "RU-0001",
+          "description": "Broad D-01 corpus has now been reviewed under PASS A/B/C; historical blocker reconciled by final synthesis.",
+          "blocking": false,
+          "classification": "superseded-reconciled-by-final-synthesis"
+        },
+        {
+          "id": "RU-0002",
+          "description": "Exact RQ1 baselines/resources/datasets/features must be locked by the experiment contract.",
+          "blocking": false,
+          "classification": "plan-00-03-resolution"
+        },
+        {
+          "id": "RU-0003",
+          "description": "RQ2 final synthesis is complete and narrowed to empirical/narrow mechanism candidate.",
+          "blocking": false,
+          "classification": "superseded-reconciled-by-final-synthesis"
+        },
+        {
+          "id": "RU-0004",
+          "description": "PASS C literature synthesis is complete; RQ3 survival/feasibility moves to Plan 00-05/00-06.",
+          "blocking": false,
+          "classification": "superseded-reconciled-by-final-synthesis"
+        },
+        {
+          "id": "RU-0005",
+          "description": "May be revisited later but does not block Plan 00-03 because RQ2 is bounded to reviewed evidence.",
+          "blocking": false,
+          "classification": "low-priority-literature-uncertainty"
+        },
+        {
+          "id": "RU-0006",
+          "description": "May be revisited later but does not block Plan 00-03 because baseline architecture and claim boundaries are narrowed.",
+          "blocking": false,
+          "classification": "low-priority-literature-uncertainty"
+        },
+        {
+          "id": "RU-0007",
+          "description": "Home-IoT comparability of SH-IDS/5G evidence affects comparator status and contract scoping.",
+          "blocking": false,
+          "classification": "plan-00-03-resolution"
+        },
+        {
+          "id": "RU-0008",
+          "description": "Some partially verified IRS records remain conceptual prior art only.",
+          "blocking": false,
+          "classification": "paper-limitation-future-work"
+        },
+        {
+          "id": "RU-0009",
+          "description": "Device-specific vulnerability attribution must be constrained in the experiment contract.",
+          "blocking": false,
+          "classification": "plan-00-03-resolution"
+        },
+        {
+          "id": "RU-0010",
+          "description": "Benign false-containment outcome priority requires evaluation evidence and later analysis.",
+          "blocking": false,
+          "classification": "later-experiment-resolution"
+        },
+        {
+          "id": "RU-0011",
+          "description": "Further honeypot-fed retraining literature may be checked later; RQ3 remains bounded and gated.",
+          "blocking": false,
+          "classification": "low-priority-literature-uncertainty"
+        },
+        {
+          "id": "RU-0012",
+          "description": "Final adaptation target candidates must be represented as proposed/unresolved in contracts.",
+          "blocking": false,
+          "classification": "plan-00-03-resolution"
+        },
+        {
+          "id": "RU-0013",
+          "description": "Cleanest adaptation mechanism separation requires empirical/evaluation-contract evidence.",
+          "blocking": false,
+          "classification": "later-experiment-resolution"
+        },
+        {
+          "id": "RU-0014",
+          "description": "Held-out attack variant/family or temporal-future unit must be defined in the data/split contract.",
+          "blocking": false,
+          "classification": "plan-00-03-resolution"
+        },
+        {
+          "id": "RU-0015",
+          "description": "Benign degradation criterion must be locked by evaluation/safety contracts.",
+          "blocking": false,
+          "classification": "plan-00-04-plan-00-05-resolution"
+        },
+        {
+          "id": "RU-0016",
+          "description": "Need for continual-learning baseline must be resolved by evaluation/RQ3 feasibility work.",
+          "blocking": false,
+          "classification": "plan-00-04-plan-00-05-resolution"
+        },
+        {
+          "id": "RU-0017",
+          "description": "Poisoning and trusted-label requirements belong to RQ3 safety/provenance contract.",
+          "blocking": false,
+          "classification": "plan-00-04-plan-00-05-resolution"
+        },
+        {
+          "id": "RU-0018",
+          "description": "Edge feasibility of adaptation belongs to evaluation/safety/RQ3 feasibility work.",
+          "blocking": false,
+          "classification": "plan-00-04-plan-00-05-resolution"
+        },
+        {
+          "id": "RU-0019",
+          "description": "RQ3 survival/defer decision belongs to Plan 00-05 proposal and Plan 00-06 approval.",
+          "blocking": false,
+          "classification": "plan-00-04-plan-00-05-resolution"
+        }
+      ],
+      "unlocks": {
+        "on_literature_gate_approval": [
+          "Experiment-contract and final Phase 0 approval review may rely on this exact literature evidence snapshot.",
+          "Final wording may use the documented narrowed literature boundaries, subject to the remaining Phase 0 gates."
+        ],
+        "does_not_unlock": [
+          "hypothesis support",
+          "publication-grade experiment claims",
+          "dataset, split, feature, model, threshold, or policy freeze",
+          "live capture, live network action, deception, or adaptation implementation",
+          "Phase 1 start",
+          "unrestricted methodology edits"
+        ],
+        "while_pending": [
+          "Validator success does not imply research-gate approval from this register.",
+          "Plan 00-06 Task 2 may later expand the packet only after human verification of this tracer."
+        ]
+      },
+      "d16_change_control": {
+        "change_control_id": "D-16-CHANGE-CONTROL-00",
+        "applies_after": "any human approval over a frozen scientific contract or gate artifact snapshot",
+        "scientific_contract_change_requires": [
+          "new artifact version",
+          "new SHA-256",
+          "rationale",
+          "change description",
+          "methodology impact assessment",
+          "implementation impact assessment",
+          "experiment impact assessment",
+          "paper-claim impact assessment",
+          "affected gate IDs",
+          "re-review decision"
+        ],
+        "silent_in_place_methodology_edits": "prohibited",
+        "engineering_only_change_rule": "Engineering-only changes that genuinely do not affect a frozen scientific contract may be handled separately only when the distinction and non-impact rationale are explicit."
+      }
+    }
+  ],
+  "reserved_final_review_outcomes": [
+    "APPROVE_LOCKS_PLUS_RQ3_SURVIVES",
+    "APPROVE_LOCKS_PLUS_RQ3_DEFERRED",
+    "REQUEST_REVISIONS"
+  ]
+}
