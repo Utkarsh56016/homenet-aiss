@@ -1,45 +1,95 @@
 # Phase 0 Approval Packet
 
 **Record ID:** `phase0-approval-00`
-**Task Scope:** Plan 00-06 Task 1 literature-lock tracer only
+**Task Scope:** Plan 00-06 Task 2 complete pending review packet
 **Current Gate Status:** pending
 **Decision Option:** pending human review
 **Decision Authority:** Human scientific reviewer during Plan 00-06 approval gate
 
-This packet currently contains the canonical literature-lock tracer plus the skeleton for the later full Phase 0 approval packet. It is not full Phase 0 approval.
+This packet prepares evidence for the final Phase 0 human decision. It does not approve any gate, mark Phase 0 complete, support or reject hypotheses, create publication-grade evidence, start Phase 1, or authorize detector, network-control, deception, or adaptation implementation.
 
-Engineering acceptance does not imply research-gate approval, hypothesis support, publication evidence, scientific validation, or paper claim validity. A validator PASS means only that the artifact conforms to structural and semantic checks.
+Engineering acceptance does not imply research-gate approval, hypothesis support, publication evidence, scientific validation, or paper claim validity. A validator PASS means only that an artifact conforms to structural and semantic checks.
 
 ## Evidence Links
 
-The literature gate approval, if later granted, applies to exact artifact versions and SHA-256 hashes, not to mutable filenames.
+Approval, if later granted, applies to exact artifact versions and SHA-256 hashes, not to mutable filenames.
+
+### Literature Lock
 
 | Artifact | SHA-256 | Role | Status |
 |---|---|---|---|
-| `research/literature/literature-matrix.md` | `2f91d380c591e601b0a085452ffd72e81d369089f61a4dff0ee32875c385498e` | Bounded literature matrix and gap-chain evidence | Plan 00-02 literature-ready; gate pending |
-| `research/literature/search-log.md` | `edb11f3cb529c45e241fb100dee756abb30826c0ffa4fca21da163ab28d90096` | Canonical literature search log | Plan 00-02 literature-ready; canonical repository path |
-| `research/literature/nearest-work-dossier.md` | `58f1f8ff270141f31a019a1bbfca685471e5a1454843d5685a9add6c25dc81ee` | Nearest-work, comparator, novelty-threat, contradiction, overlap, and uncertainty dossier | Plan 00-02 literature-ready; gate pending |
-| `research/position/research-position.md` | `214b5d7d7012f1d5de38d0370674f702822f078e4ce963058220786809bd13ee` | Provisional research-position dossier | RQs, hypotheses, and contributions remain provisional |
-| `research/gates/literature-lock.json` | `a9272c852e62c24ad5410db149940e4c44dace7feae2842570bcc8e79f1d2e25` | Literature-lock source record with D-03 predicates | `literature_readiness_status: ready_to_close_00_02`; `research_gate_status: pending` |
+| `research/literature/literature-matrix.md` | `2f91d380c591e601b0a085452ffd72e81d369089f61a4dff0ee32875c385498e` | Literature matrix and gap-chain evidence | literature-ready; pending gate |
+| `research/literature/search-log.md` | `edb11f3cb529c45e241fb100dee756abb30826c0ffa4fca21da163ab28d90096` | Canonical search log | literature-ready; canonical path |
+| `research/literature/nearest-work-dossier.md` | `58f1f8ff270141f31a019a1bbfca685471e5a1454843d5685a9add6c25dc81ee` | Nearest-work and novelty-threat dossier | literature-ready; pending gate |
+| `research/position/research-position.md` | `214b5d7d7012f1d5de38d0370674f702822f078e4ce963058220786809bd13ee` | Provisional RQ/hypothesis/contribution dossier | provisional |
+| `research/gates/literature-lock.json` | `a9272c852e62c24ad5410db149940e4c44dace7feae2842570bcc8e79f1d2e25` | Literature-lock source record | pending |
 
-Path note: the repository canonical search-log path is `research/literature/search-log.md`; no `research/literature/literature-search-log.md` artifact is created by this task.
+### Experiment Contract
+
+| Artifact | SHA-256 | Role | Status |
+|---|---|---|---|
+| `research/contracts/dataset-registry.json` | `111ba0b71660d8437353ae3bbf9507e2c0da4d152b291ae53ef31a0c5e878735` | Dataset identity/role/source/hash contract | proposed |
+| `research/contracts/mapping-contract.json` | `352413671150df198101e89b72ae4a6e9a7595fcab145488b9ecd5b022f4749c` | Device/attack/label mapping contract | proposed |
+| `research/contracts/split-leakage-contract.json` | `d5866fb5cffdab799a6786cb695947d8a333c01d3bce3b398fa28a1f2564a740` | Split/leakage/final-test boundary | proposed with unresolved decisions |
+| `research/contracts/feature-public-live-contract.json` | `9117fe537a58f2e732c2fcd82fc22841eb4add0ef05d786d1f93ccfa916043a1` | Feature and public/live mapping contract | proposed with unresolved decisions |
+| `research/contracts/model-threshold-policy-contract.json` | `298d08965da2e104c222aa1c694fde117fa06312b11f4a07ebd86032acf9326e` | Preprocessing/model/threshold/policy contract | proposed with unresolved decisions |
+| `research/gates/experiment-contract-readiness.json` | `ade3af3f00371888d7cab6fc16e955080f1b15842a85efb97eb0e4322c97833f` | Experiment readiness source gate | pending |
+
+### Final Test
+
+| Artifact | SHA-256 | Role | Status |
+|---|---|---|---|
+| `research/contracts/split-leakage-contract.json` | `d5866fb5cffdab799a6786cb695947d8a333c01d3bce3b398fa28a1f2564a740` | Final-test split and leakage boundary | unresolved assignments |
+| `research/contracts/model-threshold-policy-contract.json` | `298d08965da2e104c222aa1c694fde117fa06312b11f4a07ebd86032acf9326e` | Selection/freeze prohibitions | proposed |
+| `research/evaluation/evaluation-protocol.md` | `51859bf10c2d1c2919779ab0d14e5f921015f57c2f3c6a0092d9cb13a8dc8569` | Evaluation-only final-test protocol | proposed |
+| `research/gates/experiment-contract-readiness.json` | `ade3af3f00371888d7cab6fc16e955080f1b15842a85efb97eb0e4322c97833f` | Final-test freeze criteria source | pending |
+
+### Evaluation / Statistics
+
+| Artifact | SHA-256 | Role | Status |
+|---|---|---|---|
+| `research/evaluation/metric-dictionary.json` | `dcde524759c7f1178491896cf6736e362f6f7324a5879263826999ffc382234a` | Metric dictionary | proposed |
+| `research/evaluation/evaluation-protocol.md` | `51859bf10c2d1c2919779ab0d14e5f921015f57c2f3c6a0092d9cb13a8dc8569` | Pre-result evaluation/statistics protocol | proposed |
+| `research/evaluation/ablation-matrix.json` | `b7caeadd7e2dc6984d2f04eb6c2daa2975967be969dfd0a0a0b6adf1d44a15ed` | Candidate ablation matrix | conditional RQ3 factors |
+| `research/reproducibility/evidence-ledger-contract.json` | `7414f40921cc2cf5293724f7b42279c600ef21f8748b239738d75edb5b7c913c` | Evidence-ledger contract | proposed |
+| `research/reproducibility/raw-derived-protocol.md` | `5bf3f3110761c31cab49b0e46e80447c004e151e861cadcf91068fdf4232639b` | Raw/derived/failure protocol | proposed |
+| `research/gates/evaluation-readiness.json` | `f7a978c5e16c8b302984decc9400306b75ea70cf70b8e1afd50e8a5d173f88ee` | Evaluation readiness source gate | pending |
+
+### Safety
+
+| Artifact | SHA-256 | Role | Status |
+|---|---|---|---|
+| `research/safety/safety-validity-contract.md` | `603e1f667231d562cefba20dcb5606e474c9d7401466d25f7a7a0749eb952e17` | Safety, topology, action, evidence, and approval contract | complete for review |
+| `research/safety/terminology-glossary.json` | `58cf5103e82962c412d2e31a3a90ad3032a609e3fb167c85fef9ed118b0dd99c` | Terminology and overclaim controls | complete for review |
+| `research/gates/safety-rq3-readiness.json` | `ede2e37c33ef178c3a11b7e356d2d230954e0ca998eea5c092037cc67eecb791` | Safety/RQ3 readiness source gate | pending |
+
+### RQ3 Disposition
+
+| Artifact | SHA-256 | Role | Status |
+|---|---|---|---|
+| `research/adaptation/adaptation-contract.json` | `0a53e1a80bcc412879eaee433ef026e51ef7d3d6fe72df423c915673c9cfcc9d` | Inactive proposed adaptation contract | inactive/deferred proposed |
+| `research/adaptation/rq3-disposition.json` | `7657dfc8c83a4c7a540d74689eb84874e0164ed7a1f97f811f97ef475aedf0f5` | RQ3 deferral proposal | proposed disposition deferred |
+| `research/gates/safety-rq3-readiness.json` | `ede2e37c33ef178c3a11b7e356d2d230954e0ca998eea5c092037cc67eecb791` | Safety/RQ3 readiness source gate | RQ3 gate pending |
 
 ## Gate References
 
-| Gate ID | Source Record | Gate Status | Research Gate Status | Hypothesis Outcome | Decision Authority |
-|---|---|---|---|---|---|
-| `LIT-GATE-00` | `research/gates/literature-lock.json` / `literature-lock-00` | pending | pending | not_evaluated | Human scientific reviewer during Plan 00-06 approval gate |
-
-The gate register for this task is `research/gates/gate-register.json`. It contains one complete literature gate entry only. Other Phase 0 gates remain pending and are not populated or approved by Task 1.
+| Gate ID | Purpose | Dependencies | Gate Status | Research Gate Status | Hypothesis Outcome | Blockers |
+|---|---|---|---|---|---|---|
+| `LIT-GATE-00` | Literature lock | 00-02 | pending | pending | not_evaluated | 0 |
+| `EXP-GATE-00` | Experiment-contract freeze | LIT-GATE-00, 00-03 | pending | pending | not_evaluated | 10 |
+| `FINALTEST-GATE-00` | Final-test freeze | EXP-GATE-00, EVAL-GATE-00 | pending | pending | not_evaluated | 7 |
+| `EVAL-GATE-00` | Evaluation/statistics freeze | EXP-GATE-00, 00-04 | pending | pending | not_evaluated | 11 |
+| `SAFETY-GATE-00` | Safety approval | 00-05 | pending | pending | not_evaluated | 6 |
+| `RQ3-GATE-00` | RQ3 disposition | LIT/EXP/EVAL/SAFETY gates | pending | pending | not_evaluated | 6 |
 
 ## Status Separation
 
-- `engineering_acceptance_status: pending`
-- `research_gate_status: pending`
-- `hypothesis_outcome: not_evaluated`
-- `gate_status: pending`
+- `engineering_acceptance_status`: pending for every gate entry in this packet.
+- `research_gate_status`: pending for every gate entry in this packet.
+- `hypothesis_outcome`: not_evaluated for every gate entry in this packet.
+- `gate_status`: pending for every gate entry in this packet.
 
-Engineering acceptance does not imply research-gate approval. Research-gate approval does not imply hypothesis support. Hypothesis outcome requires experiment evidence, and no publication-grade experiments have run in Phase 0.
+No validator, file existence check, GSD completion record, or engineering acceptance signal may populate research decision evidence.
 
 ## Hash Freeze Semantics
 
@@ -47,7 +97,7 @@ Approval equals approval of exact artifact versions and hashes.
 
 Approval does not mean approval of future bytes at the same path. If a governed artifact changes after approval, the old approval does not silently apply to the new content.
 
-The current Task 1 literature snapshot uses SHA-256 over current repository file bytes, recorded in lowercase hexadecimal in `research/gates/gate-register.json` and in the evidence table above.
+The current Task 2 packet uses SHA-256 over current repository file bytes, recorded in lowercase hexadecimal in `research/gates/gate-register.json` and in the tables above.
 
 ## D-16 Change Control
 
@@ -62,27 +112,21 @@ After approval, a scientific-contract change requires:
 - experiment impact assessment
 - paper-claim impact assessment
 - affected gate IDs
-- re-review decision
+- human re-review decision
 
 Silent in-place methodology edits after freeze are prohibited. Engineering-only changes that genuinely do not affect a frozen scientific contract may be handled separately only when the distinction and non-impact rationale are explicit.
 
 ## D-03 Literature Predicates
 
-| Predicate ID | Requirement | Status | Evidence Refs | Blockers | Residual Uncertainty | Downstream Effect |
-|---|---|---|---|---|---|---|
-| `D03-FREEZE-01` | nearest prior work is identifiable | ready for human review, not approved | `NW-0002`..`NW-0014` | none | none assigned to this predicate | Approval lets later review rely on the nearest-work map; it does not approve methodology or hypotheses. |
-| `D03-FREEZE-02` | major novelty threats documented | ready for human review, not approved | `NT-0001`..`NT-0006`, `NT-0009`..`NT-0024` | none | none assigned to this predicate | Approval lets narrowed claims be reviewed against documented novelty threats; broad component novelty remains retired. |
-| `D03-FREEZE-03` | each retained research direction has literature motivation | ready for human review, not approved | `RQ1`, `RQ2`, `RQ3`, `C-SECONDARY-3` | none | `RU-0019` for RQ3 disposition approval | Retained directions remain literature-motivated and provisional; RQ3 disposition remains separate. |
-| `D03-FREEZE-04` | each contribution candidate has a meaningful comparator | ready for human review, not approved | `COMP-0001`..`COMP-0034` | none | none assigned to this predicate | Exact comparator implementations remain later contract work. |
-| `D03-FREEZE-05` | claimed gaps are evidence-backed | ready for human review, not approved | `GAP-0002`, `GAP-0003`, `GAP-0004`, `GAP-0005` | none | none assigned to this predicate | Gap chains may support final Phase 0 wording only after human approval; they do not prove hypotheses. |
-| `D03-FREEZE-06` | contradictions or overlapping prior work reconciled | ready for human review, not approved | `CONTRA-0001`..`CONTRA-0004`, `OVERLAP-0001`..`OVERLAP-0016` | none | none assigned to this predicate | Overlap and contradiction records constrain final wording; invalidated broad novelty claims remain blocked. |
-| `D03-FREEZE-07` | remaining literature uncertainty unlikely to materially change RQs or experiment design | ready for human review, not approved | `RU-0001`..`RU-0019` | none | all `RU-0001`..`RU-0019`, classified non-blocking by the source record | Residual uncertainties are accepted only as routed limitations or downstream contract work if approved. |
+All seven D-03 predicates from `research/gates/literature-lock.json` are represented in `research/gates/gate-register.json`. They are ready for human review, not approved.
+
+Literature blockers: none recorded for Plan 00-02 literature scope.
+
+Literature residual uncertainties: `RU-0001` through `RU-0019`, all marked non-blocking by the source literature gate and routed to downstream contracts, later experiments, paper limitations/future work, or RQ3 disposition review.
 
 ## D-04 No Forced Freeze
 
 The source literature gate preserves D-04: insufficient evidence keeps the relevant RQ or contribution provisional rather than forcing a freeze.
-
-Current research-position status:
 
 | Item | Status |
 |---|---|
@@ -101,44 +145,122 @@ RQ1 is framed as an empirical detector/resource comparison, not standalone detec
 
 ## Blockers
 
-Literature-lock blockers for this Task 1 tracer: none recorded in `research/gates/literature-lock.json` after Plan 00-02 final synthesis.
+### Literature
 
-This zero-blocker statement applies only to the literature-lock gate. It does not approve or clear blockers in experiment, final-test, evaluation, safety, or RQ3 gates.
+None for the literature-lock scope.
+
+### Experiment Contract
+
+- `BLK-EXP-DATASET-MANIFESTS-001`
+- `BLK-EXP-FINAL-SPLITS-001`
+- `BLK-EXP-FEATURE-EQUIVALENCE-001`
+- `BLK-EXP-RQ3-HOLDOUT-001`
+- `BLK-EXP-PREPROCESSING-001`
+- `BLK-EXP-MODEL-SELECTION-001`
+- `BLK-EXP-THRESHOLD-001`
+- `BLK-EXP-RELIABILITY-001`
+- `BLK-EXP-POLICY-COST-001`
+- `BLK-EXP-RQ3-ADAPTATION-001`
+
+### Final Test
+
+- `BLK-EXP-FINAL-SPLITS-001`
+- `UR-EVAL-SPLIT-ASSIGNMENTS-001`
+- `BLK-EXP-PREPROCESSING-001`
+- `BLK-EXP-MODEL-SELECTION-001`
+- `BLK-EXP-THRESHOLD-001`
+- `BLK-EXP-POLICY-COST-001`
+- `UR-EVAL-STATISTICAL-BRANCH-001`
+
+### Evaluation / Statistics
+
+- `UR-EVAL-PRIMARY-METRIC-001`
+- `UR-EVAL-CI-LEVEL-METHOD-001`
+- `UR-EVAL-STATISTICAL-BRANCH-001`
+- `UR-EVAL-MULTIPLICITY-CORRECTION-001`
+- `UR-EVAL-RESPONSE-UTILITY-001`
+- `UR-EVAL-LOAD-POINTS-001`
+- `UR-EVAL-RQ3-CONDITIONAL-001`
+- `UR-EVAL-ADAPTATION-MECHANISM-001`
+- `UR-EVAL-DATASET-MANIFESTS-001`
+- `UR-EVAL-SPLIT-ASSIGNMENTS-001`
+- `UR-EVAL-FEATURE-EQUIVALENCE-001`
+
+### Safety
+
+- `UR-SAFETY-TOPOLOGY-APPROVAL-001`
+- `UR-SAFETY-EXACT-TOPOLOGY-VALUES-001`
+- `UR-SAFETY-ENFORCEMENT-IMPLEMENTATION-001`
+- `UR-SAFETY-ARP-EXCEPTION-001`
+- `UR-SAFETY-DECEPTION-ISOLATION-001`
+- `UR-SAFETY-ACTION-AUTHORIZATION-001`
+
+### RQ3
+
+- `UR-RQ3-DISPOSITION-APPROVAL-001`
+- `UR-RQ3-HOLDOUT-001`
+- `UR-RQ3-ADAPTATION-COMPONENT-001`
+- `UR-RQ3-BENIGN-DEGRADATION-001`
+- `UR-RQ3-CONFIRMATION-APPROVAL-001`
+- `UR-RQ3-REOPEN-001`
 
 ## Residual Uncertainties
 
-The literature source record keeps `RU-0001` through `RU-0019` as non-blocking residual uncertainties after final synthesis. They are routed to downstream contracts, later experiments, paper limitations/future work, or Plan 00-05/00-06 RQ3 disposition review.
+Residual uncertainty is distinct from a blocker. The literature gate carries `RU-0001` through `RU-0019` as non-blocking after final synthesis. Other gates currently express unresolved items as blockers unless explicitly classified as non-blocking limitations or future implementation details in `gate-register.json`.
 
-Key visible examples:
+## Threat Status
 
-- `RU-0002`: exact RQ1 baselines/resources/datasets/features belong to the experiment contract.
-- `RU-0009`: device-specific vulnerability attribution must remain constrained.
-- `RU-0014`: held-out attack variant/family or temporal-future unit belongs to data/split contracts.
-- `RU-0019`: RQ3 survival/defer decision belongs to Plan 00-05 proposal and Plan 00-06 approval.
+`research/gates/gate-register.json` records 18 high-severity threat rows. Current blocker-bearing threats include final-test leakage, duplicate/session/scenario/device leakage, untrusted metadata/provenance, post-hoc statistical branch selection, unsafe active topology when an exception is needed, uncontrolled network action for live action, deception/adaptation scope creep, and RQ3 forced survival until the human decision.
 
-## Proposed Decision Field
+Mitigated but still review-relevant threats include methodology drift, malicious-to-benign training contamination, detector-consensus wording, vendor vulnerability precision, BLOCK/VLAN wording, missing artifact hashes, dirty-tree publication evidence, failed-run preservation, post-hoc run exclusion, and engineering-status conflation.
 
-Task 1 does not select a final decision.
+## Proposed RQ3 Disposition
 
-Reserved final Plan 00-06 outcomes:
+Current proposed RQ3 disposition: `deferred`.
+
+Final RQ3 decision: pending human review.
+
+If deferred is approved later:
+
+- adaptation research implementation remains blocked
+- H3 remains not_evaluated unless the project formally removes or reframes it
+- no RQ3 experimental contribution may appear in Results
+- RQ3 may be future work
+- deception may only remain as a separately justified system capability, not as an approved adaptation research claim
+
+If survives is approved later:
+
+- D-28 through D-36 must be complete before implementation
+- missing survival evidence must not be fabricated from the current deferral proposal
+
+## Review Outcomes
+
+The final Plan 00-06 packet supports exactly three human outcome options:
 
 1. `APPROVE_LOCKS_PLUS_RQ3_SURVIVES`
 2. `APPROVE_LOCKS_PLUS_RQ3_DEFERRED`
 3. `REQUEST_REVISIONS`
 
-Given Plan 00-05, RQ3 deferred is the current proposal, but final selection belongs to the later Plan 00-06 human approval step.
+No partial-approval option is created in Task 2. Under the current blocker inventory, a human reviewer must either resolve/classify blockers in Task 3 or request revisions.
+
+## Open Questions
+
+The `.planning/phases/00-research-lock-and-experiment-contract/00-RESEARCH.md` open questions are not marked resolved in Task 2. The source audit may map proposed answers, but final resolution belongs to Task 3 after the human gate decision.
 
 ## Does Not Unlock
 
-This Task 1 tracer does not unlock:
+This Task 2 packet does not unlock:
 
 - hypothesis support
 - publication-grade experiment claims
-- dataset, split, feature, model, threshold, or policy freeze
-- live capture, live network action, deception, or adaptation implementation
+- final-test use
+- live capture
+- live network action
+- deception implementation
+- adaptation implementation
 - Phase 1 start
 - unrestricted methodology edits
 
-## Task 1 Status
+## Task 2 Status
 
-Task 1 prepares evidence for later human decision. It does not approve the literature gate or full Phase 0.
+Task 2 prepares a complete pending evidence packet for later human decision. It does not approve the literature gate, experiment gate, final-test gate, evaluation gate, safety gate, RQ3 gate, or full Phase 0.
