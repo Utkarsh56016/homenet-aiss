@@ -22,6 +22,11 @@ decision_evidence.hypothesis: []
 | NW-0007 | P-0015 | 5G-IoT self-healing IDS with uncertainty/safety-aware automated mitigation. | Combines DNN detection, uncertainty-quantified predictions, CMDP safety-aware RL, safety shield, and latency/resource reporting. | Whether HomeNet-AiSS RQ2 must avoid broad uncertainty/safety-aware response novelty and focus on interpretable/reproducible home-IoT evaluation. | high-priority-threat-pass-b |
 | NW-0008 | P-0012, P-0013, P-0017, P-0018, P-0022 | Foundational cost/risk-aware IRS family. | Establishes risk-aware response, response-cost-aware selection, asset/service value, response effectiveness, and normal-operation impact as prior art. | Which simplified, fair baseline family should be used in Plan 00-03/00-04 without overbuilding full prior systems. | foundational-pass-b |
 | NW-0009 | P-0019 | Embedded vehicle autonomous intrusion response. | Implements vehicle-domain dynamic response selection with response cost/benefit and memory/time evaluation. | Whether embedded response-selection findings transfer to constrained home-IoT gateway policy design. | domain-adjacent-pass-b |
+| NW-0010 | P-0023 | IIoT adaptive deception and response/action orchestration with false-positive/resource terms. | Uses DDQN to choose honeypot deployment, moving target defense, fake telemetry, and node isolation under a multi-objective reward. | Whether RQ3 can survive only as a leakage-safe confirmed-evidence adaptation/evaluation protocol rather than broad deception-orchestration novelty. | high-priority-threat-pass-c |
+| NW-0011 | P-0024, P-0025, P-0026 | Adaptive IoT/Cowrie honeypot behavior and engagement family. | Learns or expands honeypot responses, fidelity, protocol state, or attacker-engagement behavior from adversarial interactions. | Whether HomeNet-AiSS must avoid claiming novelty for adaptive honeypots and focus on detector or response-policy adaptation if RQ3 survives. | established-prior-art-pass-c |
+| NW-0012 | P-0027 | Smart-home-relevant coordinated IoT honeypots and cyber-physical deception. | Coordinates multiple IoT honeypots based on attack traces, vulnerability modeling, and cyber-physical dependency rules. | Whether HomeNet-AiSS deception layer is only an evidence source rather than a standalone deception contribution. | direct-comparator-pass-c |
+| NW-0013 | P-0028, P-0029, P-0030 | Continual and online IDS adaptation independent of honeypot feedback. | Shows detector adaptation, drift handling, and catastrophic-forgetting concerns without deception-derived evidence. | Whether RQ3 needs a continual-learning baseline and benign-degradation/forgetting safeguards. | comparator-family-pass-c |
+| NW-0014 | P-0031, P-0032, P-0033 | Honeypot-generated data used for ML training or IDS/IPS pipelines. | Uses honeypot-derived or honeypot-intelligence evidence in ML detection/prevention pipelines, mostly static/offline in reviewed evidence. | Whether the surviving question is post-deployment confirmed-evidence adaptation rather than one-time honeypot-data training. | partial-overlap-pass-c |
 
 ## Meaningful Comparator Register
 
@@ -52,6 +57,15 @@ decision_evidence.hypothesis: []
 | COMP-0023 | GAP-0004 | P1 contextual A+V+D response policy. | FEASIBLE EXPERIMENTAL BASELINE: anomaly/intrusion evidence plus vulnerability and device/asset criticality, with formulas/weights unresolved. | proposed-pass-b |
 | COMP-0024 | GAP-0004 | P2 contextual A+V+D+C reliability-proxy response policy. | Candidate HomeNet-AiSS comparison arm: adds detector-reliability/consensus proxy without treating it as validated probabilistic confidence. | proposed-pass-b |
 | COMP-0025 | GAP-0004 | P3 interpretable cost-aware contextual response policy. | FEASIBLE EXPERIMENTAL BASELINE: contextual risk plus explicit action-cost/disruption terms, with policy semantics unresolved. | proposed-pass-b |
+| COMP-0026 | P-0023 | D3O-IIoT-style adaptive deception/action orchestration. | CONCEPTUAL PRIOR ART for broad adaptive deception and response-policy novelty; not a honeypot-to-detector adaptation baseline. | provisional-pass-c |
+| COMP-0027 | P-0024, P-0025, P-0026 | Adaptive honeypot behavior family. | COMPARATOR for deception-layer behavior only; tests whether HomeNet-AiSS should treat Cowrie/deception as replaceable evidence source rather than contribution. | provisional-pass-c |
+| COMP-0028 | P-0027 | Coordinated smart-home IoT deception. | DIRECT DECEPTION COMPARATOR for smart-home consistency/coordination; not a detector-adaptation comparator. | provisional-pass-c |
+| COMP-0029 | P-0028, P-0029, P-0030 | Continual/online IDS adaptation baseline family. | Candidate B4 comparator if later scope justifies continual learning and forgetting/safety evaluation. | proposed-pass-c |
+| COMP-0030 | P-0031, P-0032, P-0033 | Static/offline honeypot-derived ML training baseline family. | Tests whether one-time training from honeypot-derived data differs from post-deployment confirmed-evidence adaptation. | provisional-pass-c |
+| COMP-0031 | GAP-0005 | B0 no adaptation. | FEASIBLE EXPERIMENTAL BASELINE: evaluates detector/policy without using post-deployment confirmed malicious evidence. | proposed-pass-c |
+| COMP-0032 | GAP-0005 | B1 threshold adaptation using confirmed malicious evidence. | Candidate adaptation baseline; high leakage discipline required and no threshold procedure is frozen. | proposed-pass-c |
+| COMP-0033 | GAP-0005 | B2 attack-memory or secondary malicious classifier. | Candidate adaptation baseline with strong conceptual fit because it preserves separation from the benign-normality component. | proposed-pass-c |
+| COMP-0034 | GAP-0005 | B3 supervised malicious-classifier update/retraining and optional B4 continual-learning baseline. | Candidate heavier baselines with higher leakage, overfitting, and implementation risks; B4 only if later experiment scope justifies it. | proposed-pass-c |
 
 ## Contradiction Register
 
@@ -60,6 +74,7 @@ decision_evidence.hypothesis: []
 | CONTRA-0001 | pending | C-PRIMARY | No contradiction recorded yet; broad review not conducted. | unresolved |
 | CONTRA-0002 | P-0002, P-0003, P-0010, P-0011 | C-SECONDARY-1 | PASS A contradicts any framing that per-device AE, ensemble AE, smart-home IF/LSTM-AE, or AE+IF hybrid anomaly detection is standalone HomeNet-AiSS novelty. | preserve-as-narrowing |
 | CONTRA-0003 | P-0012, P-0013, P-0014, P-0015, P-0016, P-0017, P-0018, P-0019, P-0022 | C-PRIMARY, RQ2, H2 | PASS B contradicts any broad framing that contextual risk-aware, asset/service-aware, response-cost-aware, or operational-disruption-aware automated response is itself novel. | preserve-as-rq2-narrowing |
+| CONTRA-0004 | P-0023, P-0024, P-0025, P-0026, P-0027, P-0028, P-0029, P-0031, P-0032, P-0033 | RQ3, H3, C-SECONDARY-2 | PASS C contradicts broad novelty claims for IoT honeypots, adaptive honeypots, honeypot data for ML, continual/adaptive IDS, adaptive deception orchestration, and deception plus automated containment. | preserve-as-rq3-narrowing |
 
 ## Overlap Register
 
@@ -76,6 +91,11 @@ decision_evidence.hypothesis: []
 | OVERLAP-0009 | P-0016 | IoT closed-loop detection plus mitigation | Gelenbe et al. overlaps IoT detection-to-action pipeline and QoS-aware automated rerouting. | Determine whether HomeNet-AiSS differs through home-gateway constraints, action semantics, and benign false-containment evaluation. |
 | OVERLAP-0010 | P-0020 | Contextual vulnerability scoring | ICASS overlaps context-aware CVSS-style IoT/IIoT risk scoring. | Do not treat HomeNet-AiSS manufacturer/OUI heuristics as exact device-specific CVE/CVSS attribution. |
 | OVERLAP-0011 | P-0021 | Detector-reliability proxy | ICDF overlaps detector reliability/refusal/voting ideas. | Reviewed evidence did not verify detector reliability directly controlling response severity. |
+| OVERLAP-0012 | P-0023 | Adaptive deception/action orchestration | D3O-IIoT overlaps dynamic deception orchestration, node isolation/action selection, false-positive penalty, and resource-cost-aware reward design. | HomeNet-AiSS cannot claim broad adaptive deception or deception-plus-containment novelty. |
+| OVERLAP-0013 | P-0024, P-0025, P-0026 | Adaptive honeypot behavior | Prior work overlaps attacker-interaction-driven honeypot response, fidelity, state, and engagement adaptation. | Keep deception implementation replaceable and avoid treating honeypot adaptation as detector or response-policy adaptation. |
+| OVERLAP-0014 | P-0027 | Smart-home coordinated deception | CPDS overlaps coordinated IoT/smart-home honeypots and cyber-physical deception consistency. | If HomeNet-AiSS keeps deception, distinguish evidence provenance/adaptation evaluation rather than coordination novelty. |
+| OVERLAP-0015 | P-0028, P-0029, P-0030 | Continual IDS adaptation | Continual and online IDS work overlaps detector adaptation, drift, and forgetting concerns independent of honeypots. | RQ3 baselines may need continual-learning comparison or explicit deferral rationale. |
+| OVERLAP-0016 | P-0031, P-0032, P-0033 | Honeypot-derived ML / IDS pipeline | Prior work overlaps use of honeypot-generated or honeypot-intelligence data for ML training/detection/prevention pipelines. | Surviving RQ3 must focus on post-deployment confirmed-evidence adaptation, not one-time honeypot-data training. |
 
 ## Novelty-Threat Register
 
@@ -96,6 +116,13 @@ decision_evidence.hypothesis: []
 | NT-0015 | P-0019 | RQ2, C-PRIMARY | Embedded vehicle dynamic IRS narrows broad constrained embedded response-selection novelty. | accepted-pass-b |
 | NT-0016 | P-0020 | RQ2, C-PRIMARY | Context-aware CVSS-style IoT/IIoT scoring narrows broad contextual vulnerability-risk fusion novelty. | accepted-pass-b |
 | NT-0017 | P-0021 | RQ2, C-PRIMARY | Detector reliability/refusal/voting exists as IDS evidence, but response-severity gating was not verified. | accepted-pass-b-unresolved |
+| NT-0018 | P-0023 | RQ3, C-SECONDARY-2 | Major novelty threat to broad adaptive deception orchestration, dynamic containment/action selection, and false-positive/resource-aware deception response claims. | accepted-pass-c |
+| NT-0019 | P-0024, P-0025, P-0026 | RQ3, C-SECONDARY-2 | Adaptive IoT/Cowrie honeypots already learn or expand attacker-engagement and response behavior. | accepted-pass-c |
+| NT-0020 | P-0027 | RQ3, C-SECONDARY-2 | Smart-home-relevant coordinated IoT honeypots already model attack traces, vulnerabilities, and cyber-physical dependencies for deception. | accepted-pass-c |
+| NT-0021 | P-0028, P-0029, P-0030 | RQ3, C-SECONDARY-2 | Continual/online IDS adaptation and catastrophic-forgetting evaluation already exist independently of honeypot feedback. | accepted-pass-c |
+| NT-0022 | P-0031 | RQ3, C-SECONDARY-2 | Honeypot-generated data has already been used for IoT ML detection training. | accepted-pass-c-partial-method |
+| NT-0023 | P-0032 | RQ3, C-SECONDARY-2 | Edge honeypot plus IDS/IPS ensemble pipelines already exist. | accepted-pass-c |
+| NT-0024 | P-0033 | RQ3, C-SECONDARY-2 | Honeypot-intelligence IDS pipelines with stream processing and redirection already exist. | accepted-pass-c |
 
 ## Residual Literature Uncertainty Register
 
@@ -111,6 +138,15 @@ decision_evidence.hypothesis: []
 | RU-0008 | RQ2 | Exact automation depth for partially verified IRS papers remains unresolved. | Some baselines may be conceptual only rather than feasible replay baselines. | blocking-until-primary-review |
 | RU-0009 | RQ2, Plan-00-03 | Exact device-specific vulnerability attribution requirements remain unresolved. | Affects whether vulnerability context can be used as V evidence without overclaiming OUI/manufacturer heuristics. | blocking-until-contract |
 | RU-0010 | RQ2, H2 | Whether benign false-containment should remain the primary RQ2 outcome after final literature synthesis remains unresolved. | May shift H2 metrics and policy-baseline priorities. | blocking |
+| RU-0011 | RQ3, C-SECONDARY-2 | Whether additional primary literature exists specifically on honeypot-fed post-deployment detector retraining remains unresolved. | Could further narrow RQ3 from evaluation contribution to replication or deferral. | blocking |
+| RU-0012 | RQ3, H3 | The final scientific adaptation target is unresolved: threshold, attack-memory classifier, secondary malicious classifier, response policy, or another mechanism. | Affects Plan 00-03/00-05 contracts and implementation boundaries. | blocking-until-contract |
+| RU-0013 | RQ3, H3 | Whether attack-memory or secondary-classifier adaptation provides the cleanest separation from trusted-benign normality learning remains unresolved. | Affects benign-normality safety and comparator fairness. | blocking-until-contract |
+| RU-0014 | RQ3, Plan-00-03 | Exact definition of held-out attack variant/family or temporal future segment for selected datasets remains unresolved. | Could determine whether RQ3 is reproducible and leakage-safe. | blocking-until-contract |
+| RU-0015 | RQ3, H3 | Acceptable benign degradation criterion is not locked. | Prevents research-ready adaptation implementation. | blocking-until-evaluation-contract |
+| RU-0016 | RQ3 | Whether a continual-learning baseline is scientifically necessary and feasible remains unresolved. | Could increase implementation burden or require RQ3 deferral. | blocking |
+| RU-0017 | RQ3, H3 | Poisoning and trusted-label requirements for deception-derived evidence remain unresolved. | Affects confirmed-malicious criteria and evidence-provenance contract. | blocking |
+| RU-0018 | RQ3, C-SECONDARY-3 | Resource feasibility of adaptation on the target edge platform remains unresolved. | Could constrain adaptation mechanism or defer RQ3. | blocking |
+| RU-0019 | RQ3, C-SECONDARY-2 | Whether RQ3 should survive Phase 0 or be deferred after dataset/protocol feasibility review remains unresolved. | Plan 00-05 and Plan 00-06 must make the survival/defer decision. | blocking |
 
 ## Evidence Links
 
@@ -138,6 +174,17 @@ decision_evidence.hypothesis: []
 | EVID-0020 | P-0020, COMP-0019, GAP-0004, NT-0016 | https://ceur-ws.org/Vol-3488/paper25.pdf | PASS B primary PDF verified |
 | EVID-0021 | P-0021, COMP-0020, GAP-0004, NT-0017 | https://doi.org/10.1002/int.22877 | PASS B bibliographic verified; response gating not verified |
 | EVID-0022 | P-0022, NW-0008, COMP-0021, GAP-0004 | https://pure.qub.ac.uk/en/publications/a-model-free-approach-to-intrusion-response-systems/; https://doi.org/10.1016/j.jisa.2022.103150 | PASS B primary repository verified |
+| EVID-0023 | P-0023, NW-0010, COMP-0026, GAP-0005, NT-0018 | https://www.nature.com/articles/s41598-025-33426-4; https://doi.org/10.1038/s41598-025-33426-4 | PASS C primary verified; deception-policy/response-policy adaptation, not honeypot-to-detector adaptation |
+| EVID-0024 | P-0024, NW-0011, COMP-0027, GAP-0005, NT-0019 | https://doi.org/10.1145/3558482.3590195; https://arxiv.org/abs/2305.06430 | PASS C verified adaptive IoT honeypot evidence |
+| EVID-0025 | P-0025, NW-0011, COMP-0027, GAP-0005, NT-0019 | https://doi.org/10.1145/3769011 | PASS C publisher verified adaptive honeypot emulation evidence |
+| EVID-0026 | P-0026, NW-0011, COMP-0027, GAP-0005, NT-0019 | https://doi.org/10.1007/s10207-026-01221-5 | PASS C primary verified Cowrie-based honeypot engagement adaptation evidence |
+| EVID-0027 | P-0027, NW-0012, COMP-0028, GAP-0005, NT-0020 | https://www.usenix.org/system/files/conference/usenixsecurity25/sec25cycle1-prepub-815-guan.pdf | PASS C primary prepublication verified coordinated smart-home deception evidence |
+| EVID-0028 | P-0028, NW-0013, COMP-0029, GAP-0005, NT-0021 | https://doi.org/10.1109/ACCESS.2022.3222715 | PASS C verified continual IDS comparator evidence |
+| EVID-0029 | P-0029, NW-0013, COMP-0029, GAP-0005, NT-0021 | https://doi.org/10.1109/ICC59461.2026.11587817; https://arxiv.org/abs/2603.00363 | PASS C verified IoT catastrophic-forgetting comparator evidence |
+| EVID-0030 | P-0030, NW-0013, COMP-0029, GAP-0005, NT-0021 | https://doi.org/10.1109/JIOT.2022.3167005; https://www.techrxiv.org/doi/10.36227/techrxiv.19210197 | PASS C bibliographic verified; method fields PARTIAL |
+| EVID-0031 | P-0031, NW-0014, COMP-0030, GAP-0005, NT-0022 | https://doi.org/10.1109/ICOEI.2019.8862720 | PASS C bibliographic verified; static/offline classification unless stronger evidence is found |
+| EVID-0032 | P-0032, NW-0014, COMP-0030, GAP-0005, NT-0023 | https://doi.org/10.1016/j.comcom.2023.11.023 | PASS C metadata verified; online honeypot-to-detector update not verified |
+| EVID-0033 | P-0033, NW-0014, COMP-0030, GAP-0005, NT-0024 | https://doi.org/10.1007/s11416-024-00545-x | PASS C primary verified; static/pre-collected training unless stronger evidence is found |
 
 ## Gate References
 
