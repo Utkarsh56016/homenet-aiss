@@ -163,6 +163,260 @@
         "unknown_device_vendor_prior_mode": "proposed for sensitivity/context experiments only; vendor or OUI-style priors are not exact device-specific CVE/CVSS attribution",
         "status": "unresolved"
       }
+    },
+    {
+      "record_id": "MAP-NBAIOT-UCI-001",
+      "record_kind": "dataset_mapping",
+      "schema_version": "1.0.0",
+      "record_version": 1,
+      "artifact_status": "NON-FINAL",
+      "claim_status": "provisional",
+      "contract_status": "proposed",
+      "engineering_acceptance_status": "pending",
+      "research_gate_status": "pending",
+      "hypothesis_outcome": "not_evaluated",
+      "decision_evidence": {
+        "engineering_acceptance": [],
+        "research_gate": [],
+        "hypothesis": []
+      },
+      "gate_ref": "EXP-GATE-00",
+      "references": [
+        "mapping-contract-00",
+        "DS-NBAIOT-UCI-2018"
+      ],
+      "dataset_id": "DS-NBAIOT-UCI-2018",
+      "source_label_locations": [
+        "device directory",
+        "CSV filename"
+      ],
+      "device_mappings": [
+        {
+          "mapping_id": "DEV-NBAIOT-COMMERCIAL-IOT-UNRESOLVED",
+          "source_device": "9 commercial IoT devices; exact names resolved from acquired UCI file tree",
+          "canonical_device": "nbaiot-commercial-iot-device",
+          "device_class": "CLASS-IOT-COMMERCIAL-DEVICE",
+          "status": "unresolved",
+          "rationale": "UCI verifies 9 commercial IoT devices but final canonical per-device IDs require acquisition manifest."
+        }
+      ],
+      "attack_mappings": [
+        {
+          "mapping_id": "AV-NBAIOT-MIRAI",
+          "source_label": "Mirai",
+          "canonical_attack_family": "AF-BOTNET",
+          "canonical_attack_variant": "AV-BOTNET-MIRAI-NBAIOT",
+          "status": "proposed"
+        },
+        {
+          "mapping_id": "AV-NBAIOT-BASHLITE",
+          "source_label": "BASHLITE",
+          "canonical_attack_family": "AF-BOTNET",
+          "canonical_attack_variant": "AV-BOTNET-BASHLITE-NBAIOT",
+          "status": "proposed"
+        }
+      ],
+      "label_rules": [
+        {
+          "rule_id": "LBL-NBAIOT-BENIGN-001",
+          "source_label": "benign",
+          "canonical_binary_label": "benign",
+          "trusted_benign_allowed": true,
+          "status": "proposed",
+          "caveat": "Trusted-benign use is restricted to approved benign training groups."
+        },
+        {
+          "rule_id": "LBL-NBAIOT-MALICIOUS-001",
+          "source_label_pattern": "mirai or gafgyt/BASHLITE attack file names and class labels",
+          "canonical_binary_label": "malicious",
+          "trusted_benign_allowed": false,
+          "status": "proposed"
+        },
+        {
+          "rule_id": "LBL-NBAIOT-UNKNOWN-001",
+          "source_label": "unknown or nonconforming filename",
+          "canonical_binary_label": "unknown",
+          "handling": "exclude from training and final metrics until reviewed",
+          "status": "proposed"
+        }
+      ],
+      "vulnerability_context_precision": {
+        "controlled_exact_device_mode": "unresolved; requires exact device model and software identity beyond UCI high-level device evidence",
+        "vendor_prior_mode": "not approved for exact device vulnerability claims",
+        "status": "unresolved"
+      }
+    },
+    {
+      "record_id": "MAP-TONIOT-UNSW-001",
+      "record_kind": "dataset_mapping",
+      "schema_version": "1.0.0",
+      "record_version": 1,
+      "artifact_status": "NON-FINAL",
+      "claim_status": "provisional",
+      "contract_status": "proposed",
+      "engineering_acceptance_status": "pending",
+      "research_gate_status": "pending",
+      "hypothesis_outcome": "not_evaluated",
+      "decision_evidence": {
+        "engineering_acceptance": [],
+        "research_gate": [],
+        "hypothesis": []
+      },
+      "gate_ref": "EXP-GATE-00",
+      "references": [
+        "mapping-contract-00",
+        "DS-TONIOT-UNSW-2021"
+      ],
+      "dataset_id": "DS-TONIOT-UNSW-2021",
+      "source_label_locations": [
+        "processed CSV label/type fields",
+        "Description_stats_datasets",
+        "SecurityEvents_GroundTruth_datasets"
+      ],
+      "device_mappings": [
+        {
+          "mapping_id": "DEV-TONIOT-IOT-SENSOR-UNRESOLVED",
+          "source_device": "IoT/IIoT sensors including weather and Modbus sensors according to UNSW",
+          "canonical_device": "toniot-iot-iiot-sensor",
+          "device_class": "CLASS-IOT-IIOT-SENSOR",
+          "status": "unresolved",
+          "rationale": "Exact per-device IDs and device classes require acquired description files."
+        }
+      ],
+      "attack_mappings": [
+        {
+          "mapping_id": "AV-TONIOT-DOS-DDOS",
+          "source_label": "DoS or DDoS where present in source type labels",
+          "canonical_attack_family": "AF-DOS-DDOS",
+          "canonical_attack_variant": "AV-TONIOT-DOS-DDOS-SOURCE",
+          "status": "unresolved"
+        },
+        {
+          "mapping_id": "AV-TONIOT-RANSOMWARE",
+          "source_label": "ransomware where present in source type labels",
+          "canonical_attack_family": "AF-MALWARE",
+          "canonical_attack_variant": "AV-TONIOT-RANSOMWARE-SOURCE",
+          "status": "unresolved"
+        }
+      ],
+      "label_rules": [
+        {
+          "rule_id": "LBL-TONIOT-NORMAL-001",
+          "source_label": "normal",
+          "canonical_binary_label": "benign",
+          "trusted_benign_allowed": true,
+          "status": "unresolved",
+          "caveat": "Exact source spelling and dataset subset must be verified before use."
+        },
+        {
+          "rule_id": "LBL-TONIOT-ATTACK-001",
+          "source_label_pattern": "attack type or security event tag",
+          "canonical_binary_label": "malicious",
+          "trusted_benign_allowed": false,
+          "status": "unresolved"
+        },
+        {
+          "rule_id": "LBL-TONIOT-AMBIGUOUS-001",
+          "source_label": "timestamp/IP event mismatch or unknown type",
+          "canonical_binary_label": "ambiguous",
+          "handling": "exclude from final metrics until adjudication rule is approved",
+          "status": "proposed"
+        }
+      ],
+      "vulnerability_context_precision": {
+        "controlled_exact_device_mode": "possible only if source device/software identity is verified from dataset descriptions",
+        "vendor_prior_mode": "may be used only as a documented prior, not exact device-specific CVE/CVSS attribution",
+        "status": "unresolved"
+      }
+    },
+    {
+      "record_id": "MAP-EDGEIIOTSET-001",
+      "record_kind": "dataset_mapping",
+      "schema_version": "1.0.0",
+      "record_version": 1,
+      "artifact_status": "NON-FINAL",
+      "claim_status": "provisional",
+      "contract_status": "proposed",
+      "engineering_acceptance_status": "pending",
+      "research_gate_status": "pending",
+      "hypothesis_outcome": "not_evaluated",
+      "decision_evidence": {
+        "engineering_acceptance": [],
+        "research_gate": [],
+        "hypothesis": []
+      },
+      "gate_ref": "EXP-GATE-00",
+      "references": [
+        "mapping-contract-00",
+        "DS-EDGEIIOTSET-2022"
+      ],
+      "dataset_id": "DS-EDGEIIOTSET-2022",
+      "source_label_locations": [
+        "selected ML/DL dataset CSV",
+        "attack traffic filenames",
+        "primary paper feature and attack tables"
+      ],
+      "device_mappings": [
+        {
+          "mapping_id": "DEV-EDGEIIOTSET-IOT-IIOT-PERCEPTION",
+          "source_device": "IoT and IIoT perception-layer devices and sensors",
+          "canonical_device": "edgeiiotset-iot-iiot-testbed-device",
+          "device_class": "CLASS-IOT-IIOT-TESTBED-DEVICE",
+          "status": "unresolved",
+          "rationale": "Exact per-device names require authoritative package/table inspection."
+        }
+      ],
+      "attack_mappings": [
+        {
+          "mapping_id": "AV-EDGEIIOTSET-DOS-DDOS",
+          "source_label": "DoS/DDoS threat category and attacks",
+          "canonical_attack_family": "AF-DOS-DDOS",
+          "canonical_attack_variant": "AV-EDGEIIOTSET-DOS-DDOS-SOURCE",
+          "status": "unresolved"
+        },
+        {
+          "mapping_id": "AV-EDGEIIOTSET-INFO-GATHERING",
+          "source_label": "Information gathering",
+          "canonical_attack_family": "AF-RECONNAISSANCE",
+          "canonical_attack_variant": "AV-EDGEIIOTSET-INFO-GATHERING-SOURCE",
+          "status": "unresolved"
+        },
+        {
+          "mapping_id": "AV-EDGEIIOTSET-MITM",
+          "source_label": "Man in the middle",
+          "canonical_attack_family": "AF-MAN-IN-THE-MIDDLE",
+          "canonical_attack_variant": "AV-EDGEIIOTSET-MITM-SOURCE",
+          "status": "unresolved"
+        }
+      ],
+      "label_rules": [
+        {
+          "rule_id": "LBL-EDGEIIOTSET-NORMAL-001",
+          "source_label": "Normal traffic",
+          "canonical_binary_label": "benign",
+          "trusted_benign_allowed": true,
+          "status": "unresolved"
+        },
+        {
+          "rule_id": "LBL-EDGEIIOTSET-ATTACK-001",
+          "source_label_pattern": "attack traffic class",
+          "canonical_binary_label": "malicious",
+          "trusted_benign_allowed": false,
+          "status": "unresolved"
+        },
+        {
+          "rule_id": "LBL-EDGEIIOTSET-EXCLUDED-001",
+          "source_label": "non-network-only or source field unavailable in HomeNet-AiSS live flow schema",
+          "canonical_binary_label": "excluded",
+          "handling": "exclude from detector comparison when source cannot map to approved feature schema",
+          "status": "proposed"
+        }
+      ],
+      "vulnerability_context_precision": {
+        "controlled_exact_device_mode": "unresolved; requires source device/software identity and vulnerability evidence",
+        "vendor_prior_mode": "not exact CVE/CVSS attribution",
+        "status": "unresolved"
+      }
     }
   ],
   "unresolved_items": [
@@ -175,6 +429,21 @@
       "id": "UR-MAP-IOT23-RQ3-VARIANT-001",
       "status": "unresolved",
       "description": "Whether IoT-23 supports a leakage-safe RQ3 held-out variant/family protocol remains pending Plan 00-05."
+    },
+    {
+      "id": "UR-MAP-NBAIOT-DEVICE-LIST-001",
+      "status": "unresolved",
+      "description": "N-BaIoT exact device names and per-device source label spellings must be verified from acquired files."
+    },
+    {
+      "id": "UR-MAP-TONIOT-LABELS-001",
+      "status": "unresolved",
+      "description": "ToN_IoT exact label/type values and event-to-record mapping must be verified from source files."
+    },
+    {
+      "id": "UR-MAP-EDGEIIOTSET-LABELS-001",
+      "status": "unresolved",
+      "description": "Edge-IIoTset exact 14 attack labels and selected dataset class fields must be verified from authoritative files."
     }
   ]
 }

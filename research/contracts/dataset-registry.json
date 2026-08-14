@@ -163,6 +163,351 @@
         "created_date": "2026-08-14",
         "source_priority": "official dataset index first, Zenodo original record second, Plan 00-02 literature evidence for rationale"
       }
+    },
+    {
+      "record_id": "DS-NBAIOT-UCI-2018",
+      "record_kind": "dataset_source",
+      "schema_version": "1.0.0",
+      "record_version": 1,
+      "artifact_status": "NON-FINAL",
+      "claim_status": "provisional",
+      "contract_status": "proposed",
+      "engineering_acceptance_status": "pending",
+      "research_gate_status": "pending",
+      "hypothesis_outcome": "not_evaluated",
+      "decision_evidence": {
+        "engineering_acceptance": [],
+        "research_gate": [],
+        "hypothesis": []
+      },
+      "gate_ref": "EXP-GATE-00",
+      "references": [
+        "dataset-registry-00",
+        "EVID-0002",
+        "COMP-0002"
+      ],
+      "candidate_classification": "RETAIN_WITH_LIMITATIONS",
+      "canonical_name": "detection_of_IoT_botnet_attacks_N_BaIoT",
+      "authoritative_sources": [
+        {
+          "source_id": "SRC-NBAIOT-UCI-001",
+          "kind": "official_repository_record",
+          "url": "https://archive.ics.uci.edu/dataset/442/detection%2Bof%2Biot%2Bbotnet%2Battacks%2Bn%2Bbaiot",
+          "doi": "10.24432/C5RC8J",
+          "verified_date": "2026-08-14",
+          "verified_facts": [
+            "donated 2018-03-18",
+            "real traffic from 9 commercial IoT devices infected by Mirai and BASHLITE",
+            "7,062,606 instances",
+            "classification and clustering tasks",
+            "no missing values reported by UCI",
+            "license is CC BY 4.0"
+          ]
+        }
+      ],
+      "release": {
+        "version": "UCI dataset record 442",
+        "date_or_last_modified": "donated 2018-03-18",
+        "version_caveat": "UCI record does not expose an official cryptographic checksum in the inspected metadata."
+      },
+      "access": {
+        "method": "UCI Machine Learning Repository dataset download or ucimlrepo fetch by id 442",
+        "download_policy": "metadata-only in repository; raw archives and extracted CSV files are not committed",
+        "license_or_terms": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+        "required_action": "Record downloaded file list, sizes, and SHA-256 manifest before publication-grade use."
+      },
+      "hash_or_manifest": {
+        "status": "manifest-required-before-freeze",
+        "verified_available_hashes": [],
+        "manifest_procedure": "Acquire from UCI, preserve the UCI metadata snapshot, record all file paths, byte sizes, and SHA-256 hashes."
+      },
+      "proposed_roles": [
+        {
+          "role_id": "ROLE-NBAIOT-RQ1-EXPLORATORY-001",
+          "role": "exploratory",
+          "status": "proposed",
+          "scope": "feature feasibility and per-device detector reproduction study only"
+        },
+        {
+          "role_id": "ROLE-NBAIOT-RQ1-TRAIN-001",
+          "role": "training",
+          "status": "unresolved",
+          "scope": "candidate trusted-benign per-device normality training source for RQ1 only, if final dataset role is approved"
+        },
+        {
+          "role_id": "ROLE-NBAIOT-RQ1-VALIDATION-001",
+          "role": "validation",
+          "status": "unresolved",
+          "scope": "candidate validation source for RQ1 detector comparison only"
+        },
+        {
+          "role_id": "ROLE-NBAIOT-RQ1-FINAL-TEST-001",
+          "role": "final_test",
+          "status": "unresolved",
+          "scope": "candidate detector-only final test after device/group split approval; not a response-policy dataset without added context contract"
+        }
+      ],
+      "device_and_label_evidence": {
+        "devices": "9 commercial IoT devices according to UCI; exact device list must be verified from acquired file tree before freeze",
+        "malware": [
+          "Mirai",
+          "BASHLITE"
+        ],
+        "labels": "10 attack classes plus benign according to UCI",
+        "label_caveat": "N-BaIoT supports per-device detector evaluation but does not by itself provide HomeNet-AiSS response-policy context."
+      },
+      "exclusions": [
+        {
+          "exclusion_id": "EXCL-NBAIOT-RQ2-001",
+          "rule": "Do not use N-BaIoT as an RQ2 response-policy dataset unless vulnerability/device-importance/action-outcome context is separately and explicitly contracted.",
+          "status": "proposed"
+        }
+      ],
+      "provenance": {
+        "created_by_plan": "00-03",
+        "created_date": "2026-08-14",
+        "source_priority": "UCI official dataset record and Plan 00-02 N-BaIoT evidence"
+      }
+    },
+    {
+      "record_id": "DS-TONIOT-UNSW-2021",
+      "record_kind": "dataset_source",
+      "schema_version": "1.0.0",
+      "record_version": 1,
+      "artifact_status": "NON-FINAL",
+      "claim_status": "provisional",
+      "contract_status": "proposed",
+      "engineering_acceptance_status": "pending",
+      "research_gate_status": "pending",
+      "hypothesis_outcome": "not_evaluated",
+      "decision_evidence": {
+        "engineering_acceptance": [],
+        "research_gate": [],
+        "hypothesis": []
+      },
+      "gate_ref": "EXP-GATE-00",
+      "references": [
+        "dataset-registry-00",
+        "EVID-0008",
+        "COMP-0008"
+      ],
+      "candidate_classification": "RETAIN_WITH_LIMITATIONS",
+      "canonical_name": "The TON_IoT Datasets",
+      "authoritative_sources": [
+        {
+          "source_id": "SRC-TONIOT-UNSW-001",
+          "kind": "official_project_page",
+          "url": "https://research.unsw.edu.au/projects/toniot-datasets",
+          "verified_date": "2026-08-14",
+          "verified_facts": [
+            "heterogeneous IoT, IIoT, operating-system, and network sources",
+            "network datasets include pcap, log, and Zeek CSV files",
+            "processed datasets and Train_Test_datasets are provided",
+            "labels are based on hacking event IP addresses and timestamps",
+            "academic/public use is granted; commercial use requires asking the author",
+            "last updated 2021-06-02"
+          ]
+        }
+      ],
+      "release": {
+        "version": "UNSW project page last updated 2021-06-02",
+        "date_or_last_modified": "2021-06-02",
+        "version_caveat": "Exact SharePoint package version and file hashes must be captured during acquisition."
+      },
+      "access": {
+        "method": "UNSW project page download link",
+        "download_policy": "metadata-only in repository; raw packet captures, logs, and CSV files are not committed",
+        "license_or_terms": "free academic/public use granted; commercial use requires author permission",
+        "required_action": "Record exact downloaded package source, file manifest, and citation obligations before final approval."
+      },
+      "hash_or_manifest": {
+        "status": "manifest-required-before-freeze",
+        "verified_available_hashes": [],
+        "manifest_procedure": "Record package path, downloaded filenames, byte sizes, timestamps, and SHA-256 hashes."
+      },
+      "proposed_roles": [
+        {
+          "role_id": "ROLE-TONIOT-EXPLORATORY-001",
+          "role": "exploratory",
+          "status": "proposed",
+          "scope": "dataset schema, heterogeneity, and public-to-live mapping feasibility"
+        },
+        {
+          "role_id": "ROLE-TONIOT-CROSS-DATASET-TEST-001",
+          "role": "external_cross_dataset_test",
+          "status": "unresolved",
+          "scope": "candidate external generalization test if feature mapping and labels can be aligned without leakage"
+        },
+        {
+          "role_id": "ROLE-TONIOT-RQ2-VALIDATION-001",
+          "role": "validation",
+          "status": "unresolved",
+          "scope": "candidate response-policy validation only if context fields can be justified and kept separate from final test"
+        }
+      ],
+      "device_and_label_evidence": {
+        "devices": "more than 10 IoT and IIoT sensors such as weather and Modbus sensors according to UNSW",
+        "labels": "normal and cyber-attack events; security events include timestamps and attacking IP addresses",
+        "label_caveat": "Exact attack subclasses and per-source label fields must be inspected from acquired Description_stats_datasets and SecurityEvents_GroundTruth_datasets."
+      },
+      "exclusions": [
+        {
+          "exclusion_id": "EXCL-TONIOT-SILENT-TRAINTEST-001",
+          "rule": "Do not adopt provided Train_Test_datasets as final split without leakage review against HomeNet-AiSS grouping rules.",
+          "status": "proposed"
+        }
+      ],
+      "provenance": {
+        "created_by_plan": "00-03",
+        "created_date": "2026-08-14",
+        "source_priority": "UNSW official project page and Plan 00-02 ToN_IoT evidence"
+      }
+    },
+    {
+      "record_id": "DS-EDGEIIOTSET-2022",
+      "record_kind": "dataset_source",
+      "schema_version": "1.0.0",
+      "record_version": 1,
+      "artifact_status": "NON-FINAL",
+      "claim_status": "provisional",
+      "contract_status": "proposed",
+      "engineering_acceptance_status": "pending",
+      "research_gate_status": "pending",
+      "hypothesis_outcome": "not_evaluated",
+      "decision_evidence": {
+        "engineering_acceptance": [],
+        "research_gate": [],
+        "hypothesis": []
+      },
+      "gate_ref": "EXP-GATE-00",
+      "references": [
+        "dataset-registry-00",
+        "EVID-0007",
+        "COMP-0007"
+      ],
+      "candidate_classification": "RETAIN_WITH_LIMITATIONS",
+      "canonical_name": "Edge-IIoTset: A New Comprehensive Realistic Cyber Security Dataset of IoT and IIoT Applications",
+      "authoritative_sources": [
+        {
+          "source_id": "SRC-EDGEIIOTSET-IEEE-001",
+          "kind": "publisher_record_or_primary_paper",
+          "url": "https://ieeexplore.ieee.org/document/9751703",
+          "doi": "10.1109/ACCESS.2022.3165809",
+          "verified_date": "2026-08-14",
+          "verified_facts": [
+            "IEEE Access 2022 paper",
+            "dataset publicly accessible through IEEE DataPort identifier 8939 according to publisher metadata",
+            "purpose-built IoT/IIoT testbed",
+            "14 attacks grouped into five threat categories according to primary paper text surfaced in search result",
+            "61 selected features from 1176 found features according to primary paper text surfaced in search result"
+          ]
+        }
+      ],
+      "release": {
+        "version": "IEEE Access 2022 / IEEE DataPort 8939",
+        "date_or_last_modified": "paper publication 2022; exact DataPort version unresolved",
+        "version_caveat": "IEEE DataPort package version, terms, and hashes require direct acquisition verification."
+      },
+      "access": {
+        "method": "IEEE DataPort 8939 or author-published official mirror if approved",
+        "download_policy": "metadata-only in repository; raw packet captures and CSV files are not committed",
+        "license_or_terms": "unresolved until direct DataPort access terms are captured",
+        "required_action": "Record DataPort terms, version, file list, and SHA-256 manifest before publication-grade use."
+      },
+      "hash_or_manifest": {
+        "status": "manifest-required-before-freeze",
+        "verified_available_hashes": [],
+        "manifest_procedure": "Acquire from authoritative source, record archive/file hashes, and preserve citation/license metadata."
+      },
+      "proposed_roles": [
+        {
+          "role_id": "ROLE-EDGEIIOTSET-EXPLORATORY-001",
+          "role": "exploratory",
+          "status": "proposed",
+          "scope": "dataset schema, attack taxonomy, and edge/IIoT benchmark feasibility"
+        },
+        {
+          "role_id": "ROLE-EDGEIIOTSET-CROSS-DATASET-TEST-001",
+          "role": "external_cross_dataset_test",
+          "status": "unresolved",
+          "scope": "candidate external test if feature and label mapping can be aligned with HomeNet-AiSS flow schema"
+        },
+        {
+          "role_id": "ROLE-EDGEIIOTSET-RQ1-FINAL-TEST-001",
+          "role": "final_test",
+          "status": "unresolved",
+          "scope": "candidate detector-resource final-test source only after disjoint grouping and feature alignment are approved"
+        }
+      ],
+      "device_and_label_evidence": {
+        "devices": "IoT/IIoT perception-layer sensors and related testbed devices; exact device names must be verified from acquired dataset/paper tables",
+        "attacks": "14 attacks in five threat categories according to primary paper text surfaced in source discovery",
+        "label_caveat": "Exact source label values and class imbalance must be inspected from acquired files."
+      },
+      "exclusions": [
+        {
+          "exclusion_id": "EXCL-EDGEIIOTSET-DIRECT-HOME-CLAIM-001",
+          "rule": "Do not treat Edge-IIoTset industrial/edge testbed evidence as direct home-IoT equivalence without explicit caveats and mapping validation.",
+          "status": "proposed"
+        }
+      ],
+      "provenance": {
+        "created_by_plan": "00-03",
+        "created_date": "2026-08-14",
+        "source_priority": "IEEE publisher/DataPort evidence and Plan 00-02 dataset evidence"
+      }
+    },
+    {
+      "record_id": "DS-UNSWNB15-2015",
+      "record_kind": "dataset_source",
+      "schema_version": "1.0.0",
+      "record_version": 1,
+      "artifact_status": "NON-FINAL",
+      "claim_status": "provisional",
+      "contract_status": "deferred",
+      "engineering_acceptance_status": "pending",
+      "research_gate_status": "pending",
+      "hypothesis_outcome": "not_evaluated",
+      "decision_evidence": {
+        "engineering_acceptance": [],
+        "research_gate": [],
+        "hypothesis": []
+      },
+      "gate_ref": "EXP-GATE-00",
+      "references": [
+        "dataset-registry-00"
+      ],
+      "candidate_classification": "REJECT_FOR_CURRENT_RQ",
+      "canonical_name": "The UNSW-NB15 Dataset",
+      "authoritative_sources": [
+        {
+          "source_id": "SRC-UNSWNB15-UNSW-001",
+          "kind": "official_project_page",
+          "url": "https://research.unsw.edu.au/projects/unsw-nb15-dataset",
+          "verified_date": "2026-08-14",
+          "verified_facts": [
+            "IXIA PerfectStorm cyber range dataset",
+            "100 GB raw traffic captured with tcpdump",
+            "nine attack types",
+            "49 features with class label",
+            "academic use granted; commercial use requires author agreement"
+          ]
+        }
+      ],
+      "rejection_rationale": "UNSW-NB15 is useful general NIDS background but is not a retained Phase 0 HomeNet-AiSS dataset source because it is not IoT/home-IoT specific and Plan 00-02 retained stronger IoT dataset candidates.",
+      "proposed_roles": [
+        {
+          "role_id": "ROLE-UNSWNB15-BACKGROUND-001",
+          "role": "exploratory",
+          "status": "deferred",
+          "scope": "background comparison only if a later human-approved question requires general NIDS contrast"
+        }
+      ],
+      "provenance": {
+        "created_by_plan": "00-03",
+        "created_date": "2026-08-14",
+        "source_priority": "UNSW official project page"
+      }
     }
   ],
   "unresolved_items": [
@@ -180,6 +525,21 @@
       "id": "UR-DATASET-IOT23-ROLE-001",
       "status": "unresolved",
       "description": "Final dataset roles and scenario assignments remain pending human scientific review."
+    },
+    {
+      "id": "UR-DATASET-NBAIOT-HASH-001",
+      "status": "unresolved",
+      "description": "N-BaIoT file manifest and SHA-256 hashes must be generated from UCI-acquired files before publication-grade use."
+    },
+    {
+      "id": "UR-DATASET-TONIOT-VERSION-HASH-001",
+      "status": "unresolved",
+      "description": "ToN_IoT exact package version, file manifest, and hashes must be captured from the UNSW download before final approval."
+    },
+    {
+      "id": "UR-DATASET-EDGEIIOTSET-TERMS-HASH-001",
+      "status": "unresolved",
+      "description": "Edge-IIoTset DataPort terms, exact version, and file hashes must be captured before publication-grade use."
     }
   ]
 }

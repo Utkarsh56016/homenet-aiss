@@ -218,6 +218,277 @@
           "validation_gate": "FEATURE-LIVE-GATE-00"
         }
       ]
+    },
+    {
+      "record_id": "FS-NBAIOT-STREAM-STATS-V1",
+      "record_kind": "feature_schema",
+      "schema_version": "1.0.0",
+      "record_version": 1,
+      "artifact_status": "NON-FINAL",
+      "claim_status": "provisional",
+      "contract_status": "proposed",
+      "engineering_acceptance_status": "pending",
+      "research_gate_status": "pending",
+      "hypothesis_outcome": "not_evaluated",
+      "decision_evidence": {
+        "engineering_acceptance": [],
+        "research_gate": [],
+        "hypothesis": []
+      },
+      "gate_ref": "EXP-GATE-00",
+      "references": [
+        "feature-public-live-contract-00",
+        "DS-NBAIOT-UCI-2018",
+        "MAP-NBAIOT-UCI-001",
+        "SPLIT-NBAIOT-UCI-PROPOSED-001"
+      ],
+      "feature_schema_id": "FS-NBAIOT-STREAM-STATS-V1",
+      "flow_or_session_semantics": {
+        "public_source": "N-BaIoT packet-stream aggregate statistics from UCI feature documentation",
+        "live_target": "future Scapy FlowBuilder flow/session records",
+        "equivalence_status": "not_assumed",
+        "caveat": "N-BaIoT uses engineered stream aggregates, not raw Zeek-style flow records; live equivalence is mostly approximate or unresolved."
+      },
+      "features": [
+        {
+          "feature_id": "FEAT-NBAIOT-H-WEIGHT",
+          "name": "host_stream_weight",
+          "type": "numeric",
+          "unit": "recent-history item count proxy",
+          "directionality": "host_recent_stream",
+          "aggregation_semantics": "H stream aggregation according to UCI feature documentation",
+          "timeout_window_behavior": "lambda/decay time-frame dependent; exact selected lambda unresolved",
+          "categorical_handling": "not_applicable",
+          "missing_value_handling": "UCI reports no missing values; fail closed if acquired files disagree",
+          "preprocessing": "candidate scaling fitted on training data only",
+          "preprocessing_fit_scope": "training_only",
+          "source_availability": {
+            "nbaiot": "EXACT source feature family",
+            "iot23_zeek": "UNAVAILABLE",
+            "toniot": "UNAVAILABLE",
+            "edgeiiotset": "UNRESOLVED",
+            "live_scapy": "UNRESOLVED",
+            "mapping_quality": "UNRESOLVED",
+            "caveat": "Requires implementing equivalent streaming aggregation before live comparison."
+          },
+          "status": "unresolved"
+        },
+        {
+          "feature_id": "FEAT-NBAIOT-HH-JIT",
+          "name": "host_to_host_jitter",
+          "type": "numeric",
+          "unit": "seconds or source-defined jitter unit",
+          "directionality": "host_to_destination_host",
+          "aggregation_semantics": "HH stream jitter statistic according to UCI feature documentation",
+          "timeout_window_behavior": "lambda/decay time-frame dependent; exact selected lambda unresolved",
+          "categorical_handling": "not_applicable",
+          "missing_value_handling": "UCI reports no missing values; fail closed if acquired files disagree",
+          "preprocessing": "candidate scaling fitted on training data only",
+          "preprocessing_fit_scope": "training_only",
+          "source_availability": {
+            "nbaiot": "EXACT source feature family",
+            "iot23_zeek": "UNAVAILABLE",
+            "toniot": "UNAVAILABLE",
+            "edgeiiotset": "UNRESOLVED",
+            "live_scapy": "UNRESOLVED",
+            "mapping_quality": "UNRESOLVED"
+          },
+          "status": "unresolved"
+        }
+      ],
+      "public_to_live_mapping": [
+        {
+          "mapping_id": "PLM-NBAIOT-STREAM-STATS",
+          "public_feature_id": "FEAT-NBAIOT-H-WEIGHT",
+          "live_feature": "flow.streaming_host_statistics",
+          "mapping_quality": "UNRESOLVED",
+          "validation_gate": "FEATURE-LIVE-GATE-00",
+          "caveat": "A matching name or intuitive statistic is insufficient; exact streaming window semantics must be implemented and validated."
+        }
+      ]
+    },
+    {
+      "record_id": "FS-TONIOT-NETWORK-V1",
+      "record_kind": "feature_schema",
+      "schema_version": "1.0.0",
+      "record_version": 1,
+      "artifact_status": "NON-FINAL",
+      "claim_status": "provisional",
+      "contract_status": "unresolved",
+      "engineering_acceptance_status": "pending",
+      "research_gate_status": "pending",
+      "hypothesis_outcome": "not_evaluated",
+      "decision_evidence": {
+        "engineering_acceptance": [],
+        "research_gate": [],
+        "hypothesis": []
+      },
+      "gate_ref": "EXP-GATE-00",
+      "references": [
+        "feature-public-live-contract-00",
+        "DS-TONIOT-UNSW-2021",
+        "MAP-TONIOT-UNSW-001",
+        "SPLIT-TONIOT-UNSW-PROPOSED-001"
+      ],
+      "feature_schema_id": "FS-TONIOT-NETWORK-V1",
+      "flow_or_session_semantics": {
+        "public_source": "ToN_IoT network pcap, log, Zeek CSV, and processed CSV sources",
+        "live_target": "future Scapy FlowBuilder flow/session records",
+        "equivalence_status": "not_assumed",
+        "caveat": "ToN_IoT processed features may include fields not available from passive HomeNet-AiSS flow construction."
+      },
+      "features": [
+        {
+          "feature_id": "FEAT-TONIOT-NETWORK-FLOW-BASIC",
+          "name": "network_flow_basic_features",
+          "type": "mixed",
+          "unit": "source-defined",
+          "directionality": "unresolved",
+          "aggregation_semantics": "processed network CSV feature family",
+          "timeout_window_behavior": "unresolved until source schema inspection",
+          "categorical_handling": "training-fitted encoding with unknown handling",
+          "missing_value_handling": "unresolved; fail closed if required fields are missing",
+          "preprocessing": "fit on training data only",
+          "preprocessing_fit_scope": "training_only",
+          "source_availability": {
+            "toniot": "EXACT for source processed schema after acquisition",
+            "iot23_zeek": "APPROXIMATE for overlapping Zeek-style fields only",
+            "nbaiot": "UNAVAILABLE for most processed network fields",
+            "edgeiiotset": "UNRESOLVED",
+            "live_scapy": "UNRESOLVED",
+            "mapping_quality": "UNRESOLVED"
+          },
+          "status": "unresolved"
+        }
+      ],
+      "public_to_live_mapping": [
+        {
+          "mapping_id": "PLM-TONIOT-NETWORK-BASIC",
+          "public_feature_id": "FEAT-TONIOT-NETWORK-FLOW-BASIC",
+          "live_feature": "flow.public_live_overlap_subset",
+          "mapping_quality": "UNRESOLVED",
+          "validation_gate": "FEATURE-LIVE-GATE-00"
+        }
+      ]
+    },
+    {
+      "record_id": "FS-EDGEIIOTSET-SELECTED-V1",
+      "record_kind": "feature_schema",
+      "schema_version": "1.0.0",
+      "record_version": 1,
+      "artifact_status": "NON-FINAL",
+      "claim_status": "provisional",
+      "contract_status": "unresolved",
+      "engineering_acceptance_status": "pending",
+      "research_gate_status": "pending",
+      "hypothesis_outcome": "not_evaluated",
+      "decision_evidence": {
+        "engineering_acceptance": [],
+        "research_gate": [],
+        "hypothesis": []
+      },
+      "gate_ref": "EXP-GATE-00",
+      "references": [
+        "feature-public-live-contract-00",
+        "DS-EDGEIIOTSET-2022",
+        "MAP-EDGEIIOTSET-001",
+        "SPLIT-EDGEIIOTSET-PROPOSED-001"
+      ],
+      "feature_schema_id": "FS-EDGEIIOTSET-SELECTED-V1",
+      "flow_or_session_semantics": {
+        "public_source": "Edge-IIoTset selected ML/DL features plus raw pcap/CSV files where acquired",
+        "live_target": "future Scapy FlowBuilder flow/session records",
+        "equivalence_status": "not_assumed",
+        "caveat": "Edge-IIoTset includes alerts, system resources, logs, and network traffic features; only the network-flow subset can be considered for public-to-live mapping without extra sensors."
+      },
+      "features": [
+        {
+          "feature_id": "FEAT-EDGEIIOTSET-NETWORK-SELECTED",
+          "name": "selected_network_traffic_features",
+          "type": "mixed",
+          "unit": "source-defined",
+          "directionality": "unresolved",
+          "aggregation_semantics": "selected feature subset from Edge-IIoTset processing",
+          "timeout_window_behavior": "unresolved until source schema inspection",
+          "categorical_handling": "training-fitted encoding with unknown handling",
+          "missing_value_handling": "unresolved; fail closed if required fields are missing",
+          "preprocessing": "fit on training data only",
+          "preprocessing_fit_scope": "training_only",
+          "source_availability": {
+            "edgeiiotset": "EXACT for acquired selected schema",
+            "iot23_zeek": "APPROXIMATE for overlapping network fields only",
+            "toniot": "UNRESOLVED",
+            "nbaiot": "UNAVAILABLE for many selected features",
+            "live_scapy": "UNRESOLVED",
+            "mapping_quality": "UNRESOLVED"
+          },
+          "status": "unresolved"
+        },
+        {
+          "feature_id": "FEAT-EDGEIIOTSET-NONNETWORK-CONTEXT",
+          "name": "alerts_logs_system_resource_features",
+          "type": "mixed",
+          "unit": "source-defined",
+          "directionality": "not_applicable_or_unresolved",
+          "aggregation_semantics": "non-network or multi-source context",
+          "timeout_window_behavior": "source-defined",
+          "categorical_handling": "unresolved",
+          "missing_value_handling": "unresolved",
+          "preprocessing": "not approved for HomeNet-AiSS flow-only detector input",
+          "preprocessing_fit_scope": "not_applicable_until_retained",
+          "source_availability": {
+            "edgeiiotset": "EXACT for acquired selected schema where present",
+            "live_scapy": "UNAVAILABLE",
+            "mapping_quality": "UNAVAILABLE",
+            "caveat": "Exclude from flow-only detector comparisons unless later instrumentation supplies equivalent signals."
+          },
+          "status": "proposed"
+        }
+      ],
+      "public_to_live_mapping": [
+        {
+          "mapping_id": "PLM-EDGEIIOTSET-NETWORK-SELECTED",
+          "public_feature_id": "FEAT-EDGEIIOTSET-NETWORK-SELECTED",
+          "live_feature": "flow.public_live_overlap_subset",
+          "mapping_quality": "UNRESOLVED",
+          "validation_gate": "FEATURE-LIVE-GATE-00"
+        },
+        {
+          "mapping_id": "PLM-EDGEIIOTSET-NONNETWORK-CONTEXT",
+          "public_feature_id": "FEAT-EDGEIIOTSET-NONNETWORK-CONTEXT",
+          "live_feature": null,
+          "mapping_quality": "UNAVAILABLE",
+          "validation_gate": "FEATURE-LIVE-GATE-00"
+        }
+      ]
+    },
+    {
+      "record_id": "FEATURE-MAPPING-QUALITY-VOCAB-001",
+      "record_kind": "feature_mapping_quality_vocabulary",
+      "schema_version": "1.0.0",
+      "record_version": 1,
+      "artifact_status": "NON-FINAL",
+      "claim_status": "provisional",
+      "contract_status": "proposed",
+      "engineering_acceptance_status": "pending",
+      "research_gate_status": "pending",
+      "hypothesis_outcome": "not_evaluated",
+      "decision_evidence": {
+        "engineering_acceptance": [],
+        "research_gate": [],
+        "hypothesis": []
+      },
+      "gate_ref": "EXP-GATE-00",
+      "references": [
+        "feature-public-live-contract-00"
+      ],
+      "allowed_values": {
+        "EXACT": "Same source-defined semantics, units, directionality, and extraction behavior are verified.",
+        "APPROXIMATE": "Semantics are related but differ in extraction, timing, aggregation, or tool behavior.",
+        "UNAVAILABLE": "The feature cannot be produced from the source or live capture path under the current contract.",
+        "UNRESOLVED": "Evidence is insufficient and a later validation gate must decide."
+      },
+      "status": "proposed"
     }
   ],
   "unresolved_items": [
@@ -230,6 +501,21 @@
       "id": "UR-FEATURE-IOT23-MISSING-001",
       "status": "unresolved",
       "description": "Exact imputation versus exclusion policy remains pending feature feasibility inspection."
+    },
+    {
+      "id": "UR-FEATURE-NBAIOT-LIVE-EQUIV-001",
+      "status": "unresolved",
+      "description": "N-BaIoT stream-aggregate features require equivalent live streaming semantics before live comparison."
+    },
+    {
+      "id": "UR-FEATURE-TONIOT-SCHEMA-001",
+      "status": "unresolved",
+      "description": "ToN_IoT exact processed feature names, units, and live-overlap subset must be extracted from acquired files."
+    },
+    {
+      "id": "UR-FEATURE-EDGEIIOTSET-SCHEMA-001",
+      "status": "unresolved",
+      "description": "Edge-IIoTset exact selected feature list and network-only subset must be verified before final detector comparison."
     }
   ]
 }

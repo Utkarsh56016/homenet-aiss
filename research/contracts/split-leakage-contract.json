@@ -51,6 +51,7 @@
         "prohibited_unit": "random row or random flow alone cannot be called a held-out attack variant",
         "exact_assignment": "unresolved"
       },
+      "final_test_access_semantics": "evaluation-only after freeze; no tuning or selection may use final-test evidence",
       "role_assignment_rules": [
         {
           "split_role": "training",
@@ -175,6 +176,279 @@
         "status": "proposed",
         "rule": "If final-test or held-out labels/features are inspected in a way that can influence decisions, record contamination, invalidate affected selection, and create a replacement holdout where feasible."
       }
+    },
+    {
+      "record_id": "SPLIT-NBAIOT-UCI-PROPOSED-001",
+      "record_kind": "split_contract",
+      "schema_version": "1.0.0",
+      "record_version": 1,
+      "artifact_status": "NON-FINAL",
+      "claim_status": "provisional",
+      "contract_status": "proposed",
+      "engineering_acceptance_status": "pending",
+      "research_gate_status": "pending",
+      "hypothesis_outcome": "not_evaluated",
+      "decision_evidence": {
+        "engineering_acceptance": [],
+        "research_gate": [],
+        "hypothesis": []
+      },
+      "gate_ref": "EXP-GATE-00",
+      "references": [
+        "split-leakage-contract-00",
+        "DS-NBAIOT-UCI-2018",
+        "MAP-NBAIOT-UCI-001"
+      ],
+      "dataset_id": "DS-NBAIOT-UCI-2018",
+      "mapping_id": "MAP-NBAIOT-UCI-001",
+      "split_status": "unresolved",
+      "available_grouping_keys": [
+        "device directory",
+        "botnet family",
+        "attack class",
+        "source file",
+        "row order within file"
+      ],
+      "supported_split_modes": [
+        {
+          "mode": "per_device_train_validation_test",
+          "status": "proposed",
+          "use": "RQ1 detector comparison only",
+          "caveat": "Final allocation cannot simply copy paper split ratios without HomeNet-AiSS approval."
+        },
+        {
+          "mode": "held_out_device",
+          "status": "unresolved",
+          "use": "device-generalization stress test if selected"
+        },
+        {
+          "mode": "held_out_botnet_family",
+          "status": "unresolved",
+          "use": "candidate attack-family holdout; not RQ3-confirmed-deception adaptation evidence"
+        }
+      ],
+      "final_test_access_semantics": "evaluation-only after freeze; no tuning or selection may use final-test evidence",
+      "selection_permissions": {
+        "training": {
+          "fit_preprocessing": true,
+          "fit_model": true,
+          "select_features": false,
+          "select_threshold": false,
+          "select_policy_parameters": false,
+          "final_test_access": false
+        },
+        "validation": {
+          "fit_preprocessing": false,
+          "fit_model": false,
+          "select_features": true,
+          "select_threshold": true,
+          "select_policy_parameters": false,
+          "final_test_access": false
+        },
+        "final_test": {
+          "fit_preprocessing": false,
+          "fit_model": false,
+          "select_features": false,
+          "select_threshold": false,
+          "select_policy_parameters": false,
+          "final_test_access": true
+        }
+      },
+      "leakage_controls": [
+        "group device/source files atomically where used as holdout units",
+        "exclude attack classes from trusted-benign training",
+        "fit preprocessing on training data only",
+        "select thresholds with validation data only",
+        "record contamination if final-test labels influence any decision"
+      ],
+      "status": "unresolved"
+    },
+    {
+      "record_id": "SPLIT-TONIOT-UNSW-PROPOSED-001",
+      "record_kind": "split_contract",
+      "schema_version": "1.0.0",
+      "record_version": 1,
+      "artifact_status": "NON-FINAL",
+      "claim_status": "provisional",
+      "contract_status": "unresolved",
+      "engineering_acceptance_status": "pending",
+      "research_gate_status": "pending",
+      "hypothesis_outcome": "not_evaluated",
+      "decision_evidence": {
+        "engineering_acceptance": [],
+        "research_gate": [],
+        "hypothesis": []
+      },
+      "gate_ref": "EXP-GATE-00",
+      "references": [
+        "split-leakage-contract-00",
+        "DS-TONIOT-UNSW-2021",
+        "MAP-TONIOT-UNSW-001"
+      ],
+      "dataset_id": "DS-TONIOT-UNSW-2021",
+      "mapping_id": "MAP-TONIOT-UNSW-001",
+      "split_status": "unresolved",
+      "available_grouping_keys": [
+        "dataset subset",
+        "pcap/log/CSV source",
+        "timestamp",
+        "security event timestamp",
+        "attacking IP address",
+        "IoT/IIoT sensor source where available"
+      ],
+      "supported_split_modes": [
+        {
+          "mode": "source_subset_holdout",
+          "status": "unresolved",
+          "use": "external/cross-dataset or validation source if schema aligns"
+        },
+        {
+          "mode": "temporal_or_event_holdout",
+          "status": "unresolved",
+          "use": "possible leakage control if event timestamps can be mapped deterministically"
+        }
+      ],
+      "final_test_access_semantics": "evaluation-only after freeze; provided Train_Test_datasets are not automatically adopted as final HomeNet-AiSS splits",
+      "selection_permissions": {
+        "training": {
+          "fit_preprocessing": true,
+          "fit_model": true,
+          "select_features": false,
+          "select_threshold": false,
+          "select_policy_parameters": false,
+          "final_test_access": false
+        },
+        "validation": {
+          "fit_preprocessing": false,
+          "fit_model": false,
+          "select_features": true,
+          "select_threshold": true,
+          "select_policy_parameters": true,
+          "final_test_access": false
+        },
+        "final_test": {
+          "fit_preprocessing": false,
+          "fit_model": false,
+          "select_features": false,
+          "select_threshold": false,
+          "select_policy_parameters": false,
+          "final_test_access": true
+        }
+      },
+      "leakage_controls": [
+        "keep event-linked records in one split",
+        "avoid tuning on provided testing files unless they are reclassified as validation before final-test freeze",
+        "document timestamp/IP labeling assumptions before use",
+        "record contamination if final-test outcomes influence feature or policy decisions"
+      ],
+      "status": "unresolved"
+    },
+    {
+      "record_id": "SPLIT-EDGEIIOTSET-PROPOSED-001",
+      "record_kind": "split_contract",
+      "schema_version": "1.0.0",
+      "record_version": 1,
+      "artifact_status": "NON-FINAL",
+      "claim_status": "provisional",
+      "contract_status": "unresolved",
+      "engineering_acceptance_status": "pending",
+      "research_gate_status": "pending",
+      "hypothesis_outcome": "not_evaluated",
+      "decision_evidence": {
+        "engineering_acceptance": [],
+        "research_gate": [],
+        "hypothesis": []
+      },
+      "gate_ref": "EXP-GATE-00",
+      "references": [
+        "split-leakage-contract-00",
+        "DS-EDGEIIOTSET-2022",
+        "MAP-EDGEIIOTSET-001"
+      ],
+      "dataset_id": "DS-EDGEIIOTSET-2022",
+      "mapping_id": "MAP-EDGEIIOTSET-001",
+      "split_status": "unresolved",
+      "available_grouping_keys": [
+        "normal/attack traffic file",
+        "attack category",
+        "attack filename",
+        "testbed layer or source where verified",
+        "timestamp where present"
+      ],
+      "supported_split_modes": [
+        {
+          "mode": "attack_category_holdout",
+          "status": "unresolved",
+          "use": "candidate held-out family/variant only if source files support disjoint grouping"
+        },
+        {
+          "mode": "external_cross_dataset_test",
+          "status": "unresolved",
+          "use": "dataset/benchmark limitation evidence and detector-resource stress test"
+        }
+      ],
+      "final_test_access_semantics": "evaluation-only after freeze; selected ML/DL CSV is not automatically a HomeNet-AiSS final-test split",
+      "selection_permissions": {
+        "training": {
+          "fit_preprocessing": true,
+          "fit_model": true,
+          "select_features": false,
+          "select_threshold": false,
+          "select_policy_parameters": false,
+          "final_test_access": false
+        },
+        "validation": {
+          "fit_preprocessing": false,
+          "fit_model": false,
+          "select_features": true,
+          "select_threshold": true,
+          "select_policy_parameters": true,
+          "final_test_access": false
+        },
+        "final_test": {
+          "fit_preprocessing": false,
+          "fit_model": false,
+          "select_features": false,
+          "select_threshold": false,
+          "select_policy_parameters": false,
+          "final_test_access": true
+        }
+      },
+      "leakage_controls": [
+        "group attack traffic files and category labels before split",
+        "exclude non-network or unavailable live-equivalent features from cross-source comparison",
+        "fit preprocessing on training data only",
+        "record contamination if final-test outcomes affect any selection"
+      ],
+      "status": "unresolved"
+    },
+    {
+      "record_id": "GROUPING-NORMALIZATION-001",
+      "record_kind": "grouping_semantics",
+      "schema_version": "1.0.0",
+      "record_version": 1,
+      "artifact_status": "NON-FINAL",
+      "claim_status": "provisional",
+      "contract_status": "proposed",
+      "engineering_acceptance_status": "pending",
+      "research_gate_status": "pending",
+      "hypothesis_outcome": "not_evaluated",
+      "decision_evidence": {
+        "engineering_acceptance": [],
+        "research_gate": [],
+        "hypothesis": []
+      },
+      "gate_ref": "EXP-GATE-00",
+      "references": [
+        "split-leakage-contract-00"
+      ],
+      "empty_grouping_key": "fail closed for split assignment; exclude or route to unresolved data-quality review",
+      "null_grouping_key": "fail closed for split assignment; do not coerce null to a shared group silently",
+      "one_element_group": "allowed only when the group is explicitly assigned and does not define a held-out family by itself",
+      "text_normalization": "trim surrounding whitespace, normalize Unicode to NFC, preserve original source label, and compare canonical IDs after case-sensitive exact match unless a mapping rule says otherwise",
+      "byte_string_encoding": "decode source metadata as UTF-8 where valid; invalid byte sequences block mapping until reviewed",
+      "canonical_id_equality": "canonical IDs compare as exact ASCII strings after schema validation",
+      "status": "proposed"
     }
   ],
   "unresolved_items": [
@@ -187,6 +461,21 @@
       "id": "UR-SPLIT-IOT23-RQ3-HOLDOUT-001",
       "status": "unresolved",
       "description": "A genuine held-out attack variant/family unit must be approved before RQ3 can use IoT-23."
+    },
+    {
+      "id": "UR-SPLIT-NBAIOT-DEVICE-001",
+      "status": "unresolved",
+      "description": "N-BaIoT final per-device and held-out-family split design remains pending human approval."
+    },
+    {
+      "id": "UR-SPLIT-TONIOT-EVENT-001",
+      "status": "unresolved",
+      "description": "ToN_IoT event/timestamp grouping must be verified before any validation or final-test role is approved."
+    },
+    {
+      "id": "UR-SPLIT-EDGEIIOTSET-GROUP-001",
+      "status": "unresolved",
+      "description": "Edge-IIoTset attack-file/category grouping must be verified from acquired files before final-test or held-out roles are approved."
     }
   ]
 }

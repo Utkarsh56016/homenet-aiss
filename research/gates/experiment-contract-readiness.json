@@ -1,0 +1,245 @@
+{
+  "record_id": "EXP-GATE-00",
+  "record_kind": "experiment_contract_readiness_gate",
+  "schema_version": "1.0.0",
+  "record_version": 1,
+  "artifact_status": "NON-FINAL",
+  "claim_status": "provisional",
+  "contract_status": "proposed",
+  "engineering_acceptance_status": "pending",
+  "research_gate_status": "pending",
+  "hypothesis_outcome": "not_evaluated",
+  "decision_evidence": {
+    "engineering_acceptance": [],
+    "research_gate": [],
+    "hypothesis": []
+  },
+  "gate_ref": "EXP-GATE-00",
+  "decision_authority": "Human scientific reviewer during Plan 00-06 approval gate",
+  "created_by_plan": "00-03",
+  "created_date": "2026-08-14",
+  "scope": "Task 2 data, mapping, split/leakage, feature, and public-to-live contract readiness only",
+  "readiness_status": "pending",
+  "readiness_semantics": "Task 2 records are ready for scientific review as proposed/unresolved contracts; they do not freeze datasets, splits, features, thresholds, policies, adaptation mechanisms, research gates, hypotheses, or publication claims.",
+  "artifact_hashes": [
+    {
+      "path": "research/contracts/dataset-registry.json",
+      "sha256": "111ba0b71660d8437353ae3bbf9507e2c0da4d152b291ae53ef31a0c5e878735",
+      "status": "proposed"
+    },
+    {
+      "path": "research/contracts/mapping-contract.json",
+      "sha256": "352413671150df198101e89b72ae4a6e9a7595fcab145488b9ecd5b022f4749c",
+      "status": "proposed"
+    },
+    {
+      "path": "research/contracts/split-leakage-contract.json",
+      "sha256": "d5866fb5cffdab799a6786cb695947d8a333c01d3bce3b398fa28a1f2564a740",
+      "status": "proposed-with-unresolved-decisions"
+    },
+    {
+      "path": "research/contracts/feature-public-live-contract.json",
+      "sha256": "9117fe537a58f2e732c2fcd82fc22841eb4add0ef05d786d1f93ccfa916043a1",
+      "status": "proposed-with-unresolved-decisions"
+    },
+    {
+      "path": "research/contracts/model-threshold-policy-contract.json",
+      "sha256": "6ec87f565e9d4ec83e0a8ba3aa125e67470fe191bd1ef26853fc7d7507472efe",
+      "status": "task1-tracer-proposed-task3-pending"
+    },
+    {
+      "path": "schemas/phase0/research-contract.schema.json",
+      "sha256": "88e215cb09fff888d6f612f50ab539a2c38c5bf4d4bd4567bd42687b26b0bd90",
+      "status": "validator-manifest-support"
+    }
+  ],
+  "dataset_classifications": [
+    {
+      "dataset_id": "DS-IOT23-V2",
+      "classification": "RETAIN_WITH_LIMITATIONS",
+      "reason": "Most direct IoT malware/benign traffic candidate with scenario grouping and Zeek flow labels; v2 license/hash/final split and RQ3 holdout viability remain unresolved."
+    },
+    {
+      "dataset_id": "DS-NBAIOT-UCI-2018",
+      "classification": "RETAIN_WITH_LIMITATIONS",
+      "reason": "Strong per-device IoT botnet detector baseline source for RQ1; not sufficient for RQ2 response-policy context without additional contracted signals."
+    },
+    {
+      "dataset_id": "DS-TONIOT-UNSW-2021",
+      "classification": "RETAIN_WITH_LIMITATIONS",
+      "reason": "Useful heterogeneous IoT/IIoT benchmark and possible cross-dataset/validation source; exact package, label, and feature mapping remain unresolved."
+    },
+    {
+      "dataset_id": "DS-EDGEIIOTSET-2022",
+      "classification": "RETAIN_WITH_LIMITATIONS",
+      "reason": "Useful edge/IIoT dataset benchmark candidate with attack taxonomy and selected features; direct home-IoT equivalence and DataPort terms/hash remain unresolved."
+    },
+    {
+      "dataset_id": "DS-UNSWNB15-2015",
+      "classification": "REJECT_FOR_CURRENT_RQ",
+      "reason": "General NIDS cyber-range dataset, not retained for current HomeNet-AiSS IoT/home-IoT RQs."
+    }
+  ],
+  "downstream_dependencies": [
+    {
+      "plan": "00-03 Task 3",
+      "dependency": "Complete model, threshold, preprocessing, and policy procedure records for every retained source where applicable."
+    },
+    {
+      "plan": "00-04",
+      "dependency": "Metric, statistical, ablation, and evidence-ledger choices must resolve threshold objective and policy outcome priorities."
+    },
+    {
+      "plan": "00-05",
+      "dependency": "RQ3 survival, confirmed-malicious criteria, adaptation component, held-out protocol, and safety/rollback criteria remain gated."
+    },
+    {
+      "plan": "00-06",
+      "dependency": "Human approval/freeze decision and hash-frozen Phase 0 gate."
+    }
+  ],
+  "freeze_criteria": [
+    {
+      "id": "EXP-FREEZE-01",
+      "criterion": "Every retained dataset has exact identity, authoritative source, release/date/version, access terms, and acquisition procedure.",
+      "ready": false,
+      "blocker_refs": [
+        "UR-DATASET-IOT23-LICENSE-001",
+        "UR-DATASET-TONIOT-VERSION-HASH-001",
+        "UR-DATASET-EDGEIIOTSET-TERMS-HASH-001"
+      ]
+    },
+    {
+      "id": "EXP-FREEZE-02",
+      "criterion": "Every publication-grade dataset source has a recorded SHA-256 manifest or documented official checksum.",
+      "ready": false,
+      "blocker_refs": [
+        "UR-DATASET-IOT23-HASH-001",
+        "UR-DATASET-NBAIOT-HASH-001",
+        "UR-DATASET-TONIOT-VERSION-HASH-001",
+        "UR-DATASET-EDGEIIOTSET-TERMS-HASH-001"
+      ]
+    },
+    {
+      "id": "EXP-FREEZE-03",
+      "criterion": "Device, class, attack-family, attack-variant, benign, malicious, unknown, ambiguous, and exclusion mappings are complete from acquired sources.",
+      "ready": false,
+      "blocker_refs": [
+        "UR-MAP-IOT23-LABEL-VOCAB-001",
+        "UR-MAP-NBAIOT-DEVICE-LIST-001",
+        "UR-MAP-TONIOT-LABELS-001",
+        "UR-MAP-EDGEIIOTSET-LABELS-001"
+      ]
+    },
+    {
+      "id": "EXP-FREEZE-04",
+      "criterion": "Train/validation/final-test and any held-out family or variant roles are assigned with disjoint grouping and contamination controls.",
+      "ready": false,
+      "blocker_refs": [
+        "UR-SPLIT-IOT23-ASSIGNMENT-001",
+        "UR-SPLIT-IOT23-RQ3-HOLDOUT-001",
+        "UR-SPLIT-NBAIOT-DEVICE-001",
+        "UR-SPLIT-TONIOT-EVENT-001",
+        "UR-SPLIT-EDGEIIOTSET-GROUP-001"
+      ]
+    },
+    {
+      "id": "EXP-FREEZE-05",
+      "criterion": "Feature schema and public-to-live mappings are approved with exact, approximate, unavailable, or unresolved classifications resolved for retained comparisons.",
+      "ready": false,
+      "blocker_refs": [
+        "UR-FEATURE-IOT23-ZEEK-SCAPY-001",
+        "UR-FEATURE-NBAIOT-LIVE-EQUIV-001",
+        "UR-FEATURE-TONIOT-SCHEMA-001",
+        "UR-FEATURE-EDGEIIOTSET-SCHEMA-001"
+      ]
+    },
+    {
+      "id": "EXP-FREEZE-06",
+      "criterion": "Final-test access semantics are evaluation-only after freeze and cannot tune preprocessing, features, models, thresholds, policies, costs, or adaptation choices.",
+      "ready": true,
+      "evidence_refs": [
+        "SPLIT-IOT23-V2-PROPOSED-001",
+        "SPLIT-NBAIOT-UCI-PROPOSED-001",
+        "SPLIT-TONIOT-UNSW-PROPOSED-001",
+        "SPLIT-EDGEIIOTSET-PROPOSED-001"
+      ],
+      "approval_semantics": "Terminology/readiness only; this does not approve final splits."
+    },
+    {
+      "id": "EXP-FREEZE-07",
+      "criterion": "No contract_status is frozen before Plan 00-06 approval.",
+      "ready": true,
+      "approval_semantics": "Engineering validation only; final research approval remains pending."
+    }
+  ],
+  "unresolved_blockers": [
+    {
+      "blocker_id": "BLK-EXP-DATASET-MANIFESTS-001",
+      "source_refs": [
+        "UR-DATASET-IOT23-HASH-001",
+        "UR-DATASET-NBAIOT-HASH-001",
+        "UR-DATASET-TONIOT-VERSION-HASH-001",
+        "UR-DATASET-EDGEIIOTSET-TERMS-HASH-001"
+      ],
+      "required_action": "Acquire approved dataset packages outside git and generate dataset manifests before publication-grade use."
+    },
+    {
+      "blocker_id": "BLK-EXP-FINAL-SPLITS-001",
+      "source_refs": [
+        "UR-SPLIT-IOT23-ASSIGNMENT-001",
+        "UR-SPLIT-NBAIOT-DEVICE-001",
+        "UR-SPLIT-TONIOT-EVENT-001",
+        "UR-SPLIT-EDGEIIOTSET-GROUP-001"
+      ],
+      "required_action": "Human scientific review must approve exact disjoint train/validation/final-test and external-test assignments."
+    },
+    {
+      "blocker_id": "BLK-EXP-FEATURE-EQUIVALENCE-001",
+      "source_refs": [
+        "UR-FEATURE-IOT23-ZEEK-SCAPY-001",
+        "UR-FEATURE-NBAIOT-LIVE-EQUIV-001",
+        "UR-FEATURE-TONIOT-SCHEMA-001",
+        "UR-FEATURE-EDGEIIOTSET-SCHEMA-001"
+      ],
+      "required_action": "Verify source schemas and live FlowBuilder semantics before any public-to-live generalization claim."
+    },
+    {
+      "blocker_id": "BLK-EXP-RQ3-HOLDOUT-001",
+      "source_refs": [
+        "UR-SPLIT-IOT23-RQ3-HOLDOUT-001",
+        "UR-MAP-IOT23-RQ3-VARIANT-001"
+      ],
+      "required_action": "Plan 00-05 must determine whether any retained source can support leakage-safe RQ3 held-out variant/family evaluation."
+    }
+  ],
+  "human_decisions_required": [
+    "Select final retained dataset roles and reject/defer any sources that cannot support the final RQs.",
+    "Approve exact scenario/device/event/attack grouping and final-test freeze point.",
+    "Approve ambiguous-label and exclusion rules after source-file inspection.",
+    "Approve feature schema and public-to-live mapping caveats.",
+    "Confirm whether RQ3 survives after dataset/holdout feasibility review."
+  ],
+  "downstream_unlocks": {
+    "after_task_2": [
+      "Task 3 may author proposed model, threshold, preprocessing, and policy procedures using these data/mapping/split/feature records."
+    ],
+    "not_unlocked": [
+      "research-ready detector implementation",
+      "research-ready response-policy implementation",
+      "live network control",
+      "deception/adaptation implementation",
+      "publication-grade final evaluation"
+    ]
+  },
+  "evidence_refs": [
+    "EVID-0002",
+    "EVID-0006",
+    "EVID-0007",
+    "EVID-0008",
+    "GAP-0003",
+    "RU-0002",
+    "RU-0009",
+    "RU-0014"
+  ]
+}
