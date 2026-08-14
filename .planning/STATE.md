@@ -5,15 +5,15 @@ milestone_name: milestone
 current_phase: 00
 current_phase_name: research-lock-and-experiment-contract
 status: executing
-stopped_at: Phase 0 planned
-last_updated: "2026-08-14T07:35:05.631Z"
+stopped_at: Completed 00-01-PLAN.md
+last_updated: "2026-08-14T07:56:11.321Z"
 last_activity: 2026-08-14
 last_activity_desc: Created the Phase 0–6 roadmap, initialized state, and mapped all v1 requirements.
 progress:
-  total_phases: 7
+  total_phases: 1
   completed_phases: 0
   total_plans: 6
-  completed_plans: 0
+  completed_plans: 1
 ---
 
 # Project State
@@ -28,11 +28,11 @@ See: .planning/PROJECT.md (updated 2026-08-14)
 ## Current Position
 
 Phase: 00 (research-lock-and-experiment-contract) — EXECUTING
-Plan: 1 of 6
-Status: Executing Phase 00
+Plan: 2 of 6
+Status: Ready to execute
 Last activity: 2026-08-14 — Phase 00 execution started
 
-Progress: ░░░░░░░░░░ 0%
+Progress: ░░░░░░░░░░ [██░░░░░░░░] 17%
 
 ## Performance Metrics
 
@@ -53,6 +53,12 @@ Progress: ░░░░░░░░░░ 0%
 - Last 5 plans: -
 - Trend: Not established
 
+**Per-Plan Metrics:**
+
+| Plan | Duration | Tasks | Files |
+|------|----------|-------|-------|
+| Phase 00-research-lock-and-experiment-contract P01 | 16m | 2 tasks | 8 files |
+
 ## Accumulated Context
 
 ### Decisions
@@ -64,6 +70,9 @@ Decisions are logged in PROJECT.md Key Decisions table. Current decisions affect
 - [Phase 3]: Retain IF vs AE vs IF+AE as the candidate RQ1 comparison unless the locked literature review defensibly changes it.
 - [Phase 5]: If RQ3 survives, adaptation requires an approved hypothesis, held-out variants, confirmed-malicious provenance, and leakage protections.
 - [All phases]: Engineering Ship records acceptance criteria only; they never establish research-gate passage or hypothesis support.
+- [Phase 00]: Phase 0 validation accepts engineering completeness only; research-gate approval, hypothesis support, and paper claims remain separate human decisions.
+- [Phase 00]: Use line-context-aware terminology checks so explicit caveats and approved-exception rules remain reviewable.
+- [Phase 00]: Run --area foundation until later area artifacts exist, then use focused area checks before --all.
 
 ### Pending Todos
 
@@ -82,6 +91,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-08-13T23:37:50.917Z
-Stopped at: Phase 0 planned
-Resume file: .planning/phases/00-research-lock-and-experiment-contract/00-01-PLAN.md
+Last session: 2026-08-14T07:55:33.156Z
+Stopped at: Completed 00-01-PLAN.md
+Resume file: None

@@ -60,7 +60,7 @@ Requirements for the Phase 0 / research-foundation scope. Major detector, decisi
 - [ ] **MF-02**: Schema validation and tests exist for experiment manifests, dataset registry entries, feature schema, split manifests, model artifacts, result records, and action receipts.
 - [ ] **MF-03**: Environment scaffolding supports pinned dependencies and reproducible local/Jetson-oriented setup without locking research methodology prematurely.
 - [ ] **MF-04**: Fixtures and replay infrastructure support safe validation of schema, flow construction, and evaluation tooling before live experiments.
-- [ ] **MF-05**: Engineering increments can be shipped only when their acceptance criteria pass; GSD "Ship" does not mean a research gate passed, a hypothesis was supported, or a paper claim was validated.
+- [x] **MF-05**: Engineering increments can be shipped only when their acceptance criteria pass; GSD "Ship" does not mean a research gate passed, a hypothesis was supported, or a paper claim was validated.
 
 ### Gated Implementation Roadmap
 
@@ -151,7 +151,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 | MF-02 | Phase 1 | Pending |
 | MF-03 | Phase 1 | Pending |
 | MF-04 | Phase 2 | Pending |
-| MF-05 | Phase 0 | Pending |
+| MF-05 | Phase 0 | Complete |
 | GI-01 | Phase 2 | Pending |
 | GI-02 | Phase 3 | Pending |
 | GI-03 | Phase 3 | Pending |
@@ -160,6 +160,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 | GI-06 | Phase 5 | Pending |
 
 **Coverage:**
+
 - v1 requirements: 43 total
 - Mapped to phases: 43
 - Unmapped: 0
