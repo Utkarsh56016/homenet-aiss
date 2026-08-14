@@ -5,15 +5,15 @@ milestone_name: milestone
 current_phase: 00
 current_phase_name: research-lock-and-experiment-contract
 status: executing
-stopped_at: Completed 00-02-PLAN.md
-last_updated: "2026-08-14T11:19:31Z"
+stopped_at: Completed 00-03-PLAN.md
+last_updated: "2026-08-14T17:50:10Z"
 last_activity: 2026-08-14
-last_activity_desc: Closed Plan 00-02 literature synthesis; next plan is 00-03 experiment contract.
+last_activity_desc: Closed Plan 00-03 proposed experiment contract; next plan is 00-04 evaluation protocol after human verification.
 progress:
   total_phases: 7
   completed_phases: 0
   total_plans: 6
-  completed_plans: 2
+  completed_plans: 3
 ---
 
 # Project State
@@ -28,17 +28,17 @@ See: .planning/PROJECT.md (updated 2026-08-14)
 ## Current Position
 
 Phase: 00 (research-lock-and-experiment-contract) — EXECUTING
-Plan: 3 of 6
+Plan: 4 of 6
 Status: Ready to execute
-Last activity: 2026-08-14 — Completed 00-02 literature synthesis
+Last activity: 2026-08-14 — Completed 00-03 proposed experiment contract
 
-Progress: ░░░░░░░░░░ [███░░░░░░░] 33%
+Progress: ░░░░░░░░░░ [█████░░░░░] 50%
 
 ## Performance Metrics
 
 **Velocity:**
 
-- Total plans completed: 2
+- Total plans completed: 3
 - Average duration: -
 - Total execution time: 0 hours
 
@@ -59,6 +59,7 @@ Progress: ░░░░░░░░░░ [███░░░░░░░] 33%
 |------|----------|-------|-------|
 | Phase 00-research-lock-and-experiment-contract P01 | 16m | 2 tasks | 8 files |
 | Phase 00-research-lock-and-experiment-contract P02 | multi-session | 3 tasks | 8 files |
+| Phase 00-research-lock-and-experiment-contract P03 | multi-session | 3 tasks | 6 files |
 
 ## Accumulated Context
 
@@ -75,6 +76,7 @@ Decisions are logged in PROJECT.md Key Decisions table. Current decisions affect
 - [Phase 00]: Use line-context-aware terminology checks so explicit caveats and approved-exception rules remain reviewable.
 - [Phase 00]: Run --area foundation until later area artifacts exist, then use focused area checks before --all.
 - [Phase 00]: Plan 00-02 literature synthesis is ready to hand to Plan 00-03, but literature readiness does not approve Phase 0, support hypotheses, or freeze experiment methodology.
+- [Phase 00]: Plan 00-03 proposed experiment contracts are ready for human verification and Plan 00-04 evaluation planning; they do not freeze datasets, splits, features, models, thresholds, policy costs, RQ3, or Phase 0 approval.
 
 ### Pending Todos
 
@@ -93,6 +95,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-08-14T11:19:31Z
-Stopped at: Completed 00-02-PLAN.md
+Last session: 2026-08-14T17:50:10Z
+Stopped at: Completed 00-03-PLAN.md
 Resume file: None
