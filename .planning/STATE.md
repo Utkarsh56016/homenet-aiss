@@ -2,11 +2,11 @@
 gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
-current_phase: 0
-current_phase_name: Research Lock and Experiment Contract; 7 phases including Phase 0
-status: planned
+current_phase: 00
+current_phase_name: research-lock-and-experiment-contract
+status: executing
 stopped_at: Phase 0 planned
-last_updated: "2026-08-14T00:48:50.219Z"
+last_updated: "2026-08-14T07:35:05.631Z"
 last_activity: 2026-08-14
 last_activity_desc: Created the Phase 0–6 roadmap, initialized state, and mapped all v1 requirements.
 progress:
@@ -23,14 +23,14 @@ progress:
 See: .planning/PROJECT.md (updated 2026-08-14)
 
 **Core value:** Produce defensible, reproducible evidence for whether a contextual detector-consensus-aware response policy reduces unnecessary IoT containment while preserving attack-containment effectiveness on edge-constrained home-network infrastructure.
-**Current focus:** Phase 0 — Research Lock and Experiment Contract
+**Current focus:** Phase 00 — research-lock-and-experiment-contract
 
 ## Current Position
 
-Phase: 0 of 6 (Research Lock and Experiment Contract; 7 phases including Phase 0)
-Plan: 0 of 6 planned
-Status: Ready to execute Phase 0 plans — hard research gate remains active
-Last activity: 2026-08-14 — Created the Phase 0–6 roadmap, initialized state, and mapped all v1 requirements.
+Phase: 00 (research-lock-and-experiment-contract) — EXECUTING
+Plan: 1 of 6
+Status: Executing Phase 00
+Last activity: 2026-08-14 — Phase 00 execution started
 
 Progress: ░░░░░░░░░░ 0%
 
