@@ -4,15 +4,15 @@ milestone: v1.0
 milestone_name: milestone
 current_phase: 0
 current_phase_name: Research Lock and Experiment Contract; 7 phases including Phase 0
-status: planning
-stopped_at: Phase 0 context gathered
-last_updated: "2026-08-13T23:37:50.937Z"
+status: planned
+stopped_at: Phase 0 planned
+last_updated: "2026-08-14T00:48:50.219Z"
 last_activity: 2026-08-14
 last_activity_desc: Created the Phase 0–6 roadmap, initialized state, and mapped all v1 requirements.
 progress:
   total_phases: 7
   completed_phases: 0
-  total_plans: 0
+  total_plans: 6
   completed_plans: 0
 ---
 
@@ -28,8 +28,8 @@ See: .planning/PROJECT.md (updated 2026-08-14)
 ## Current Position
 
 Phase: 0 of 6 (Research Lock and Experiment Contract; 7 phases including Phase 0)
-Plan: Not yet planned
-Status: Ready to plan — hard research gate
+Plan: 0 of 6 planned
+Status: Ready to execute Phase 0 plans — hard research gate remains active
 Last activity: 2026-08-14 — Created the Phase 0–6 roadmap, initialized state, and mapped all v1 requirements.
 
 Progress: ░░░░░░░░░░ 0%
@@ -83,5 +83,5 @@ None yet.
 ## Session Continuity
 
 Last session: 2026-08-13T23:37:50.917Z
-Stopped at: Phase 0 context gathered
-Resume file: .planning/phases/00-research-lock-and-experiment-contract/00-CONTEXT.md
+Stopped at: Phase 0 planned
+Resume file: .planning/phases/00-research-lock-and-experiment-contract/00-01-PLAN.md
