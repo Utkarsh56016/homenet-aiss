@@ -2,7 +2,7 @@
   "record_id": "RQ3-SAFETY-GATE-00",
   "record_kind": "safety_rq3_readiness_gate",
   "schema_version": "1.0.0",
-  "record_version": 1,
+  "record_version": 2,
   "artifact_status": "NON-FINAL",
   "claim_status": "provisional",
   "contract_status": "proposed",
@@ -17,7 +17,7 @@
   "gate_ref": "RQ3-SAFETY-GATE-00",
   "created_by_plan": "00-05",
   "created_date": "2026-08-15",
-  "scope": "Task 1 safety/RQ3 tracer for passive observation, safe action semantics, terminology boundaries, confirmed-malicious provenance, held-out barrier, and pending gates.",
+  "scope": "Task 2 safety contract for isolated-testbed boundary, passive-capture topology classes, threat model, permitted/prohibited testing, action semantics, terminology controls, evidence handling, and pending RQ3 gates.",
   "safety_gate_status": "pending",
   "rq3_gate_status": "pending",
   "rq3_status": "provisional",
@@ -34,16 +34,38 @@
     "adaptation_barrier_id": "ADAPT-BARRIER-RQ3-001",
     "deception_interface_id": "DECEPTION_EVIDENCE_PROVIDER_INTERFACE"
   },
+  "coverage": {
+    "topology_boundary": "complete_for_task_2_review_with_exact_values_unresolved",
+    "preferred_passive_capture": "complete_for_task_2",
+    "active_capture_exception_process": "complete_for_task_2",
+    "threat_model": "complete_for_task_2",
+    "permitted_prohibited_testing": "complete_for_task_2",
+    "action_semantics": "complete_for_task_2",
+    "action_enforcement_separation": "complete_for_task_2",
+    "ownership_target_validation": "complete_for_task_2",
+    "ttl_rollback_verification": "complete_for_task_2",
+    "safety_stop_conditions": "complete_for_task_2",
+    "evidence_data_handling": "complete_for_task_2",
+    "terminology_rules": "complete_for_task_2",
+    "trusted_benign_adversarial_separation": "complete_for_task_2",
+    "exception_experiment_path": "complete_for_task_2_not_approved",
+    "deception_safety_boundary": "complete_for_task_2",
+    "rq3_disposition": "unresolved_task3_only"
+  },
+  "topology_classes": [
+    "TOP-PASSIVE-BRIDGE-001",
+    "TOP-SPAN-MIRROR-001"
+  ],
   "artifact_hashes": [
     {
       "path": "research/safety/safety-validity-contract.md",
-      "sha256": "9853318c3d331fdc9a7749f6fe9d82a420e6694eb9f5bbdd22b0e2db9f63f0aa",
-      "status": "task1-tracer-proposed"
+      "sha256": "603e1f667231d562cefba20dcb5606e474c9d7401466d25f7a7a0749eb952e17",
+      "status": "task2-proposed"
     },
     {
       "path": "research/safety/terminology-glossary.json",
-      "sha256": "5681add8071c5365c6a7d21eb4d1fe375b74745bc710c8d46ed6c53e27b7eb27",
-      "status": "task1-tracer-proposed"
+      "sha256": "58cf5103e82962c412d2e31a3a90ad3032a609e3fb167c85fef9ed118b0dd99c",
+      "status": "task2-proposed"
     },
     {
       "path": "research/adaptation/adaptation-contract.json",
@@ -59,6 +81,8 @@
   "safety_evidence_refs": [
     "SAFETY-TRACE-PASSIVE-BRIDGE-RQ3-001",
     "TOP-PASSIVE-BRIDGE-001",
+    "TOP-SPAN-MIRROR-001",
+    "BOUNDARY-ISOLATED-TESTBED-001",
     "TERM-DETECTOR-AGREEMENT-001",
     "TERM-NETWORK-ACTION-001",
     "TERM-VULN-CONTEXT-001",
@@ -78,13 +102,14 @@
   "freeze_criteria": [
     {
       "id": "SAFETY-FREEZE-01",
-      "criterion": "One passive gateway/bridge path is traceable through topology, capture preference, action semantics, controls, and gate evidence.",
+      "criterion": "Passive gateway/bridge and managed-switch SPAN/mirror topology classes are explicit with capture points, blind spots, caveats, prerequisites, provenance, and timing/ordering caveats.",
       "ready": true,
       "evidence_refs": [
         "TOP-PASSIVE-BRIDGE-001",
+        "TOP-SPAN-MIRROR-001",
         "SAFETY-TRACE-PASSIVE-BRIDGE-RQ3-001"
       ],
-      "approval_semantics": "Tracer completeness only; no runtime capture or action approval."
+      "approval_semantics": "Ready for human safety review only; no runtime capture approval."
     },
     {
       "id": "SAFETY-FREEZE-02",
@@ -106,6 +131,60 @@
         "adaptation-contract-00.data_zones"
       ],
       "approval_semantics": "Data-zone boundary only; no exception experiment approved."
+    },
+    {
+      "id": "SAFETY-FREEZE-04",
+      "criterion": "Isolated-testbed boundary, management plane, observation/data plane, attacker/replay plane, optional deception plane, egress rules, evidence export, and emergency disable requirements are explicit.",
+      "ready": true,
+      "evidence_refs": [
+        "BOUNDARY-ISOLATED-TESTBED-001"
+      ],
+      "approval_semantics": "Boundary fields are ready for review; exact IPs/interfaces/subnets remain unresolved."
+    },
+    {
+      "id": "SAFETY-FREEZE-05",
+      "criterion": "Active-capture exceptions are non-default and require explicit scientific reason, safety approval, containment, validity impact, rollback, evidence annotation, and separate experiment designation.",
+      "ready": true,
+      "evidence_refs": [
+        "UR-SAFETY-ARP-EXCEPTION-001"
+      ],
+      "approval_semantics": "Exception process exists; no exception is approved."
+    },
+    {
+      "id": "SAFETY-FREEZE-06",
+      "criterion": "Permitted, conditionally permitted, and prohibited testing categories are complete.",
+      "ready": true,
+      "approval_semantics": "Safety taxonomy only; no active test is approved."
+    },
+    {
+      "id": "SAFETY-FREEZE-07",
+      "criterion": "MONITOR, RATE_LIMIT, BLOCK_CONTAIN, and REDIRECT semantics are complete and separate policy action from enforcement implementation.",
+      "ready": true,
+      "evidence_refs": [
+        "TERM-NETWORK-ACTION-001"
+      ],
+      "approval_semantics": "Action semantics only; no enforcement implementation."
+    },
+    {
+      "id": "SAFETY-FREEZE-08",
+      "criterion": "Ownership/target validation, TTL/expiry, verification, rollback, fail-safe, and safety stop-condition obligations are explicit.",
+      "ready": true,
+      "approval_semantics": "Obligations ready for review; exact runtime mechanisms remain unresolved."
+    },
+    {
+      "id": "SAFETY-FREEZE-09",
+      "criterion": "Evidence/data handling covers packet/flow evidence, attack logs, deception events, synthetic credentials, sensitive traffic, large artifacts, and redaction provenance.",
+      "ready": true,
+      "approval_semantics": "Handling rules only; no publication-grade evidence exists."
+    },
+    {
+      "id": "SAFETY-FREEZE-10",
+      "criterion": "Deception safety boundary and replaceable provider interface are explicit without locking Cowrie.",
+      "ready": true,
+      "evidence_refs": [
+        "DECEPTION_EVIDENCE_PROVIDER_INTERFACE"
+      ],
+      "approval_semantics": "Interface boundary only; no deception service implementation approved."
     },
     {
       "id": "RQ3-FREEZE-01",
@@ -131,6 +210,10 @@
       "required_action": "Human safety reviewer must approve the exact isolated testbed topology before live capture, attack replay, or action enforcement."
     },
     {
+      "blocker_id": "UR-SAFETY-EXACT-TOPOLOGY-VALUES-001",
+      "required_action": "Approve exact interfaces, segments, subnets, switch/AP/router roles, management plane, permitted egress, and emergency disable path before runtime work."
+    },
+    {
       "blocker_id": "UR-SAFETY-ENFORCEMENT-IMPLEMENTATION-001",
       "required_action": "Later implementation must define ownership/target validation, TTL/expiry, verification, rollback, and audit trail before any RATE_LIMIT, BLOCK_CONTAIN, or REDIRECT enforcement."
     },
@@ -141,6 +224,10 @@
     {
       "blocker_id": "UR-SAFETY-DECEPTION-ISOLATION-001",
       "required_action": "Any deception endpoint must later prove isolated capture, safe feature mapping, provenance, and approval before use."
+    },
+    {
+      "blocker_id": "UR-SAFETY-ACTION-AUTHORIZATION-001",
+      "required_action": "Define future runtime human authorization requirements for active network actions before implementation."
     }
   ],
   "unresolved_rq3_blockers": [
@@ -166,8 +253,8 @@
     }
   ],
   "downstream_unlocks": {
-    "after_task_1": [
-      "Task 2 may complete the full safety topology, threat model, action semantics, and terminology controls after human verification."
+    "after_task_2": [
+      "Task 3 may evaluate RQ3 survival/defer evidence after human verification."
     ],
     "not_unlocked": [
       "Plan 00-06",

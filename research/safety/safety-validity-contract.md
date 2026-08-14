@@ -8,7 +8,7 @@ hypothesis_outcome: not_evaluated
 decision_evidence.research_gate: []
 decision_evidence.hypothesis: []
 
-This Plan 00-05 Task 1 contract tracer defines one passive observation path, safe action semantics, terminology controls, and the RQ3 adaptation barrier. It does not execute network actions, configure network devices, run captures, launch attacks, start deception services, train detectors, update thresholds, update policies, or perform adaptation.
+This Plan 00-05 contract defines passive observation paths, isolated-testbed safety boundaries, safe action semantics, terminology controls, and the RQ3 adaptation barrier. It does not execute network actions, configure network devices, run captures, launch attacks, start deception services, train detectors, update thresholds, update policies, or perform adaptation.
 
 ## Safety Tracer
 
@@ -49,35 +49,74 @@ Preferred scientific path: Linux gateway/bridge passive capture.
 
 Managed-switch SPAN/mirror capture remains an allowed preferred passive alternative. ARP spoofing is not the default capture design; any ARP-spoofing exception requires separate rationale, validity-impact record, and approval before use.
 
+## Approved Topology Classes
+
+| Topology ID | Capture point | Observable traffic | Expected blind spots | Validity caveats | Operational prerequisites | Evidence provenance | Timing/ordering impact |
+|---|---|---|---|---|---|---|---|
+| `TOP-PASSIVE-BRIDGE-001` | Passive capture on approved Linux gateway/bridge interface. | Traffic traversing the bridge/gateway between test devices, attacker/replay node, and approved testbed services. | Traffic that never crosses the bridge, management-plane traffic excluded by design, encrypted payload content, device-internal activity. | Bridge placement may affect forwarding path and must be recorded; do not claim zero observational impact unless measured. | Approved isolated testbed, bridge/gateway ownership, management access path, capture authorization, time/provenance logging. | Experiment/run ID, capture point ID, interface role, timestamp source, config hash, evidence hash/manifest. | Packet timing/order may differ from a switch mirror or direct host capture; record clock and capture-tool provenance later. |
+| `TOP-SPAN-MIRROR-001` | Passive capture on approved managed-switch SPAN/mirror destination port. | Mirrored traffic from configured source port/VLAN/segment inside the isolated testbed. | Dropped mirror packets under load, traffic outside mirrored sources, switch control-plane behavior, encrypted payload content. | Mirror configuration can omit traffic or overload the destination; do not assume completeness without monitoring evidence. | Managed switch ownership, approved mirror config, destination capture host, isolation proof, mirror config evidence. | Experiment/run ID, switch config reference, source/destination port roles, timestamp source, evidence hash/manifest. | Mirroring may change timestamping and can drop packets under load; record mirror limitations and loss counters where possible. |
+
+Any other capture topology is non-default and requires a separate approval record.
+
+## Isolated-Testbed Boundary
+
+Boundary ID: `BOUNDARY-ISOLATED-TESTBED-001`
+
+Exact IP ranges, VLAN IDs, switch ports, bridge names, and interface names remain unresolved until the implementation/testbed approval gate. Required boundary fields:
+
+- in-scope interfaces, subnets, segments, and physical ports;
+- management plane for controller access, evidence custody, and emergency disable;
+- observation/data plane carrying IoT/replay/service traffic;
+- attacker/replay plane confined to approved sources;
+- optional deception plane confined to approved destinations;
+- permitted egress for package updates, time sync, or evidence export only when approved;
+- prohibited egress to public targets, third-party systems, or uncontrolled scanning destinations;
+- DNS/NTP/update requirements or explicit offline alternatives;
+- evidence export path with hashes/manifests and no raw artifact leakage into Git;
+- emergency disable path independent of the action under test where feasible.
+
+Approval authority: human safety reviewer plus final Phase 0 gate authority. Automated policy logic cannot expand the boundary.
+
 ## Threat Model
 
 ### Assets
 
-- test IoT devices or replay-equivalent device roles;
-- Linux gateway/bridge;
-- analysis host or Jetson Nano target when approved later;
-- management host;
+- target IoT devices or replay-equivalent device roles;
+- gateway / Linux bridge;
+- Jetson Nano / analysis node where applicable;
+- management/controller host;
 - data/evidence store;
-- deception endpoint as a hypothetical future component only.
+- switch, AP, or router where applicable;
+- model/config store;
+- deception endpoint as a conditional future component only.
 
 ### Attacker Capability
 
 - controlled replay or controlled attack traffic within the isolated testbed;
 - bounded traffic generation under experiment-controller authority;
+- replaying known attack traces;
+- generating approved attack traffic inside the isolated testbed;
+- interacting with an approved deception endpoint if that component is approved later;
+- attempting communication with approved test devices/services;
 - no uncontrolled external propagation.
 
 ### Trusted Components
 
 - experiment controller;
-- evidence capture process and evidence store;
+- approved capture component;
+- evidence capture process, evidence logging, and evidence store;
 - frozen configs and contracts;
-- approved Linux gateway/bridge or approved passive SPAN/mirror equivalent.
+- management interface;
+- approved Linux gateway/bridge or approved passive SPAN/mirror equivalent;
+- time/provenance capture.
 
 ### Untrusted Or Adversarial Components
 
 - controlled attacker node;
 - replay source;
-- intentionally malicious test traffic inside the isolated testbed.
+- intentionally malicious test traffic inside the isolated testbed;
+- deception-interacting client/session where applicable;
+- compromised test device only if explicitly part of a later controlled experiment.
 
 ### Prohibited Testing
 
@@ -90,16 +129,69 @@ Managed-switch SPAN/mirror capture remains an allowed preferred passive alternat
 - destructive actions beyond approved testbed scope;
 - live network-control implementation before its later safety gate.
 
+## Permitted And Prohibited Testing
+
+### Permitted Without Active Enforcement
+
+- passive observation;
+- replay in isolated testbed under approved controller;
+- offline feature extraction;
+- offline detector/policy evaluation;
+- evidence logging;
+- contract/schema validation.
+
+### Conditionally Permitted After Later Approval
+
+- `RATE_LIMIT`;
+- `BLOCK_CONTAIN`;
+- `REDIRECT`;
+- active scanning;
+- deception service exposure inside the isolated testbed;
+- controlled attack generation;
+- policy-triggered network changes.
+
+Conditional permission requires an approved experiment/run ID, target ownership, scope, safety controls, evidence plan, and rollback/verification plan.
+
+### Prohibited
+
+- third-party or public target attacks;
+- uncontrolled Internet attack traffic;
+- self-propagation;
+- destructive device bricking;
+- unbounded credential collection;
+- safety-control bypass;
+- silent expansion beyond approved topology;
+- persistence outside the isolated segment;
+- lateral movement outside the isolated segment.
+
+## Active-Capture Exception Process
+
+ARP spoofing, MITM-style interception, and active scanning are non-default methods. They are not allowed for convenience.
+
+Any future exception must record:
+
+- explicit scientific reason;
+- why passive gateway/bridge or SPAN/mirror capture cannot answer the question;
+- safety approval;
+- topology containment proof;
+- validity impact;
+- potential timing or traffic perturbation;
+- rollback plan;
+- evidence annotation;
+- separate experiment designation.
+
+The exception must not alter final-test, held-out, or adaptation-selection boundaries without a documented methodology-change record.
+
 ## Action Semantics
 
 This contract defines policy-action vocabulary only. It does not implement enforcement.
 
-| Action | Scientific meaning | Enforcement status |
-|---|---|---|
-| `MONITOR` | Observe, log, or flag evidence with no traffic enforcement. | Semantics only; no runtime action. |
-| `RATE_LIMIT` | Reduce allowed traffic rate under a later approved enforcement mechanism. | Requires later ownership, TTL, verification, rollback, and audit trail. |
-| `BLOCK_CONTAIN` | Deny or contain selected traffic under a later approved enforcement mechanism. | Requires later target validation, TTL where appropriate, verification, rollback, and audit trail. |
-| `REDIRECT` | Route selected traffic toward an approved isolated destination or deception endpoint. | Requires later destination validation, isolation proof, verification, rollback, and audit trail. |
+| Action | Policy meaning | Traffic modified? | Intended scope | Reversibility | Non-binding later examples | Required verification | Rollback/logging |
+|---|---|---|---|---|---|---|---|
+| `MONITOR` | Observe, log, alert, and record the decision only. It is not containment. | No enforcement. | Event, flow, device, or session evidence. | Reversible by closing/marking the alert; raw evidence remains preserved. | Log/event record, analyst queue, dashboard flag. | Evidence record exists with timestamp, policy ID, and reason. | Audit log required; no network rollback because no traffic change occurs. |
+| `RATE_LIMIT` | Constrain traffic service while traffic remains permitted; not equivalent to blocking. | Yes, after later approval. | Specific device/session/flow/service scope. | Must be reversible through TTL/expiry or rollback. | Traffic shaping or policing under an approved mechanism. | Measured permitted traffic rate changes as expected for the declared scope. | Action ID, target, rate parameter owner, duration/TTL, verification status, rollback status. |
+| `BLOCK_CONTAIN` | Deny or contain traffic between specified endpoints/scopes. | Yes, after later approval. | Explicit source/destination/service/action scope. | Must be reversible through TTL/expiry or rollback where feasible. | Firewall/filtering under an approved mechanism. | Declared traffic scope is denied while management path remains safe. | Action ID, target, policy reason, experiment ID, rollback mechanism ref, post-rollback verification. |
+| `REDIRECT` | Intentionally steer selected traffic to an approved isolated destination, potentially a deception endpoint. | Yes, after later approval. | Explicit source/destination/service/action scope and approved destination. | Must be reversible through TTL/expiry or rollback where feasible. | Route/NAT/proxy steering to an approved isolated destination. | Traffic reaches approved destination and not unintended endpoints. | Destination ownership validation, action ID, TTL where applicable, audit log, rollback verification. |
 
 `BLOCK_CONTAIN` must not be called VLAN isolation or VLAN quarantine unless actual VLAN reassignment/quarantine is implemented and validated. A firewall deny or DROP rule is BLOCK/CONTAIN terminology, not VLAN isolation.
 
@@ -118,6 +210,65 @@ Later enforcement implementation must define:
 - audit trail;
 - human approval boundary.
 
+## Ownership And Target Validation
+
+Before any future active action:
+
+- target device/session must be inside the approved testbed;
+- source and destination ownership must be known;
+- action scope must be explicit;
+- management interfaces must be excluded unless intentionally approved;
+- action must not escape the testbed;
+- policy request must be attributable to an experiment/run ID;
+- wildcard or unbounded enforcement requires explicit rationale and safety review.
+
+## TTL Expiry Rollback And Verification
+
+Every future transient action where appropriate must record:
+
+- action ID;
+- creation timestamp;
+- expiry/TTL;
+- target;
+- policy reason;
+- experiment ID;
+- verification status;
+- rollback command/mechanism reference;
+- rollback status.
+
+If an action type cannot safely auto-expire, explicit rollback verification is required before the experiment can be treated as publication-grade evidence.
+
+Enforcement success and policy decision are separate evidence records. Do not claim successful containment merely because an implementation command returns exit code 0.
+
+## Rollback And Fail-Safe Obligations
+
+Active enforcement tests require a safe recovery path before execution:
+
+- management access path;
+- emergency disable path;
+- action-state inventory;
+- pre-test state capture;
+- rollback procedure;
+- post-rollback verification;
+- timeout/TTL where feasible.
+
+Task 2 defines obligations only. It does not implement rollback or enforcement commands.
+
+## Safety Stop Conditions
+
+Later active testing must stop if:
+
+- traffic escapes the approved segment;
+- management connectivity is unintentionally lost;
+- third-party destination is observed;
+- action scope exceeds the approved target;
+- rollback fails;
+- unexpected device instability occurs;
+- evidence/provenance capture fails;
+- isolation boundary cannot be verified.
+
+No numerical thresholds are selected here.
+
 ## Data Zones
 
 | Zone ID | Meaning | Entry rule | Exit/use rule |
@@ -126,6 +277,25 @@ Later enforcement implementation must define:
 | `CONFIRMED_MALICIOUS_OR_ADVERSARIAL` | Controlled malicious or adversarial evidence with deterministic/auditable provenance. | Requires confirmation criteria, provenance record, isolated boundary, and no label conflict. | May reach candidate adaptation barrier only; it must not enter trusted-benign normality learning without a separate approved exception experiment. |
 | `HELD_OUT_EVALUATION` | Held-out family, variant, final-test scenario, final-test device, or equivalent protected evaluation evidence. | Assigned through the split/leakage contract. | Evaluation only after freeze; must not influence selection or adaptation. |
 | `UNKNOWN_OR_AMBIGUOUS` | Evidence whose label, source, or provenance is not sufficient. | Any unresolved, conflicting, or ambiguous item. | Must not be treated as trusted benign or confirmed malicious until adjudicated. |
+
+Operational rule: `TRUSTED_BENIGN_NORMALITY` may be used for benign-normality fitting according to approved split rules. `CONFIRMED_MALICIOUS_OR_ADVERSARIAL` may be used only by separately contracted malicious-classifier, attack-memory, policy-adaptation, or other approved adversarial adaptation mechanisms if RQ3 survives later. It must not be merged into IF/AE benign-normality learning by default.
+
+## Exception Experiment Path
+
+Malicious or adversarial evidence must not intentionally enter normality learning unless a separately approved D-33 exception experiment exists.
+
+The exception path must include:
+
+- explicit hypothesis/rationale;
+- separate experiment ID;
+- safety/scientific approval;
+- contamination analysis;
+- isolated baseline copy;
+- no overwrite of canonical benign model;
+- held-out evaluation separation;
+- rollback/rejection criteria.
+
+No exception experiment is approved by Task 2.
 
 ## Confirmed-Malicious Provenance Tracer
 
@@ -205,6 +375,44 @@ Minimum future interface fields:
 - provenance;
 - isolation boundary;
 - feature-extraction version where evidence becomes features.
+
+Future deception safety obligations:
+
+- isolated listener/service;
+- no Internet exposure unless separately approved;
+- synthetic/test credentials only;
+- controlled retention;
+- session provenance;
+- no propagation;
+- no use of captured credentials outside the experiment;
+- replaceable deception provider interface.
+
+Cowrie, a lightweight HTTP emulator, or another provider may later implement the interface. No provider is mandatory here.
+
+## Evidence And Data Handling
+
+Evidence handling rules:
+
+- packet/flow evidence requires metadata, provenance, and artifact hash/manifest;
+- attack logs require source/controller/session provenance;
+- honeypot/deception events require session provenance and retention rules if used later;
+- synthetic credentials must not be reused outside experiments;
+- potentially sensitive device traffic requires restricted storage where needed;
+- large PCAPs and raw datasets are referenced by hash/manifest rather than committed to Git;
+- secrets, credentials, tokens, and private keys must not be committed to Git;
+- redaction is allowed only when it does not destroy required reproducibility or when the original-to-sanitized provenance is preserved.
+
+Do not silently modify raw publication evidence. If redaction is needed, preserve provenance from original to sanitized derivative where policy allows.
+
+## Approval Authority
+
+Approval statuses are separate:
+
+- engineering readiness: artifact or implementation acceptance checks;
+- safety approval: human safety authority for topology, capture, and active action risk;
+- research methodology approval: scientific reviewer/Plan 00-06 authority for Phase 0 gates and RQ3 disposition.
+
+Automated policy cannot grant unrestricted approval authority for active network actions. Future runtime human authorization requirements must be recorded per experiment/action class.
 
 ## Terminology Boundaries
 
