@@ -11,6 +11,8 @@ const STATUS_EVIDENCE_KEYS = Object.freeze({
   research_gate_status: 'research_gate',
   hypothesis_outcome: 'hypothesis',
 });
+const ENGINEERING_COMPLETION_PATTERN = /\b(?:GSD[ -]Ship|engineering acceptance|validator success|implementation completion)\b/i;
+const RESEARCH_VALIDATION_CLAIM_PATTERN = /\b(?:research[- ]gate (?:approval|pass(?:age)?|passed)|hypothesis support(?:ed)?|supported hypothesis|scientific validation|publication evidence|paper claim validation)\b/i;
 
 function diagnostic(pathname, message) {
   return { path: pathname, message };
@@ -159,10 +161,26 @@ function readBoundedFile(filePath) {
   return fs.readFileSync(filePath, 'utf8');
 }
 
+function escapeRegExp(value) {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+function hasNonemptySection(content, section) {
+  const lines = String(content).split(/\r?\n/);
+  const heading = new RegExp(`^#{1,6}\\s+${escapeRegExp(section)}\\s*$`);
+  const start = lines.findIndex((line) => heading.test(line));
+  if (start === -1) return false;
+  for (let index = start + 1; index < lines.length; index += 1) {
+    if (/^#{1,6}\s+/.test(lines[index])) return false;
+    if (lines[index].trim()) return true;
+  }
+  return false;
+}
+
 function validateTerminology(content, filename = '<document>') {
   const diagnostics = [];
   const lines = String(content).split(/\r?\n/);
-  const isCaveat = (line) => /\b(must not|do not|not a|not exact|prohibited|caveat|avoid|unless experimentally validated)\b/i.test(line);
+  const isCaveat = (line) => /\b(must not|do not|does not (?:mean|establish|prove|imply|validate)|not a|not exact|prohibited|caveat|avoid|unless experimentally validated|unless (?:an? )?explicitly approved (?:exception )?experiment)\b/i.test(line);
   lines.forEach((line, index) => {
     if (isCaveat(line)) return;
     const pathname = `${filename}:${index + 1}`;
@@ -174,6 +192,13 @@ function validateTerminology(content, filename = '<document>') {
     }
     if (/\b(OUI|manufacturer)\b/i.test(line) && /\b(CVE|CVSS)\b/i.test(line)) {
       diagnostics.push(diagnostic(pathname, 'Unsupported vulnerability-precision claim: OUI/manufacturer heuristics are not exact device CVE/CVSS data.'));
+    }
+    if (/\b(?:confirmed[- ]malicious|malicious|deception|honeypot)\b/i.test(line)
+      && /\b(?:trusted[- ]benign|benign normality|normality[- ]training|normality model)\b/i.test(line)) {
+      diagnostics.push(diagnostic(pathname, 'Unsupported training-data claim: confirmed-malicious or deception observations cannot become trusted-benign normality training without an explicitly approved exception experiment.'));
+    }
+    if (ENGINEERING_COMPLETION_PATTERN.test(line) && RESEARCH_VALIDATION_CLAIM_PATTERN.test(line)) {
+      diagnostics.push(diagnostic(pathname, 'Engineering Ship, acceptance, validator success, and implementation completion cannot establish research-gate approval, hypothesis support, scientific validation, publication evidence, or paper claim validation.'));
     }
   });
   return result(diagnostics);
@@ -211,6 +236,11 @@ function validateDocument(area, options = {}) {
     for (const section of fileSpec.sections || []) {
       if (!new RegExp(`^#{1,6}\\s+${section.replace(/[.*+?^${}()|[\\]\\\\]/g, '\\$&')}\\s*$`, 'm').test(content)) {
         diagnostics.push(diagnostic(fileSpec.path, `Missing required section: ${section}.`));
+      }
+    }
+    for (const section of fileSpec.required_nonempty_sections || []) {
+      if (!hasNonemptySection(content, section)) {
+        diagnostics.push(diagnostic(fileSpec.path, `Required section has no content: ${section}.`));
       }
     }
     if (fileSpec.fields && fileSpec.fields.length > 0) {
@@ -265,8 +295,14 @@ function main(argv = process.argv.slice(2)) {
   const diagnostics = [];
   if (args.fixture) {
     const fixturePath = resolveWithinRoot(root, args.fixture);
-    const fixture = JSON.parse(readBoundedFile(fixturePath));
-    diagnostics.push(...validateStructuredRecord(fixture, schema).diagnostics);
+    const fixtureContent = readBoundedFile(fixturePath);
+    if (path.extname(fixturePath).toLowerCase() === '.json') {
+      diagnostics.push(...validateStructuredRecord(JSON.parse(fixtureContent), schema).diagnostics);
+    } else if (['.md', '.mdx', '.txt'].includes(path.extname(fixturePath).toLowerCase())) {
+      diagnostics.push(...validateTerminology(fixtureContent, args.fixture).diagnostics);
+    } else {
+      throw new ExitError(2, `Unsupported fixture type: ${args.fixture}`);
+    }
   }
   if (args.area) diagnostics.push(...validateDocument(args.area, { root, schema }).diagnostics);
   if (args.all) {
@@ -279,8 +315,11 @@ function main(argv = process.argv.slice(2)) {
     const invalidRecord = JSON.parse(readBoundedFile(resolveWithinRoot(root, invalidPath)));
     const validResult = validateStructuredRecord(validRecord, schema);
     const invalidResult = validateStructuredRecord(invalidRecord, schema);
+    const terminologyPath = 'fixtures/phase0/invalid/terminology-overclaim.md';
+    const terminologyResult = validateTerminology(readBoundedFile(resolveWithinRoot(root, terminologyPath)), terminologyPath);
     if (!validResult.ok) diagnostics.push(...validResult.diagnostics);
     if (invalidResult.ok) diagnostics.push(diagnostic(invalidPath, 'Self-test expected the status-conflation fixture to fail.'));
+    if (terminologyResult.ok) diagnostics.push(diagnostic(terminologyPath, 'Self-test expected the terminology-overclaim fixture to fail.'));
   }
   if (!args.fixture && !args.area && !args.all && !args['self-test']) {
     throw new ExitError(2, 'Provide --fixture, --area, --all, or --self-test.');
@@ -301,5 +340,6 @@ module.exports = {
   validateTerminology,
   validateStatusSeparation,
   loadAreaManifest,
+  hasNonemptySection,
   main,
 };

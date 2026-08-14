@@ -1,7 +1,7 @@
 ---
 phase: 00
 slug: research-lock-and-experiment-contract
-status: draft
+status: active
 nyquist_compliant: false
 wave_0_complete: false
 created: 2026-08-14
@@ -17,20 +17,21 @@ created: 2026-08-14
 
 | Property | Value |
 |----------|-------|
-| **Framework** | None detected in this checkout |
-| **Config file** | none - Wave 0 must introduce targeted validation tooling if plans need it |
-| **Quick run command** | `node .codex/gsd-core/bin/gsd-tools.cjs query init.phase-op 0` |
-| **Full suite command** | targeted Phase 0 schema/document validators introduced by the plan, then `git diff --check` |
-| **Estimated runtime** | to be set after Wave 0 validator implementation |
+| **Framework** | Node.js built-in `node:test` |
+| **Config file** | none; the repository-owned CommonJS validator is dependency-free |
+| **Quick run command** | `node scripts/validate-phase0-contract.cjs --area foundation` |
+| **Full suite command** | `node --test scripts/validate-phase0-contract.test.cjs && node scripts/validate-phase0-contract.cjs --self-test && node scripts/validate-phase0-contract.cjs --area foundation && node scripts/validate-phase0-contract.cjs --fixture fixtures/phase0/valid/non-final-contract.json && ! node scripts/validate-phase0-contract.cjs --fixture fixtures/phase0/invalid/status-conflation.json && ! node scripts/validate-phase0-contract.cjs --fixture fixtures/phase0/invalid/terminology-overclaim.md && git diff --check` |
+| **Measured runtime** | Under one second on 2026-08-14 for the focused suite and fixture checks; no watch mode |
 
 ---
 
 ## Sampling Rate
 
-- **After every task commit:** Run the targeted validator for the changed Phase 0 artifact plus `git diff --check`.
-- **After every plan wave:** Run all Phase 0 validators and `node .codex/gsd-core/bin/gsd-tools.cjs query init.phase-op 0`.
-- **Before `$gsd-verify-work`:** All Phase 0 validators must pass and human gate decisions must be recorded where required.
-- **Max feedback latency:** to be established once the Wave 0 validation command exists.
+- **After every task commit:** Run the focused validator for the changed artifact and `git diff --check`.
+- **After Plan 00-01:** Run the full-suite command above. `--area foundation` is the only passing area until later plans create their assigned artifacts.
+- **After each later plan:** Run its now-populated `--area literature`, `--area experiment`, `--area evaluation`, `--area safety`, or `--area gates` command. Run `--all` only after every area artifact exists.
+- **Before `$gsd-verify-work`:** Run `node scripts/validate-phase0-contract.cjs --all`, the Node test suite, and `git diff --check`; then record required human research-gate decisions separately.
+- **Max feedback latency:** under one second for the Plan 00-01 focused suite; later area checks must remain targeted and non-watch-mode.
 
 ---
 
@@ -38,19 +39,16 @@ created: 2026-08-14
 
 | Task ID | Plan | Wave | Requirement | Threat Ref | Secure Behavior | Test Type | Automated Command | File Exists | Status |
 |---------|------|------|-------------|------------|-----------------|-----------|-------------------|-------------|--------|
-| 00-W0-01 | TBD | 0 | RP-01-RP-04 | methodology-drift | Literature dossier/matrix has required fields and no frozen claim lacks evidence links | schema + document lint | planner-defined validator against fixtures | no - Wave 0 | pending |
-| 00-W0-02 | TBD | 0 | EC-01-EC-09 | leakage | Contract records contain dataset, mapping, split, leakage, feature, model, threshold, and policy fields | schema validation | planner-defined validator against fixtures | no - Wave 0 | pending |
-| 00-W0-03 | TBD | 0 | EM-01-EM-06 | invalid-inference | Evaluation protocol declares metrics, aggregation units, statistical assumptions, intervals/effects, failed-run handling, and ablations | schema + document lint | planner-defined validator against fixtures | no - Wave 0 | pending |
-| 00-W0-04 | TBD | 0 | SV-01-SV-07 | safety-overclaim | Threat model, topology, terminology, and adaptation boundaries are explicit | schema + prohibited-term lint | planner-defined validator against fixtures | no - Wave 0 | pending |
-| 00-W0-05 | TBD | 0 | MF-05 | status-overclaim | Engineering ship, research-gate disposition, and hypothesis outcome remain distinct | document lint | planner-defined validator against fixture status record | no - Wave 0 | pending |
+| 00-01-01 | 00-01 | 1 | EC-01-EC-09, MF-05 | methodology-drift, status-overclaim | NON-FINAL identity/status records retain explicit unresolved values and independent evidence fields | schema + fixture tests | `node --test scripts/validate-phase0-contract.test.cjs` | yes | complete; research choices remain unresolved |
+| 00-01-02 | 00-01 | 1 | RP-01-RP-04, EM-01-EM-06, SV-01-SV-07 | methodology-drift, invalid-inference, safety-overclaim | Area documents require evidence/gate sections, locked terminology overclaims fail, and engineering completion cannot become research validation | document + terminology lint | `node --test scripts/validate-phase0-contract.test.cjs && node scripts/validate-phase0-contract.cjs --self-test && node scripts/validate-phase0-contract.cjs --area foundation` | yes | complete; later areas activate when their artifacts exist |
 
 ---
 
 ## Wave 0 Requirements
 
-- [ ] Minimal schema/document validation command and fixture set covering RP-01-RP-04, EC-01-EC-09, EM-01-EM-06, SV-01-SV-07, and MF-05.
-- [ ] Canonical status and gate vocabulary so implementation cannot infer research readiness from engineering acceptance.
-- [ ] Prohibited-overclaim terminology lint that detects at least unsupported `calibrated confidence`, `VLAN isolation` for firewall DROP/BLOCK, and unsupported exact CVE/CVSS attribution from OUI/manufacturer heuristics in Phase 0 artifacts.
+- [x] Minimal schema/document validation command and fixture set establishes methodology-neutral foundation coverage for RP-01-RP-04, EC-01-EC-09, EM-01-EM-06, SV-01-SV-07, and MF-05; it does not mark those research requirements complete.
+- [x] Canonical status and gate vocabulary prevents implementation acceptance from inferring research readiness.
+- [x] Prohibited-overclaim lint rejects unsupported calibrated confidence, firewall DROP/BLOCK/CONTAIN as VLAN isolation/quarantine, OUI/manufacturer as exact CVE/CVSS attribution, malicious/deception data as trusted-benign normality training without an approved exception, and engineering-completion claims as research validation.
 
 ---
 
@@ -66,11 +64,11 @@ created: 2026-08-14
 
 ## Validation Sign-Off
 
-- [ ] All tasks have automated verify commands or Wave 0 dependencies.
-- [ ] Sampling continuity: no 3 consecutive tasks without automated verify or explicit manual gate.
-- [ ] Wave 0 covers all missing validator and fixture references.
-- [ ] No watch-mode flags.
-- [ ] Feedback latency target recorded after Wave 0.
-- [ ] `nyquist_compliant: true` set in frontmatter only after validation coverage is implemented and reviewed.
+- [x] Plan 00-01 tasks have automated verification commands.
+- [x] Sampling continuity: each Plan 00-01 task has targeted automated feedback.
+- [x] Foundation schema, fixtures, and validator references are implemented.
+- [x] No watch-mode flags.
+- [x] Feedback latency target is recorded above.
+- [ ] `nyquist_compliant: true` is deferred until Plans 00-02 through 00-06 create all area artifacts and `--all` passes.
 
 **Approval:** pending

@@ -119,6 +119,81 @@ test('validates only the requested area and reports document metadata/status gap
   assert.equal(result.ok, true, result.diagnostics.map((item) => item.message).join('\n'));
 });
 
+test('rejects empty evidence and gate-reference sections alongside conflated document statuses', (t) => {
+  const root = fs.mkdtempSync(path.join(process.cwd(), 'phase0-document-'));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  fs.writeFileSync(
+    path.join(root, 'contract.md'),
+    [
+      '# Evidence Links',
+      '# Gate References',
+      '# Status Separation',
+      'engineering_acceptance_status: passed',
+      'research_gate_status: approved',
+      'hypothesis_outcome: supported',
+      'decision_evidence.research_gate: []',
+      'decision_evidence.hypothesis: []',
+    ].join('\n'),
+  );
+  const documentSchema = {
+    areas: {
+      sample: {
+        files: [{
+          path: 'contract.md',
+          sections: ['Evidence Links', 'Gate References'],
+          required_nonempty_sections: ['Evidence Links', 'Gate References'],
+        }],
+      },
+    },
+  };
+
+  const result = validateDocument('sample', { root, schema: documentSchema });
+
+  assert.equal(result.ok, false);
+  assert.deepEqual(
+    result.diagnostics.map((item) => item.path),
+    [
+      'contract.md',
+      'contract.md',
+      'contract.md:$.research_gate_status',
+      'contract.md:$.hypothesis_outcome',
+    ],
+  );
+  assert.match(result.diagnostics[0].message, /Evidence Links/);
+  assert.match(result.diagnostics[1].message, /Gate References/);
+});
+
+test('runs every populated area with --all without checking unrelated repository paths', (t) => {
+  const root = fs.mkdtempSync(path.join(process.cwd(), 'phase0-all-areas-'));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const areas = {};
+  for (const area of ['literature', 'experiment', 'evaluation', 'safety', 'gates']) {
+    const relativePath = `research/${area}/record.md`;
+    const absolutePath = path.join(root, relativePath);
+    fs.mkdirSync(path.dirname(absolutePath), { recursive: true });
+    fs.writeFileSync(absolutePath, '# Evidence Links\n- evidence-record\n# Gate References\n- gate-record\n');
+    areas[area] = {
+      files: [{
+        path: relativePath,
+        sections: ['Evidence Links', 'Gate References'],
+        required_nonempty_sections: ['Evidence Links', 'Gate References'],
+      }],
+    };
+  }
+  const schemaPath = path.join(root, 'schemas/phase0/research-contract.schema.json');
+  fs.mkdirSync(path.dirname(schemaPath), { recursive: true });
+  fs.writeFileSync(schemaPath, JSON.stringify({ areas }));
+
+  const outcome = cp.spawnSync(
+    process.execPath,
+    ['scripts/validate-phase0-contract.cjs', '--root', root, '--all'],
+    { cwd: ROOT, encoding: 'utf8' },
+  );
+
+  assert.equal(outcome.status, 0, outcome.stderr);
+  assert.match(outcome.stdout, /validation passed/i);
+});
+
 test('routes a Markdown terminology fixture through the CLI', () => {
   const outcome = cp.spawnSync(
     process.execPath,
