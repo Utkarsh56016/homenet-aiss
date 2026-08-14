@@ -21,7 +21,7 @@
   "supervised_workflow": {
     "discovery": {
       "preferred_sources": ["Consensus or equivalent scholarly discovery tooling"],
-      "status": "pending-human-approval-for-broad-review"
+      "status": "pass-a-approved-pass-b-pending"
     },
     "primary_review": {
       "preferred_sources": ["SciSpace or primary-paper review", "publisher paper", "official repository where available"],
@@ -44,10 +44,10 @@
     "residual_uncertainty": "RU-0001"
   },
   "d01_dimensions": [
-    {"id": "D01-CAT-01", "name": "IoT anomaly detection / per-device / per-class approaches", "status": "pending-review", "evidence_refs": []},
-    {"id": "D01-CAT-02", "name": "Isolation Forest", "status": "pending-review", "evidence_refs": []},
-    {"id": "D01-CAT-03", "name": "Autoencoder", "status": "pending-review", "evidence_refs": []},
-    {"id": "D01-CAT-04", "name": "IF + AE / ensemble-style anomaly detection", "status": "pending-review", "evidence_refs": []},
+    {"id": "D01-CAT-01", "name": "IoT anomaly detection / per-device / per-class approaches", "status": "pass-a-reviewed", "evidence_refs": ["P-0002", "P-0003", "P-0010", "P-0011"]},
+    {"id": "D01-CAT-02", "name": "Isolation Forest", "status": "pass-a-reviewed", "evidence_refs": ["P-0004", "P-0010", "P-0011"]},
+    {"id": "D01-CAT-03", "name": "Autoencoder", "status": "pass-a-reviewed", "evidence_refs": ["P-0002", "P-0003", "P-0005", "P-0010", "P-0011"]},
+    {"id": "D01-CAT-04", "name": "IF + AE / ensemble-style anomaly detection", "status": "pass-a-reviewed", "evidence_refs": ["P-0003", "P-0010", "P-0011"]},
     {"id": "D01-CAT-05", "name": "contextual risk fusion", "status": "pending-review", "evidence_refs": []},
     {"id": "D01-CAT-06", "name": "vulnerability context", "status": "pending-review", "evidence_refs": []},
     {"id": "D01-CAT-07", "name": "device criticality / importance context", "status": "pending-review", "evidence_refs": []},
@@ -57,17 +57,17 @@
     {"id": "D01-CAT-11", "name": "autonomous/adaptive intrusion response and containment", "status": "pending-review", "evidence_refs": ["P-0001"]},
     {"id": "D01-CAT-12", "name": "IoT honeypots / cyber deception", "status": "pending-review", "evidence_refs": []},
     {"id": "D01-CAT-13", "name": "deception-assisted / adversarial-feedback adaptation", "status": "pending-review", "evidence_refs": []},
-    {"id": "D01-CAT-14", "name": "resource-constrained / edge IDS", "status": "pending-review", "evidence_refs": ["P-0001"]},
-    {"id": "D01-CAT-15", "name": "IoT benchmark and dataset limitations", "status": "pending-review", "evidence_refs": []}
+    {"id": "D01-CAT-14", "name": "resource-constrained / edge IDS", "status": "pass-a-reviewed", "evidence_refs": ["P-0001", "P-0003", "P-0004", "P-0005", "P-0010"]},
+    {"id": "D01-CAT-15", "name": "IoT benchmark and dataset limitations", "status": "pass-a-reviewed", "evidence_refs": ["P-0006", "P-0007", "P-0008", "P-0009"]}
   ],
   "freeze_criteria": [
-    {"id": "D03-FREEZE-01", "criterion": "nearest prior work is identifiable", "ready": false, "evidence_refs": ["NW-0001"], "blocker": "Only one tracer nearest-work candidate exists."},
-    {"id": "D03-FREEZE-02", "criterion": "major novelty threats documented", "ready": false, "evidence_refs": ["NT-0001"], "blocker": "Novelty-threat register initialized but not reviewed."},
+    {"id": "D03-FREEZE-01", "criterion": "nearest prior work is identifiable", "ready": false, "evidence_refs": ["NW-0001", "NW-0002", "NW-0003", "NW-0004", "NW-0005"], "blocker": "PASS A nearest detector work identified; PASS B/C nearest response/adaptation work pending."},
+    {"id": "D03-FREEZE-02", "criterion": "major novelty threats documented", "ready": false, "evidence_refs": ["NT-0001", "NT-0002", "NT-0003", "NT-0004", "NT-0005", "NT-0006", "NT-0009", "NT-0010"], "blocker": "PASS A novelty threats documented; PASS B/C pending."},
     {"id": "D03-FREEZE-03", "criterion": "each final RQ has literature motivation", "ready": false, "evidence_refs": [], "blocker": "RQs remain provisional."},
-    {"id": "D03-FREEZE-04", "criterion": "each contribution candidate has a meaningful comparator", "ready": false, "evidence_refs": ["COMP-0001"], "blocker": "Only primary tracer comparator exists."},
-    {"id": "D03-FREEZE-05", "criterion": "claimed gaps supported by evidence rather than absence of search results", "ready": false, "evidence_refs": ["GAP-0001"], "blocker": "Gap chain is structural/provisional only."},
-    {"id": "D03-FREEZE-06", "criterion": "contradictions or overlapping prior work reconciled", "ready": false, "evidence_refs": ["CONTRA-0001", "OVERLAP-0001"], "blocker": "Contradiction/overlap review not complete."},
-    {"id": "D03-FREEZE-07", "criterion": "remaining literature uncertainty unlikely to materially change RQs or experiment design", "ready": false, "evidence_refs": ["RU-0001"], "blocker": "Broad review not yet approved."}
+    {"id": "D03-FREEZE-04", "criterion": "each contribution candidate has a meaningful comparator", "ready": false, "evidence_refs": ["COMP-0001", "COMP-0002", "COMP-0003", "COMP-0004", "COMP-0005", "COMP-0006", "COMP-0007", "COMP-0008", "COMP-0009", "COMP-0010"], "blocker": "PASS A detector/dataset comparators exist; PASS B/C comparators pending."},
+    {"id": "D03-FREEZE-05", "criterion": "claimed gaps supported by evidence rather than absence of search results", "ready": false, "evidence_refs": ["GAP-0001", "GAP-0002", "GAP-0003"], "blocker": "PASS A supports narrowing of detector novelty only; full gap still provisional."},
+    {"id": "D03-FREEZE-06", "criterion": "contradictions or overlapping prior work reconciled", "ready": false, "evidence_refs": ["CONTRA-0001", "CONTRA-0002", "OVERLAP-0001", "OVERLAP-0002", "OVERLAP-0003", "OVERLAP-0004", "OVERLAP-0005", "OVERLAP-0006"], "blocker": "PASS A overlaps recorded; PASS B/C reconciliation pending."},
+    {"id": "D03-FREEZE-07", "criterion": "remaining literature uncertainty unlikely to materially change RQs or experiment design", "ready": false, "evidence_refs": ["RU-0001", "RU-0002", "RU-0003", "RU-0004"], "blocker": "PASS B/C not yet reviewed; experiment design may change."}
   ],
   "candidate_statuses": {
     "research_questions": {
@@ -87,17 +87,33 @@
       "C-SECONDARY-3": "provisional"
     }
   },
-  "evidence_refs": ["EVID-0001"],
-  "gap_chain_refs": ["GAP-0001"],
-  "nearest_work_refs": ["NW-0001"],
-  "comparator_refs": ["COMP-0001"],
-  "contradiction_refs": ["CONTRA-0001"],
-  "overlap_refs": ["OVERLAP-0001"],
-  "novelty_threat_refs": ["NT-0001"],
+  "pass_a_provisional_conclusion": "Combining Isolation Forest and Autoencoder methods, including hybrid or ensemble use on edge/smart-home IoT workloads, is not presently defensible as a standalone HomeNet-AiSS novelty claim.",
+  "evidence_refs": ["EVID-0001", "EVID-0002", "EVID-0003", "EVID-0004", "EVID-0005", "EVID-0006", "EVID-0007", "EVID-0008", "EVID-0009", "EVID-0010", "EVID-0011"],
+  "gap_chain_refs": ["GAP-0001", "GAP-0002", "GAP-0003"],
+  "nearest_work_refs": ["NW-0001", "NW-0002", "NW-0003", "NW-0004", "NW-0005"],
+  "comparator_refs": ["COMP-0001", "COMP-0002", "COMP-0003", "COMP-0004", "COMP-0005", "COMP-0006", "COMP-0007", "COMP-0008", "COMP-0009", "COMP-0010"],
+  "contradiction_refs": ["CONTRA-0001", "CONTRA-0002"],
+  "overlap_refs": ["OVERLAP-0001", "OVERLAP-0002", "OVERLAP-0003", "OVERLAP-0004", "OVERLAP-0005", "OVERLAP-0006"],
+  "novelty_threat_refs": ["NT-0001", "NT-0002", "NT-0003", "NT-0004", "NT-0005", "NT-0006", "NT-0009", "NT-0010"],
   "remaining_uncertainty": [
     {
       "id": "RU-0001",
       "description": "D-01 literature dimensions have not yet been reviewed under the supervised workflow.",
+      "blocking": true
+    },
+    {
+      "id": "RU-0002",
+      "description": "PASS A narrows anomaly-detector novelty, but exact RQ1 baselines/resources/datasets/features remain unresolved.",
+      "blocking": true
+    },
+    {
+      "id": "RU-0003",
+      "description": "PASS B contextual-risk/response-policy literature is not yet reviewed.",
+      "blocking": true
+    },
+    {
+      "id": "RU-0004",
+      "description": "PASS C deception/adaptation literature is not yet reviewed.",
       "blocking": true
     }
   ],
