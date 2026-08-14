@@ -1,0 +1,171 @@
+{
+  "record_id": "evidence-ledger-contract-00",
+  "record_kind": "evidence_ledger_contract",
+  "schema_version": "1.0.0",
+  "record_version": 1,
+  "artifact_status": "NON-FINAL",
+  "claim_status": "provisional",
+  "contract_status": "proposed",
+  "engineering_acceptance_status": "pending",
+  "research_gate_status": "pending",
+  "hypothesis_outcome": "not_evaluated",
+  "decision_evidence": {
+    "engineering_acceptance": [],
+    "research_gate": [],
+    "hypothesis": []
+  },
+  "gate_ref": "EVAL-GATE-00",
+  "experiment_id_pattern": "HN-AISS-<PHASE>-<YYYYMMDD>-<NNN>",
+  "experiment_id_example": {
+    "value": "HN-AISS-R2-20260814-001",
+    "status": "example_only_non_executed",
+    "warning": "This is a schema illustration and is not an experiment that ran."
+  },
+  "attempt_id_policy": {
+    "attempt_id_pattern": "<experiment_id>-A<NNN>",
+    "rerun_policy": "A rerun must use a new immutable attempt identity under the parent experiment where supported, or a new experiment ID. It must not overwrite failed, invalid, contaminated, aborted, or completed evidence."
+  },
+  "required_fields": {
+    "identity": [
+      "experiment_id",
+      "attempt_id",
+      "research_question_ref",
+      "hypothesis_ref",
+      "experiment_phase_or_type",
+      "start_timestamp",
+      "end_timestamp"
+    ],
+    "repository": [
+      "git_commit_sha",
+      "branch_or_ref",
+      "git_status_output",
+      "clean_or_dirty_status",
+      "dirty_tree_diff_ref_if_dirty",
+      "dirty_tree_rationale_if_dirty"
+    ],
+    "data": [
+      "dataset_id",
+      "dataset_source_version",
+      "dataset_hash_or_manifest_ref",
+      "mapping_ref",
+      "split_ref",
+      "split_manifest_ref",
+      "device_or_class_mapping_ref",
+      "attack_family_or_variant_mapping_ref",
+      "held_out_or_final_test_role_if_applicable"
+    ],
+    "config": [
+      "config_ref",
+      "config_hash",
+      "feature_schema_ref",
+      "preprocessing_ref",
+      "detector_or_model_ref",
+      "threshold_ref",
+      "policy_ref",
+      "seed_records"
+    ],
+    "environment": [
+      "hardware",
+      "operating_system",
+      "dependency_versions",
+      "runtime_or_container_versions"
+    ],
+    "execution": [
+      "exact_command",
+      "stdout_ref",
+      "stderr_ref",
+      "exit_status",
+      "start_timestamp",
+      "end_timestamp"
+    ],
+    "raw_evidence": [
+      "predictions_ref",
+      "anomaly_scores_ref",
+      "context_inputs_ref",
+      "policy_actions_ref",
+      "labels_ref",
+      "timing_events_ref",
+      "resource_system_observations_ref"
+    ],
+    "derived_evidence": [
+      "metrics_ref",
+      "aggregates_ref",
+      "interval_estimates_ref",
+      "statistical_outputs_ref",
+      "plots_tables_ref"
+    ],
+    "status": [
+      "run_status",
+      "engineering_acceptance_status",
+      "research_gate_status",
+      "hypothesis_outcome",
+      "failure_reason_ref_if_failed",
+      "invalidity_or_exclusion_rationale_if_any"
+    ],
+    "notes": [
+      "interpretation_notes_ref"
+    ]
+  },
+  "status_dimensions": {
+    "run_status": [
+      "planned",
+      "completed",
+      "failed",
+      "invalid",
+      "contaminated",
+      "aborted"
+    ],
+    "engineering_acceptance_status": [
+      "pending",
+      "passed",
+      "failed"
+    ],
+    "research_gate_status": [
+      "pending",
+      "approved",
+      "rejected"
+    ],
+    "hypothesis_outcome": [
+      "not_evaluated",
+      "supported",
+      "not_supported",
+      "inconclusive"
+    ]
+  },
+  "tracer_episode_link": {
+    "episode_id": "EVAL-EP-RQ2-MATCHED-P1-P2-001",
+    "pairing_key_ref": "PAIR-RQ2-POLICY-MATCHED-001",
+    "raw_schema_ref": "RAW-RQ2-MATCHED-POLICY-EPISODE-001",
+    "derived_schema_ref": "DER-RQ2-MATCHED-POLICY-METRICS-001",
+    "readiness_gate_ref": "EVAL-GATE-00"
+  },
+  "failure_preservation_policy": {
+    "rule": "Failed or invalid attempts must not be deleted or overwritten.",
+    "failed_attempt_required_fields": [
+      "experiment_id",
+      "attempt_id",
+      "exact_command",
+      "environment",
+      "stdout_ref",
+      "stderr_ref",
+      "failure_reason",
+      "partial_raw_evidence_refs_if_safe",
+      "run_status",
+      "excluded_from_final_analysis",
+      "exclusion_or_invalidity_rationale"
+    ],
+    "rerun_rule": "Rerun with a new immutable attempt identity or a new experiment ID; preserve the original attempt and its evidence."
+  },
+  "dirty_tree_policy": {
+    "preferred_status": "clean",
+    "if_dirty_required": [
+      "dirty status",
+      "captured diff or patch artifact",
+      "rationale",
+      "provenance reference"
+    ],
+    "prohibited": "dirty tree with no captured diff"
+  },
+  "interpretation_boundary": "Raw and derived evidence records contain measurements and derivations only. Interpretation and manuscript notes are separate references and must not overwrite measured evidence.",
+  "result_values": "not_recorded"
+}

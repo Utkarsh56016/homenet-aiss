@@ -1,0 +1,227 @@
+{
+  "record_id": "metric-dictionary-00",
+  "record_kind": "metric_dictionary",
+  "schema_version": "1.0.0",
+  "record_version": 1,
+  "artifact_status": "NON-FINAL",
+  "claim_status": "provisional",
+  "contract_status": "proposed",
+  "engineering_acceptance_status": "pending",
+  "research_gate_status": "pending",
+  "hypothesis_outcome": "not_evaluated",
+  "decision_evidence": {
+    "engineering_acceptance": [],
+    "research_gate": [],
+    "hypothesis": []
+  },
+  "gate_ref": "EVAL-GATE-00",
+  "scope": "Plan 00-04 Task 1 tracer metrics only. This file does not complete the full EM-01 through EM-06 metric dictionary and contains no experiment results.",
+  "id_conventions": {
+    "metric": "MET-<family>-<slug>-<NNN>",
+    "episode": "EVAL-EP-<rq>-<scope>-<NNN>",
+    "pairing_key": "PAIR-<rq>-<scope>-<NNN>",
+    "raw_schema": "RAW-<scope>-<NNN>",
+    "derived_schema": "DER-<scope>-<NNN>"
+  },
+  "evaluation_episode_tracer": {
+    "episode_id": "EVAL-EP-RQ2-MATCHED-P1-P2-001",
+    "episode_status": "schema_illustration_non_executed",
+    "rq_ref": "RQ2",
+    "hypothesis_ref": "H2",
+    "dataset_id": "DS-IOT23-V2",
+    "mapping_ref": "MAP-IOT23-V2-001",
+    "split_ref": "SPLIT-IOT23-V2-PROPOSED-001",
+    "split_role": "final_test_or_locked_evaluation_role_after_freeze",
+    "feature_schema_ref": "FS-IOT23-ZEEK-FLOW-V1",
+    "preprocessing_ref": "PREPROC-FS-IOT23-ZEEK-FLOW-V1-001",
+    "model_refs": [
+      "MODEL-RQ1-IF-001",
+      "MODEL-RQ1-AE-001",
+      "MODEL-RQ1-ENSEMBLE-001"
+    ],
+    "threshold_ref": "THR-RQ1-RQ2-VALIDATION-001",
+    "policy_variant_refs": [
+      "POLICY-RQ2-P1-001",
+      "POLICY-RQ2-P2-001"
+    ],
+    "reliability_proxy_ref": "REL-RQ2-MODEL-AGREEMENT-001",
+    "action_vocab_ref": "ACTION-VOCAB-001",
+    "cost_contract_ref": "POLICY-COST-SEVERITY-001",
+    "scenario_or_group_ref": "required_before_execution",
+    "device_or_class_ref": "required_before_execution",
+    "session_or_flow_group_ref": "required_before_execution",
+    "seed_or_run_ref": "required_before_execution",
+    "pairing_key_ref": "PAIR-RQ2-POLICY-MATCHED-001",
+    "result_values": "not_recorded"
+  },
+  "pairing_keys": [
+    {
+      "pairing_key_id": "PAIR-RQ2-POLICY-MATCHED-001",
+      "purpose": "Ensure P1 and P2 are compared on the same underlying frozen evaluation evidence, not merely the same dataset.",
+      "included_fields": [
+        "dataset_id",
+        "mapping_ref",
+        "split_ref",
+        "split_role",
+        "feature_schema_ref",
+        "preprocessing_ref",
+        "model_config_ref",
+        "threshold_ref",
+        "scenario_or_group_ref",
+        "session_or_flow_group_ref",
+        "device_or_class_ref",
+        "canonical_binary_label",
+        "attack_family_or_variant_ref_if_applicable",
+        "seed_or_run_ref"
+      ],
+      "excluded_fields": [
+        "policy_variant_ref",
+        "derived_metric_value",
+        "interpretation"
+      ],
+      "non_pairing_rule": "Records must not be paired if they only share dataset_id while differing in scenario, session/flow group, model configuration, threshold, preprocessing, split role, or seed/run identity.",
+      "status": "proposed"
+    }
+  ],
+  "metrics": [
+    {
+      "metric_id": "MET-DETECT-RECALL-TRACE-001",
+      "family": "detection",
+      "name": "recall / true positive rate",
+      "definition": "Among eligible malicious evaluation units, the fraction whose frozen detector decision is positive.",
+      "formula": "true_positive_count / (true_positive_count + false_negative_count)",
+      "units": "proportion",
+      "direction": "higher_is_better",
+      "applicability": "Eligible attack/malicious units only; eligibility comes from the locked mapping and split contracts.",
+      "required_inputs": [
+        "canonical_binary_label",
+        "frozen_detector_decision",
+        "pairing_key_ref",
+        "split_role",
+        "model_config_ref",
+        "threshold_ref"
+      ],
+      "aggregation_unit": "matched evaluation unit identified by PAIR-RQ2-POLICY-MATCHED-001",
+      "pairing_key": "PAIR-RQ2-POLICY-MATCHED-001",
+      "denominator": "eligible malicious evaluation units; benign units are excluded from this denominator",
+      "undefined_behavior": "If the eligible malicious denominator is zero, the metric is undefined/not-applicable and must not be reported as zero performance.",
+      "empty_input_behavior": "No metric value is produced; emit status undefined_empty_input with denominator metadata.",
+      "precision_reporting_behavior": "Exact count numerator and denominator are preserved; decimal presentation and interval-estimate precision are unresolved until Task 2.",
+      "raw_evidence_fields_required": [
+        "raw_record_id",
+        "pairing_key",
+        "canonical_binary_label",
+        "frozen_detector_decision",
+        "normalized_anomaly_score_ref",
+        "model_config_ref",
+        "threshold_ref",
+        "split_ref"
+      ],
+      "derived_evidence_fields_produced": [
+        "metric_id",
+        "aggregation_unit",
+        "numerator_count",
+        "denominator_count",
+        "metric_value_or_status",
+        "undefined_reason_if_any",
+        "raw_input_refs",
+        "analysis_code_ref",
+        "analysis_config_ref"
+      ],
+      "result_value": "not_recorded"
+    },
+    {
+      "metric_id": "MET-POLICY-ATTACK-CONTAIN-EFFECT-TRACE-001",
+      "family": "response_policy",
+      "name": "attack-containment effectiveness",
+      "definition": "Among eligible attack evaluation units, the fraction for which the frozen policy selects an action categorized as containing or redirecting the attack under the approved action semantics.",
+      "formula": "contained_or_redirected_attack_count / eligible_attack_count",
+      "units": "proportion",
+      "direction": "higher_is_better_when_benign_burden_constraints_are_also_satisfied",
+      "applicability": "Eligible malicious evaluation units with an approved action-semantics mapping. Attack labels identify eligibility but do not define a unique objectively correct response action.",
+      "required_inputs": [
+        "canonical_binary_label",
+        "policy_variant_ref",
+        "policy_action",
+        "action_vocab_ref",
+        "policy_cost_contract_ref",
+        "pairing_key_ref"
+      ],
+      "aggregation_unit": "matched policy episode per policy variant and PAIR-RQ2-POLICY-MATCHED-001",
+      "pairing_key": "PAIR-RQ2-POLICY-MATCHED-001",
+      "denominator": "eligible attack evaluation units for which response-action semantics are applicable",
+      "undefined_behavior": "If the eligible attack denominator is zero or response-action semantics are not approved, the metric is undefined/not-applicable.",
+      "empty_input_behavior": "No metric value is produced; emit status undefined_empty_input or unresolved_action_utility.",
+      "precision_reporting_behavior": "Exact count numerator and denominator are preserved; decimal presentation and interval-estimate precision are unresolved until Task 2.",
+      "raw_evidence_fields_required": [
+        "raw_record_id",
+        "pairing_key",
+        "canonical_binary_label",
+        "policy_variant_ref",
+        "policy_action",
+        "action_vocab_ref",
+        "policy_inputs_ref",
+        "policy_cost_contract_ref"
+      ],
+      "derived_evidence_fields_produced": [
+        "metric_id",
+        "policy_variant_ref",
+        "aggregation_unit",
+        "numerator_count",
+        "denominator_count",
+        "metric_value_or_status",
+        "undefined_reason_if_any",
+        "raw_input_refs",
+        "analysis_code_ref",
+        "analysis_config_ref"
+      ],
+      "result_value": "not_recorded"
+    },
+    {
+      "metric_id": "MET-SYSTEM-DECISION-LATENCY-TRACE-001",
+      "family": "system_resource",
+      "name": "decision latency",
+      "definition": "Elapsed time from receipt of the frozen detector/policy input record to emission of the policy action decision for one matched evaluation unit.",
+      "formula": "policy_decision_emitted_timestamp - policy_input_available_timestamp",
+      "units": "milliseconds",
+      "direction": "lower_is_better_subject_to_detection_and_policy_constraints",
+      "applicability": "Policy evaluation episodes where timing instrumentation records both required timestamps from the same clock domain or an approved synchronized source.",
+      "required_inputs": [
+        "policy_input_available_timestamp",
+        "policy_decision_emitted_timestamp",
+        "clock_source_ref",
+        "policy_variant_ref",
+        "pairing_key_ref"
+      ],
+      "aggregation_unit": "matched policy episode per policy variant and PAIR-RQ2-POLICY-MATCHED-001",
+      "pairing_key": "PAIR-RQ2-POLICY-MATCHED-001",
+      "denominator": "timed policy evaluation units with valid start and end timestamps",
+      "undefined_behavior": "If either timestamp is missing, non-monotonic under the declared clock, or from incompatible clock domains, the unit is invalid for this metric.",
+      "empty_input_behavior": "No latency aggregate is produced; emit status undefined_empty_input with missing-timing diagnostics.",
+      "precision_reporting_behavior": "Raw timestamps and clock source are preserved; rounding and aggregate precision are unresolved until Task 2.",
+      "raw_evidence_fields_required": [
+        "raw_record_id",
+        "pairing_key",
+        "policy_variant_ref",
+        "policy_input_available_timestamp",
+        "policy_decision_emitted_timestamp",
+        "clock_source_ref",
+        "runtime_context_ref"
+      ],
+      "derived_evidence_fields_produced": [
+        "metric_id",
+        "policy_variant_ref",
+        "aggregation_unit",
+        "latency_value_or_status",
+        "units",
+        "raw_input_refs",
+        "analysis_code_ref",
+        "analysis_config_ref"
+      ],
+      "result_value": "not_recorded"
+    }
+  ],
+  "raw_evidence_schema_ref": "RAW-RQ2-MATCHED-POLICY-EPISODE-001",
+  "derived_evidence_schema_ref": "DER-RQ2-MATCHED-POLICY-METRICS-001",
+  "full_dictionary_status": "pending_task_2"
+}

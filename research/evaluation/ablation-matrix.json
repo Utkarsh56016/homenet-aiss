@@ -1,0 +1,38 @@
+{
+  "record_id": "ablation-matrix-00",
+  "record_kind": "ablation_matrix",
+  "schema_version": "1.0.0",
+  "record_version": 1,
+  "artifact_status": "NON-FINAL",
+  "claim_status": "provisional",
+  "contract_status": "proposed",
+  "engineering_acceptance_status": "pending",
+  "research_gate_status": "pending",
+  "hypothesis_outcome": "not_evaluated",
+  "decision_evidence": {
+    "engineering_acceptance": [],
+    "research_gate": [],
+    "hypothesis": []
+  },
+  "gate_ref": "EVAL-GATE-00",
+  "scope": "Task 1 placeholder only. The full ablation matrix belongs to Task 2.",
+  "tracer_factors": [
+    {
+      "factor_id": "ABL-RQ2-POLICY-CONTEXT-C-TRACE-001",
+      "factor_family": "response_policy",
+      "comparison": [
+        "POLICY-RQ2-P1-001",
+        "POLICY-RQ2-P2-001"
+      ],
+      "fixed_controls": [
+        "PAIR-RQ2-POLICY-MATCHED-001",
+        "SPLIT-IOT23-V2-PROPOSED-001",
+        "THR-RQ1-RQ2-VALIDATION-001",
+        "ACTION-VOCAB-001"
+      ],
+      "interpretation_limit": "Tracer only; no outcome, winner, or final ablation priority is recorded.",
+      "status": "proposed"
+    }
+  ],
+  "full_matrix_status": "pending_task_2"
+}
