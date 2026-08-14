@@ -24,6 +24,12 @@ agents/
 gsd-core/
 scripts/
 
+# Phase 0 repository-owned contract validator and regression tests.
+!scripts/
+scripts/*
+!scripts/validate-phase0-contract.cjs
+!scripts/validate-phase0-contract.test.cjs
+
 .gsd-profile
 gsd-file-manifest.json
 gsd-install-state.json
