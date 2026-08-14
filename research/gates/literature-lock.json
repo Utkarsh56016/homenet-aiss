@@ -1,0 +1,108 @@
+{
+  "gate_id": "LIT-GATE-00",
+  "record_id": "literature-lock-00",
+  "record_kind": "literature_gate",
+  "schema_version": "1.0.0",
+  "record_version": 1,
+  "artifact_status": "NON-FINAL",
+  "claim_status": "provisional",
+  "contract_status": "proposed",
+  "engineering_acceptance_status": "pending",
+  "research_gate_status": "pending",
+  "hypothesis_outcome": "not_evaluated",
+  "decision_evidence": {
+    "engineering_acceptance": [],
+    "research_gate": [],
+    "hypothesis": []
+  },
+  "decision_authority": "Human scientific reviewer during Plan 00-06 approval gate",
+  "decision_ref": null,
+  "created": "2026-08-14",
+  "supervised_workflow": {
+    "discovery": {
+      "preferred_sources": ["Consensus or equivalent scholarly discovery tooling"],
+      "status": "pending-human-approval-for-broad-review"
+    },
+    "primary_review": {
+      "preferred_sources": ["SciSpace or primary-paper review", "publisher paper", "official repository where available"],
+      "status": "pending"
+    },
+    "authority_boundary": "Search/plugin summaries are discovery aids; primary paper, DOI/publisher, or official repository evidence is required for important scientific claims."
+  },
+  "id_conventions": {
+    "paper": "P-0001",
+    "search_run": "SR-YYYYMMDD-NNN",
+    "gap_chain": "GAP-0001",
+    "nearest_work": "NW-0001",
+    "comparator": "COMP-0001",
+    "research_question": "RQ1",
+    "hypothesis": "H1",
+    "contribution": "C-PRIMARY",
+    "contradiction": "CONTRA-0001",
+    "overlap": "OVERLAP-0001",
+    "novelty_threat": "NT-0001",
+    "residual_uncertainty": "RU-0001"
+  },
+  "d01_dimensions": [
+    {"id": "D01-CAT-01", "name": "IoT anomaly detection / per-device / per-class approaches", "status": "pending-review", "evidence_refs": []},
+    {"id": "D01-CAT-02", "name": "Isolation Forest", "status": "pending-review", "evidence_refs": []},
+    {"id": "D01-CAT-03", "name": "Autoencoder", "status": "pending-review", "evidence_refs": []},
+    {"id": "D01-CAT-04", "name": "IF + AE / ensemble-style anomaly detection", "status": "pending-review", "evidence_refs": []},
+    {"id": "D01-CAT-05", "name": "contextual risk fusion", "status": "pending-review", "evidence_refs": []},
+    {"id": "D01-CAT-06", "name": "vulnerability context", "status": "pending-review", "evidence_refs": []},
+    {"id": "D01-CAT-07", "name": "device criticality / importance context", "status": "pending-review", "evidence_refs": []},
+    {"id": "D01-CAT-08", "name": "uncertainty / calibration", "status": "pending-review", "evidence_refs": []},
+    {"id": "D01-CAT-09", "name": "detector disagreement / consensus / model agreement", "status": "pending-review", "evidence_refs": []},
+    {"id": "D01-CAT-10", "name": "confidence-aware or uncertainty-aware response", "status": "pending-review", "evidence_refs": []},
+    {"id": "D01-CAT-11", "name": "autonomous/adaptive intrusion response and containment", "status": "pending-review", "evidence_refs": ["P-0001"]},
+    {"id": "D01-CAT-12", "name": "IoT honeypots / cyber deception", "status": "pending-review", "evidence_refs": []},
+    {"id": "D01-CAT-13", "name": "deception-assisted / adversarial-feedback adaptation", "status": "pending-review", "evidence_refs": []},
+    {"id": "D01-CAT-14", "name": "resource-constrained / edge IDS", "status": "pending-review", "evidence_refs": ["P-0001"]},
+    {"id": "D01-CAT-15", "name": "IoT benchmark and dataset limitations", "status": "pending-review", "evidence_refs": []}
+  ],
+  "freeze_criteria": [
+    {"id": "D03-FREEZE-01", "criterion": "nearest prior work is identifiable", "ready": false, "evidence_refs": ["NW-0001"], "blocker": "Only one tracer nearest-work candidate exists."},
+    {"id": "D03-FREEZE-02", "criterion": "major novelty threats documented", "ready": false, "evidence_refs": ["NT-0001"], "blocker": "Novelty-threat register initialized but not reviewed."},
+    {"id": "D03-FREEZE-03", "criterion": "each final RQ has literature motivation", "ready": false, "evidence_refs": [], "blocker": "RQs remain provisional."},
+    {"id": "D03-FREEZE-04", "criterion": "each contribution candidate has a meaningful comparator", "ready": false, "evidence_refs": ["COMP-0001"], "blocker": "Only primary tracer comparator exists."},
+    {"id": "D03-FREEZE-05", "criterion": "claimed gaps supported by evidence rather than absence of search results", "ready": false, "evidence_refs": ["GAP-0001"], "blocker": "Gap chain is structural/provisional only."},
+    {"id": "D03-FREEZE-06", "criterion": "contradictions or overlapping prior work reconciled", "ready": false, "evidence_refs": ["CONTRA-0001", "OVERLAP-0001"], "blocker": "Contradiction/overlap review not complete."},
+    {"id": "D03-FREEZE-07", "criterion": "remaining literature uncertainty unlikely to materially change RQs or experiment design", "ready": false, "evidence_refs": ["RU-0001"], "blocker": "Broad review not yet approved."}
+  ],
+  "candidate_statuses": {
+    "research_questions": {
+      "RQ1": "provisional",
+      "RQ2": "provisional",
+      "RQ3": "provisional"
+    },
+    "hypotheses": {
+      "H1": "provisional",
+      "H2": "provisional",
+      "H3": "provisional"
+    },
+    "contributions": {
+      "C-PRIMARY": "provisional",
+      "C-SECONDARY-1": "provisional",
+      "C-SECONDARY-2": "provisional",
+      "C-SECONDARY-3": "provisional"
+    }
+  },
+  "evidence_refs": ["EVID-0001"],
+  "gap_chain_refs": ["GAP-0001"],
+  "nearest_work_refs": ["NW-0001"],
+  "comparator_refs": ["COMP-0001"],
+  "contradiction_refs": ["CONTRA-0001"],
+  "overlap_refs": ["OVERLAP-0001"],
+  "novelty_threat_refs": ["NT-0001"],
+  "remaining_uncertainty": [
+    {
+      "id": "RU-0001",
+      "description": "D-01 literature dimensions have not yet been reviewed under the supervised workflow.",
+      "blocking": true
+    }
+  ],
+  "unlocks": {
+    "on_approval": ["Plan 00-03 experiment contract authoring may consume frozen/freeze-ready literature position."],
+    "while_pending": ["Plan 00-03 must not be treated as research-ready and must preserve provisional/unresolved items."]
+  }
+}
