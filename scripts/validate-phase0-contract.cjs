@@ -66,6 +66,31 @@ function validateStatusSeparation(record) {
   return result(diagnostics);
 }
 
+function validateExpectPending(record, filename = '<record>') {
+  const diagnostics = [];
+  for (const entry of recordEntries(record)) {
+    const current = entry.record;
+    if (!current || typeof current !== 'object' || Array.isArray(current)) continue;
+    const prefix = filename ? `${filename}:${entry.path}` : entry.path;
+    if (current.research_gate_status !== undefined && current.research_gate_status !== 'pending') {
+      diagnostics.push(diagnostic(`${prefix}.research_gate_status`, 'Expected-pending validation requires research_gate_status to remain pending.'));
+    }
+    if (current.hypothesis_outcome !== undefined && current.hypothesis_outcome !== 'not_evaluated') {
+      diagnostics.push(diagnostic(`${prefix}.hypothesis_outcome`, 'Expected-pending validation requires hypotheses to remain not_evaluated.'));
+    }
+    if (current.claim_status === 'frozen') {
+      diagnostics.push(diagnostic(`${prefix}.claim_status`, 'Expected-pending validation rejects frozen claims before human approval.'));
+    }
+    if (current.contract_status === 'frozen') {
+      diagnostics.push(diagnostic(`${prefix}.contract_status`, 'Expected-pending validation rejects frozen contracts before human approval.'));
+    }
+    if (current.gate_status !== undefined && !['pending', 'proposed'].includes(current.gate_status)) {
+      diagnostics.push(diagnostic(`${prefix}.gate_status`, 'Expected-pending validation requires gate_status to remain pending or proposed.'));
+    }
+  }
+  return result(diagnostics);
+}
+
 function validateStructuredRecord(record, schema) {
   const diagnostics = [];
   const identityRequired = schema?.$defs?.identity?.required || [];
@@ -249,6 +274,9 @@ function validateDocument(area, options = {}) {
         for (const field of fileSpec.fields) {
           if (valueAt(parsed, field) === undefined) diagnostics.push(diagnostic(fileSpec.path, `Missing required field: ${field}.`));
         }
+        if (options.expectPending) {
+          diagnostics.push(...validateExpectPending(parsed, fileSpec.path).diagnostics);
+        }
       } else {
         for (const field of fileSpec.fields) {
           if (!new RegExp(`^\\s*${field.replace(/[.*+?^${}()|[\\]\\\\]/g, '\\$&')}\\s*:`, 'm').test(content)) {
@@ -275,7 +303,7 @@ function parseArgs(argv) {
   const parsed = { root: process.cwd() };
   for (let index = 0; index < argv.length; index += 1) {
     const argument = argv[index];
-    if (argument === '--all' || argument === '--self-test') parsed[argument.slice(2)] = true;
+    if (argument === '--all' || argument === '--self-test' || argument === '--expect-pending') parsed[argument.slice(2)] = true;
     else if (argument === '--fixture' || argument === '--area' || argument === '--root') {
       const value = argv[index + 1];
       if (!value) throw new ExitError(2, `${argument} requires a value.`);
@@ -304,9 +332,11 @@ function main(argv = process.argv.slice(2)) {
       throw new ExitError(2, `Unsupported fixture type: ${args.fixture}`);
     }
   }
-  if (args.area) diagnostics.push(...validateDocument(args.area, { root, schema }).diagnostics);
+  if (args.area) diagnostics.push(...validateDocument(args.area, { root, schema, expectPending: args['expect-pending'] }).diagnostics);
   if (args.all) {
-    for (const area of Object.keys(loadAreaManifest(schema))) diagnostics.push(...validateDocument(area, { root, schema }).diagnostics);
+    for (const area of Object.keys(loadAreaManifest(schema))) {
+      diagnostics.push(...validateDocument(area, { root, schema, expectPending: args['expect-pending'] }).diagnostics);
+    }
   }
   if (args['self-test']) {
     const validPath = 'fixtures/phase0/valid/non-final-contract.json';
@@ -339,6 +369,7 @@ module.exports = {
   validateDocument,
   validateTerminology,
   validateStatusSeparation,
+  validateExpectPending,
   loadAreaManifest,
   hasNonemptySection,
   main,

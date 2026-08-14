@@ -8,6 +8,7 @@ const test = require('node:test');
 
 const {
   validateDocument,
+  validateExpectPending,
   validateStructuredRecord,
   validateStatusSeparation,
   validateTerminology,
@@ -205,3 +206,177 @@ test('routes a Markdown terminology fixture through the CLI', () => {
   assert.match(outcome.stderr, /Unsupported uncertainty claim/);
   assert.match(outcome.stderr, /Engineering Ship/);
 });
+
+test('accepts --expect-pending for a valid pending gates area', (t) => {
+  const root = fs.mkdtempSync(path.join(process.cwd(), 'phase0-pending-gates-'));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  writePendingGateFixture(root);
+
+  const outcome = cp.spawnSync(
+    process.execPath,
+    ['scripts/validate-phase0-contract.cjs', '--root', root, '--area', 'gates', '--expect-pending'],
+    { cwd: ROOT, encoding: 'utf8' },
+  );
+
+  assert.equal(outcome.status, 0, outcome.stderr);
+  assert.match(outcome.stdout, /validation passed/i);
+});
+
+test('rejects premature research gate approval under --expect-pending', () => {
+  const record = pendingGateRecord();
+  record.records[0].research_gate_status = 'approved';
+  record.records[0].decision_evidence.research_gate = ['human-approval-placeholder'];
+
+  const result = validateExpectPending(record, 'gate-register.json');
+
+  assert.equal(result.ok, false);
+  assert.deepEqual(
+    result.diagnostics.map((item) => item.path),
+    ['gate-register.json:$.records[0].research_gate_status'],
+  );
+});
+
+test('rejects premature hypothesis outcome under --expect-pending', () => {
+  const record = pendingGateRecord();
+  record.records[0].hypothesis_outcome = 'supported';
+  record.records[0].decision_evidence.hypothesis = ['hypothesis-evidence-placeholder'];
+
+  const result = validateExpectPending(record, 'gate-register.json');
+
+  assert.equal(result.ok, false);
+  assert.deepEqual(
+    result.diagnostics.map((item) => item.path),
+    ['gate-register.json:$.records[0].hypothesis_outcome'],
+  );
+});
+
+test('allows engineering acceptance to remain independent under --expect-pending', () => {
+  const record = pendingGateRecord();
+  record.records[0].engineering_acceptance_status = 'passed';
+
+  const result = validateExpectPending(record, 'gate-register.json');
+
+  assert.equal(result.ok, true, result.diagnostics.map((item) => item.message).join('\n'));
+});
+
+test('gates area uses gate-register.json and does not require source-coverage-audit during Task 1', (t) => {
+  const root = fs.mkdtempSync(path.join(process.cwd(), 'phase0-gates-manifest-'));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  writePendingGateFixture(root);
+
+  const result = validateDocument('gates', {
+    root,
+    schema: JSON.parse(fs.readFileSync(path.join(root, 'schemas/phase0/research-contract.schema.json'), 'utf8')),
+    expectPending: true,
+  });
+
+  assert.equal(result.ok, true, result.diagnostics.map((item) => item.message).join('\n'));
+  assert.equal(fs.existsSync(path.join(root, 'research/gates/gate-register.md')), false);
+  assert.equal(fs.existsSync(path.join(root, 'research/gates/source-coverage-audit.md')), false);
+});
+
+test('unknown CLI flags still fail', () => {
+  const outcome = cp.spawnSync(
+    process.execPath,
+    ['scripts/validate-phase0-contract.cjs', '--definitely-unknown'],
+    { cwd: ROOT, encoding: 'utf8' },
+  );
+
+  assert.equal(outcome.status, 2);
+  assert.match(outcome.stderr, /Unknown argument: --definitely-unknown/);
+});
+
+function pendingGateRecord() {
+  return {
+    record_id: 'phase0-gate-register-00',
+    record_kind: 'gate_register',
+    schema_version: '1.0.0',
+    record_version: 1,
+    artifact_status: 'NON-FINAL',
+    claim_status: 'provisional',
+    contract_status: 'proposed',
+    engineering_acceptance_status: 'pending',
+    research_gate_status: 'pending',
+    hypothesis_outcome: 'not_evaluated',
+    gate_status: 'pending',
+    decision_evidence: {
+      engineering_acceptance: [],
+      research_gate: [],
+      hypothesis: [],
+    },
+    gate_ref: 'phase0-gate-register-00',
+    records: [
+      {
+        record_id: 'LIT-GATE-00',
+        record_kind: 'literature_gate_register_entry',
+        schema_version: '1.0.0',
+        record_version: 1,
+        artifact_status: 'NON-FINAL',
+        claim_status: 'provisional',
+        contract_status: 'proposed',
+        engineering_acceptance_status: 'pending',
+        research_gate_status: 'pending',
+        hypothesis_outcome: 'not_evaluated',
+        gate_status: 'pending',
+        decision_evidence: {
+          engineering_acceptance: [],
+          research_gate: [],
+          hypothesis: [],
+        },
+        gate_ref: 'phase0-gate-register-00',
+      },
+    ],
+  };
+}
+
+function writePendingGateFixture(root) {
+  const schemaPath = path.join(root, 'schemas/phase0/research-contract.schema.json');
+  fs.mkdirSync(path.dirname(schemaPath), { recursive: true });
+  fs.writeFileSync(schemaPath, JSON.stringify({
+    areas: {
+      gates: {
+        files: [
+          {
+            path: 'research/gates/gate-register.json',
+            fields: ['record_id', 'record_kind', 'schema_version', 'record_version', 'artifact_status', 'decision_evidence', 'gate_ref', 'contract_status', 'research_gate_status', 'gate_status'],
+          },
+          {
+            path: 'research/gates/phase0-approval.md',
+            sections: ['Evidence Links', 'Gate References', 'Status Separation', 'Hash Freeze Semantics', 'D-16 Change Control'],
+            required_nonempty_sections: ['Evidence Links', 'Gate References', 'Status Separation', 'Hash Freeze Semantics', 'D-16 Change Control'],
+          },
+        ],
+      },
+    },
+  }));
+  const gateDir = path.join(root, 'research/gates');
+  fs.mkdirSync(gateDir, { recursive: true });
+  fs.writeFileSync(
+    path.join(gateDir, 'gate-register.json'),
+    `${JSON.stringify(pendingGateRecord(), null, 2)}\n`,
+  );
+  fs.writeFileSync(
+    path.join(gateDir, 'phase0-approval.md'),
+    [
+      '# Phase 0 Approval Packet',
+      '',
+      '## Evidence Links',
+      '- LIT-GATE-00 evidence snapshot.',
+      '',
+      '## Gate References',
+      '- LIT-GATE-00 remains pending.',
+      '',
+      '## Status Separation',
+      'engineering_acceptance_status: passed',
+      'research_gate_status: pending',
+      'hypothesis_outcome: not_evaluated',
+      '',
+      '## Hash Freeze Semantics',
+      '- Approval applies to exact SHA-256 artifact versions.',
+      '',
+      '## D-16 Change Control',
+      '- Post-approval scientific-contract changes require version, rationale, impact assessment, and re-review.',
+      '',
+    ].join('\n'),
+  );
+}

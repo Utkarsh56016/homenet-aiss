@@ -105,9 +105,13 @@
     "gates": {
       "files": [
         {
-          "path": "research/gates/gate-register.md",
-          "sections": ["Evidence Links", "Gate References", "Status Separation"],
-          "required_nonempty_sections": ["Evidence Links", "Gate References"]
+          "path": "research/gates/gate-register.json",
+          "fields": ["record_id", "record_kind", "schema_version", "record_version", "artifact_status", "decision_evidence", "gate_ref", "contract_status", "research_gate_status", "gate_status"]
+        },
+        {
+          "path": "research/gates/phase0-approval.md",
+          "sections": ["Evidence Links", "Gate References", "Status Separation", "Hash Freeze Semantics", "D-16 Change Control"],
+          "required_nonempty_sections": ["Evidence Links", "Gate References", "Status Separation", "Hash Freeze Semantics", "D-16 Change Control"]
         }
       ]
     }
