@@ -1,14 +1,76 @@
 # Phase 0 Approval Packet
 
 **Record ID:** `phase0-approval-00`
-**Task Scope:** Plan 00-06 Task 2 complete pending review packet
+**Task Scope:** Plan 00-06 Task 3 request-revisions checkpoint
 **Current Gate Status:** pending
-**Decision Option:** pending human review
+**Decision Option:** request-revisions
 **Decision Authority:** Human scientific reviewer during Plan 00-06 approval gate
 
 This packet prepares evidence for the final Phase 0 human decision. It does not approve any gate, mark Phase 0 complete, support or reject hypotheses, create publication-grade evidence, start Phase 1, or authorize detector, network-control, deception, or adaptation implementation.
 
 Engineering acceptance does not imply research-gate approval, hypothesis support, publication evidence, scientific validation, or paper claim validity. A validator PASS means only that an artifact conforms to structural and semantic checks.
+
+## Task 3 Decision Record
+
+**Decision timestamp:** 2026-08-15T01:20:04+05:30
+**Decision option:** `request-revisions`
+**Reviewer signal:** Human verification for Plan 00-06 Task 2 approved the source-complete packet and selected the Task 3 request-revisions branch.
+**Reviewed packet commit:** `c88736b40f7e013bff6cffc41fdb1bfc04dc9cf1`
+
+The Task 2 approval packet is source-complete and auditable, but multiple core Phase 0 gates contain nonzero blockers. Under the Plan 00-06 approval rule, an approval option is valid only when every underlying approved core gate has zero blockers. This decision is a targeted revision request, not rejection of the research program.
+
+All six gates remain pending. No partial approval is recorded, no hypothesis outcome changes, Phase 0 remains incomplete, and Phase 1 is not unlocked.
+
+### Reviewed Hash Snapshot
+
+| Artifact | SHA-256 | Snapshot Relation |
+|---|---|---|
+| `research/gates/gate-register.json` | `d0db66985fda16e2e14b4a6205ec840a650aedc6f2f6e2a50d780f619e594460` | Reviewed Task 2 packet before Task 3 decision recording |
+| `research/gates/phase0-approval.md` | `0e60d7815ff1692b5c63ea094031ecfa3e54cd57d814660ccdbb5cea6831c84c` | Reviewed Task 2 packet before Task 3 decision recording |
+| `research/gates/source-coverage-audit.md` | `7172201b7bbcf315f2b70d1f2f84ce1f3c0ebd2f6f3cca26459efa1e554c3a26` | Reviewed Task 2 source audit |
+| `research/gates/literature-lock.json` | `a9272c852e62c24ad5410db149940e4c44dace7feae2842570bcc8e79f1d2e25` | Governed source gate |
+| `research/gates/experiment-contract-readiness.json` | `ade3af3f00371888d7cab6fc16e955080f1b15842a85efb97eb0e4322c97833f` | Governed source gate |
+| `research/gates/evaluation-readiness.json` | `f7a978c5e16c8b302984decc9400306b75ea70cf70b8e1afd50e8a5d173f88ee` | Governed source gate |
+| `research/gates/safety-rq3-readiness.json` | `ede2e37c33ef178c3a11b7e356d2d230954e0ca998eea5c092037cc67eecb791` | Governed source gate |
+| `research/adaptation/rq3-disposition.json` | `7657dfc8c83a4c7a540d74689eb84874e0164ed7a1f97f811f97ef475aedf0f5` | Governed RQ3 proposal source |
+
+### Blocker Counts At Decision
+
+| Gate ID | Blockers |
+|---|---:|
+| `LIT-GATE-00` | 0 |
+| `EXP-GATE-00` | 10 |
+| `FINALTEST-GATE-00` | 7 |
+| `EVAL-GATE-00` | 11 |
+| `SAFETY-GATE-00` | 6 |
+| `RQ3-GATE-00` | 6 |
+
+### Revision Principle
+
+A later revision pass must classify each blocker into one of:
+
+- TRUE PHASE-0 FREEZE BLOCKER
+- PROCEDURE-FREEZE SUFFICIENT / LATER IMPLEMENTATION SELECTION
+- ACCEPTABLE RESIDUAL UNCERTAINTY
+- DEFERRED WITH SCOPE REMOVAL
+
+This Task 3 decision record does not silently reclassify or resolve any blocker. It requests evidence-based reclassification/resolution in a later revision pass.
+
+### Concrete Revision Issues
+
+| Issue ID | Title | Required Later Review |
+|---|---|---|
+| `REV-00-06-01` | Experiment-contract blocker classification | Review `BLK-EXP-DATASET-MANIFESTS-001`, `BLK-EXP-FINAL-SPLITS-001`, `BLK-EXP-FEATURE-EQUIVALENCE-001`, `BLK-EXP-RQ3-HOLDOUT-001`, `BLK-EXP-PREPROCESSING-001`, `BLK-EXP-MODEL-SELECTION-001`, `BLK-EXP-THRESHOLD-001`, `BLK-EXP-RELIABILITY-001`, `BLK-EXP-POLICY-COST-001`, and `BLK-EXP-RQ3-ADAPTATION-001`. Determine whether each is a true Phase 0 blocker, procedure-freeze sufficient, residual uncertainty, or RQ3-deferred/out-of-active-scope. Do not invent final values or downgrade severity merely to make approval possible. |
+| `REV-00-06-02` | Final-test contract readiness | Review `BLK-EXP-FINAL-SPLITS-001`, `UR-EVAL-SPLIT-ASSIGNMENTS-001`, `BLK-EXP-PREPROCESSING-001`, `BLK-EXP-MODEL-SELECTION-001`, `BLK-EXP-THRESHOLD-001`, `BLK-EXP-POLICY-COST-001`, and `UR-EVAL-STATISTICAL-BRANCH-001`. Determine which exact decisions must be frozen before final-test access versus which may be governed by predeclared selection procedures. Final-test leakage protection must not be weakened. |
+| `REV-00-06-03` | Evaluation/statistics freeze | Review all 11 EVAL-GATE blockers, especially primary metric, interval method, statistical branch, multiplicity correction, response utility, and load-point blockers. Determine what must be selected now to prevent post-hoc analysis versus what may remain conditional on predeclared assumption checks. Do not invent a statistical test merely to clear the gate. |
+| `REV-00-06-04` | Safety gate blocker classification | Review `UR-SAFETY-TOPOLOGY-APPROVAL-001`, `UR-SAFETY-EXACT-TOPOLOGY-VALUES-001`, `UR-SAFETY-ENFORCEMENT-IMPLEMENTATION-001`, `UR-SAFETY-ARP-EXCEPTION-001`, `UR-SAFETY-DECEPTION-ISOLATION-001`, and `UR-SAFETY-ACTION-AUTHORIZATION-001`. Determine which are Phase 0 scientific/safety approval blockers versus later implementation details already safely bounded by the contract. Classify against the actual contracts. |
+| `REV-00-06-05` | RQ3 deferral effect on blockers | Review whether approval of the proposed RQ3 deferral would legitimately remove active Phase 0 dependencies on `UR-RQ3-HOLDOUT-001`, `UR-RQ3-ADAPTATION-COMPONENT-001`, `UR-RQ3-BENIGN-DEGRADATION-001`, and `UR-RQ3-CONFIRMATION-APPROVAL-001` because the adaptation experiment would no longer be part of the active research contract. |
+
+### Downstream Effect
+
+The revision decision unlocks nothing. It specifically keeps blocked: Phase 0 completion, Phase 1 start, final-test access, hypothesis support, publication-grade experiment claims, live network action, deception implementation, and adaptation implementation.
+
+The `.planning/phases/00-research-lock-and-experiment-contract/00-RESEARCH.md` open questions remain unresolved because Phase 0 was not approved.
 
 ## Evidence Links
 
