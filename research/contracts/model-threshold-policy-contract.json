@@ -2,7 +2,7 @@
   "record_id": "model-threshold-policy-contract-00",
   "record_kind": "model_threshold_policy_contract",
   "schema_version": "1.0.0",
-  "record_version": 1,
+  "record_version": 2,
   "artifact_status": "NON-FINAL",
   "claim_status": "provisional",
   "contract_status": "proposed",
@@ -15,12 +15,25 @@
     "hypothesis": []
   },
   "gate_ref": "EXP-GATE-00",
+  "scope": "Plan 00-03 Task 3 proposed preprocessing, model, threshold, detector-reliability, and response-policy procedures. This file does not select final datasets, splits, features, models, hyperparameters, thresholds, policy weights, action utilities, statistical tests, or RQ3 adaptation mechanisms.",
+  "id_conventions": {
+    "preprocessing": "PREPROC-<feature_schema_id>-<NNN>",
+    "model": "MODEL-<rq>-<family>-<NNN>",
+    "model_selection": "MODELSEL-<rq>-<NNN>",
+    "threshold": "THR-<rq_scope>-<selection_scope>-<NNN>",
+    "reliability": "REL-<rq>-<construct>-<NNN>",
+    "policy": "POLICY-<rq>-<baseline_id>-<NNN>",
+    "action": "ACTION-VOCAB-<NNN>",
+    "cost": "POLICY-COST-SEVERITY-<NNN>",
+    "fairness": "BASELINE-FAIRNESS-<NNN>",
+    "unresolved": "UR-<area>-<topic>-<NNN>"
+  },
   "records": [
     {
       "record_id": "PREPROC-FS-IOT23-ZEEK-FLOW-V1-001",
       "record_kind": "preprocessing_contract",
       "schema_version": "1.0.0",
-      "record_version": 1,
+      "record_version": 2,
       "artifact_status": "NON-FINAL",
       "claim_status": "provisional",
       "contract_status": "proposed",
@@ -38,24 +51,261 @@
         "SPLIT-IOT23-V2-PROPOSED-001"
       ],
       "feature_schema_id": "FS-IOT23-ZEEK-FLOW-V1",
+      "allowed_dataset_ids": [
+        "DS-IOT23-V2"
+      ],
+      "allowed_split_refs": [
+        "SPLIT-IOT23-V2-PROPOSED-001"
+      ],
       "fit_scope": "training_only",
       "transform_scope": [
         "training",
         "validation",
         "final_test"
       ],
-      "normalization": "candidate numeric scaling fitted on training data only; exact scaler unresolved",
-      "categorical_handling": "candidate encoder fitted on training data only with explicit unknown handling",
-      "missing_value_handling": "unresolved; must be selected before final-test freeze",
-      "feature_selection": "training/validation evidence only; final_test prohibited",
-      "freeze_point": "before final-test evaluation and before publication-grade experiment ID creation",
+      "numeric_scaling_candidate_family": [
+        "none",
+        "standardization",
+        "robust_scaling",
+        "min_max_scaling"
+      ],
+      "categorical_encoding_candidate_family": [
+        "training_fitted_one_hot",
+        "training_fitted_ordinal_with_declared_order_if_justified",
+        "explicit_unknown_bucket"
+      ],
+      "unknown_category_handling": "Validation and final-test categories unseen in training must map to a predeclared unknown representation; final-test categories must not refit encoders.",
+      "missing_value_procedure": "Candidate imputation or exclusion procedure is unresolved; any learned imputer parameters must fit on training only and be serialized before validation or final-test transforms.",
+      "feature_selection_procedure": "Feature inclusion may use training and validation evidence only; final-test evidence is prohibited. Exact retained feature subset remains unresolved.",
+      "freeze_point": "Preprocessing choices and fitted artifacts frozen before final-test evaluation and before publication-grade experiment ID creation.",
+      "provenance_serialization": [
+        "preprocessing_id",
+        "feature_schema_id",
+        "training_split_ref",
+        "software_versions",
+        "fitted_scaler_encoder_imputer_artifacts",
+        "feature_order",
+        "unknown_category_policy",
+        "missing_value_policy"
+      ],
+      "final_test_selection_allowed": false
+    },
+    {
+      "record_id": "PREPROC-FS-NBAIOT-STREAM-STATS-V1-001",
+      "record_kind": "preprocessing_contract",
+      "schema_version": "1.0.0",
+      "record_version": 1,
+      "artifact_status": "NON-FINAL",
+      "claim_status": "provisional",
+      "contract_status": "proposed",
+      "engineering_acceptance_status": "pending",
+      "research_gate_status": "pending",
+      "hypothesis_outcome": "not_evaluated",
+      "decision_evidence": {
+        "engineering_acceptance": [],
+        "research_gate": [],
+        "hypothesis": []
+      },
+      "gate_ref": "EXP-GATE-00",
+      "references": [
+        "FS-NBAIOT-STREAM-STATS-V1",
+        "SPLIT-NBAIOT-UCI-PROPOSED-001"
+      ],
+      "feature_schema_id": "FS-NBAIOT-STREAM-STATS-V1",
+      "allowed_dataset_ids": [
+        "DS-NBAIOT-UCI-2018"
+      ],
+      "allowed_split_refs": [
+        "SPLIT-NBAIOT-UCI-PROPOSED-001"
+      ],
+      "fit_scope": "training_only",
+      "transform_scope": [
+        "training",
+        "validation",
+        "final_test"
+      ],
+      "numeric_scaling_candidate_family": [
+        "none",
+        "standardization",
+        "robust_scaling",
+        "min_max_scaling"
+      ],
+      "categorical_encoding_candidate_family": [
+        "not_applicable_unless_source_metadata_adds_categories",
+        "explicit_unknown_bucket"
+      ],
+      "unknown_category_handling": "No category-bearing source field is currently selected; if added later, categories must be learned from training only.",
+      "missing_value_procedure": "Candidate imputation or exclusion procedure is unresolved; learned parameters must fit on training only.",
+      "feature_selection_procedure": "Validation-only selection is permitted before freeze; final-test evidence is prohibited. Exact selected N-BaIoT stream-stat subset remains unresolved.",
+      "freeze_point": "Preprocessing choices and fitted artifacts frozen before final-test evaluation.",
+      "provenance_serialization": [
+        "preprocessing_id",
+        "feature_schema_id",
+        "device_scope",
+        "training_split_ref",
+        "lambda_or_window_metadata_if_used",
+        "fitted_preprocessing_artifacts",
+        "feature_order"
+      ],
+      "final_test_selection_allowed": false
+    },
+    {
+      "record_id": "PREPROC-FS-TONIOT-NETWORK-V1-001",
+      "record_kind": "preprocessing_contract",
+      "schema_version": "1.0.0",
+      "record_version": 1,
+      "artifact_status": "NON-FINAL",
+      "claim_status": "provisional",
+      "contract_status": "unresolved",
+      "engineering_acceptance_status": "pending",
+      "research_gate_status": "pending",
+      "hypothesis_outcome": "not_evaluated",
+      "decision_evidence": {
+        "engineering_acceptance": [],
+        "research_gate": [],
+        "hypothesis": []
+      },
+      "gate_ref": "EXP-GATE-00",
+      "references": [
+        "FS-TONIOT-NETWORK-V1",
+        "SPLIT-TONIOT-UNSW-PROPOSED-001"
+      ],
+      "feature_schema_id": "FS-TONIOT-NETWORK-V1",
+      "allowed_dataset_ids": [
+        "DS-TONIOT-UNSW-2021"
+      ],
+      "allowed_split_refs": [
+        "SPLIT-TONIOT-UNSW-PROPOSED-001"
+      ],
+      "fit_scope": "training_only",
+      "transform_scope": [
+        "training",
+        "validation",
+        "final_test"
+      ],
+      "numeric_scaling_candidate_family": [
+        "none",
+        "standardization",
+        "robust_scaling",
+        "min_max_scaling"
+      ],
+      "categorical_encoding_candidate_family": [
+        "training_fitted_one_hot",
+        "explicit_unknown_bucket"
+      ],
+      "unknown_category_handling": "Unresolved until exact source schema/package is inspected; final-test values cannot refit encoders.",
+      "missing_value_procedure": "Unresolved until exact source schema/package is inspected.",
+      "feature_selection_procedure": "Training/validation-only if ToN_IoT is retained for a comparison; final-test evidence prohibited.",
+      "freeze_point": "Preprocessing choices and fitted artifacts frozen before final-test evaluation if source is retained.",
+      "provenance_serialization": [
+        "preprocessing_id",
+        "feature_schema_id",
+        "source_package_version",
+        "training_split_ref",
+        "fitted_preprocessing_artifacts",
+        "feature_order"
+      ],
+      "final_test_selection_allowed": false
+    },
+    {
+      "record_id": "PREPROC-FS-EDGEIIOTSET-SELECTED-V1-001",
+      "record_kind": "preprocessing_contract",
+      "schema_version": "1.0.0",
+      "record_version": 1,
+      "artifact_status": "NON-FINAL",
+      "claim_status": "provisional",
+      "contract_status": "unresolved",
+      "engineering_acceptance_status": "pending",
+      "research_gate_status": "pending",
+      "hypothesis_outcome": "not_evaluated",
+      "decision_evidence": {
+        "engineering_acceptance": [],
+        "research_gate": [],
+        "hypothesis": []
+      },
+      "gate_ref": "EXP-GATE-00",
+      "references": [
+        "FS-EDGEIIOTSET-SELECTED-V1",
+        "SPLIT-EDGEIIOTSET-PROPOSED-001"
+      ],
+      "feature_schema_id": "FS-EDGEIIOTSET-SELECTED-V1",
+      "allowed_dataset_ids": [
+        "DS-EDGEIIOTSET-2022"
+      ],
+      "allowed_split_refs": [
+        "SPLIT-EDGEIIOTSET-PROPOSED-001"
+      ],
+      "fit_scope": "training_only",
+      "transform_scope": [
+        "training",
+        "validation",
+        "final_test"
+      ],
+      "numeric_scaling_candidate_family": [
+        "none",
+        "standardization",
+        "robust_scaling",
+        "min_max_scaling"
+      ],
+      "categorical_encoding_candidate_family": [
+        "training_fitted_one_hot",
+        "explicit_unknown_bucket"
+      ],
+      "unknown_category_handling": "Unresolved until exact DataPort/source package schema is inspected; final-test values cannot refit encoders.",
+      "missing_value_procedure": "Unresolved until exact source package schema is inspected.",
+      "feature_selection_procedure": "Training/validation-only if Edge-IIoTset is retained for a comparison; final-test evidence prohibited.",
+      "freeze_point": "Preprocessing choices and fitted artifacts frozen before final-test evaluation if source is retained.",
+      "provenance_serialization": [
+        "preprocessing_id",
+        "feature_schema_id",
+        "source_package_version",
+        "training_split_ref",
+        "fitted_preprocessing_artifacts",
+        "feature_order"
+      ],
+      "final_test_selection_allowed": false
+    },
+    {
+      "record_id": "SEED-DETERMINISM-001",
+      "record_kind": "seed_determinism_policy",
+      "schema_version": "1.0.0",
+      "record_version": 1,
+      "artifact_status": "NON-FINAL",
+      "claim_status": "provisional",
+      "contract_status": "proposed",
+      "engineering_acceptance_status": "pending",
+      "research_gate_status": "pending",
+      "hypothesis_outcome": "not_evaluated",
+      "decision_evidence": {
+        "engineering_acceptance": [],
+        "research_gate": [],
+        "hypothesis": []
+      },
+      "gate_ref": "EXP-GATE-00",
+      "required_seed_records": [
+        "Python hash seed where used",
+        "Python random seed",
+        "NumPy seed",
+        "scikit-learn random_state",
+        "deep-learning framework seed if AE is retained",
+        "model initialization seed",
+        "data-order or sampler seed",
+        "split-generation seed if any randomized split remains approved"
+      ],
+      "determinism_requirements": [
+        "Record software versions, dependency lock, hardware, thread settings, BLAS/backend notes, and GPU/device settings where applicable.",
+        "Distinguish reproducible configuration from bitwise deterministic execution.",
+        "Record known nondeterminism from threads, GPU kernels, hardware, or library implementation."
+      ],
+      "seed_list_status": "unresolved",
+      "freeze_point": "Seed policy and seed lists frozen before final model, threshold, and policy selection runs.",
       "final_test_selection_allowed": false
     },
     {
       "record_id": "MODEL-RQ1-IF-001",
       "record_kind": "model_candidate",
       "schema_version": "1.0.0",
-      "record_version": 1,
+      "record_version": 2,
       "artifact_status": "NON-FINAL",
       "claim_status": "provisional",
       "contract_status": "proposed",
@@ -74,23 +324,41 @@
         "COMP-0004",
         "COMP-0009",
         "COMP-0010",
-        "FS-IOT23-ZEEK-FLOW-V1"
+        "PREPROC-FS-IOT23-ZEEK-FLOW-V1-001",
+        "PREPROC-FS-NBAIOT-STREAM-STATS-V1-001",
+        "PREPROC-FS-TONIOT-NETWORK-V1-001",
+        "PREPROC-FS-EDGEIIOTSET-SELECTED-V1-001",
+        "SEED-DETERMINISM-001"
       ],
       "model_family": "Isolation Forest",
-      "scientific_role": "RQ1 detector/resource baseline, not standalone novelty",
-      "allowed_training_data": "trusted-benign training split only for benign-normality configuration unless a later approved supervised baseline says otherwise",
-      "candidate_configuration_space": "proposed family-level space only; exact n_estimators, contamination behavior, max_samples, feature subsampling, and random_state grid unresolved",
-      "selection_criterion": "validation-only detector/resource criterion unresolved until Plan 00-04 metrics protocol",
-      "seed_policy": "all stochastic runs must use recorded seeds; seed list unresolved",
-      "determinism_policy": "record library versions, seed, thread settings where feasible, and nondeterminism caveats",
-      "freeze_point": "configuration frozen before final-test evaluation",
+      "scientific_role": "RQ1 detector and resource baseline; retained as a comparator, not a standalone HomeNet-AiSS novelty claim.",
+      "allowed_training_data": "Trusted-benign training split only for benign-normality configuration unless a later approved supervised baseline explicitly defines otherwise.",
+      "candidate_configuration_space": {
+        "status": "bounded_procedure_unresolved_ranges",
+        "dimensions": [
+          "number_of_trees",
+          "subsample_size",
+          "feature_subsampling",
+          "contamination_or_score_cut_method",
+          "per_device_per_class_or_global_scope",
+          "random_state"
+        ],
+        "prohibited_defaults": [
+          "Do not freeze n_estimators from prior architecture notes.",
+          "Do not freeze contamination from prior architecture notes."
+        ],
+        "range_selection_rule": "Exact numeric ranges must be justified from literature, scikit-learn constraints, pilot resource feasibility, and Plan 00-04 metric priorities before final selection."
+      },
+      "model_selection_ref": "MODELSEL-RQ1-001",
+      "resource_constraints": "Jetson Nano 4GB target resource limits must be measured or bounded before final retention.",
+      "freeze_point": "Configuration frozen before final-test evaluation.",
       "final_test_selection_allowed": false
     },
     {
       "record_id": "MODEL-RQ1-AE-001",
       "record_kind": "model_candidate",
       "schema_version": "1.0.0",
-      "record_version": 1,
+      "record_version": 2,
       "artifact_status": "NON-FINAL",
       "claim_status": "provisional",
       "contract_status": "proposed",
@@ -111,23 +379,47 @@
         "COMP-0005",
         "COMP-0009",
         "COMP-0010",
-        "FS-IOT23-ZEEK-FLOW-V1"
+        "PREPROC-FS-IOT23-ZEEK-FLOW-V1-001",
+        "PREPROC-FS-NBAIOT-STREAM-STATS-V1-001",
+        "PREPROC-FS-TONIOT-NETWORK-V1-001",
+        "PREPROC-FS-EDGEIIOTSET-SELECTED-V1-001",
+        "SEED-DETERMINISM-001"
       ],
       "model_family": "Autoencoder",
-      "scientific_role": "RQ1 detector/resource baseline and AE prior-art comparator",
-      "allowed_training_data": "trusted-benign training split only for benign-normality learning",
-      "candidate_configuration_space": "proposed family-level space only; exact architecture, latent dimension, epochs, optimizer, batch size, and loss threshold unresolved",
-      "selection_criterion": "validation-only detector/resource criterion unresolved until Plan 00-04 metrics protocol",
-      "seed_policy": "record initialization, data-order, and framework seeds; exact seed list unresolved",
-      "determinism_policy": "record software/hardware and nondeterminism caveats; deterministic GPU behavior unresolved",
-      "freeze_point": "configuration frozen before final-test evaluation",
+      "scientific_role": "RQ1 detector and resource baseline; retained because AE and lightweight AE prior work constrain the comparison.",
+      "allowed_training_data": "Trusted-benign training split only for benign-normality learning.",
+      "candidate_configuration_space": {
+        "status": "bounded_procedure_unresolved_ranges",
+        "dimensions": [
+          "network_depth",
+          "hidden_widths",
+          "latent_dimension",
+          "activation_functions",
+          "loss_function",
+          "optimizer",
+          "learning_rate",
+          "batch_size",
+          "epochs_or_early_stopping",
+          "regularization",
+          "initialization_seed",
+          "per_device_per_class_or_global_scope"
+        ],
+        "prohibited_defaults": [
+          "Do not freeze architecture from prior proposal notes.",
+          "Do not freeze epoch count, batch size, or optimizer settings from prior proposal notes."
+        ],
+        "range_selection_rule": "Exact ranges must be justified from nearest AE literature, implementation feasibility, and Plan 00-04 metric priorities before final selection."
+      },
+      "model_selection_ref": "MODELSEL-RQ1-001",
+      "resource_constraints": "Training/inference memory, latency, and CPU/GPU use must be measured or bounded before final retention.",
+      "freeze_point": "Configuration frozen before final-test evaluation.",
       "final_test_selection_allowed": false
     },
     {
       "record_id": "MODEL-RQ1-ENSEMBLE-001",
       "record_kind": "model_candidate",
       "schema_version": "1.0.0",
-      "record_version": 1,
+      "record_version": 2,
       "artifact_status": "NON-FINAL",
       "claim_status": "provisional",
       "contract_status": "unresolved",
@@ -143,21 +435,37 @@
       "references": [
         "RQ1",
         "COMP-0003",
-        "COMP-0010"
+        "COMP-0010",
+        "MODEL-RQ1-IF-001",
+        "MODEL-RQ1-AE-001",
+        "REL-RQ2-MODEL-AGREEMENT-001"
       ],
-      "model_family": "IF plus AE, hybrid, or ensemble-style anomaly detection",
-      "scientific_role": "strongly recommended comparator family if feasible; not novelty",
-      "allowed_training_data": "unresolved; must preserve trusted-benign normality boundary",
-      "candidate_configuration_space": "unresolved; no fixed IF/AE weighting is selected",
-      "selection_criterion": "validation-only and unresolved",
-      "seed_policy": "same recorded seed discipline as component models",
-      "determinism_policy": "unresolved until implementation stack is selected",
-      "freeze_point": "configuration frozen before final-test evaluation if retained",
+      "model_family": "IF plus AE, hybrid, or ensemble-style anomaly detection if feasible",
+      "scientific_role": "Recommended comparator family if feasible; combining IF and AE is not a standalone novelty claim.",
+      "allowed_training_data": "Must preserve trusted-benign normality learning boundary for unsupervised components.",
+      "candidate_configuration_space": {
+        "status": "unresolved",
+        "dimensions": [
+          "component_models",
+          "common_score_scale",
+          "combination_rule",
+          "voting_or_score_fusion_rule",
+          "component_thresholds",
+          "selection_scope"
+        ],
+        "prohibited_defaults": [
+          "Do not freeze IF/AE weighting from prior architecture notes.",
+          "Do not assume component raw scores are comparable."
+        ],
+        "range_selection_rule": "Any ensemble rule must be selected from validation evidence only after common-scale score semantics are documented."
+      },
+      "model_selection_ref": "MODELSEL-RQ1-001",
+      "freeze_point": "Configuration frozen before final-test evaluation if retained.",
       "final_test_selection_allowed": false
     },
     {
-      "record_id": "THR-RQ1-RQ2-VALIDATION-001",
-      "record_kind": "threshold_contract",
+      "record_id": "MODELSEL-RQ1-001",
+      "record_kind": "model_selection_procedure",
       "schema_version": "1.0.0",
       "record_version": 1,
       "artifact_status": "NON-FINAL",
@@ -173,25 +481,66 @@
       },
       "gate_ref": "EXP-GATE-00",
       "references": [
-        "SPLIT-IOT23-V2-PROPOSED-001",
         "MODEL-RQ1-IF-001",
-        "MODEL-RQ1-AE-001"
+        "MODEL-RQ1-AE-001",
+        "MODEL-RQ1-ENSEMBLE-001",
+        "SEED-DETERMINISM-001"
       ],
-      "threshold_selection_data": "validation split only",
-      "candidate_domain": "finite validation-derived candidate thresholds or predeclared grid; exact construction unresolved",
-      "optimization_objective": "unresolved until Plan 00-04 metric priorities are approved",
-      "tie_handling": "stable deterministic ordering must be predeclared; exact ordering unresolved",
-      "numeric_precision": "recorded decimal/float precision required; exact precision unresolved",
-      "boundary_behavior": "inclusive/exclusive threshold comparison rule unresolved",
-      "empty_validation_behavior": "fail closed; no threshold may be selected from empty or invalid validation evidence",
-      "freeze_point": "before final-test evaluation",
+      "selection_data": "validation_only",
+      "selection_objective": "Unresolved until Plan 00-04 approves detector, resource, and policy metric priorities.",
+      "resource_constraints": [
+        "Jetson Nano 4GB memory budget",
+        "edge inference latency",
+        "CPU/RAM pressure",
+        "model artifact size",
+        "training/runtime feasibility"
+      ],
+      "scope_decision": "Per-device, per-class, and global model selection remain candidate scopes; final scope must be justified from literature-informed RQs, retained dataset structure, and validation evidence.",
+      "repeated_runs": "Repeated seeds/runs required where stochasticity can affect rankings; exact seed count unresolved.",
+      "tie_handling": "Ties must be recorded. A deterministic secondary rule must be approved before final selection; until then tied configurations remain unresolved.",
+      "failed_configuration_policy": "Failed, invalid, or non-converged configurations receive recorded status, command/output evidence where available, and exclusion rationale; they must not be overwritten.",
+      "freeze_point": "Model family/configuration selected and frozen before threshold selection for final evaluation and before final-test access.",
+      "final_test_selection_allowed": false
+    },
+    {
+      "record_id": "THR-RQ1-RQ2-VALIDATION-001",
+      "record_kind": "threshold_contract",
+      "schema_version": "1.0.0",
+      "record_version": 2,
+      "artifact_status": "NON-FINAL",
+      "claim_status": "provisional",
+      "contract_status": "proposed",
+      "engineering_acceptance_status": "pending",
+      "research_gate_status": "pending",
+      "hypothesis_outcome": "not_evaluated",
+      "decision_evidence": {
+        "engineering_acceptance": [],
+        "research_gate": [],
+        "hypothesis": []
+      },
+      "gate_ref": "EXP-GATE-00",
+      "references": [
+        "MODELSEL-RQ1-001",
+        "SPLIT-IOT23-V2-PROPOSED-001",
+        "SPLIT-NBAIOT-UCI-PROPOSED-001",
+        "SPLIT-TONIOT-UNSW-PROPOSED-001",
+        "SPLIT-EDGEIIOTSET-PROPOSED-001"
+      ],
+      "threshold_selection_data": "validation_only",
+      "candidate_generation": "Finite thresholds generated from validation scores or a predeclared grid. Candidate construction must be recorded before final selection.",
+      "optimization_objective": "Unresolved until Plan 00-04 approves metric priorities and response-policy utility semantics.",
+      "boundary_behavior": "A sample is treated as meeting the anomaly threshold when normalized_anomaly_score >= threshold. The score definition remains model-specific until frozen.",
+      "tie_handling": "Tied threshold candidates must be listed with metric values and retained as unresolved unless an approved secondary rule exists before final selection.",
+      "numeric_precision": "Thresholds must be serialized with decimal text, binary float type, software version, and comparison precision policy.",
+      "invalid_or_empty_validation_behavior": "If validation evidence is empty, invalid, mislabeled, contaminated, or insufficient for the approved objective, no threshold is selected and the run fails safely.",
+      "freeze_point": "Thresholds frozen after validation-only selection and before final-test evaluation.",
       "final_test_selection_allowed": false
     },
     {
       "record_id": "REL-RQ2-MODEL-AGREEMENT-001",
       "record_kind": "detector_reliability_proxy_contract",
       "schema_version": "1.0.0",
-      "record_version": 1,
+      "record_version": 2,
       "artifact_status": "NON-FINAL",
       "claim_status": "provisional",
       "contract_status": "unresolved",
@@ -208,23 +557,85 @@
         "RQ2",
         "H2",
         "COMP-0020",
-        "COMP-0024"
+        "COMP-0024",
+        "MODEL-RQ1-IF-001",
+        "MODEL-RQ1-AE-001",
+        "MODEL-RQ1-ENSEMBLE-001",
+        "THR-RQ1-RQ2-VALIDATION-001"
       ],
       "allowed_terms": [
         "detector consensus",
         "model agreement",
         "reliability proxy"
       ],
-      "candidate_signal": "unresolved formula combining retained detector outputs or agreement states",
-      "calibration_status": "not calibrated confidence unless experimentally validated",
-      "selection_scope": "validation-only if used for policy selection",
+      "prohibited_interpretation": "The signal is not calibrated confidence unless experimentally validated.",
+      "inputs": [
+        "frozen detector outputs",
+        "frozen detector binary decisions where applicable",
+        "training-fitted or validation-approved score normalization records"
+      ],
+      "score_comparability_rule": "IF and AE raw scores are not automatically comparable; any agreement metric requires documented common-scale or rank/decision semantics.",
+      "candidate_alternatives": [
+        "binary detector decision agreement",
+        "rank_or_quantile_agreement",
+        "normalized_score_distance_agreement_candidate_only",
+        "explicit_disagreement_flag",
+        "single_model_anomaly_margin_signal"
+      ],
+      "single_model_fallback": "A single retained detector may expose anomaly margin from its frozen threshold, but that margin is not detector consensus.",
+      "validation_analysis_required": [
+        "relationship between proposed proxy and correctness on validation evidence",
+        "relationship between proposed proxy and false-positive or false-containment outcomes where policy metrics allow",
+        "sensitivity to score normalization choice"
+      ],
+      "selection_scope": "validation_only_if_used_for_policy_selection",
+      "freeze_point": "Reliability proxy definition frozen before final policy selection and final-test evaluation.",
+      "final_test_selection_allowed": false
+    },
+    {
+      "record_id": "ACTION-VOCAB-001",
+      "record_kind": "response_action_vocabulary",
+      "schema_version": "1.0.0",
+      "record_version": 1,
+      "artifact_status": "NON-FINAL",
+      "claim_status": "provisional",
+      "contract_status": "proposed",
+      "engineering_acceptance_status": "pending",
+      "research_gate_status": "pending",
+      "hypothesis_outcome": "not_evaluated",
+      "decision_evidence": {
+        "engineering_acceptance": [],
+        "research_gate": [],
+        "hypothesis": []
+      },
+      "gate_ref": "EXP-GATE-00",
+      "actions": [
+        {
+          "action_id": "MONITOR",
+          "semantics": "observe or log without active containment"
+        },
+        {
+          "action_id": "RATE_LIMIT",
+          "semantics": "reduce allowed traffic rate or priority according to a future enforcement contract"
+        },
+        {
+          "action_id": "BLOCK_CONTAIN",
+          "semantics": "block or contain traffic according to a future enforcement contract; this is not a VLAN action"
+        },
+        {
+          "action_id": "REDIRECT",
+          "semantics": "redirect selected traffic to a controlled deception or analysis environment if later approved"
+        }
+      ],
+      "implementation_boundary": "This is a scientific policy-action vocabulary, not firewall, tc, DNAT, honeypot, or live network-control implementation.",
+      "freeze_point": "Action vocabulary and semantics frozen before response-policy final evaluation.",
       "final_test_selection_allowed": false
     },
     {
       "record_id": "POLICY-RQ2-P0-001",
       "record_kind": "response_policy_candidate",
       "schema_version": "1.0.0",
-      "record_version": 1,
+      "record_version": 2,
       "artifact_status": "NON-FINAL",
       "claim_status": "provisional",
       "contract_status": "proposed",
@@ -240,66 +651,33 @@
       "references": [
         "RQ2",
         "COMP-0022",
-        "THR-RQ1-RQ2-VALIDATION-001"
+        "ACTION-VOCAB-001",
+        "THR-RQ1-RQ2-VALIDATION-001",
+        "POLICY-COST-SEVERITY-001",
+        "BASELINE-FAIRNESS-001"
       ],
       "baseline_family": "P0 anomaly-only response",
       "policy_inputs": [
-        "anomaly score or binary anomaly state"
+        "A: frozen anomaly score or binary anomaly state"
       ],
-      "action_set": [
-        "MONITOR",
-        "RATE_LIMIT",
-        "BLOCK_CONTAIN",
-        "REDIRECT"
+      "normalization_dependencies": [
+        "THR-RQ1-RQ2-VALIDATION-001"
       ],
-      "enforcement_caveat": "Scientific action vocabulary is separate from enforcement mechanism; must not describe firewall DROP as VLAN isolation.",
-      "parameter_selection": "validation-only; exact thresholds unresolved",
-      "cost_severity": "not used or unresolved",
-      "freeze_point": "before final-test evaluation",
+      "action_vocabulary_ref": "ACTION-VOCAB-001",
+      "candidate_parameters": "Anomaly-to-action mapping and any action threshold are unresolved and may be selected on validation evidence only.",
+      "selection_procedure": "Validation-only under Plan 00-04-approved detector, response, and cost metrics.",
+      "metric_cost_dependencies": [
+        "POLICY-COST-SEVERITY-001",
+        "Plan 00-04 metric protocol"
+      ],
+      "freeze_point": "Policy parameters frozen before final-test evaluation.",
       "final_test_selection_allowed": false
     },
     {
       "record_id": "POLICY-RQ2-P1-001",
       "record_kind": "response_policy_candidate",
       "schema_version": "1.0.0",
-      "record_version": 1,
-      "artifact_status": "NON-FINAL",
-      "claim_status": "provisional",
-      "contract_status": "proposed",
-      "engineering_acceptance_status": "pending",
-      "research_gate_status": "pending",
-      "hypothesis_outcome": "not_evaluated",
-      "decision_evidence": {
-        "engineering_acceptance": [],
-        "research_gate": [],
-        "hypothesis": []
-      },
-      "gate_ref": "EXP-GATE-00",
-      "references": [
-        "RQ2",
-        "COMP-0023",
-        "POLICY-RQ2-P0-001"
-      ],
-      "baseline_family": "P1 contextual A+V+D response",
-      "policy_inputs": [
-        "anomaly evidence",
-        "vulnerability context",
-        "device or asset importance"
-      ],
-      "vulnerability_context_modes": [
-        "controlled_exact_device_mode",
-        "unknown_device_vendor_prior_mode with explicit caveat that it is not exact device-specific CVE/CVSS attribution"
-      ],
-      "parameter_selection": "validation-only; exact formulas, weights, and thresholds unresolved",
-      "cost_severity": "unresolved",
-      "freeze_point": "before final-test evaluation",
-      "final_test_selection_allowed": false
-    },
-    {
-      "record_id": "POLICY-RQ2-P2-001",
-      "record_kind": "response_policy_candidate",
-      "schema_version": "1.0.0",
-      "record_version": 1,
+      "record_version": 2,
       "artifact_status": "NON-FINAL",
       "claim_status": "provisional",
       "contract_status": "proposed",
@@ -315,25 +693,139 @@
       "references": [
         "RQ2",
         "H2",
-        "COMP-0024",
-        "POLICY-RQ2-P1-001",
-        "REL-RQ2-MODEL-AGREEMENT-001"
+        "COMP-0018",
+        "COMP-0019",
+        "COMP-0021",
+        "ACTION-VOCAB-001",
+        "POLICY-COST-SEVERITY-001",
+        "BASELINE-FAIRNESS-001"
       ],
-      "baseline_family": "P2 contextual plus detector-reliability or model-agreement proxy",
+      "baseline_family": "P1 contextual anomaly plus vulnerability plus device-importance policy",
       "policy_inputs": [
-        "anomaly evidence",
-        "vulnerability context",
-        "device or asset importance",
-        "non-calibrated detector consensus or model-agreement proxy"
+        "A: frozen anomaly evidence",
+        "V: approved vulnerability context signal",
+        "D: approved device or asset importance signal"
       ],
-      "parameter_selection": "validation-only; exact formula unresolved",
-      "cost_severity": "unresolved",
-      "freeze_point": "before final-test evaluation",
+      "vulnerability_context_modes": [
+        {
+          "mode": "CONTROLLED_EXACT_DEVICE_MODE",
+          "semantics": "Use only where device identity, software/firmware, and vulnerability mapping are experimentally controlled or otherwise auditable."
+        },
+        {
+          "mode": "VENDOR_OR_MANUFACTURER_PRIOR_MODE",
+          "semantics": "A vendor or manufacturer prior is not exact CVE/CVSS device attribution and must be labeled as heuristic context."
+        }
+      ],
+      "device_importance_procedure": "Device importance values require explicit assignment rationale, authority, and versioned record. No weights are approved here.",
+      "normalization_dependencies": [
+        "A score normalization from frozen detector procedure",
+        "V signal source and scale record",
+        "D assignment source and scale record"
+      ],
+      "action_vocabulary_ref": "ACTION-VOCAB-001",
+      "candidate_parameters": "A/V/D combination rule, thresholds, and any weights remain unresolved and may be selected on validation evidence only.",
+      "selection_procedure": "Validation-only under Plan 00-04-approved response-policy metrics and cost/severity construct.",
+      "metric_cost_dependencies": [
+        "POLICY-COST-SEVERITY-001",
+        "Plan 00-04 metric protocol"
+      ],
+      "freeze_point": "Policy inputs, scaling, and parameters frozen before final-test evaluation.",
+      "final_test_selection_allowed": false
+    },
+    {
+      "record_id": "POLICY-RQ2-P2-001",
+      "record_kind": "response_policy_candidate",
+      "schema_version": "1.0.0",
+      "record_version": 2,
+      "artifact_status": "NON-FINAL",
+      "claim_status": "provisional",
+      "contract_status": "proposed",
+      "engineering_acceptance_status": "pending",
+      "research_gate_status": "pending",
+      "hypothesis_outcome": "not_evaluated",
+      "decision_evidence": {
+        "engineering_acceptance": [],
+        "research_gate": [],
+        "hypothesis": []
+      },
+      "gate_ref": "EXP-GATE-00",
+      "references": [
+        "RQ2",
+        "H2",
+        "COMP-0020",
+        "COMP-0024",
+        "ACTION-VOCAB-001",
+        "REL-RQ2-MODEL-AGREEMENT-001",
+        "POLICY-RQ2-P1-001",
+        "POLICY-COST-SEVERITY-001",
+        "BASELINE-FAIRNESS-001"
+      ],
+      "baseline_family": "P2 contextual anomaly plus vulnerability plus device-importance plus non-calibrated reliability proxy",
+      "policy_inputs": [
+        "A: frozen anomaly evidence",
+        "V: approved vulnerability context signal",
+        "D: approved device or asset importance signal",
+        "C: non-calibrated detector-consensus or model-agreement reliability proxy if validated for policy selection"
+      ],
+      "normalization_dependencies": [
+        "POLICY-RQ2-P1-001 input normalization",
+        "REL-RQ2-MODEL-AGREEMENT-001 common-scale or decision-agreement record"
+      ],
+      "action_vocabulary_ref": "ACTION-VOCAB-001",
+      "candidate_parameters": "A/V/D/C combination rule, thresholds, and any weights remain unresolved and may be selected on validation evidence only.",
+      "selection_procedure": "Validation-only; must compare against P0 and P1 under identical split permissions and action vocabulary.",
+      "metric_cost_dependencies": [
+        "POLICY-COST-SEVERITY-001",
+        "Plan 00-04 metric protocol"
+      ],
+      "freeze_point": "Policy inputs, proxy definition, scaling, and parameters frozen before final-test evaluation.",
       "final_test_selection_allowed": false
     },
     {
       "record_id": "POLICY-RQ2-P3-001",
       "record_kind": "response_policy_candidate",
+      "schema_version": "1.0.0",
+      "record_version": 2,
+      "artifact_status": "NON-FINAL",
+      "claim_status": "provisional",
+      "contract_status": "unresolved",
+      "engineering_acceptance_status": "pending",
+      "research_gate_status": "pending",
+      "hypothesis_outcome": "not_evaluated",
+      "decision_evidence": {
+        "engineering_acceptance": [],
+        "research_gate": [],
+        "hypothesis": []
+      },
+      "gate_ref": "EXP-GATE-00",
+      "references": [
+        "RQ2",
+        "COMP-0016",
+        "COMP-0017",
+        "COMP-0023",
+        "ACTION-VOCAB-001",
+        "POLICY-COST-SEVERITY-001",
+        "BASELINE-FAIRNESS-001"
+      ],
+      "baseline_family": "P3 interpretable cost-aware contextual policy if defensible",
+      "policy_inputs": [
+        "A: frozen anomaly evidence",
+        "V: approved vulnerability context signal",
+        "D: approved device or asset importance signal",
+        "optional C: validated non-calibrated reliability proxy"
+      ],
+      "candidate_parameters": "Cost/utility model, contextual rules, and thresholds remain unresolved. If no defensible cost matrix exists, P3 remains optional or conceptual rather than a final comparator.",
+      "selection_procedure": "Validation-only if retained; must preserve P0/P1/P2 fairness rules and record cost assumptions.",
+      "metric_cost_dependencies": [
+        "POLICY-COST-SEVERITY-001",
+        "Plan 00-04 metric protocol"
+      ],
+      "freeze_point": "Policy construct and parameters frozen before final-test evaluation if retained.",
+      "final_test_selection_allowed": false
+    },
+    {
+      "record_id": "POLICY-COST-SEVERITY-001",
+      "record_kind": "policy_cost_severity_contract",
       "schema_version": "1.0.0",
       "record_version": 1,
       "artifact_status": "NON-FINAL",
@@ -350,57 +842,165 @@
       "gate_ref": "EXP-GATE-00",
       "references": [
         "RQ2",
-        "COMP-0016",
-        "COMP-0025"
+        "ACTION-VOCAB-001"
       ],
-      "baseline_family": "P3 interpretable cost-aware contextual response",
-      "policy_inputs": [
-        "contextual risk",
-        "action cost or disruption semantics"
+      "construct_validity_boundary": "Public datasets provide benign/attack labels, not uniquely correct response actions. Attack labels are not automatic action ground truth.",
+      "outcome_grid_required": [
+        "benign x MONITOR",
+        "benign x RATE_LIMIT",
+        "benign x BLOCK_CONTAIN",
+        "benign x REDIRECT",
+        "attack x MONITOR",
+        "attack x RATE_LIMIT",
+        "attack x BLOCK_CONTAIN",
+        "attack x REDIRECT"
       ],
       "cost_dimensions": [
-        "unnecessary containment burden",
-        "service disruption",
-        "containment effectiveness",
-        "latency or resource burden"
+        "false_containment_burden",
+        "service_disruption",
+        "under_response_security_loss",
+        "execution_or_resource_burden",
+        "mitigation_latency"
       ],
-      "cost_values": "unresolved; no numeric costs selected",
-      "parameter_selection": "validation-only if retained",
-      "freeze_point": "before final-test evaluation",
+      "numeric_values": "unresolved; no numeric action costs are approved in this contract",
+      "ordinal_assumptions": "Permitted only if documented and justified before final policy selection.",
+      "sensitivity_analysis_requirement": "Any numeric or ordinal cost/severity assumptions require sensitivity analysis in Plan 00-04/00-06 before publication-grade use.",
+      "freeze_point": "Cost/severity construct frozen before final policy selection and final-test evaluation.",
+      "final_test_selection_allowed": false
+    },
+    {
+      "record_id": "BASELINE-FAIRNESS-001",
+      "record_kind": "baseline_fairness_contract",
+      "schema_version": "1.0.0",
+      "record_version": 1,
+      "artifact_status": "NON-FINAL",
+      "claim_status": "provisional",
+      "contract_status": "proposed",
+      "engineering_acceptance_status": "pending",
+      "research_gate_status": "pending",
+      "hypothesis_outcome": "not_evaluated",
+      "decision_evidence": {
+        "engineering_acceptance": [],
+        "research_gate": [],
+        "hypothesis": []
+      },
+      "gate_ref": "EXP-GATE-00",
+      "fairness_rules": [
+        "Compare policies on the same examples and split roles.",
+        "Use the same frozen anomaly evidence where the baseline definition permits it.",
+        "Use the same action vocabulary unless a baseline explicitly has a smaller documented action set.",
+        "Apply the same final-test prohibition to preprocessing, model, threshold, ensemble, and policy parameters.",
+        "Do not use hidden labels or future information unless that variable is explicitly part of the baseline and disclosed.",
+        "Record resource overhead and latency where relevant.",
+        "Treat reinforcement-learning or CMDP methods as conceptual prior art unless final claims require implementing them."
+      ],
+      "freeze_point": "Fairness protocol frozen before final policy evaluation.",
       "final_test_selection_allowed": false
     }
   ],
   "rq3_boundary": {
     "status": "unresolved",
-    "decision_gate": "RQ3-SAFETY-GATE-00",
-    "allowed_plan_00_03_scope": "dataset, split, holdout, and interface fields only",
-    "prohibited": [
-      "choosing final adaptation mechanism",
-      "do not merge malicious or deception-derived evidence into trusted-benign normality learning",
-      "implementing retraining",
-      "pretending held-out variants exist without an approved grouping unit"
+    "route_to_plan": "00-05",
+    "allowed_in_this_contract": [
+      "preserve RQ3 unresolved blockers",
+      "preserve the rule that confirmed adversarial/deception evidence must not be treated as trusted-benign normality learning data"
+    ],
+    "prohibited_in_this_contract": [
+      "do not select an adaptation mechanism",
+      "do not select confirmed-malicious criteria",
+      "do not select adaptation thresholds",
+      "do not select rollback criteria",
+      "do not merge malicious or deception-derived observations into trusted-benign normality learning unless an explicitly approved exception experiment exists"
+    ]
+  },
+  "final_test_prohibition": {
+    "status": "proposed",
+    "rule": "Final-test data and labels may be used only for evaluation after all preprocessing, feature, model, threshold, reliability-proxy, policy, cost, and adaptation choices are frozen.",
+    "applies_to": [
+      "preprocessing",
+      "feature selection",
+      "model family selection",
+      "hyperparameter selection",
+      "threshold selection",
+      "ensemble or score-fusion selection",
+      "reliability-proxy selection",
+      "policy parameter selection",
+      "policy cost/severity selection",
+      "adaptation mechanism selection"
     ]
   },
   "unresolved_items": [
     {
-      "id": "UR-MODEL-SEED-001",
-      "status": "unresolved",
-      "description": "Exact seed list and deterministic runtime constraints remain unresolved."
+      "unresolved_id": "UR-PREPROCESSING-SCALER-001",
+      "issue": "Exact scaler/encoder/imputer choices are not frozen for retained feature schemas.",
+      "blocking": true
     },
     {
-      "id": "UR-THRESHOLD-OBJECTIVE-001",
-      "status": "unresolved",
-      "description": "Threshold optimization objective awaits Plan 00-04 metric/evaluation protocol."
+      "unresolved_id": "UR-FEATURE-SELECTION-001",
+      "issue": "Exact retained feature subsets and source-specific feature-selection procedures remain unresolved.",
+      "blocking": true
     },
     {
-      "id": "UR-POLICY-COST-001",
-      "status": "unresolved",
-      "description": "Policy cost dimensions are proposed, but numeric cost values and ordering require scientific justification."
+      "unresolved_id": "UR-MODEL-HYPERPARAM-RANGES-001",
+      "issue": "Bounded numeric hyperparameter ranges remain unresolved for IF, AE, and any ensemble comparator.",
+      "blocking": true
     },
     {
-      "id": "UR-RQ3-ADAPTATION-MECHANISM-001",
-      "status": "unresolved",
-      "description": "RQ3 adaptation mechanism is routed to Plan 00-05 and is not chosen here."
+      "unresolved_id": "UR-MODEL-SELECTION-OBJECTIVE-001",
+      "issue": "Model-selection objective depends on Plan 00-04 detector/resource metric priorities.",
+      "blocking": true
+    },
+    {
+      "unresolved_id": "UR-MODEL-SEED-001",
+      "issue": "Exact seed list and repeated-run count remain unresolved.",
+      "blocking": true
+    },
+    {
+      "unresolved_id": "UR-THRESHOLD-OBJECTIVE-001",
+      "issue": "Threshold optimization objective depends on Plan 00-04 metric priorities.",
+      "blocking": true
+    },
+    {
+      "unresolved_id": "UR-THRESHOLD-TIE-SECONDARY-001",
+      "issue": "A deterministic secondary threshold tie rule must be approved before final selection.",
+      "blocking": true
+    },
+    {
+      "unresolved_id": "UR-RELIABILITY-FORMULA-001",
+      "issue": "Exact detector agreement/reliability-proxy formula and normalization remain unresolved.",
+      "blocking": true
+    },
+    {
+      "unresolved_id": "UR-POLICY-COST-001",
+      "issue": "Policy cost/severity construct and any numeric values remain unresolved.",
+      "blocking": true
+    },
+    {
+      "unresolved_id": "UR-POLICY-ACTION-UTILITY-001",
+      "issue": "Public attack labels do not by themselves define correct response action utility.",
+      "blocking": true
+    },
+    {
+      "unresolved_id": "UR-RQ3-ADAPTATION-MECHANISM-001",
+      "issue": "RQ3 adaptation mechanism, confirmed-malicious criteria, and rollback gate are deferred to Plan 00-05.",
+      "blocking": true
     }
+  ],
+  "evidence_refs": [
+    "COMP-0002",
+    "COMP-0003",
+    "COMP-0004",
+    "COMP-0005",
+    "COMP-0009",
+    "COMP-0010",
+    "COMP-0016",
+    "COMP-0017",
+    "COMP-0018",
+    "COMP-0019",
+    "COMP-0020",
+    "COMP-0021",
+    "COMP-0022",
+    "COMP-0023",
+    "COMP-0024"
   ]
 }

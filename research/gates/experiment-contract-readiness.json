@@ -18,9 +18,9 @@
   "decision_authority": "Human scientific reviewer during Plan 00-06 approval gate",
   "created_by_plan": "00-03",
   "created_date": "2026-08-14",
-  "scope": "Task 2 data, mapping, split/leakage, feature, and public-to-live contract readiness only",
+  "scope": "Task 2 data, mapping, split/leakage, feature, and public-to-live contract readiness plus Task 3 proposed preprocessing, model, threshold, detector-reliability, and response-policy procedures.",
   "readiness_status": "pending",
-  "readiness_semantics": "Task 2 records are ready for scientific review as proposed/unresolved contracts; they do not freeze datasets, splits, features, thresholds, policies, adaptation mechanisms, research gates, hypotheses, or publication claims.",
+  "readiness_semantics": "Task 2 and Task 3 records are ready for scientific review as proposed/unresolved contracts; they do not freeze datasets, splits, features, models, hyperparameters, thresholds, policy weights, action utilities, statistical tests, adaptation mechanisms, research gates, hypotheses, or publication claims.",
   "artifact_hashes": [
     {
       "path": "research/contracts/dataset-registry.json",
@@ -44,8 +44,8 @@
     },
     {
       "path": "research/contracts/model-threshold-policy-contract.json",
-      "sha256": "6ec87f565e9d4ec83e0a8ba3aa125e67470fe191bd1ef26853fc7d7507472efe",
-      "status": "task1-tracer-proposed-task3-pending"
+      "sha256": "298d08965da2e104c222aa1c694fde117fa06312b11f4a07ebd86032acf9326e",
+      "status": "task3-proposed-with-unresolved-decisions"
     },
     {
       "path": "schemas/phase0/research-contract.schema.json",
@@ -171,6 +171,103 @@
       "criterion": "No contract_status is frozen before Plan 00-06 approval.",
       "ready": true,
       "approval_semantics": "Engineering validation only; final research approval remains pending."
+    },
+    {
+      "id": "EXP-FREEZE-08",
+      "criterion": "Every retained feature schema has preprocessing fit/transform scope, unknown-category handling, missing-value procedure, feature-selection rule, freeze point, and provenance/serialization requirements.",
+      "ready": false,
+      "blocker_refs": [
+        "UR-PREPROCESSING-SCALER-001",
+        "UR-FEATURE-SELECTION-001"
+      ],
+      "evidence_refs": [
+        "PREPROC-FS-IOT23-ZEEK-FLOW-V1-001",
+        "PREPROC-FS-NBAIOT-STREAM-STATS-V1-001",
+        "PREPROC-FS-TONIOT-NETWORK-V1-001",
+        "PREPROC-FS-EDGEIIOTSET-SELECTED-V1-001"
+      ]
+    },
+    {
+      "id": "EXP-FREEZE-09",
+      "criterion": "Retained IF, AE, and feasible IF+AE/ensemble candidate spaces have bounded ranges, validation-only selection criteria, seed policy, resource constraints, and freeze point.",
+      "ready": false,
+      "blocker_refs": [
+        "UR-MODEL-HYPERPARAM-RANGES-001",
+        "UR-MODEL-SELECTION-OBJECTIVE-001",
+        "UR-MODEL-SEED-001"
+      ],
+      "evidence_refs": [
+        "MODEL-RQ1-IF-001",
+        "MODEL-RQ1-AE-001",
+        "MODEL-RQ1-ENSEMBLE-001",
+        "MODELSEL-RQ1-001",
+        "SEED-DETERMINISM-001"
+      ]
+    },
+    {
+      "id": "EXP-FREEZE-10",
+      "criterion": "Threshold-selection procedure defines validation-only candidate generation, objective, comparison boundary, tie handling, numeric precision, fail-safe invalid-validation behavior, and freeze point.",
+      "ready": false,
+      "blocker_refs": [
+        "UR-THRESHOLD-OBJECTIVE-001",
+        "UR-THRESHOLD-TIE-SECONDARY-001"
+      ],
+      "evidence_refs": [
+        "THR-RQ1-RQ2-VALIDATION-001"
+      ]
+    },
+    {
+      "id": "EXP-FREEZE-11",
+      "criterion": "Detector-consensus/model-agreement reliability proxy defines score comparability, common-scale or decision semantics, single-model fallback, validation analysis, freeze point, and final-test prohibition.",
+      "ready": false,
+      "blocker_refs": [
+        "UR-RELIABILITY-FORMULA-001"
+      ],
+      "evidence_refs": [
+        "REL-RQ2-MODEL-AGREEMENT-001"
+      ]
+    },
+    {
+      "id": "EXP-FREEZE-12",
+      "criterion": "RQ2 policy baselines P0-P3 define inputs, context-signal provenance, action vocabulary, selection procedure, metric/cost dependencies, fairness rules, and freeze point.",
+      "ready": false,
+      "blocker_refs": [
+        "UR-POLICY-COST-001",
+        "UR-POLICY-ACTION-UTILITY-001"
+      ],
+      "evidence_refs": [
+        "POLICY-RQ2-P0-001",
+        "POLICY-RQ2-P1-001",
+        "POLICY-RQ2-P2-001",
+        "POLICY-RQ2-P3-001",
+        "ACTION-VOCAB-001",
+        "POLICY-COST-SEVERITY-001",
+        "BASELINE-FAIRNESS-001"
+      ]
+    },
+    {
+      "id": "EXP-FREEZE-13",
+      "criterion": "RQ3 adaptation design remains explicitly unresolved and routed to Plan 00-05 without selecting an adaptation mechanism in Plan 00-03.",
+      "ready": false,
+      "blocker_refs": [
+        "UR-RQ3-ADAPTATION-MECHANISM-001",
+        "UR-SPLIT-IOT23-RQ3-HOLDOUT-001",
+        "UR-MAP-IOT23-RQ3-VARIANT-001"
+      ],
+      "evidence_refs": [
+        "rq3_boundary"
+      ]
+    },
+    {
+      "id": "EXP-FREEZE-14",
+      "criterion": "Final-test prohibition covers preprocessing, feature, model, threshold, reliability-proxy, policy, cost, and adaptation choices.",
+      "ready": true,
+      "evidence_refs": [
+        "final_test_prohibition",
+        "THR-RQ1-RQ2-VALIDATION-001",
+        "BASELINE-FAIRNESS-001"
+      ],
+      "approval_semantics": "Terminology/readiness only; this does not approve final methodology."
     }
   ],
   "unresolved_blockers": [
@@ -211,6 +308,53 @@
         "UR-MAP-IOT23-RQ3-VARIANT-001"
       ],
       "required_action": "Plan 00-05 must determine whether any retained source can support leakage-safe RQ3 held-out variant/family evaluation."
+    },
+    {
+      "blocker_id": "BLK-EXP-PREPROCESSING-001",
+      "source_refs": [
+        "UR-PREPROCESSING-SCALER-001",
+        "UR-FEATURE-SELECTION-001"
+      ],
+      "required_action": "Approve exact preprocessing and feature-selection procedures before publication-grade model comparison."
+    },
+    {
+      "blocker_id": "BLK-EXP-MODEL-SELECTION-001",
+      "source_refs": [
+        "UR-MODEL-HYPERPARAM-RANGES-001",
+        "UR-MODEL-SELECTION-OBJECTIVE-001",
+        "UR-MODEL-SEED-001"
+      ],
+      "required_action": "Approve bounded model candidate spaces, validation objective, seed list, and repeated-run plan before final model selection."
+    },
+    {
+      "blocker_id": "BLK-EXP-THRESHOLD-001",
+      "source_refs": [
+        "UR-THRESHOLD-OBJECTIVE-001",
+        "UR-THRESHOLD-TIE-SECONDARY-001"
+      ],
+      "required_action": "Approve threshold objective and deterministic tie procedure before selecting final thresholds."
+    },
+    {
+      "blocker_id": "BLK-EXP-RELIABILITY-001",
+      "source_refs": [
+        "UR-RELIABILITY-FORMULA-001"
+      ],
+      "required_action": "Approve detector-consensus/model-agreement reliability-proxy formula and score comparability procedure before using it in RQ2 policy selection."
+    },
+    {
+      "blocker_id": "BLK-EXP-POLICY-COST-001",
+      "source_refs": [
+        "UR-POLICY-COST-001",
+        "UR-POLICY-ACTION-UTILITY-001"
+      ],
+      "required_action": "Approve response-severity/action-utility construct, cost assumptions, and sensitivity-analysis plan before final policy comparison."
+    },
+    {
+      "blocker_id": "BLK-EXP-RQ3-ADAPTATION-001",
+      "source_refs": [
+        "UR-RQ3-ADAPTATION-MECHANISM-001"
+      ],
+      "required_action": "Plan 00-05 must determine RQ3 survival, confirmed-malicious criteria, adaptation component, leakage protections, and validation/rollback criteria."
     }
   ],
   "human_decisions_required": [
@@ -218,11 +362,15 @@
     "Approve exact scenario/device/event/attack grouping and final-test freeze point.",
     "Approve ambiguous-label and exclusion rules after source-file inspection.",
     "Approve feature schema and public-to-live mapping caveats.",
+    "Approve preprocessing, feature-selection, model candidate-space, seed, model-selection, threshold-selection, detector-reliability, policy, action-severity, and baseline-fairness procedures.",
     "Confirm whether RQ3 survives after dataset/holdout feasibility review."
   ],
   "downstream_unlocks": {
     "after_task_2": [
       "Task 3 may author proposed model, threshold, preprocessing, and policy procedures using these data/mapping/split/feature records."
+    ],
+    "after_task_3": [
+      "Plan 00-04 may author evaluation metrics and statistical methodology using the proposed experiment contract as input after human verification."
     ],
     "not_unlocked": [
       "research-ready detector implementation",
