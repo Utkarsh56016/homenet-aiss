@@ -1,13 +1,16 @@
 'use strict';
 
 const assert = require('node:assert/strict');
+const cp = require('node:child_process');
 const fs = require('node:fs');
 const path = require('node:path');
 const test = require('node:test');
 
 const {
+  validateDocument,
   validateStructuredRecord,
   validateStatusSeparation,
+  validateTerminology,
 } = require('./validate-phase0-contract.cjs');
 
 const ROOT = path.resolve(__dirname, '..');
@@ -23,6 +26,8 @@ const invalidFixture = JSON.parse(fs.readFileSync(
   path.join(ROOT, 'fixtures/phase0/invalid/status-conflation.json'),
   'utf8',
 ));
+const terminologyFixturePath = path.join(ROOT, 'fixtures/phase0/invalid/terminology-overclaim.md');
+const terminologyFixture = fs.readFileSync(terminologyFixturePath, 'utf8');
 
 test('accepts a NON-FINAL contract collection with stable identities and unresolved values', () => {
   const result = validateStructuredRecord(validFixture, schema);
@@ -82,4 +87,46 @@ test('rejects frozen NON-FINAL methodology selections', () => {
     result.diagnostics.map((item) => item.path),
     ['$.records[4].claim_status', '$.records[4].methodology.final_threshold'],
   );
+});
+
+test('rejects every locked terminology overclaim with a line-level diagnostic', () => {
+  const result = validateTerminology(terminologyFixture, 'fixtures/phase0/invalid/terminology-overclaim.md');
+
+  assert.equal(result.ok, false);
+  assert.deepEqual(
+    result.diagnostics.map((item) => item.path),
+    [3, 4, 5, 6, 7, 8, 9, 10].map((line) => `fixtures/phase0/invalid/terminology-overclaim.md:${line}`),
+  );
+  assert.match(result.diagnostics[3].message, /trusted-benign normality training/i);
+  assert.match(result.diagnostics[4].message, /Engineering Ship/i);
+});
+
+test('allows caveats that prohibit a locked terminology overclaim', () => {
+  const content = [
+    'Detector/model agreement must not be called calibrated confidence unless experimentally validated.',
+    'Firewall DROP must not be described as VLAN isolation or VLAN quarantine.',
+    'An OUI/manufacturer heuristic is not exact device-specific CVE/CVSS attribution.',
+    'Malicious deception observations must not enter trusted-benign normality training unless an explicitly approved exception experiment justifies it.',
+    'GSD Ship does not establish research-gate approval, hypothesis support, scientific validation, publication evidence, or paper claim validation.',
+  ].join('\n');
+
+  assert.equal(validateTerminology(content).ok, true);
+});
+
+test('validates only the requested area and reports document metadata/status gaps', () => {
+  const result = validateDocument('foundation', { root: ROOT, schema });
+
+  assert.equal(result.ok, true, result.diagnostics.map((item) => item.message).join('\n'));
+});
+
+test('routes a Markdown terminology fixture through the CLI', () => {
+  const outcome = cp.spawnSync(
+    process.execPath,
+    ['scripts/validate-phase0-contract.cjs', '--fixture', 'fixtures/phase0/invalid/terminology-overclaim.md'],
+    { cwd: ROOT, encoding: 'utf8' },
+  );
+
+  assert.equal(outcome.status, 1);
+  assert.match(outcome.stderr, /Unsupported uncertainty claim/);
+  assert.match(outcome.stderr, /Engineering Ship/);
 });
