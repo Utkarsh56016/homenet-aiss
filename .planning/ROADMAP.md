@@ -44,14 +44,17 @@ Plans:
 **Wave 2** *(blocked on Wave 1 completion)*
 
 - [ ] 00-02-PLAN.md — Build the bounded literature matrix, nearest-work dossier, and provisional research-position lock evidence.
-- [ ] 00-03-PLAN.md — Author the proposed data, mapping, split/leakage, feature, model, threshold, and policy contracts.
 
 **Wave 3** *(blocked on Wave 2 completion)*
+
+- [ ] 00-03-PLAN.md — Author the proposed data, mapping, split/leakage, feature, model, threshold, and policy contracts.
+
+**Wave 4** *(blocked on Wave 3 completion)*
 
 - [ ] 00-04-PLAN.md — Lock the evaluation/statistics/ablation protocol and publication-grade evidence ledger contract.
 - [ ] 00-05-PLAN.md — Define isolated-testbed safety/terminology boundaries and the evidence-based RQ3 survival/defer proposal.
 
-**Wave 4** *(blocked on Wave 3 completion)*
+**Wave 5** *(blocked on Wave 4 completion)*
 
 - [ ] 00-06-PLAN.md — Reconcile source coverage and execute the hash-frozen Phase 0 approval gate.
 
