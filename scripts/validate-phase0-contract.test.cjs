@@ -33,22 +33,22 @@ test('accepts a NON-FINAL contract collection with stable identities and unresol
 
 test('reports path-specific diagnostics for required identity fields', () => {
   const record = structuredClone(validFixture);
-  delete record.records[0].record_id;
-  delete record.records[0].record_kind;
-  delete record.records[0].gate_ref;
+  delete record.records[6].record_id;
+  delete record.records[6].record_kind;
+  delete record.records[6].gate_ref;
 
   const result = validateStructuredRecord(record, schema);
 
   assert.equal(result.ok, false);
   assert.deepEqual(
     result.diagnostics.map((item) => item.path),
-    ['$..records[0].record_id', '$..records[0].record_kind', '$..records[0].gate_ref'],
+    ['$.records[6].record_id', '$.records[6].record_kind', '$.records[6].gate_ref'],
   );
 });
 
 test('rejects duplicate identifiers and dangling cross-record references deterministically', () => {
   const record = structuredClone(validFixture);
-  record.records[1].record_id = record.records[0].record_id;
+  record.records[6].record_id = record.records[4].record_id;
   record.records[2].references.push('record-does-not-exist');
 
   const result = validateStructuredRecord(record, schema);
@@ -56,7 +56,7 @@ test('rejects duplicate identifiers and dangling cross-record references determi
   assert.equal(result.ok, false);
   assert.deepEqual(
     result.diagnostics.map((item) => item.path),
-    ['$..records[1].record_id', '$..records[2].references[1]'],
+    ['$.records[6].record_id', '$.records[2].references[1]'],
   );
 });
 
@@ -66,7 +66,7 @@ test('rejects engineering status conflation with research approval or hypothesis
   assert.equal(result.ok, false);
   assert.deepEqual(
     result.diagnostics.map((item) => item.path),
-    ['$..research_gate_status', '$..hypothesis_outcome'],
+    ['$.research_gate_status', '$.hypothesis_outcome'],
   );
 });
 
@@ -80,6 +80,6 @@ test('rejects frozen NON-FINAL methodology selections', () => {
   assert.equal(result.ok, false);
   assert.deepEqual(
     result.diagnostics.map((item) => item.path),
-    ['$..records[4].claim_status', '$..records[4].methodology.final_threshold'],
+    ['$.records[4].claim_status', '$.records[4].methodology.final_threshold'],
   );
 });

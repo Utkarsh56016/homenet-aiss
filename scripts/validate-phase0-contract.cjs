@@ -1,0 +1,305 @@
+#!/usr/bin/env node
+'use strict';
+
+const fs = require('node:fs');
+const path = require('node:path');
+
+const { ExitError, runMain } = require('./lib/cli-exit.cjs');
+
+const MAX_INPUT_BYTES = 1024 * 1024;
+const STATUS_EVIDENCE_KEYS = Object.freeze({
+  research_gate_status: 'research_gate',
+  hypothesis_outcome: 'hypothesis',
+});
+
+function diagnostic(pathname, message) {
+  return { path: pathname, message };
+}
+
+function result(diagnostics) {
+  return { ok: diagnostics.length === 0, diagnostics };
+}
+
+function recordEntries(record) {
+  const entries = [{ record, path: '$' }];
+  if (Array.isArray(record.records)) {
+    record.records.forEach((item, index) => entries.push({ item, record: item, path: `$.records[${index}]` }));
+  }
+  return entries;
+}
+
+function valueAt(object, dottedPath) {
+  return dottedPath.split('.').reduce((value, key) => (value == null ? undefined : value[key]), object);
+}
+
+function hasNonNullFinalValue(value, pathname, diagnostics) {
+  if (Array.isArray(value)) {
+    value.forEach((item, index) => hasNonNullFinalValue(item, `${pathname}[${index}]`, diagnostics));
+    return;
+  }
+  if (!value || typeof value !== 'object') return;
+  for (const [key, item] of Object.entries(value)) {
+    const itemPath = `${pathname}.${key}`;
+    if (/^(final_|selected_)/.test(key) && item !== null && item !== false) {
+      diagnostics.push(diagnostic(itemPath, 'NON-FINAL records cannot carry selected final methodological values.'));
+    }
+    hasNonNullFinalValue(item, itemPath, diagnostics);
+  }
+}
+
+function validateStatusSeparation(record) {
+  const diagnostics = [];
+  for (const entry of recordEntries(record)) {
+    const current = entry.record;
+    const evidence = current && typeof current.decision_evidence === 'object' && !Array.isArray(current.decision_evidence)
+      ? current.decision_evidence
+      : {};
+    if (current?.research_gate_status === 'approved' && (!Array.isArray(evidence.research_gate) || evidence.research_gate.length === 0)) {
+      diagnostics.push(diagnostic(`${entry.path}.research_gate_status`, 'Research approval requires separate research_gate decision evidence.'));
+    }
+    if (current?.hypothesis_outcome && current.hypothesis_outcome !== 'not_evaluated' && (!Array.isArray(evidence.hypothesis) || evidence.hypothesis.length === 0)) {
+      diagnostics.push(diagnostic(`${entry.path}.hypothesis_outcome`, 'A hypothesis outcome requires separate hypothesis decision evidence.'));
+    }
+  }
+  return result(diagnostics);
+}
+
+function validateStructuredRecord(record, schema) {
+  const diagnostics = [];
+  const identityRequired = schema?.$defs?.identity?.required || [];
+  const statuses = schema?.$defs?.statusSeparation || {};
+  const artifactStatuses = schema?.artifact_status || [];
+  const entries = recordEntries(record);
+  const identifiers = new Map();
+
+  for (const entry of entries) {
+    const current = entry.record;
+    if (!current || typeof current !== 'object' || Array.isArray(current)) {
+      diagnostics.push(diagnostic(entry.path, 'Record must be an object.'));
+      continue;
+    }
+    for (const field of identityRequired) {
+      if (current[field] === undefined || current[field] === null || current[field] === '') {
+        diagnostics.push(diagnostic(`${entry.path}.${field}`, 'Required field is missing.'));
+      }
+    }
+    if (current.record_id) {
+      if (identifiers.has(current.record_id)) {
+        diagnostics.push(diagnostic(`${entry.path}.record_id`, `Duplicate record_id also used at ${identifiers.get(current.record_id)}.`));
+      } else {
+        identifiers.set(current.record_id, entry.path);
+      }
+    }
+    if (current.artifact_status && !artifactStatuses.includes(current.artifact_status)) {
+      diagnostics.push(diagnostic(`${entry.path}.artifact_status`, 'artifact_status is not in the controlled vocabulary.'));
+    }
+    for (const [field, vocabulary] of Object.entries(statuses)) {
+      if (current[field] !== undefined && !vocabulary.includes(current[field])) {
+        diagnostics.push(diagnostic(`${entry.path}.${field}`, `${field} is not in its controlled vocabulary.`));
+      }
+    }
+    if (current.decision_evidence !== undefined && (typeof current.decision_evidence !== 'object' || Array.isArray(current.decision_evidence))) {
+      diagnostics.push(diagnostic(`${entry.path}.decision_evidence`, 'decision_evidence must be an object with independent evidence arrays.'));
+    }
+    if (current.artifact_status === 'NON-FINAL') {
+      if (current.claim_status === 'frozen') {
+        diagnostics.push(diagnostic(`${entry.path}.claim_status`, 'NON-FINAL records cannot freeze claims.'));
+      }
+      if (current.contract_status === 'frozen') {
+        diagnostics.push(diagnostic(`${entry.path}.contract_status`, 'NON-FINAL records cannot freeze contracts.'));
+      }
+      hasNonNullFinalValue(current.methodology, `${entry.path}.methodology`, diagnostics);
+    }
+    for (const [key] of Object.entries(current)) {
+      if (/(secret|credential|password|access_token|raw_dataset|pcap|final_test_label)/i.test(key)) {
+        diagnostics.push(diagnostic(`${entry.path}.${key}`, 'Synthetic Phase 0 fixtures must not contain secrets, raw datasets, PCAPs, or final-test labels.'));
+      }
+    }
+  }
+
+  for (const entry of entries) {
+    const current = entry.record;
+    if (!current || typeof current !== 'object') continue;
+    if (current.gate_ref && !identifiers.has(current.gate_ref)) {
+      diagnostics.push(diagnostic(`${entry.path}.gate_ref`, `Unknown gate reference: ${current.gate_ref}.`));
+    }
+    if (Array.isArray(current.references)) {
+      current.references.forEach((reference, index) => {
+        if (!identifiers.has(reference)) {
+          diagnostics.push(diagnostic(`${entry.path}.references[${index}]`, `Unknown cross-record reference: ${reference}.`));
+        }
+      });
+    }
+  }
+
+  diagnostics.push(...validateStatusSeparation(record).diagnostics);
+  return result(diagnostics);
+}
+
+function loadAreaManifest(schema) {
+  if (!schema || typeof schema !== 'object' || !schema.areas || typeof schema.areas !== 'object') {
+    return {};
+  }
+  return schema.areas;
+}
+
+function resolveWithinRoot(root, inputPath) {
+  const absoluteRoot = path.resolve(root);
+  const resolved = path.resolve(absoluteRoot, inputPath);
+  if (resolved !== absoluteRoot && !resolved.startsWith(`${absoluteRoot}${path.sep}`)) {
+    throw new ExitError(2, `Path is outside --root: ${inputPath}`);
+  }
+  return resolved;
+}
+
+function readBoundedFile(filePath) {
+  const info = fs.statSync(filePath);
+  if (!info.isFile()) throw new ExitError(2, `Path is not a file: ${filePath}`);
+  if (info.size > MAX_INPUT_BYTES) throw new ExitError(2, `Input exceeds ${MAX_INPUT_BYTES} byte limit: ${filePath}`);
+  return fs.readFileSync(filePath, 'utf8');
+}
+
+function validateTerminology(content, filename = '<document>') {
+  const diagnostics = [];
+  const lines = String(content).split(/\r?\n/);
+  const isCaveat = (line) => /\b(must not|do not|not a|not exact|prohibited|caveat|avoid|unless experimentally validated)\b/i.test(line);
+  lines.forEach((line, index) => {
+    if (isCaveat(line)) return;
+    const pathname = `${filename}:${index + 1}`;
+    if (/\bcalibrated confidence\b/i.test(line)) {
+      diagnostics.push(diagnostic(pathname, 'Unsupported uncertainty claim: use detector consensus, model agreement, or reliability proxy unless experimentally validated.'));
+    }
+    if (/\b(VLAN isolation|VLAN quarantine)\b/i.test(line) && /\b(DROP|iptables|nftables|BLOCK|CONTAIN)\b/i.test(line)) {
+      diagnostics.push(diagnostic(pathname, 'Unsupported network-action claim: firewall DROP is BLOCK/CONTAIN, not VLAN isolation.'));
+    }
+    if (/\b(OUI|manufacturer)\b/i.test(line) && /\b(CVE|CVSS)\b/i.test(line)) {
+      diagnostics.push(diagnostic(pathname, 'Unsupported vulnerability-precision claim: OUI/manufacturer heuristics are not exact device CVE/CVSS data.'));
+    }
+  });
+  return result(diagnostics);
+}
+
+function extractDocumentStatus(content) {
+  const status = {};
+  for (const field of ['engineering_acceptance_status', 'research_gate_status', 'hypothesis_outcome']) {
+    const match = content.match(new RegExp(`^\\s*${field}\\s*:\\s*([A-Za-z_]+)\\s*$`, 'm'));
+    if (match) status[field] = match[1];
+  }
+  for (const [field, evidenceKey] of Object.entries(STATUS_EVIDENCE_KEYS)) {
+    if (!status[field]) continue;
+    const match = content.match(new RegExp(`^\\s*decision_evidence\\.${evidenceKey}\\s*:\\s*\\[([^\\]]*)\\]\\s*$`, 'm'));
+    status.decision_evidence ||= {};
+    status.decision_evidence[evidenceKey] = match && match[1].trim() ? match[1].split(',').map((item) => item.trim()) : [];
+  }
+  return status;
+}
+
+function validateDocument(area, options = {}) {
+  const root = path.resolve(options.root || process.cwd());
+  const schema = options.schema || JSON.parse(readBoundedFile(resolveWithinRoot(root, 'schemas/phase0/research-contract.schema.json')));
+  const manifest = loadAreaManifest(schema);
+  const specification = manifest[area];
+  if (!specification) return result([diagnostic('$.area', `Unknown validation area: ${area}.`)]);
+  const diagnostics = [];
+  for (const fileSpec of specification.files || []) {
+    const absolutePath = resolveWithinRoot(root, fileSpec.path);
+    if (!fs.existsSync(absolutePath)) {
+      diagnostics.push(diagnostic(fileSpec.path, 'Required area artifact is missing.'));
+      continue;
+    }
+    const content = readBoundedFile(absolutePath);
+    for (const section of fileSpec.sections || []) {
+      if (!new RegExp(`^#{1,6}\\s+${section.replace(/[.*+?^${}()|[\\]\\\\]/g, '\\$&')}\\s*$`, 'm').test(content)) {
+        diagnostics.push(diagnostic(fileSpec.path, `Missing required section: ${section}.`));
+      }
+    }
+    if (fileSpec.fields && fileSpec.fields.length > 0) {
+      if (fileSpec.path.endsWith('.json')) {
+        const parsed = JSON.parse(content);
+        for (const field of fileSpec.fields) {
+          if (valueAt(parsed, field) === undefined) diagnostics.push(diagnostic(fileSpec.path, `Missing required field: ${field}.`));
+        }
+      } else {
+        for (const field of fileSpec.fields) {
+          if (!new RegExp(`^\\s*${field.replace(/[.*+?^${}()|[\\]\\\\]/g, '\\$&')}\\s*:`, 'm').test(content)) {
+            diagnostics.push(diagnostic(fileSpec.path, `Missing required field: ${field}.`));
+          }
+        }
+      }
+    }
+    diagnostics.push(...validateTerminology(content, fileSpec.path).diagnostics);
+    const status = extractDocumentStatus(content);
+    diagnostics.push(...validateStatusSeparation(status).diagnostics.map((item) => ({
+      ...item,
+      path: `${fileSpec.path}:${item.path}`,
+    })));
+  }
+  return result(diagnostics);
+}
+
+function printDiagnostics(diagnostics) {
+  for (const item of diagnostics) process.stderr.write(`${item.path}: ${item.message}\n`);
+}
+
+function parseArgs(argv) {
+  const parsed = { root: process.cwd() };
+  for (let index = 0; index < argv.length; index += 1) {
+    const argument = argv[index];
+    if (argument === '--all' || argument === '--self-test') parsed[argument.slice(2)] = true;
+    else if (argument === '--fixture' || argument === '--area' || argument === '--root') {
+      const value = argv[index + 1];
+      if (!value) throw new ExitError(2, `${argument} requires a value.`);
+      parsed[argument.slice(2)] = value;
+      index += 1;
+    } else {
+      throw new ExitError(2, `Unknown argument: ${argument}`);
+    }
+  }
+  return parsed;
+}
+
+function main(argv = process.argv.slice(2)) {
+  const args = parseArgs(argv);
+  const root = path.resolve(args.root);
+  const schema = JSON.parse(readBoundedFile(resolveWithinRoot(root, 'schemas/phase0/research-contract.schema.json')));
+  const diagnostics = [];
+  if (args.fixture) {
+    const fixturePath = resolveWithinRoot(root, args.fixture);
+    const fixture = JSON.parse(readBoundedFile(fixturePath));
+    diagnostics.push(...validateStructuredRecord(fixture, schema).diagnostics);
+  }
+  if (args.area) diagnostics.push(...validateDocument(args.area, { root, schema }).diagnostics);
+  if (args.all) {
+    for (const area of Object.keys(loadAreaManifest(schema))) diagnostics.push(...validateDocument(area, { root, schema }).diagnostics);
+  }
+  if (args['self-test']) {
+    const validPath = 'fixtures/phase0/valid/non-final-contract.json';
+    const invalidPath = 'fixtures/phase0/invalid/status-conflation.json';
+    const validRecord = JSON.parse(readBoundedFile(resolveWithinRoot(root, validPath)));
+    const invalidRecord = JSON.parse(readBoundedFile(resolveWithinRoot(root, invalidPath)));
+    const validResult = validateStructuredRecord(validRecord, schema);
+    const invalidResult = validateStructuredRecord(invalidRecord, schema);
+    if (!validResult.ok) diagnostics.push(...validResult.diagnostics);
+    if (invalidResult.ok) diagnostics.push(diagnostic(invalidPath, 'Self-test expected the status-conflation fixture to fail.'));
+  }
+  if (!args.fixture && !args.area && !args.all && !args['self-test']) {
+    throw new ExitError(2, 'Provide --fixture, --area, --all, or --self-test.');
+  }
+  if (diagnostics.length > 0) {
+    printDiagnostics(diagnostics);
+    return 1;
+  }
+  process.stdout.write('Phase 0 contract validation passed.\n');
+  return 0;
+}
+
+if (require.main === module) runMain(main);
+
+module.exports = {
+  validateStructuredRecord,
+  validateDocument,
+  validateTerminology,
+  validateStatusSeparation,
+  loadAreaManifest,
+  main,
+};

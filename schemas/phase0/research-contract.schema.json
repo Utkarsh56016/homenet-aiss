@@ -1,0 +1,90 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://homenet-aiss.local/schemas/phase0/research-contract.schema.json",
+  "title": "HomeNet-AiSS Phase 0 research contract meta-schema",
+  "description": "Methodology-neutral contract shape for Phase 0 records. Validation establishes completeness and traceability only; it does not approve research gates or hypotheses.",
+  "$defs": {
+    "identity": {
+      "required": [
+        "record_id",
+        "record_kind",
+        "schema_version",
+        "record_version",
+        "artifact_status",
+        "decision_evidence",
+        "gate_ref"
+      ]
+    },
+    "statusSeparation": {
+      "claim_status": ["provisional", "frozen", "deferred"],
+      "contract_status": ["unresolved", "proposed", "frozen", "deferred"],
+      "engineering_acceptance_status": ["pending", "passed", "failed"],
+      "research_gate_status": ["pending", "approved", "rejected", "deferred"],
+      "hypothesis_outcome": ["not_evaluated", "supported", "not_supported", "inconclusive"]
+    },
+    "gateReference": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Stable record_id of a gate record; never inferred from engineering acceptance."
+    }
+  },
+  "artifact_status": ["NON-FINAL", "FINAL"],
+  "areas": {
+    "foundation": {
+      "files": [
+        {
+          "path": "schemas/phase0/research-contract.schema.json",
+          "fields": ["$defs.identity", "$defs.statusSeparation", "$defs.gateReference"]
+        },
+        {
+          "path": "fixtures/phase0/valid/non-final-contract.json",
+          "fields": ["record_id", "records"]
+        }
+      ]
+    },
+    "literature": {
+      "files": [
+        {
+          "path": "research/literature/literature-matrix.md",
+          "sections": ["Evidence Links", "Gate References"]
+        },
+        {
+          "path": "research/position/research-position.md",
+          "sections": ["Evidence Links", "Gate References", "Status Separation"]
+        }
+      ]
+    },
+    "experiment": {
+      "files": [
+        {
+          "path": "research/contracts/experiment-contract.yaml",
+          "fields": ["evidence_refs", "gate_ref", "contract_status"]
+        }
+      ]
+    },
+    "evaluation": {
+      "files": [
+        {
+          "path": "research/evaluation/evaluation-protocol.md",
+          "sections": ["Evidence Links", "Gate References"]
+        }
+      ]
+    },
+    "safety": {
+      "files": [
+        {
+          "path": "research/safety/safety-validity-contract.md",
+          "sections": ["Evidence Links", "Gate References", "Terminology Boundaries"]
+        }
+      ]
+    },
+    "gates": {
+      "files": [
+        {
+          "path": "research/gates/gate-register.md",
+          "sections": ["Evidence Links", "Gate References", "Status Separation"]
+        }
+      ]
+    }
+  }
+}
