@@ -1,0 +1,92 @@
+{
+  "record_id": "rq3-disposition-00",
+  "record_kind": "rq3_disposition",
+  "schema_version": "1.0.0",
+  "record_version": 1,
+  "artifact_status": "NON-FINAL",
+  "claim_status": "provisional",
+  "contract_status": "proposed",
+  "engineering_acceptance_status": "pending",
+  "research_gate_status": "pending",
+  "hypothesis_outcome": "not_evaluated",
+  "decision_evidence": {
+    "engineering_acceptance": [],
+    "research_gate": [],
+    "hypothesis": []
+  },
+  "gate_ref": "RQ3-SAFETY-GATE-00",
+  "rq3_status": "provisional",
+  "adaptation_contract_status": "inactive_or_pending",
+  "proposed_disposition": "unresolved",
+  "approval_ref": "RQ3-GATE-00",
+  "task1_scope": "Initialize RQ3 status and trace the barrier only; Task 1 does not decide survives vs deferred.",
+  "literature_boundary": {
+    "broad_novelty_retired_for": [
+      "IoT honeypots",
+      "adaptive honeypots",
+      "deception orchestration",
+      "continual IDS",
+      "honeypot data used for ML",
+      "deception plus containment"
+    ],
+    "bounded_possible_residue": "confirmed malicious or deception-derived evidence -> separate adaptation component -> leakage-safe held-out evaluation -> benign-safety check",
+    "novelty_claim_status": "not_claimed"
+  },
+  "evidence_refs": {
+    "research_position_refs": [
+      "RQ3",
+      "H3",
+      "C-SECONDARY-2",
+      "GAP-0005"
+    ],
+    "nearest_work_refs": [
+      "NW-0010",
+      "NW-0011",
+      "NW-0012",
+      "NW-0013",
+      "NW-0014"
+    ],
+    "novelty_threat_refs": [
+      "NT-0018",
+      "NT-0019",
+      "NT-0020",
+      "NT-0021",
+      "NT-0022",
+      "NT-0023",
+      "NT-0024"
+    ],
+    "split_refs": [
+      "SPLIT-IOT23-V2-PROPOSED-001",
+      "UR-SPLIT-IOT23-RQ3-HOLDOUT-001",
+      "LEAK-IOT23-ADAPTATION"
+    ],
+    "evaluation_refs": [
+      "ABL-RQ3-DECEPTION-PRESENCE-001",
+      "ABL-RQ3-ADAPTATION-PRESENCE-001",
+      "UR-EVAL-RQ3-CONDITIONAL-001",
+      "UR-EVAL-ADAPTATION-MECHANISM-001"
+    ]
+  },
+  "survival_predicates_status": [
+    {
+      "predicate_id": "D27-LITERATURE-UNRESOLVED-QUESTION",
+      "status": "pending_task3",
+      "note": "Plan 00-02 found only a bounded possible residue; Plan 00-05 Task 3 must propose survives or deferred."
+    },
+    {
+      "predicate_id": "D27-LEAKAGE-SAFE-REPRODUCIBLE-DESIGN",
+      "status": "unresolved",
+      "note": "Held-out variant/family design remains unresolved by `UR-SPLIT-IOT23-RQ3-HOLDOUT-001`."
+    },
+    {
+      "predicate_id": "D27-CAPSTONE-SCOPE-FEASIBILITY",
+      "status": "pending_task3",
+      "note": "Task 1 does not assess implementation scope or resource feasibility."
+    }
+  ],
+  "downstream_effect": {
+    "if_survives_later": "Plan 00-05 Task 3 must complete adaptation hypothesis, confirmed-malicious criteria, provenance, held-out protocol, leakage protections, adaptation component, and validation/rollback criteria before Plan 00-06 approval.",
+    "if_deferred_later": "Deception/adaptation research-ready implementation remains blocked and Phase 5 treats the direction as deferred unless a later approved research change reopens it.",
+    "current_task1_effect": "No downstream implementation is unlocked."
+  }
+}
