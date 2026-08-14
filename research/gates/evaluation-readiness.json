@@ -2,7 +2,7 @@
   "record_id": "EVAL-GATE-00",
   "record_kind": "evaluation_readiness_gate",
   "schema_version": "1.0.0",
-  "record_version": 2,
+  "record_version": 3,
   "artifact_status": "NON-FINAL",
   "claim_status": "provisional",
   "contract_status": "proposed",
@@ -18,9 +18,9 @@
   "decision_authority": "Human scientific reviewer during Plan 00-06 approval gate",
   "created_by_plan": "00-04",
   "created_date": "2026-08-14",
-  "scope": "Task 2 metric dictionary, statistical protocol, and candidate ablation matrix. Task 3 evidence-ledger completion remains pending.",
+  "scope": "Task 2 metric dictionary, statistical protocol, and candidate ablation matrix plus Task 3 publication-grade evidence-ledger and raw/derived protocol coverage.",
   "readiness_status": "pending",
-  "readiness_semantics": "The protocol defines proposed evaluation procedures before outcomes exist. It does not freeze primary metrics, statistical tests, ablations, methodology, hypotheses, research gates, or publication evidence.",
+  "readiness_semantics": "The protocol defines proposed evaluation and reproducibility procedures before outcomes exist. It does not freeze primary metrics, statistical tests, ablations, methodology, hypotheses, research gates, or publication evidence.",
   "tracer_episode": {
     "episode_id": "EVAL-EP-RQ2-MATCHED-P1-P2-001",
     "pairing_key_ref": "PAIR-RQ2-POLICY-MATCHED-001",
@@ -46,9 +46,16 @@
     "confidence_intervals": "required_where_meaningful_method_and_level_unresolved",
     "effect_sizes": "required_where_applicable_family_specific_proposed",
     "multiplicity": "comparison_families_proposed_exact_correction_unresolved",
-    "failed_missing_handling": "complete_for_task_2",
+    "failed_missing_handling": "complete_for_task_2_and_task_3",
     "precision": "complete_for_task_2",
-    "ablation_matrix": "complete_candidate_matrix_with_conditional_RQ3"
+    "ablation_matrix": "complete_candidate_matrix_with_conditional_RQ3",
+    "evidence_ledger": "complete_for_task_3_proposed_review",
+    "raw_derived_protocol": "complete_for_task_3_proposed_review",
+    "status_separation": "complete_for_task_3",
+    "failed_run_preservation": "complete_for_task_3",
+    "manuscript_traceability": "complete_for_task_3",
+    "regeneration_contract": "complete_for_task_3",
+    "dirty_tree_policy": "complete_for_task_3"
   },
   "artifact_hashes": [
     {
@@ -68,13 +75,13 @@
     },
     {
       "path": "research/reproducibility/evidence-ledger-contract.json",
-      "sha256": "4cc7b8d8c280c6bb050f21a09402be61fd5ad977ae80bc8f6531ce77acf61769",
-      "status": "task1-tracer-proposed-task3-pending"
+      "sha256": "7414f40921cc2cf5293724f7b42279c600ef21f8748b239738d75edb5b7c913c",
+      "status": "task3-proposed"
     },
     {
       "path": "research/reproducibility/raw-derived-protocol.md",
-      "sha256": "0a75fbc00f13f978623c57c9e904fd28e1a49f07a4ef193e13c23df230acf445",
-      "status": "task1-tracer-proposed-task3-pending"
+      "sha256": "5bf3f3110761c31cab49b0e46e80447c004e151e861cadcf91068fdf4232639b",
+      "status": "task3-proposed"
     }
   ],
   "freeze_criteria": [
@@ -132,16 +139,29 @@
     {
       "id": "EVAL-FREEZE-05",
       "criterion": "Publication-grade evidence ledger and raw/derived protocol cover all D-18 through D-25 fields.",
-      "ready": false,
-      "blocker_refs": [
-        "UR-EVAL-LEDGER-COMPLETION-001"
-      ]
+      "ready": true,
+      "evidence_refs": [
+        "research/reproducibility/evidence-ledger-contract.json",
+        "research/reproducibility/raw-derived-protocol.md"
+      ],
+      "approval_semantics": "Reproducibility contract completeness only; no experiment ran and no evidence result exists."
     },
     {
       "id": "EVAL-FREEZE-06",
       "criterion": "Research gate remains pending and no contract is frozen before Plan 00-06.",
       "ready": true,
       "approval_semantics": "Engineering validation only; final research approval remains pending."
+    },
+    {
+      "id": "EVAL-FREEZE-07",
+      "criterion": "Status dimensions, failed-run preservation, raw/derived separation, and manuscript traceability are explicit.",
+      "ready": true,
+      "evidence_refs": [
+        "evidence-ledger-contract-00.status_dimensions",
+        "evidence-ledger-contract-00.failure_preservation_policy",
+        "evidence-ledger-contract-00.manuscript_traceability_contract"
+      ],
+      "approval_semantics": "Auditability contract only; does not validate a paper claim."
     }
   ],
   "unresolved_blockers": [
@@ -166,12 +186,28 @@
       "required_action": "Resolve or explicitly defer response-utility/action-cost semantics before action-utility or cost-weighted comparisons."
     },
     {
+      "blocker_id": "UR-EVAL-LOAD-POINTS-001",
+      "required_action": "Approve final load points and system measurement scope before publication-grade resource evaluation."
+    },
+    {
       "blocker_id": "UR-EVAL-RQ3-CONDITIONAL-001",
       "required_action": "Plan 00-05 must decide whether RQ3 deception/adaptation factors remain active, deferred, or removed."
     },
     {
-      "blocker_id": "UR-EVAL-LEDGER-COMPLETION-001",
-      "required_action": "Task 3 must complete publication-grade ledger and raw/derived evidence protocol coverage."
+      "blocker_id": "UR-EVAL-ADAPTATION-MECHANISM-001",
+      "required_action": "Plan 00-05 must define or reject any adaptation mechanism before adaptation evaluation."
+    },
+    {
+      "blocker_id": "UR-EVAL-DATASET-MANIFESTS-001",
+      "required_action": "Final dataset acquisition manifests and hashes remain unresolved until selected and locked."
+    },
+    {
+      "blocker_id": "UR-EVAL-SPLIT-ASSIGNMENTS-001",
+      "required_action": "Final split assignments and held-out roles remain unresolved until selected and locked."
+    },
+    {
+      "blocker_id": "UR-EVAL-FEATURE-EQUIVALENCE-001",
+      "required_action": "Final public-dataset to live-capture feature equivalence remains unresolved until approved."
     }
   ],
   "human_decisions_required": [
@@ -180,12 +216,15 @@
     "Approve exact statistical branches before final outcomes are inspected.",
     "Approve multiplicity handling for inferential comparison families.",
     "Approve or defer response-utility/action-cost semantics.",
-    "Approve conditional RQ3 ablation status after Plan 00-05."
+    "Approve final resource load points and measurement scope.",
+    "Approve conditional RQ3 ablation status after Plan 00-05.",
+    "Approve final dataset manifests, split assignments, and public/live feature equivalence before publication-grade experiments."
   ],
-  "methodology_change_rule": "Any later statistical-protocol change must record rationale, impact assessment, methodology-change record, and whether final evidence had already been inspected.",
+  "methodology_change_rule": "Any later statistical, evaluation, or reproducibility-protocol change must record rationale, impact assessment, methodology-change record, and whether final evidence had already been inspected.",
   "downstream_unlocks": {
-    "after_task_2": [
-      "Task 3 may complete publication-grade evidence-ledger and raw/derived protocol coverage after human verification."
+    "after_task_3": [
+      "Plan 00-04 may be closed after human verification and GSD acceptance checks.",
+      "Plan 00-05 may proceed only after Plan 00-04 closeout approval."
     ],
     "not_unlocked": [
       "publication-grade experiments",
