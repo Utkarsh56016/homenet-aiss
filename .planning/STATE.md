@@ -5,15 +5,15 @@ milestone_name: milestone
 current_phase: 00
 current_phase_name: research-lock-and-experiment-contract
 status: executing
-stopped_at: Completed 00-04-PLAN.md
-last_updated: "2026-08-14T18:26:28Z"
+stopped_at: Completed 00-05-PLAN.md
+last_updated: "2026-08-14T19:10:52Z"
 last_activity: 2026-08-14
-last_activity_desc: Closed Plan 00-04 proposed evaluation, statistics, ablation, and evidence-ledger protocol; next plan is 00-05 safety/RQ3 after human verification.
+last_activity_desc: Closed Plan 00-05 proposed safety/RQ3 readiness contract with RQ3 deferral proposed for Plan 00-06 human approval.
 progress:
   total_phases: 7
   completed_phases: 0
   total_plans: 6
-  completed_plans: 4
+  completed_plans: 5
 ---
 
 # Project State
@@ -28,17 +28,17 @@ See: .planning/PROJECT.md (updated 2026-08-14)
 ## Current Position
 
 Phase: 00 (research-lock-and-experiment-contract) — EXECUTING
-Plan: 5 of 6
+Plan: 6 of 6
 Status: Ready to execute
-Last activity: 2026-08-14 — Completed 00-04 proposed evaluation/reproducibility protocol
+Last activity: 2026-08-14 — Completed 00-05 proposed safety/RQ3 readiness contract
 
-Progress: ░░░░░░░░░░ [███████░░░] 67%
+Progress: ░░░░░░░░░░ [████████░░] 83%
 
 ## Performance Metrics
 
 **Velocity:**
 
-- Total plans completed: 4
+- Total plans completed: 5
 - Average duration: -
 - Total execution time: 0 hours
 
@@ -61,6 +61,7 @@ Progress: ░░░░░░░░░░ [███████░░░] 67%
 | Phase 00-research-lock-and-experiment-contract P02 | multi-session | 3 tasks | 8 files |
 | Phase 00-research-lock-and-experiment-contract P03 | multi-session | 3 tasks | 6 files |
 | Phase 00-research-lock-and-experiment-contract P04 | multi-session | 3 tasks | 6 files |
+| Phase 00-research-lock-and-experiment-contract P05 | multi-session | 3 tasks | 5 files |
 
 ## Accumulated Context
 
@@ -79,6 +80,7 @@ Decisions are logged in PROJECT.md Key Decisions table. Current decisions affect
 - [Phase 00]: Plan 00-02 literature synthesis is ready to hand to Plan 00-03, but literature readiness does not approve Phase 0, support hypotheses, or freeze experiment methodology.
 - [Phase 00]: Plan 00-03 proposed experiment contracts are ready for human verification and Plan 00-04 evaluation planning; they do not freeze datasets, splits, features, models, thresholds, policy costs, RQ3, or Phase 0 approval.
 - [Phase 00]: Plan 00-04 proposed evaluation and evidence-ledger contracts are ready for human verification and Plan 00-05 safety/RQ3 planning; they do not create results, approve evaluation methodology, support hypotheses, or pass the Phase 0 research gate.
+- [Phase 00]: Plan 00-05 proposed RQ3 deferral for Plan 00-06 review; safety gate, RQ3 gate, H3, live action, deception, adaptation, and publication claims remain unapproved.
 
 ### Pending Todos
 
@@ -97,6 +99,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-08-14T18:26:28Z
-Stopped at: Completed 00-04-PLAN.md
+Last session: 2026-08-14T19:10:52Z
+Stopped at: Completed 00-05-PLAN.md
 Resume file: None
