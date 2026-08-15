@@ -2,11 +2,14 @@
 
 from __future__ import annotations
 
+import csv
+import datetime
 import hashlib
 import json
+import math
 import time
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Tuple
 import numpy as np
 import pandas as pd
 import torch
@@ -16,9 +19,11 @@ from homenet_aiss.core.errors import (
     ArtifactIntegrityError,
     FinalTestAccessBlockedError,
     ProvenanceIntegrityError,
+    SplitIntegrityError,
 )
 from homenet_aiss.data.dataset_resolver import DatasetResolver
 from homenet_aiss.data.preprocessing import TrackAPreprocessor
+from homenet_aiss.data.schema_verifier import SchemaVerifier
 from homenet_aiss.data.split_manager import SplitManager
 from homenet_aiss.evaluation.consensus import DetectorConsensusEvaluator
 from homenet_aiss.evaluation.metrics import DetectionMetrics
@@ -187,7 +192,7 @@ class TrackAFinalEvaluationRunner:
 
         macro_values = list(per_seed_macro_f1.values())
         mean_macro_f1 = float(np.mean(macro_values))
-        std_macro_f1 = float(np.std(macro_values, ddof=1))  # Sample standard deviation
+        std_macro_f1 = float(np.std(macro_values, ddof=1))  # Sample standard deviation (N-1)
 
         return {
             "per_seed_macro_f1": per_seed_macro_f1,
@@ -195,3 +200,300 @@ class TrackAFinalEvaluationRunner:
             "std_macro_f1": std_macro_f1,
             "best_seed_reporting_prohibited": True,
         }
+
+    def evaluate_device_final_test(
+        self,
+        device_name: str,
+        base_artifacts_dir: Path | str,
+        chunk_size: int = 50000,
+    ) -> dict[str, Any]:
+        """Evaluates frozen models on BENIGN_FINAL_TEST and ATTACK_FINAL_TEST for one device using streaming chunks."""
+        if self.config.execution_mode != ExecutionMode.FINAL_EVALUATION:
+            raise FinalTestAccessBlockedError("Final test evaluation requires FINAL_EVALUATION mode.")
+
+        dev_info = self.freeze_manifest["devices"][device_name]
+        seeds = self.freeze_manifest["seeds"]
+
+        # Load frozen preprocessor
+        preprocessor = self.load_frozen_preprocessor(device_name, base_artifacts_dir)
+
+        # Load frozen primary IF
+        if_model = self.load_frozen_isolation_forest(device_name, base_artifacts_dir)
+        tau_if_01 = dev_info["isolation_forest_primary"]["threshold_q01"]
+        tau_if_05 = dev_info["isolation_forest_primary"]["threshold_q05_ablation"]
+
+        # Load frozen AE models (5 seeds)
+        ae_models: dict[int, TrackAAutoencoder] = {}
+        tau_ae_01: dict[int, float] = {}
+        tau_ae_05: dict[int, float] = {}
+        for s in seeds:
+            ae_models[s] = self.load_frozen_autoencoder(device_name, s, base_artifacts_dir)
+            tau_ae_01[s] = dev_info["autoencoder"]["retained_seed_models"][str(s)]["threshold_q01"]
+            tau_ae_05[s] = dev_info["autoencoder"]["retained_seed_models"][str(s)]["threshold_q05_ablation"]
+
+        # Tracking confusion matrices for each detector variant and threshold
+        # Variants: IF, AE_<seed>, OR_<seed>, AND_<seed>
+        # Levels: q01 (primary), q05 (ablation)
+        variants = ["IF"] + [f"AE_{s}" for s in seeds] + [f"OR_{s}" for s in seeds] + [f"AND_{s}" for s in seeds]
+        confusion_counts: dict[str, dict[str, dict[str, int]]] = {
+            "q01": {v: {"TP": 0, "FP": 0, "TN": 0, "FN": 0} for v in variants},
+            "q05": {v: {"TP": 0, "FP": 0, "TN": 0, "FN": 0} for v in variants},
+        }
+
+        # 1. Evaluate BENIGN_FINAL_TEST (ground truth = 0 / negative)
+        benign_test_df = self.split_manager.load_benign_partition(device_name, PartitionRole.BENIGN_FINAL_TEST)
+        benign_count = len(benign_test_df)
+        X_benign_scaled = preprocessor.transform(benign_test_df)
+
+        scores_if_benign = if_model.decision_function(X_benign_scaled)
+        pred_if_01_benign = scores_if_benign > tau_if_01
+        pred_if_05_benign = scores_if_benign > tau_if_05
+
+        confusion_counts["q01"]["IF"]["FP"] += int(np.sum(pred_if_01_benign))
+        confusion_counts["q01"]["IF"]["TN"] += int(np.sum(~pred_if_01_benign))
+        confusion_counts["q05"]["IF"]["FP"] += int(np.sum(pred_if_05_benign))
+        confusion_counts["q05"]["IF"]["TN"] += int(np.sum(~pred_if_05_benign))
+
+        for s in seeds:
+            scores_ae_b = ae_models[s].decision_function(X_benign_scaled)
+            pred_ae_01_b = scores_ae_b > tau_ae_01[s]
+            pred_ae_05_b = scores_ae_b > tau_ae_05[s]
+
+            pred_or_01_b = pred_if_01_benign | pred_ae_01_b
+            pred_or_05_b = pred_if_05_benign | pred_ae_05_b
+            pred_and_01_b = pred_if_01_benign & pred_ae_01_b
+            pred_and_05_b = pred_if_05_benign & pred_ae_05_b
+
+            # AE
+            confusion_counts["q01"][f"AE_{s}"]["FP"] += int(np.sum(pred_ae_01_b))
+            confusion_counts["q01"][f"AE_{s}"]["TN"] += int(np.sum(~pred_ae_01_b))
+            confusion_counts["q05"][f"AE_{s}"]["FP"] += int(np.sum(pred_ae_05_b))
+            confusion_counts["q05"][f"AE_{s}"]["TN"] += int(np.sum(~pred_ae_05_b))
+
+            # OR
+            confusion_counts["q01"][f"OR_{s}"]["FP"] += int(np.sum(pred_or_01_b))
+            confusion_counts["q01"][f"OR_{s}"]["TN"] += int(np.sum(~pred_or_01_b))
+            confusion_counts["q05"][f"OR_{s}"]["FP"] += int(np.sum(pred_or_05_b))
+            confusion_counts["q05"][f"OR_{s}"]["TN"] += int(np.sum(~pred_or_05_b))
+
+            # AND
+            confusion_counts["q01"][f"AND_{s}"]["FP"] += int(np.sum(pred_and_01_b))
+            confusion_counts["q01"][f"AND_{s}"]["TN"] += int(np.sum(~pred_and_01_b))
+            confusion_counts["q05"][f"AND_{s}"]["FP"] += int(np.sum(pred_and_05_b))
+            confusion_counts["q05"][f"AND_{s}"]["TN"] += int(np.sum(~pred_and_05_b))
+
+        # 2. Evaluate ATTACK_FINAL_TEST (ground truth = 1 / positive) in streaming chunks
+        attack_files = self.resolver.list_attack_csv_paths(device_name)
+        attack_total_count = 0
+
+        for atk_path in attack_files:
+            # Read CSV in chunks
+            for chunk_df in pd.read_csv(atk_path, chunksize=chunk_size):
+                cleaned_chunk = SchemaVerifier.clean_and_validate_dataframe(chunk_df)
+                chunk_len = len(cleaned_chunk)
+                attack_total_count += chunk_len
+
+                X_atk_scaled = preprocessor.transform(cleaned_chunk)
+
+                scores_if_atk = if_model.decision_function(X_atk_scaled)
+                pred_if_01_atk = scores_if_atk > tau_if_01
+                pred_if_05_atk = scores_if_atk > tau_if_05
+
+                confusion_counts["q01"]["IF"]["TP"] += int(np.sum(pred_if_01_atk))
+                confusion_counts["q01"]["IF"]["FN"] += int(np.sum(~pred_if_01_atk))
+                confusion_counts["q05"]["IF"]["TP"] += int(np.sum(pred_if_05_atk))
+                confusion_counts["q05"]["IF"]["FN"] += int(np.sum(~pred_if_05_atk))
+
+                for s in seeds:
+                    scores_ae_a = ae_models[s].decision_function(X_atk_scaled)
+                    pred_ae_01_a = scores_ae_a > tau_ae_01[s]
+                    pred_ae_05_a = scores_ae_a > tau_ae_05[s]
+
+                    pred_or_01_a = pred_if_01_atk | pred_ae_01_a
+                    pred_or_05_a = pred_if_05_atk | pred_ae_05_a
+                    pred_and_01_a = pred_if_01_atk & pred_ae_01_a
+                    pred_and_05_a = pred_if_05_atk & pred_ae_05_a
+
+                    # AE
+                    confusion_counts["q01"][f"AE_{s}"]["TP"] += int(np.sum(pred_ae_01_a))
+                    confusion_counts["q01"][f"AE_{s}"]["FN"] += int(np.sum(~pred_ae_01_a))
+                    confusion_counts["q05"][f"AE_{s}"]["TP"] += int(np.sum(pred_ae_05_a))
+                    confusion_counts["q05"][f"AE_{s}"]["FN"] += int(np.sum(~pred_ae_05_a))
+
+                    # OR
+                    confusion_counts["q01"][f"OR_{s}"]["TP"] += int(np.sum(pred_or_01_a))
+                    confusion_counts["q01"][f"OR_{s}"]["FN"] += int(np.sum(~pred_or_01_a))
+                    confusion_counts["q05"][f"OR_{s}"]["TP"] += int(np.sum(pred_or_05_a))
+                    confusion_counts["q05"][f"OR_{s}"]["FN"] += int(np.sum(~pred_or_05_a))
+
+                    # AND
+                    confusion_counts["q01"][f"AND_{s}"]["TP"] += int(np.sum(pred_and_01_a))
+                    confusion_counts["q01"][f"AND_{s}"]["FN"] += int(np.sum(~pred_and_01_a))
+                    confusion_counts["q05"][f"AND_{s}"]["TP"] += int(np.sum(pred_and_05_a))
+                    confusion_counts["q05"][f"AND_{s}"]["FN"] += int(np.sum(~pred_and_05_a))
+
+        # 3. Compute derived metric tables for all variants
+        device_metrics: dict[str, dict[str, dict[str, float]]] = {"q01": {}, "q05": {}}
+        for q_level in ("q01", "q05"):
+            for var in variants:
+                counts = confusion_counts[q_level][var]
+                tp = counts["TP"]
+                fp = counts["FP"]
+                tn = counts["TN"]
+                fn = counts["FN"]
+
+                prec = tp / (tp + fp) if (tp + fp) > 0 else float("nan")
+                rec = tp / (tp + fn) if (tp + fn) > 0 else float("nan")
+                spec = tn / (tn + fp) if (tn + fp) > 0 else float("nan")
+                fpr = fp / (fp + tn) if (fp + tn) > 0 else float("nan")
+                f1 = 2 * (prec * rec) / (prec + rec) if (not math.isnan(prec) and not math.isnan(rec) and (prec + rec) > 0) else float("nan")
+                bal_acc = 0.5 * (rec + spec) if (not math.isnan(rec) and not math.isnan(spec)) else float("nan")
+
+                device_metrics[q_level][var] = {
+                    "TP": float(tp),
+                    "FP": float(fp),
+                    "TN": float(tn),
+                    "FN": float(fn),
+                    "precision": prec,
+                    "recall": rec,
+                    "specificity": spec,
+                    "FPR": fpr,
+                    "F1": f1,
+                    "balanced_accuracy": bal_acc,
+                }
+
+        return {
+            "device_name": device_name,
+            "benign_final_test_rows": benign_count,
+            "attack_final_test_rows": attack_total_count,
+            "confusion_counts": confusion_counts,
+            "metrics": device_metrics,
+        }
+
+    def run_formal_rq1_evaluation(
+        self,
+        base_artifacts_dir: Path | str = "experiments/track_a/HN-AISS-P1B-20260816-001/attempt_001",
+        date_str: str | None = None,
+        sequence_num: int = 1,
+        attempt_num: int = 1,
+    ) -> dict[str, Any]:
+        """Executes full formal publication-grade Track A RQ1 evaluation across all 9 devices."""
+        # 1. Pre-flight verification of artifacts and working tree
+        self.verify_frozen_artifacts(base_artifacts_dir)
+
+        if self.config.execution_mode != ExecutionMode.FINAL_EVALUATION:
+            raise FinalTestAccessBlockedError("Formal evaluation must execute under FINAL_EVALUATION mode.")
+
+        if date_str is None:
+            date_str = datetime.datetime.now(datetime.timezone.utc).strftime("%Y%m%d")
+        exp_id = f"HN-AISS-R1-{date_str}-{sequence_num:03d}"
+
+        attempt_info = self.recorder.create_attempt(
+            experiment_id=exp_id,
+            attempt_num=attempt_num,
+            config=self.config,
+        )
+
+        attempt_dir = attempt_info["attempt_dir"]
+        derived_dir = attempt_info["derived_dir"]
+
+        start_time = time.time()
+        per_device_results: dict[str, Any] = {}
+        total_benign_rows = 0
+        total_attack_rows = 0
+
+        seeds = self.freeze_manifest["seeds"]
+        devices = list(self.freeze_manifest["devices"].keys())
+
+        # Per-seed device F1 score trackers for Macro-F1 calculation
+        # Dict[detector_variant, Dict[seed, Dict[device, f1]]]
+        f1_trackers: dict[str, dict[int, dict[str, float]]] = {
+            "IF": {s: {} for s in seeds},
+            "AE": {s: {} for s in seeds},
+            "OR": {s: {} for s in seeds},
+            "AND": {s: {} for s in seeds},
+        }
+
+        # Detailed flat metrics rows for CSV export
+        detailed_metric_rows: list[dict[str, Any]] = []
+
+        try:
+            for dev in devices:
+                dev_res = self.evaluate_device_final_test(dev, base_artifacts_dir)
+                per_device_results[dev] = dev_res
+                total_benign_rows += dev_res["benign_final_test_rows"]
+                total_attack_rows += dev_res["attack_final_test_rows"]
+
+                # Populate trackers for q01 (primary)
+                m_q01 = dev_res["metrics"]["q01"]
+                for s in seeds:
+                    f1_trackers["IF"][s][dev] = m_q01["IF"]["F1"]
+                    f1_trackers["AE"][s][dev] = m_q01[f"AE_{s}"]["F1"]
+                    f1_trackers["OR"][s][dev] = m_q01[f"OR_{s}"]["F1"]
+                    f1_trackers["AND"][s][dev] = m_q01[f"AND_{s}"]["F1"]
+
+                # Build CSV rows
+                for q_level in ("q01", "q05"):
+                    for var_name, v_metrics in dev_res["metrics"][q_level].items():
+                        row = {
+                            "experiment_id": exp_id,
+                            "threshold_level": q_level,
+                            "device": dev,
+                            "variant": var_name,
+                            **v_metrics,
+                        }
+                        detailed_metric_rows.append(row)
+
+            # Compute Macro-F1 summaries across 9 devices and 5 seeds
+            macro_f1_summaries = {}
+            for det in ("IF", "AE", "OR", "AND"):
+                macro_f1_summaries[det] = self.compute_five_seed_rq1_macro_f1(f1_trackers[det])
+
+            duration = time.time() - start_time
+
+            # Master results summary
+            master_results = {
+                "experiment_id": exp_id,
+                "freeze_id": self.freeze_manifest["freeze_id"],
+                "execution_mode": self.config.execution_mode.value,
+                "total_duration_seconds": duration,
+                "devices_evaluated": len(devices),
+                "total_benign_final_test_rows": total_benign_rows,
+                "total_attack_final_test_rows": total_attack_rows,
+                "macro_f1_summaries": macro_f1_summaries,
+                "per_device_results": per_device_results,
+            }
+
+            # Save derived metrics artifacts in derived/
+            metrics_json_p = derived_dir / "rq1_final_evaluation_summary.json"
+            with open(metrics_json_p, "w", encoding="utf-8") as f:
+                json.dump(master_results, f, indent=2)
+
+            metrics_csv_p = derived_dir / "rq1_detailed_device_metrics.csv"
+            if detailed_metric_rows:
+                fieldnames = list(detailed_metric_rows[0].keys())
+                with open(metrics_csv_p, "w", newline="", encoding="utf-8") as f:
+                    writer = csv.DictWriter(f, fieldnames=fieldnames)
+                    writer.writeheader()
+                    writer.writerows(detailed_metric_rows)
+
+            self.recorder.record_attempt_completion(
+                attempt_dir=attempt_dir,
+                status="COMPLETED",
+                derived_metrics=master_results,
+            )
+
+            return {
+                "status": "COMPLETED",
+                "experiment_id": exp_id,
+                "attempt_dir": str(attempt_dir),
+                "master_results": master_results,
+            }
+
+        except Exception as exc:
+            self.recorder.record_attempt_completion(
+                attempt_dir=attempt_dir,
+                status="FAILED",
+                error_info=str(exc),
+            )
+            raise
