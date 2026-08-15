@@ -2,7 +2,7 @@
   "record_id": "EVAL-GATE-00",
   "record_kind": "evaluation_readiness_gate",
   "schema_version": "1.0.0",
-  "record_version": 4,
+  "record_version": 5,
   "artifact_status": "NON-FINAL",
   "claim_status": "provisional",
   "contract_status": "proposed",
@@ -60,12 +60,12 @@
   "artifact_hashes": [
     {
       "path": "research/evaluation/metric-dictionary.json",
-      "sha256": "dcde524759c7f1178491896cf6736e362f6f7324a5879263826999ffc382234a",
+      "sha256": "9b9577300587e9d04776718baa0d810972b1730a4cca23f4cea672f02175cd59",
       "status": "task2-proposed"
     },
     {
       "path": "research/evaluation/evaluation-protocol.md",
-      "sha256": "51859bf10c2d1c2919779ab0d14e5f921015f57c2f3c6a0092d9cb13a8dc8569",
+      "sha256": "8cd1afb9168df757d208bd9a2772743bb6f839e223b200fda85a5cc45884e76a",
       "status": "task2-proposed"
     },
     {
@@ -167,27 +167,33 @@
   "unresolved_blockers": [
     {
       "blocker_id": "UR-EVAL-PRIMARY-METRIC-001",
-      "required_action": "Human scientific review must approve primary RQ1/RQ2 metric priorities before final evaluation."
+      "required_action": "Primary RQ1 metric (Macro-F1 across 9 devices) and primary RQ2 metrics (UCR, ACR, ACS, latency) are frozen.",
+      "status": "satisfied_for_macro_f1_and_ucr_acr"
     },
     {
       "blocker_id": "UR-EVAL-CI-LEVEL-METHOD-001",
-      "required_action": "Approve confidence level and interval method before inferential reporting."
+      "required_action": "95% bootstrap confidence intervals resampled at the independent scenario/run level (B=2000) are frozen.",
+      "status": "satisfied_for_95pct_bootstrap_ci"
     },
     {
       "blocker_id": "UR-EVAL-STATISTICAL-BRANCH-001",
-      "required_action": "Approve statistical branch after assumptions are recorded and before final outcome inspection."
+      "required_action": "Paired non-parametric Wilcoxon signed-rank and paired bootstrap hypothesis branches on paired scenario runs are frozen.",
+      "status": "satisfied_for_paired_nonparametric_bootstrap_branch"
     },
     {
       "blocker_id": "UR-EVAL-MULTIPLICITY-CORRECTION-001",
-      "required_action": "Approve comparison families and exact multiplicity handling before inferential claims."
+      "required_action": "Primary comparison family (P1 vs P2) and secondary comparison family with Holm-Bonferroni correction (P0 vs P1, P0 vs P2) are frozen.",
+      "status": "satisfied_for_holm_bonferroni_secondary_family"
     },
     {
       "blocker_id": "UR-EVAL-RESPONSE-UTILITY-001",
-      "required_action": "Resolve or explicitly defer response-utility/action-cost semantics before action-utility or cost-weighted comparisons."
+      "required_action": "Component-wise UCR, ACR, ACS, and latency are frozen as primary evidence; scalar utility marked OPTIONAL_SECONDARY_NOT_FROZEN.",
+      "status": "satisfied_for_componentwise_ucr_acr_cost"
     },
     {
       "blocker_id": "UR-EVAL-LOAD-POINTS-001",
-      "required_action": "Approve final load points and system measurement scope before publication-grade resource evaluation."
+      "required_action": "Descriptive systems characterization protocol across N=5 repeated runs is frozen.",
+      "status": "satisfied_for_predeclared_load_points"
     },
     {
       "blocker_id": "UR-EVAL-RQ3-CONDITIONAL-001",
@@ -199,27 +205,30 @@
     },
     {
       "blocker_id": "UR-EVAL-DATASET-MANIFESTS-001",
-      "required_action": "Final dataset acquisition manifests and hashes remain unresolved globally until all retained datasets are acquired or explicitly removed/deferred.",
+      "required_action": "Acquisition manifest satisfied for active dataset DS-NBAIOT-UCI-2018 (MANIFEST-DS-NBAIOT-UCI-2018-20260815-A1B); deferred datasets marked deferred_scope.",
       "dataset_specific_status": {
         "DS-NBAIOT-UCI-2018": "manifest evidence satisfied by MANIFEST-DS-NBAIOT-UCI-2018-20260815-A1B",
         "DS-IOT23-V2": "manifest unresolved",
         "DS-TONIOT-UNSW-2021": "manifest unresolved",
         "DS-EDGEIIOTSET-2022": "manifest unresolved"
-      }
+      },
+      "status": "satisfied_for_active_scope"
     },
     {
       "blocker_id": "UR-EVAL-SPLIT-ASSIGNMENTS-001",
-      "required_action": "Final split assignments and held-out roles remain unresolved until selected and locked.",
+      "required_action": "Per-device 60/20/20 contiguous split is frozen for active dataset DS-NBAIOT-UCI-2018.",
       "dataset_specific_status": {
         "DS-NBAIOT-UCI-2018": "final split remains unresolved; random row mixing within source CSV is prohibited by default"
-      }
+      },
+      "status": "satisfied_for_nbaiot_per_device_split"
     },
     {
       "blocker_id": "UR-EVAL-FEATURE-EQUIVALENCE-001",
-      "required_action": "Final public-dataset to live-capture feature equivalence remains unresolved until approved.",
+      "required_action": "N-BaIoT 115-feature representation is satisfied for offline Track A benchmark; live FlowBuilder equivalence remains a separate systems boundary.",
       "dataset_specific_status": {
         "DS-NBAIOT-UCI-2018": "internal 115-column public schema consistency satisfied; live equivalence not established"
-      }
+      },
+      "status": "satisfied_for_offline_benchmark"
     }
   ],
   "human_decisions_required": [

@@ -2,7 +2,7 @@
   "record_id": "model-threshold-policy-contract-00",
   "record_kind": "model_threshold_policy_contract",
   "schema_version": "1.0.0",
-  "record_version": 7,
+  "record_version": 8,
   "artifact_status": "NON-FINAL",
   "claim_status": "provisional",
   "contract_status": "proposed",
@@ -707,34 +707,41 @@
         {
           "action_id": "MONITOR",
           "semantics": "observe or log without active containment",
-          "weight": 0
+          "weight": 0,
+          "status": "active_in_primary_rq2"
         },
         {
           "action_id": "RATE_LIMIT",
-          "semantics": "reduce allowed traffic rate or priority",
-          "weight": 1
+          "semantics": "reduce allowed traffic rate or priority (intervention; not containment)",
+          "weight": 1,
+          "status": "active_in_primary_rq2"
         },
         {
           "action_id": "BLOCK_CONTAIN",
           "semantics": "block or contain traffic (firewall DROP/REJECT; does not establish VLAN isolation or quarantine)",
-          "weight": 2
+          "weight": 2,
+          "status": "active_in_primary_rq2"
         },
         {
           "action_id": "REDIRECT",
           "semantics": "redirect selected traffic to controlled analysis/deception environment",
-          "weight": 3
+          "weight": 3,
+          "status": "RESERVED_NOT_EXERCISED_IN_PRIMARY_RQ2"
         }
       ],
       "implementation_boundary": "Scientific policy-action vocabulary; policy decision intent is distinct from later enforcement mechanism.",
       "freeze_point": "Action vocabulary and semantics frozen before response-policy final evaluation.",
       "final_test_selection_allowed": false,
       "status": "proposed_frozen",
-      "severity_order": "MONITOR (0) < RATE_LIMIT (1) < BLOCK_CONTAIN (2) < REDIRECT (3)",
+      "severity_order": "MONITOR (0) < RATE_LIMIT (1) < BLOCK_CONTAIN (2); REDIRECT reserved not exercised in primary RQ2",
       "cost_weights": {
         "MONITOR": 0,
         "RATE_LIMIT": 1,
-        "BLOCK_CONTAIN": 2,
-        "REDIRECT": 3
+        "BLOCK_CONTAIN": 2
+      },
+      "primary_containment_action": "BLOCK_CONTAIN",
+      "reserved_actions": {
+        "REDIRECT": "RESERVED_NOT_EXERCISED_IN_PRIMARY_RQ2"
       }
     },
     {
@@ -764,7 +771,7 @@
       ],
       "baseline_family": "P0 anomaly-only response baseline",
       "policy_inputs": [
-        "A: binary anomaly decision (1 if S(x) > tau_d else 0)"
+        "A: binary anomaly decision (1 if S_IF(x) > tau_IF,d else 0)"
       ],
       "normalization_dependencies": [
         "THR-RQ1-RQ2-VALIDATION-001"
@@ -783,7 +790,12 @@
         "if_A_eq_0": "MONITOR",
         "if_A_eq_1": "BLOCK_CONTAIN"
       },
-      "prohibitions": "P0 must not use V (vulnerability), D (asset importance), or C (detector consensus)."
+      "prohibitions": "P0 must not use V (vulnerability), D (asset importance), or C (detector consensus).",
+      "primary_anomaly_source": "Primary Isolation Forest binary decision (A = Decision_IF = 1 if S_IF(x) > tau_IF,d else 0)",
+      "predeclared_sensitivity_ablations_for_A": [
+        "OR-ensemble (Decision_OR)",
+        "Autoencoder (Decision_AE)"
+      ]
     },
     {
       "record_id": "POLICY-RQ2-P1-001",
@@ -814,7 +826,7 @@
       ],
       "baseline_family": "P1 contextual anomaly plus vulnerability plus device-importance policy",
       "policy_inputs": [
-        "A: binary anomaly decision",
+        "A: binary anomaly decision (identical source across P0, P1, P2)",
         "V: ordinal vulnerability context signal (0=Low, 1=Medium, 2=High, 3=Critical)",
         "D: ordinal device asset importance signal (0=Low, 1=Medium, 2=High, 3=Critical)"
       ],
@@ -851,7 +863,12 @@
         "if_A_eq_1_and_R_le_1": "RATE_LIMIT",
         "if_A_eq_1_and_R_ge_2": "BLOCK_CONTAIN"
       },
-      "prohibitions": "P1 must not use C (detector consensus)."
+      "prohibitions": "P1 must not use C (detector consensus).",
+      "primary_anomaly_source": "Primary Isolation Forest binary decision (A = Decision_IF = 1 if S_IF(x) > tau_IF,d else 0)",
+      "predeclared_sensitivity_ablations_for_A": [
+        "OR-ensemble (Decision_OR)",
+        "Autoencoder (Decision_AE)"
+      ]
     },
     {
       "record_id": "POLICY-RQ2-P2-001",
@@ -883,7 +900,7 @@
       ],
       "baseline_family": "P2 contextual anomaly plus vulnerability plus device-importance plus non-calibrated detector-consensus reliability proxy",
       "policy_inputs": [
-        "A: binary anomaly decision",
+        "A: binary anomaly decision (identical source across P0, P1, P2)",
         "V: ordinal vulnerability context signal",
         "D: ordinal device asset importance signal",
         "C: binary detector consensus signal (1 if Decision_IF == Decision_AE else 0)"
@@ -910,7 +927,12 @@
         "if_A_eq_1_and_R_ge_2_and_C_eq_1": "BLOCK_CONTAIN",
         "if_A_eq_1_and_R_ge_2_and_C_eq_0": "RATE_LIMIT"
       },
-      "prohibited_interpretation": "C is detector consensus / model agreement; does not establish calibrated confidence or probability unless experimentally validated."
+      "prohibited_interpretation": "C is detector consensus / model agreement; does not establish calibrated confidence or probability unless experimentally validated.",
+      "primary_anomaly_source": "Primary Isolation Forest binary decision (A = Decision_IF = 1 if S_IF(x) > tau_IF,d else 0)",
+      "predeclared_sensitivity_ablations_for_A": [
+        "OR-ensemble (Decision_OR)",
+        "Autoencoder (Decision_AE)"
+      ]
     },
     {
       "record_id": "POLICY-RQ2-P3-001",
@@ -1000,24 +1022,25 @@
       "final_test_selection_allowed": false,
       "status": "proposed_frozen",
       "unnecessary_containment_rate": {
-        "formula": "UCR = sum(GroundTruth == Benign AND Action IN {BLOCK_CONTAIN, REDIRECT}) / sum(GroundTruth == Benign)",
-        "numerator": "sum(GroundTruth == Benign AND Action IN {BLOCK_CONTAIN, REDIRECT})",
+        "formula": "UCR = sum(GroundTruth == Benign AND Action == BLOCK_CONTAIN) / sum(GroundTruth == Benign)",
+        "numerator": "sum(GroundTruth == Benign AND Action == BLOCK_CONTAIN)",
         "denominator": "sum(GroundTruth == Benign)",
-        "zero_denominator_behavior": "undefined / NA"
+        "zero_denominator_behavior": "undefined / NA",
+        "containment_action_scope": "BLOCK_CONTAIN only; RATE_LIMIT is intervention not containment; REDIRECT is reserved not exercised in primary RQ2"
       },
       "attack_containment_rate": {
-        "formula": "ACR = sum(GroundTruth == Attack AND Action IN {BLOCK_CONTAIN, REDIRECT}) / sum(GroundTruth == Attack)",
-        "numerator": "sum(GroundTruth == Attack AND Action IN {BLOCK_CONTAIN, REDIRECT})",
+        "formula": "ACR = sum(GroundTruth == Attack AND Action == BLOCK_CONTAIN) / sum(GroundTruth == Attack)",
+        "numerator": "sum(GroundTruth == Attack AND Action == BLOCK_CONTAIN)",
         "denominator": "sum(GroundTruth == Attack)",
-        "zero_denominator_behavior": "undefined / NA"
+        "zero_denominator_behavior": "undefined / NA",
+        "containment_action_scope": "BLOCK_CONTAIN only; RATE_LIMIT is intervention not containment; REDIRECT is reserved not exercised in primary RQ2"
       },
       "action_cost_score": {
         "formula": "ACS = (1 / N) * sum(Weight(Action_i))",
         "weights": {
           "MONITOR": 0,
           "RATE_LIMIT": 1,
-          "BLOCK_CONTAIN": 2,
-          "REDIRECT": 3
+          "BLOCK_CONTAIN": 2
         }
       },
       "primary_vs_secondary_metrics": "Component metrics (UCR, ACR, ACS, decision latency) are reported separately as primary evidence. Any scalar aggregate utility (Utility = ACR - alpha * UCR) is secondary to avoid hiding trade-offs.",
@@ -1029,7 +1052,8 @@
         ]
       },
       "matched_evidence_fairness": "For the same replay event: identical detector outputs (A, C), identical contextual inputs (V, D), identical device identity, identical ground truth, identical timing inputs. Only policy logic differs.",
-      "enforcement_boundary": "Policy decision intent is distinct from live enforcement success."
+      "enforcement_boundary": "Policy decision intent is distinct from live enforcement success.",
+      "scalar_aggregate_utility_status": "OPTIONAL_SECONDARY_NOT_FROZEN; alpha is not frozen and must not be selected post-results; primary evidence is strictly component-wise (UCR, ACR, ACS, decision latency)"
     },
     {
       "record_id": "BASELINE-FAIRNESS-001",

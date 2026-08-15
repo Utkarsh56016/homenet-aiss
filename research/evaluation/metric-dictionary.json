@@ -2,10 +2,10 @@
   "record_id": "metric-dictionary-00",
   "record_kind": "metric_dictionary",
   "schema_version": "1.0.0",
-  "record_version": 2,
+  "record_version": 3,
   "artifact_status": "NON-FINAL",
   "claim_status": "provisional",
-  "contract_status": "proposed",
+  "contract_status": "proposed_frozen",
   "engineering_acceptance_status": "pending",
   "research_gate_status": "pending",
   "hypothesis_outcome": "not_evaluated",
@@ -143,10 +143,31 @@
       "direction": "descriptive",
       "applicability": "Binary benign/malicious labeled units only.",
       "aggregation_unit": "evaluation unit, then declared aggregation group",
-      "grouping_level": ["micro", "per-device", "per-device-class", "per-attack-family", "per-dataset", "per-run/seed"],
+      "grouping_level": [
+        "micro",
+        "per-device",
+        "per-device-class",
+        "per-attack-family",
+        "per-dataset",
+        "per-run/seed"
+      ],
       "pairing_key": "PAIR-RQ2-POLICY-MATCHED-001 where policy comparison consumes detector evidence",
-      "raw_evidence_inputs": ["canonical_binary_label", "frozen_detector_decision", "pairing_key", "model_config_ref", "threshold_ref"],
-      "derived_fields": ["tp_count", "fp_count", "tn_count", "fn_count", "eligible_count", "missing_label_count", "raw_input_refs"],
+      "raw_evidence_inputs": [
+        "canonical_binary_label",
+        "frozen_detector_decision",
+        "pairing_key",
+        "model_config_ref",
+        "threshold_ref"
+      ],
+      "derived_fields": [
+        "tp_count",
+        "fp_count",
+        "tn_count",
+        "fn_count",
+        "eligible_count",
+        "missing_label_count",
+        "raw_input_refs"
+      ],
       "undefined_behavior": "Undefined if no eligible labeled units exist for the requested group.",
       "empty_input_behavior": "Emit undefined_empty_input with zero eligible_count.",
       "missing_label_behavior": "Missing or ambiguous labels are counted separately and excluded from TP/FP/TN/FN.",
@@ -167,10 +188,28 @@
       "direction": "higher_is_better",
       "applicability": "Binary labeled detector outputs with at least one detector-positive unit.",
       "aggregation_unit": "declared evaluation group",
-      "grouping_level": ["micro", "macro", "per-device", "per-device-class", "per-dataset", "per-run/seed"],
+      "grouping_level": [
+        "micro",
+        "macro",
+        "per-device",
+        "per-device-class",
+        "per-dataset",
+        "per-run/seed"
+      ],
       "pairing_key": "PAIR-RQ2-POLICY-MATCHED-001 where relevant",
-      "raw_evidence_inputs": ["canonical_binary_label", "frozen_detector_decision", "model_config_ref", "threshold_ref"],
-      "derived_fields": ["metric_value_or_status", "numerator_count", "denominator_count", "undefined_reason_if_any", "raw_input_refs"],
+      "raw_evidence_inputs": [
+        "canonical_binary_label",
+        "frozen_detector_decision",
+        "model_config_ref",
+        "threshold_ref"
+      ],
+      "derived_fields": [
+        "metric_value_or_status",
+        "numerator_count",
+        "denominator_count",
+        "undefined_reason_if_any",
+        "raw_input_refs"
+      ],
       "undefined_behavior": "Undefined when TP + FP is zero.",
       "empty_input_behavior": "Emit undefined_empty_input.",
       "missing_label_behavior": "Exclude missing/ambiguous labels and report excluded count.",
@@ -191,10 +230,33 @@
       "direction": "higher_is_better",
       "applicability": "Eligible attack/malicious units only; eligibility comes from locked mapping and split contracts.",
       "aggregation_unit": "declared evaluation group",
-      "grouping_level": ["micro", "macro", "per-device", "per-device-class", "per-attack-family", "per-dataset", "per-run/seed"],
+      "grouping_level": [
+        "micro",
+        "macro",
+        "per-device",
+        "per-device-class",
+        "per-attack-family",
+        "per-dataset",
+        "per-run/seed"
+      ],
       "pairing_key": "PAIR-RQ2-POLICY-MATCHED-001",
-      "raw_evidence_inputs": ["canonical_binary_label", "frozen_detector_decision", "normalized_anomaly_score_ref", "model_config_ref", "threshold_ref", "split_ref"],
-      "derived_fields": ["metric_value_or_status", "numerator_count", "denominator_count", "undefined_reason_if_any", "raw_input_refs", "analysis_code_ref", "analysis_config_ref"],
+      "raw_evidence_inputs": [
+        "canonical_binary_label",
+        "frozen_detector_decision",
+        "normalized_anomaly_score_ref",
+        "model_config_ref",
+        "threshold_ref",
+        "split_ref"
+      ],
+      "derived_fields": [
+        "metric_value_or_status",
+        "numerator_count",
+        "denominator_count",
+        "undefined_reason_if_any",
+        "raw_input_refs",
+        "analysis_code_ref",
+        "analysis_config_ref"
+      ],
       "undefined_behavior": "Undefined when TP + FN is zero.",
       "empty_input_behavior": "Emit undefined_empty_input with denominator metadata.",
       "missing_label_behavior": "Exclude missing/ambiguous labels and report excluded count.",
@@ -215,10 +277,28 @@
       "direction": "lower_is_better",
       "applicability": "Eligible benign units only.",
       "aggregation_unit": "declared evaluation group",
-      "grouping_level": ["micro", "macro", "per-device", "per-device-class", "per-dataset", "per-run/seed"],
+      "grouping_level": [
+        "micro",
+        "macro",
+        "per-device",
+        "per-device-class",
+        "per-dataset",
+        "per-run/seed"
+      ],
       "pairing_key": "PAIR-RQ2-POLICY-MATCHED-001 where relevant",
-      "raw_evidence_inputs": ["canonical_binary_label", "frozen_detector_decision", "model_config_ref", "threshold_ref"],
-      "derived_fields": ["metric_value_or_status", "numerator_count", "denominator_count", "undefined_reason_if_any", "raw_input_refs"],
+      "raw_evidence_inputs": [
+        "canonical_binary_label",
+        "frozen_detector_decision",
+        "model_config_ref",
+        "threshold_ref"
+      ],
+      "derived_fields": [
+        "metric_value_or_status",
+        "numerator_count",
+        "denominator_count",
+        "undefined_reason_if_any",
+        "raw_input_refs"
+      ],
       "undefined_behavior": "Undefined when FP + TN is zero.",
       "empty_input_behavior": "Emit undefined_empty_input.",
       "missing_label_behavior": "Exclude missing/ambiguous labels and report excluded count.",
@@ -239,10 +319,27 @@
       "direction": "higher_is_better",
       "applicability": "Only when precision and recall are both defined.",
       "aggregation_unit": "declared evaluation group",
-      "grouping_level": ["micro", "macro", "per-device", "per-device-class", "per-dataset", "per-run/seed"],
+      "grouping_level": [
+        "micro",
+        "macro",
+        "per-device",
+        "per-device-class",
+        "per-dataset",
+        "per-run/seed"
+      ],
       "pairing_key": "PAIR-RQ2-POLICY-MATCHED-001 where relevant",
-      "raw_evidence_inputs": ["tp_count", "fp_count", "fn_count"],
-      "derived_fields": ["metric_value_or_status", "precision_ref", "recall_ref", "undefined_reason_if_any", "raw_input_refs"],
+      "raw_evidence_inputs": [
+        "tp_count",
+        "fp_count",
+        "fn_count"
+      ],
+      "derived_fields": [
+        "metric_value_or_status",
+        "precision_ref",
+        "recall_ref",
+        "undefined_reason_if_any",
+        "raw_input_refs"
+      ],
       "undefined_behavior": "Undefined when precision or recall is undefined, or when precision + recall is zero.",
       "empty_input_behavior": "Emit undefined_empty_input.",
       "missing_label_behavior": "Inherited from precision and recall.",
@@ -263,10 +360,24 @@
       "direction": "higher_is_better",
       "applicability": "Applicable when continuous/ranked scores are available and the positive class is meaningful; especially relevant under class imbalance.",
       "aggregation_unit": "declared evaluation group",
-      "grouping_level": ["per-dataset", "per-run/seed", "per-device or per-family where enough eligible units exist"],
+      "grouping_level": [
+        "per-dataset",
+        "per-run/seed",
+        "per-device or per-family where enough eligible units exist"
+      ],
       "pairing_key": "not_required_for_single_detector_curve; required for paired comparator analysis",
-      "raw_evidence_inputs": ["canonical_binary_label", "continuous_or_ranked_score", "model_config_ref"],
-      "derived_fields": ["metric_value_or_status", "eligible_positive_count", "eligible_negative_count", "curve_construction_ref", "raw_input_refs"],
+      "raw_evidence_inputs": [
+        "canonical_binary_label",
+        "continuous_or_ranked_score",
+        "model_config_ref"
+      ],
+      "derived_fields": [
+        "metric_value_or_status",
+        "eligible_positive_count",
+        "eligible_negative_count",
+        "curve_construction_ref",
+        "raw_input_refs"
+      ],
       "undefined_behavior": "Undefined when scores are unavailable, hard decisions only are available, or eligible positive/negative classes are insufficient.",
       "empty_input_behavior": "Emit undefined_empty_input.",
       "missing_label_behavior": "Exclude missing/ambiguous labels and report excluded count.",
@@ -287,10 +398,24 @@
       "direction": "higher_is_better",
       "applicability": "Applicable when continuous/ranked scores are available and both classes are represented; usefulness under strong class imbalance must be justified alongside PR-AUC.",
       "aggregation_unit": "declared evaluation group",
-      "grouping_level": ["per-dataset", "per-run/seed", "per-device or per-family where enough eligible units exist"],
+      "grouping_level": [
+        "per-dataset",
+        "per-run/seed",
+        "per-device or per-family where enough eligible units exist"
+      ],
       "pairing_key": "not_required_for_single_detector_curve; required for paired comparator analysis",
-      "raw_evidence_inputs": ["canonical_binary_label", "continuous_or_ranked_score", "model_config_ref"],
-      "derived_fields": ["metric_value_or_status", "eligible_positive_count", "eligible_negative_count", "curve_construction_ref", "raw_input_refs"],
+      "raw_evidence_inputs": [
+        "canonical_binary_label",
+        "continuous_or_ranked_score",
+        "model_config_ref"
+      ],
+      "derived_fields": [
+        "metric_value_or_status",
+        "eligible_positive_count",
+        "eligible_negative_count",
+        "curve_construction_ref",
+        "raw_input_refs"
+      ],
       "undefined_behavior": "Undefined when scores are unavailable, hard decisions only are available, or either class is absent.",
       "empty_input_behavior": "Emit undefined_empty_input.",
       "missing_label_behavior": "Exclude missing/ambiguous labels and report excluded count.",
@@ -311,10 +436,28 @@
       "direction": "lower_is_better",
       "applicability": "Benign evaluation units with frozen policy decisions and action vocabulary refs.",
       "aggregation_unit": "matched policy episode per policy variant",
-      "grouping_level": ["micro", "macro", "per-device", "per-device-class", "per-dataset", "per-run/seed"],
+      "grouping_level": [
+        "micro",
+        "macro",
+        "per-device",
+        "per-device-class",
+        "per-dataset",
+        "per-run/seed"
+      ],
       "pairing_key": "PAIR-RQ2-POLICY-MATCHED-001",
-      "raw_evidence_inputs": ["canonical_binary_label", "policy_variant_ref", "policy_action", "action_vocab_ref"],
-      "derived_fields": ["metric_value_or_status", "numerator_count", "denominator_count", "policy_variant_ref", "raw_input_refs"],
+      "raw_evidence_inputs": [
+        "canonical_binary_label",
+        "policy_variant_ref",
+        "policy_action",
+        "action_vocab_ref"
+      ],
+      "derived_fields": [
+        "metric_value_or_status",
+        "numerator_count",
+        "denominator_count",
+        "policy_variant_ref",
+        "raw_input_refs"
+      ],
       "undefined_behavior": "Undefined when eligible benign denominator is zero.",
       "empty_input_behavior": "Emit undefined_empty_input.",
       "missing_label_behavior": "Missing/ambiguous labels excluded and counted separately.",
@@ -335,10 +478,28 @@
       "direction": "lower_is_better",
       "applicability": "Benign evaluation units with frozen policy decisions.",
       "aggregation_unit": "matched policy episode per policy variant",
-      "grouping_level": ["micro", "macro", "per-device", "per-device-class", "per-dataset", "per-run/seed"],
+      "grouping_level": [
+        "micro",
+        "macro",
+        "per-device",
+        "per-device-class",
+        "per-dataset",
+        "per-run/seed"
+      ],
       "pairing_key": "PAIR-RQ2-POLICY-MATCHED-001",
-      "raw_evidence_inputs": ["canonical_binary_label", "policy_variant_ref", "policy_action", "action_vocab_ref"],
-      "derived_fields": ["metric_value_or_status", "numerator_count", "denominator_count", "policy_variant_ref", "raw_input_refs"],
+      "raw_evidence_inputs": [
+        "canonical_binary_label",
+        "policy_variant_ref",
+        "policy_action",
+        "action_vocab_ref"
+      ],
+      "derived_fields": [
+        "metric_value_or_status",
+        "numerator_count",
+        "denominator_count",
+        "policy_variant_ref",
+        "raw_input_refs"
+      ],
       "undefined_behavior": "Undefined when eligible benign denominator is zero.",
       "empty_input_behavior": "Emit undefined_empty_input.",
       "missing_label_behavior": "Missing/ambiguous labels excluded and counted separately.",
@@ -359,10 +520,28 @@
       "direction": "lower_is_better_for_intervention_categories",
       "applicability": "Applicable to benign/non-attack units with frozen policy actions.",
       "aggregation_unit": "matched policy episode per policy variant",
-      "grouping_level": ["micro", "macro", "per-device", "per-device-class", "per-dataset", "per-run/seed"],
+      "grouping_level": [
+        "micro",
+        "macro",
+        "per-device",
+        "per-device-class",
+        "per-dataset",
+        "per-run/seed"
+      ],
       "pairing_key": "PAIR-RQ2-POLICY-MATCHED-001",
-      "raw_evidence_inputs": ["canonical_binary_label", "policy_variant_ref", "policy_action", "action_vocab_ref", "policy_cost_contract_ref"],
-      "derived_fields": ["action_category_counts", "action_category_rates", "weighted_value_or_unresolved_status", "raw_input_refs"],
+      "raw_evidence_inputs": [
+        "canonical_binary_label",
+        "policy_variant_ref",
+        "policy_action",
+        "action_vocab_ref",
+        "policy_cost_contract_ref"
+      ],
+      "derived_fields": [
+        "action_category_counts",
+        "action_category_rates",
+        "weighted_value_or_unresolved_status",
+        "raw_input_refs"
+      ],
       "undefined_behavior": "Undefined for weighted burden until POLICY-COST-SEVERITY-001 provides defensible weights.",
       "empty_input_behavior": "Emit undefined_empty_input.",
       "missing_label_behavior": "Missing/ambiguous labels excluded unless an approved non-attack eligibility rule exists.",
@@ -383,10 +562,31 @@
       "direction": "higher_is_better_when_benign_burden_constraints_are_also_satisfied",
       "applicability": "Eligible malicious evaluation units with approved action semantics. RATE_LIMIT is not automatically equivalent to BLOCK_CONTAIN.",
       "aggregation_unit": "matched policy episode per policy variant",
-      "grouping_level": ["micro", "macro", "per-attack-family", "per-device-class", "per-dataset", "per-run/seed"],
+      "grouping_level": [
+        "micro",
+        "macro",
+        "per-attack-family",
+        "per-device-class",
+        "per-dataset",
+        "per-run/seed"
+      ],
       "pairing_key": "PAIR-RQ2-POLICY-MATCHED-001",
-      "raw_evidence_inputs": ["canonical_binary_label", "policy_variant_ref", "policy_action", "action_vocab_ref", "policy_inputs_ref", "policy_cost_contract_ref"],
-      "derived_fields": ["metric_value_or_status", "numerator_count", "denominator_count", "policy_variant_ref", "undefined_reason_if_any", "raw_input_refs"],
+      "raw_evidence_inputs": [
+        "canonical_binary_label",
+        "policy_variant_ref",
+        "policy_action",
+        "action_vocab_ref",
+        "policy_inputs_ref",
+        "policy_cost_contract_ref"
+      ],
+      "derived_fields": [
+        "metric_value_or_status",
+        "numerator_count",
+        "denominator_count",
+        "policy_variant_ref",
+        "undefined_reason_if_any",
+        "raw_input_refs"
+      ],
       "undefined_behavior": "Undefined if the eligible attack denominator is zero or action-containment semantics are unresolved.",
       "empty_input_behavior": "Emit undefined_empty_input or unresolved_action_semantics.",
       "missing_label_behavior": "Missing/ambiguous labels excluded and counted separately.",
@@ -407,10 +607,27 @@
       "direction": "lower_is_better",
       "applicability": "Conditional on approved containment semantics.",
       "aggregation_unit": "matched policy episode per policy variant",
-      "grouping_level": ["micro", "macro", "per-attack-family", "per-dataset", "per-run/seed"],
+      "grouping_level": [
+        "micro",
+        "macro",
+        "per-attack-family",
+        "per-dataset",
+        "per-run/seed"
+      ],
       "pairing_key": "PAIR-RQ2-POLICY-MATCHED-001",
-      "raw_evidence_inputs": ["canonical_binary_label", "policy_variant_ref", "policy_action", "action_vocab_ref"],
-      "derived_fields": ["metric_value_or_status", "numerator_count", "denominator_count", "undefined_reason_if_any", "raw_input_refs"],
+      "raw_evidence_inputs": [
+        "canonical_binary_label",
+        "policy_variant_ref",
+        "policy_action",
+        "action_vocab_ref"
+      ],
+      "derived_fields": [
+        "metric_value_or_status",
+        "numerator_count",
+        "denominator_count",
+        "undefined_reason_if_any",
+        "raw_input_refs"
+      ],
       "undefined_behavior": "Undefined if attack denominator is zero or action semantics are unresolved.",
       "empty_input_behavior": "Emit undefined_empty_input.",
       "missing_label_behavior": "Missing/ambiguous labels excluded and counted separately.",
@@ -431,10 +648,28 @@
       "direction": "lower_is_better",
       "applicability": "Conditional on approved timeliness boundary and timing instrumentation.",
       "aggregation_unit": "matched policy episode per policy variant",
-      "grouping_level": ["micro", "macro", "per-attack-family", "per-dataset", "per-run/seed"],
+      "grouping_level": [
+        "micro",
+        "macro",
+        "per-attack-family",
+        "per-dataset",
+        "per-run/seed"
+      ],
       "pairing_key": "PAIR-RQ2-POLICY-MATCHED-001",
-      "raw_evidence_inputs": ["canonical_binary_label", "policy_action", "containment_timestamp", "timeliness_boundary_ref", "clock_source_ref"],
-      "derived_fields": ["metric_value_or_status", "numerator_count", "denominator_count", "undefined_reason_if_any", "raw_input_refs"],
+      "raw_evidence_inputs": [
+        "canonical_binary_label",
+        "policy_action",
+        "containment_timestamp",
+        "timeliness_boundary_ref",
+        "clock_source_ref"
+      ],
+      "derived_fields": [
+        "metric_value_or_status",
+        "numerator_count",
+        "denominator_count",
+        "undefined_reason_if_any",
+        "raw_input_refs"
+      ],
       "undefined_behavior": "Undefined until timeliness boundary is approved or when timing evidence is invalid.",
       "empty_input_behavior": "Emit undefined_empty_input.",
       "missing_label_behavior": "Missing/ambiguous labels excluded and counted separately.",
@@ -455,10 +690,25 @@
       "direction": "lower_is_better_subject_to_policy_quality",
       "applicability": "Policy episodes with valid timestamps from a compatible clock source.",
       "aggregation_unit": "matched policy episode per policy variant",
-      "grouping_level": ["per-run/seed", "per-dataset", "per-policy", "steady-state interval where applicable"],
+      "grouping_level": [
+        "per-run/seed",
+        "per-dataset",
+        "per-policy",
+        "steady-state interval where applicable"
+      ],
       "pairing_key": "PAIR-RQ2-POLICY-MATCHED-001",
-      "raw_evidence_inputs": ["policy_input_available_timestamp", "policy_decision_emitted_timestamp", "clock_source_ref", "policy_variant_ref"],
-      "derived_fields": ["latency_value_or_status", "units", "policy_variant_ref", "raw_input_refs"],
+      "raw_evidence_inputs": [
+        "policy_input_available_timestamp",
+        "policy_decision_emitted_timestamp",
+        "clock_source_ref",
+        "policy_variant_ref"
+      ],
+      "derived_fields": [
+        "latency_value_or_status",
+        "units",
+        "policy_variant_ref",
+        "raw_input_refs"
+      ],
       "undefined_behavior": "Invalid when timestamps are missing, reversed, negative, or from incompatible clock domains.",
       "empty_input_behavior": "Emit undefined_empty_input.",
       "missing_label_behavior": "Not label-dependent; label missingness reported separately if joined to policy outcomes.",
@@ -479,10 +729,22 @@
       "direction": "lower_is_better",
       "applicability": "Only when later phases implement an actuator request path and timestamps exist.",
       "aggregation_unit": "action request episode",
-      "grouping_level": ["per-run/seed", "per-policy", "per-action"],
+      "grouping_level": [
+        "per-run/seed",
+        "per-policy",
+        "per-action"
+      ],
       "pairing_key": "PAIR-RQ2-POLICY-MATCHED-001 where matched policy comparison uses the same underlying evidence",
-      "raw_evidence_inputs": ["policy_decision_emitted_timestamp", "action_request_submitted_timestamp", "clock_source_ref"],
-      "derived_fields": ["latency_value_or_status", "units", "raw_input_refs"],
+      "raw_evidence_inputs": [
+        "policy_decision_emitted_timestamp",
+        "action_request_submitted_timestamp",
+        "clock_source_ref"
+      ],
+      "derived_fields": [
+        "latency_value_or_status",
+        "units",
+        "raw_input_refs"
+      ],
       "undefined_behavior": "Undefined before actuator/request implementation or with invalid timestamps.",
       "empty_input_behavior": "Emit undefined_empty_input.",
       "missing_label_behavior": "Not label-dependent.",
@@ -503,10 +765,19 @@
       "direction": "unresolved",
       "applicability": "Inapplicable until response-severity/action-utility ground truth or cost semantics are approved.",
       "aggregation_unit": "unresolved",
-      "grouping_level": ["unresolved"],
+      "grouping_level": [
+        "unresolved"
+      ],
       "pairing_key": "PAIR-RQ2-POLICY-MATCHED-001 if later approved",
-      "raw_evidence_inputs": ["policy_action", "policy_cost_contract_ref", "approved_utility_reference"],
-      "derived_fields": ["unresolved_status", "rationale"],
+      "raw_evidence_inputs": [
+        "policy_action",
+        "policy_cost_contract_ref",
+        "approved_utility_reference"
+      ],
+      "derived_fields": [
+        "unresolved_status",
+        "rationale"
+      ],
       "undefined_behavior": "Undefined by design in Task 2.",
       "empty_input_behavior": "Emit unresolved_action_utility.",
       "missing_label_behavior": "Not defined.",
@@ -527,10 +798,24 @@
       "direction": "lower_is_better_subject_to_detection_quality",
       "applicability": "Detector evaluation episodes with valid timestamps.",
       "aggregation_unit": "flow/session evaluation unit",
-      "grouping_level": ["per-run/seed", "per-model", "per-dataset", "steady-state interval"],
+      "grouping_level": [
+        "per-run/seed",
+        "per-model",
+        "per-dataset",
+        "steady-state interval"
+      ],
       "pairing_key": "model comparison pairing key to be approved for RQ1; RQ2 may reuse PAIR-RQ2-POLICY-MATCHED-001",
-      "raw_evidence_inputs": ["feature_vector_available_timestamp", "detector_output_timestamp", "clock_source_ref", "model_config_ref"],
-      "derived_fields": ["latency_value_or_status", "units", "raw_input_refs"],
+      "raw_evidence_inputs": [
+        "feature_vector_available_timestamp",
+        "detector_output_timestamp",
+        "clock_source_ref",
+        "model_config_ref"
+      ],
+      "derived_fields": [
+        "latency_value_or_status",
+        "units",
+        "raw_input_refs"
+      ],
       "undefined_behavior": "Invalid when timestamps are missing, reversed, negative, or incompatible.",
       "empty_input_behavior": "Emit undefined_empty_input.",
       "missing_label_behavior": "Not label-dependent.",
@@ -551,10 +836,23 @@
       "direction": "lower_is_better_subject_to_quality_constraints",
       "applicability": "Only when start/end boundaries are identical across compared systems and approved before execution.",
       "aggregation_unit": "episode",
-      "grouping_level": ["per-run/seed", "per-dataset", "per-policy", "steady-state interval"],
+      "grouping_level": [
+        "per-run/seed",
+        "per-dataset",
+        "per-policy",
+        "steady-state interval"
+      ],
       "pairing_key": "PAIR-RQ2-POLICY-MATCHED-001 where relevant",
-      "raw_evidence_inputs": ["episode_start_timestamp", "episode_end_timestamp", "clock_source_ref"],
-      "derived_fields": ["latency_value_or_status", "units", "raw_input_refs"],
+      "raw_evidence_inputs": [
+        "episode_start_timestamp",
+        "episode_end_timestamp",
+        "clock_source_ref"
+      ],
+      "derived_fields": [
+        "latency_value_or_status",
+        "units",
+        "raw_input_refs"
+      ],
       "undefined_behavior": "Undefined if boundaries differ across compared systems or timestamps are invalid.",
       "empty_input_behavior": "Emit undefined_empty_input.",
       "missing_label_behavior": "Not label-dependent.",
@@ -575,10 +873,23 @@
       "direction": "higher_is_better_with_quality_constraints",
       "applicability": "Runs with valid elapsed time and declared processed unit type.",
       "aggregation_unit": "monitoring interval and experiment run",
-      "grouping_level": ["per-run/seed", "steady-state interval", "load point where approved"],
+      "grouping_level": [
+        "per-run/seed",
+        "steady-state interval",
+        "load point where approved"
+      ],
       "pairing_key": "not required unless matched load comparison is approved",
-      "raw_evidence_inputs": ["processed_unit_count", "elapsed_seconds", "unit_type", "monitor_interval_ref"],
-      "derived_fields": ["throughput_value_or_status", "unit_type", "raw_input_refs"],
+      "raw_evidence_inputs": [
+        "processed_unit_count",
+        "elapsed_seconds",
+        "unit_type",
+        "monitor_interval_ref"
+      ],
+      "derived_fields": [
+        "throughput_value_or_status",
+        "unit_type",
+        "raw_input_refs"
+      ],
       "undefined_behavior": "Undefined if elapsed time is zero/negative or unit type is missing.",
       "empty_input_behavior": "Emit undefined_empty_input.",
       "missing_label_behavior": "Not label-dependent.",
@@ -599,10 +910,27 @@
       "direction": "lower_is_better_subject_to_throughput_and_quality",
       "applicability": "Runs with valid CPU monitoring samples.",
       "aggregation_unit": "monitoring interval and experiment run",
-      "grouping_level": ["per-run/seed", "warm-up", "steady-state", "peak"],
+      "grouping_level": [
+        "per-run/seed",
+        "warm-up",
+        "steady-state",
+        "peak"
+      ],
       "pairing_key": "not required unless matched load comparison is approved",
-      "raw_evidence_inputs": ["cpu_sample_timestamp", "cpu_value", "monitor_tool_ref", "sample_interval"],
-      "derived_fields": ["mean", "median", "quantiles", "max_peak", "missing_sample_count", "raw_input_refs"],
+      "raw_evidence_inputs": [
+        "cpu_sample_timestamp",
+        "cpu_value",
+        "monitor_tool_ref",
+        "sample_interval"
+      ],
+      "derived_fields": [
+        "mean",
+        "median",
+        "quantiles",
+        "max_peak",
+        "missing_sample_count",
+        "raw_input_refs"
+      ],
       "undefined_behavior": "Undefined if monitor definition or sample interval is missing.",
       "empty_input_behavior": "Emit undefined_empty_input.",
       "missing_label_behavior": "Not label-dependent.",
@@ -623,10 +951,27 @@
       "direction": "lower_is_better_subject_to_quality",
       "applicability": "Runs with valid memory monitoring samples.",
       "aggregation_unit": "monitoring interval and experiment run",
-      "grouping_level": ["per-run/seed", "warm-up", "steady-state", "peak"],
+      "grouping_level": [
+        "per-run/seed",
+        "warm-up",
+        "steady-state",
+        "peak"
+      ],
       "pairing_key": "not required unless matched load comparison is approved",
-      "raw_evidence_inputs": ["memory_sample_timestamp", "memory_value", "memory_basis", "monitor_tool_ref"],
-      "derived_fields": ["mean", "median", "quantiles", "max_peak", "missing_sample_count", "raw_input_refs"],
+      "raw_evidence_inputs": [
+        "memory_sample_timestamp",
+        "memory_value",
+        "memory_basis",
+        "monitor_tool_ref"
+      ],
+      "derived_fields": [
+        "mean",
+        "median",
+        "quantiles",
+        "max_peak",
+        "missing_sample_count",
+        "raw_input_refs"
+      ],
       "undefined_behavior": "Undefined if memory basis is missing or monitor failed.",
       "empty_input_behavior": "Emit undefined_empty_input.",
       "missing_label_behavior": "Not label-dependent.",
@@ -647,10 +992,26 @@
       "direction": "lower_is_better_subject_to_throughput",
       "applicability": "Runs with instrumented queue samples.",
       "aggregation_unit": "queue monitoring interval and experiment run",
-      "grouping_level": ["per-run/seed", "warm-up", "steady-state", "peak"],
+      "grouping_level": [
+        "per-run/seed",
+        "warm-up",
+        "steady-state",
+        "peak"
+      ],
       "pairing_key": "not required unless matched load comparison is approved",
-      "raw_evidence_inputs": ["queue_sample_timestamp", "queue_depth", "queue_type", "monitor_tool_ref"],
-      "derived_fields": ["mean", "median", "quantiles", "max_peak", "raw_input_refs"],
+      "raw_evidence_inputs": [
+        "queue_sample_timestamp",
+        "queue_depth",
+        "queue_type",
+        "monitor_tool_ref"
+      ],
+      "derived_fields": [
+        "mean",
+        "median",
+        "quantiles",
+        "max_peak",
+        "raw_input_refs"
+      ],
       "undefined_behavior": "Undefined if queue type or monitor basis is missing.",
       "empty_input_behavior": "Emit undefined_empty_input.",
       "missing_label_behavior": "Not label-dependent.",
@@ -671,10 +1032,21 @@
       "direction": "lower_is_better",
       "applicability": "Runs with approved packet drop counters.",
       "aggregation_unit": "monitoring interval and experiment run",
-      "grouping_level": ["per-run/seed", "steady-state", "load point where approved"],
+      "grouping_level": [
+        "per-run/seed",
+        "steady-state",
+        "load point where approved"
+      ],
       "pairing_key": "not required unless matched load comparison is approved",
-      "raw_evidence_inputs": ["dropped_packet_count", "counter_source_ref", "monitor_interval_ref"],
-      "derived_fields": ["drop_count", "raw_input_refs"],
+      "raw_evidence_inputs": [
+        "dropped_packet_count",
+        "counter_source_ref",
+        "monitor_interval_ref"
+      ],
+      "derived_fields": [
+        "drop_count",
+        "raw_input_refs"
+      ],
       "undefined_behavior": "Undefined if counter source is missing or unreliable.",
       "empty_input_behavior": "Emit undefined_empty_input.",
       "missing_label_behavior": "Not label-dependent.",
@@ -695,10 +1067,23 @@
       "direction": "lower_is_better",
       "applicability": "Runs with approved expected/input flow accounting.",
       "aggregation_unit": "monitoring interval and experiment run",
-      "grouping_level": ["per-run/seed", "steady-state", "load point where approved"],
+      "grouping_level": [
+        "per-run/seed",
+        "steady-state",
+        "load point where approved"
+      ],
       "pairing_key": "not required unless matched load comparison is approved",
-      "raw_evidence_inputs": ["lost_flow_count", "expected_or_input_flow_count", "accounting_method_ref"],
-      "derived_fields": ["metric_value_or_status", "numerator_count", "denominator_count", "raw_input_refs"],
+      "raw_evidence_inputs": [
+        "lost_flow_count",
+        "expected_or_input_flow_count",
+        "accounting_method_ref"
+      ],
+      "derived_fields": [
+        "metric_value_or_status",
+        "numerator_count",
+        "denominator_count",
+        "raw_input_refs"
+      ],
       "undefined_behavior": "Undefined if denominator is zero or accounting method is unresolved.",
       "empty_input_behavior": "Emit undefined_empty_input.",
       "missing_label_behavior": "Not label-dependent.",
@@ -719,10 +1104,23 @@
       "direction": "lower_is_better_subject_to_evidence_retention",
       "applicability": "Runs with valid storage measurements and declared scope.",
       "aggregation_unit": "experiment run or monitoring interval",
-      "grouping_level": ["per-run/seed", "steady-state", "load point where approved"],
+      "grouping_level": [
+        "per-run/seed",
+        "steady-state",
+        "load point where approved"
+      ],
       "pairing_key": "not required unless matched load comparison is approved",
-      "raw_evidence_inputs": ["storage_bytes_start", "storage_bytes_end", "elapsed_seconds", "storage_scope_ref"],
-      "derived_fields": ["storage_growth_value_or_status", "units", "raw_input_refs"],
+      "raw_evidence_inputs": [
+        "storage_bytes_start",
+        "storage_bytes_end",
+        "elapsed_seconds",
+        "storage_scope_ref"
+      ],
+      "derived_fields": [
+        "storage_growth_value_or_status",
+        "units",
+        "raw_input_refs"
+      ],
       "undefined_behavior": "Undefined if elapsed time is zero/negative or storage scope is missing.",
       "empty_input_behavior": "Emit undefined_empty_input.",
       "missing_label_behavior": "Not label-dependent.",
@@ -743,10 +1141,23 @@
       "direction": "higher_is_better_with_quality_constraints",
       "applicability": "Runs with valid event counters and elapsed time.",
       "aggregation_unit": "monitoring interval and experiment run",
-      "grouping_level": ["per-run/seed", "steady-state", "load point where approved"],
+      "grouping_level": [
+        "per-run/seed",
+        "steady-state",
+        "load point where approved"
+      ],
       "pairing_key": "not required unless matched load comparison is approved",
-      "raw_evidence_inputs": ["processed_event_count", "event_type", "elapsed_seconds", "counter_source_ref"],
-      "derived_fields": ["event_rate_value_or_status", "event_type", "raw_input_refs"],
+      "raw_evidence_inputs": [
+        "processed_event_count",
+        "event_type",
+        "elapsed_seconds",
+        "counter_source_ref"
+      ],
+      "derived_fields": [
+        "event_rate_value_or_status",
+        "event_type",
+        "raw_input_refs"
+      ],
       "undefined_behavior": "Undefined if elapsed time is zero/negative or event type is missing.",
       "empty_input_behavior": "Emit undefined_empty_input.",
       "missing_label_behavior": "Not label-dependent.",
@@ -767,10 +1178,25 @@
       "direction": "meets_constraints_is_better",
       "applicability": "Jetson Nano evaluation after operating envelope thresholds are approved.",
       "aggregation_unit": "experiment run and approved load point",
-      "grouping_level": ["per-run/seed", "load point where approved"],
+      "grouping_level": [
+        "per-run/seed",
+        "load point where approved"
+      ],
       "pairing_key": "not required unless matched load comparison is approved",
-      "raw_evidence_inputs": ["latency_refs", "throughput_refs", "cpu_refs", "memory_refs", "loss_refs", "storage_refs", "environment_ref"],
-      "derived_fields": ["feasibility_status_or_unresolved", "supporting_metric_refs", "unresolved_threshold_refs"],
+      "raw_evidence_inputs": [
+        "latency_refs",
+        "throughput_refs",
+        "cpu_refs",
+        "memory_refs",
+        "loss_refs",
+        "storage_refs",
+        "environment_ref"
+      ],
+      "derived_fields": [
+        "feasibility_status_or_unresolved",
+        "supporting_metric_refs",
+        "unresolved_threshold_refs"
+      ],
       "undefined_behavior": "Undefined until operating envelope thresholds and load points are approved.",
       "empty_input_behavior": "Emit undefined_empty_input.",
       "missing_label_behavior": "Not label-dependent.",
@@ -792,5 +1218,75 @@
       "reason": "Accuracy is not retained in Task 2 because class imbalance and policy burden concerns make it secondary at best without a justified role."
     }
   ],
-  "primary_metric_status": "unresolved_pending_human_scientific_review"
+  "primary_metric_status": "unresolved_pending_human_scientific_review",
+  "status": "proposed_frozen",
+  "primary_rq1_metric": {
+    "metric_id": "MET-DETECT-F1-MACRO-001",
+    "name": "Macro-Averaged F1 Score",
+    "formula": "Macro_F1 = (1 / 9) * sum_{d=1}^9 F1_d",
+    "per_device_first_rule": "Compute F1 per device independently, then take the unweighted arithmetic mean across all 9 devices to prevent high-row devices from dominating micro counts.",
+    "role": "PRIMARY_RQ1_DETECTION_METRIC"
+  },
+  "operational_safety_metric": {
+    "metric_id": "MET-DETECT-FPR-001",
+    "name": "False Positive Rate (FPR)",
+    "formula": "FPR = FP / (FP + TN)",
+    "role": "KEY_OPERATIONAL_SAFETY_METRIC"
+  },
+  "secondary_rq1_metrics": [
+    "Recall / TPR (TP / (TP + FN))",
+    "Precision (TP / (TP + FP))",
+    "Specificity / TNR (TN / (TN + FP))",
+    "Balanced Accuracy ((TPR + TNR) / 2)",
+    "PR-AUC (precision-recall area under curve)",
+    "ROC-AUC (receiver operating characteristic area under curve)",
+    "Inference Latency (per-sample prediction time)"
+  ],
+  "rq1_subtype_reporting": "Per-device breakdown preserved by (device, family, subtype, source_file) where sample support exists; attack rows are not treated as independent statistical replicates.",
+  "repeated_seed_protocol": {
+    "seeds": [
+      42,
+      1337,
+      2026,
+      7,
+      99
+    ],
+    "summary_statistics": "Mean +- Standard Deviation across all 5 seeds",
+    "reporting_rule": "Report mean, std, and per-seed values; selecting or reporting best seed only is strictly prohibited."
+  },
+  "primary_rq2_metrics": {
+    "UCR": "Unnecessary Containment Rate = sum(Benign & BLOCK_CONTAIN) / sum(Benign)",
+    "ACR": "Attack Containment Rate = sum(Attack & BLOCK_CONTAIN) / sum(Attack)",
+    "ACS": "Action Severity Score = mean(Weight(Action)) with MONITOR=0, RATE_LIMIT=1, BLOCK_CONTAIN=2",
+    "Decision_Latency": "Time elapsed from policy input availability to action decision emission",
+    "zero_denominator": "undefined / NA (never coerced to zero)"
+  },
+  "rq2_statistical_protocol": {
+    "matched_experimental_unit": "Paired scenario / run-level replay events under identical detector outputs and contextual inputs",
+    "primary_hypothesis_comparison": "P1 vs P2 paired difference",
+    "effect_sizes": {
+      "Delta_UCR": "UCR_P2 - UCR_P1 (negative indicates reduction in unnecessary containment)",
+      "Delta_ACR": "ACR_P2 - ACR_P1",
+      "Delta_ACS": "ACS_P2 - ACS_P1",
+      "Delta_Latency": "Latency_P2 - Latency_P1"
+    },
+    "confidence_intervals": "95% Bootstrap Confidence Intervals (BCa/percentile bootstrap resampled at the independent scenario/run level, B=2000 replicates)",
+    "statistical_tests": "Paired non-parametric Wilcoxon signed-rank test or paired bootstrap difference test at the independent run level",
+    "multiplicity_handling": {
+      "primary_hypothesis_family": "P1 vs P2 tested at alpha = 0.05",
+      "secondary_hypothesis_family": "P0 vs P1 and P0 vs P2 corrected using Holm-Bonferroni procedure"
+    },
+    "practical_significance_rule": "Lowering UCR while materially degrading ACR must not be claimed as an unqualified improvement; report both component metrics with 95% CIs."
+  },
+  "systems_measurement_protocol": {
+    "metrics": [
+      "CPU Utilization (%)",
+      "Memory (MB)",
+      "Throughput (flows/sec)",
+      "End-to-End Latency (ms)",
+      "Packet/Flow Loss Rate (%)"
+    ],
+    "summary": "Descriptive statistics (mean, std, min, max, p50, p95, p99 across N=5 repeated runs)",
+    "separation_rule": "Systems metrics are reported separately and must never be merged into detector or policy utility scores."
+  }
 }

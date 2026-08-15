@@ -261,7 +261,7 @@
         },
         {
           "path": "research/contracts/model-threshold-policy-contract.json",
-          "sha256": "a17a987a5a904c2e19b9cd14497ade05588834250575eb2408d8de9111c43ce1",
+          "sha256": "a65d6121d37ed0108cff65b86443047c6e0a63caa1a3c37cc4075f73b4c450fc",
           "artifact_role": "preprocessing, model, threshold, reliability-proxy, and policy procedure contract",
           "source_gate_relation": "experiment_contract_source",
           "version_or_status": "proposed-with-unresolved-decisions",
@@ -269,7 +269,7 @@
         },
         {
           "path": "research/gates/experiment-contract-readiness.json",
-          "sha256": "0fe6df1c142b9f49769e248856fa6de1c9a117ce58deceb0e0edd2c22a659aca",
+          "sha256": "15990b4e43928ba033208e2f703e00f6777b3cff3d9f5d2b92546bf090f16b95",
           "artifact_role": "experiment-contract readiness gate source",
           "source_gate_relation": "governed_gate_source",
           "version_or_status": "readiness_status pending",
@@ -471,21 +471,21 @@
         },
         {
           "path": "research/contracts/model-threshold-policy-contract.json",
-          "sha256": "a17a987a5a904c2e19b9cd14497ade05588834250575eb2408d8de9111c43ce1",
+          "sha256": "a65d6121d37ed0108cff65b86443047c6e0a63caa1a3c37cc4075f73b4c450fc",
           "artifact_role": "selection/freeze prohibition source",
           "source_gate_relation": "final_test_boundary_source",
           "version_or_status": "proposed-with-unresolved-decisions"
         },
         {
           "path": "research/evaluation/evaluation-protocol.md",
-          "sha256": "51859bf10c2d1c2919779ab0d14e5f921015f57c2f3c6a0092d9cb13a8dc8569",
+          "sha256": "8cd1afb9168df757d208bd9a2772743bb6f839e223b200fda85a5cc45884e76a",
           "artifact_role": "evaluation-only final-test protocol source",
           "source_gate_relation": "final_test_boundary_source",
           "version_or_status": "task2-proposed"
         },
         {
           "path": "research/gates/experiment-contract-readiness.json",
-          "sha256": "0fe6df1c142b9f49769e248856fa6de1c9a117ce58deceb0e0edd2c22a659aca",
+          "sha256": "15990b4e43928ba033208e2f703e00f6777b3cff3d9f5d2b92546bf090f16b95",
           "artifact_role": "EXP-FREEZE-06 and EXP-FREEZE-14 final-test criteria source",
           "source_gate_relation": "governed_gate_source",
           "version_or_status": "readiness_status pending"
@@ -586,14 +586,14 @@
       "governed_artifacts": [
         {
           "path": "research/evaluation/metric-dictionary.json",
-          "sha256": "dcde524759c7f1178491896cf6736e362f6f7324a5879263826999ffc382234a",
+          "sha256": "9b9577300587e9d04776718baa0d810972b1730a4cca23f4cea672f02175cd59",
           "artifact_role": "metric dictionary",
           "source_gate_relation": "evaluation_source",
           "version_or_status": "task2-proposed"
         },
         {
           "path": "research/evaluation/evaluation-protocol.md",
-          "sha256": "51859bf10c2d1c2919779ab0d14e5f921015f57c2f3c6a0092d9cb13a8dc8569",
+          "sha256": "8cd1afb9168df757d208bd9a2772743bb6f839e223b200fda85a5cc45884e76a",
           "artifact_role": "pre-result evaluation and statistical protocol",
           "source_gate_relation": "evaluation_source",
           "version_or_status": "task2-proposed"
@@ -621,7 +621,7 @@
         },
         {
           "path": "research/gates/evaluation-readiness.json",
-          "sha256": "bef9094026a639746036a96fd604769e53181250628b72b9b99c51d35f2e4f0b",
+          "sha256": "5234b203b8355ed46e4643aca4d31c798ffa2e2c378067db5f97a335a3109c02",
           "artifact_role": "evaluation-readiness gate source",
           "source_gate_relation": "governed_gate_source",
           "version_or_status": "readiness_status pending",
