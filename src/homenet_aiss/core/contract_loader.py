@@ -75,6 +75,16 @@ class GovernedContractLoader:
     def load_metric_dictionary(self) -> dict[str, Any]:
         return self._load_json(self.evaluation_dir / "metric-dictionary.json")
 
+    def get_source_zip_sha256(self) -> str:
+        """Returns the authoritative source zip archive SHA-256 from dataset-registry.json."""
+        dreg = self.load_dataset_registry()
+        for rec in dreg.get("records", []):
+            if rec.get("record_id") == "DS-NBAIOT-UCI-2018":
+                hash_manifest = rec.get("hash_or_manifest", {})
+                if "source_zip_sha256" in hash_manifest:
+                    return hash_manifest["source_zip_sha256"]
+        raise ContractParityError("Authoritative source_zip_sha256 for DS-NBAIOT-UCI-2018 not found in dataset-registry.json.")
+
     def get_frozen_schema_digest(self) -> str:
         """Returns the authoritative 115-feature schema header SHA-256 digest."""
         dreg = self.load_dataset_registry()

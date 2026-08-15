@@ -3,8 +3,10 @@
 from pathlib import Path
 import numpy as np
 import pytest
+from sklearn.metrics import average_precision_score, roc_auc_score
 
 from homenet_aiss.core.config import ExecutionMode, ExperimentConfig, PartitionRole
+from homenet_aiss.core.contract_loader import GovernedContractLoader
 from homenet_aiss.core.errors import (
     ArtifactIntegrityError,
     FinalTestAccessBlockedError,
@@ -29,11 +31,17 @@ def test_freeze_manifest_loads_and_verifies_all_phase1b_artifacts():
     assert res["total_artifacts_verified"] == 63
 
 
-def test_source_zip_archive_integrity():
+def test_source_zip_archive_integrity_from_contract():
+    loader = GovernedContractLoader()
+    expected_from_contract = loader.get_source_zip_sha256()
+    assert expected_from_contract == "64929678b081d8e579a8d7c488cf11cc588403f282d5fb065b4156edbd55de9b"
+
     resolver = DatasetResolver()
+    assert resolver.get_expected_source_zip_sha256() == expected_from_contract
+
     res = resolver.verify_source_archive_integrity()
     assert res["verified"] is True
-    assert res["sha256"] == "64929678b081d8e579a8d7c488cf11cc588403f282d5fb065b4156edbd55de9b"
+    assert res["sha256"] == expected_from_contract
 
 
 def test_freeze_manifest_tampering_fails_closed(tmp_path):
@@ -91,22 +99,43 @@ def test_validation_fixture_environment_numerical_compatibility():
     runner = TrackAFinalEvaluationRunner()
     base_dir = Path("experiments/track_a/HN-AISS-P1B-20260816-001/attempt_001")
 
-    # Load validation data (non-final test)
     val_df = runner.split_manager.load_benign_partition("Danmini_Doorbell", PartitionRole.BENIGN_VALIDATION).head(50)
     preproc = runner.load_frozen_preprocessor("Danmini_Doorbell", base_dir)
     X_scaled = preproc.transform(val_df)
     assert X_scaled.shape == (50, 115)
     assert np.all(np.isfinite(X_scaled))
 
-    # IF deterministic score
+    # IF deterministic score check
     if_model = runner.load_frozen_isolation_forest("Danmini_Doorbell", base_dir)
     scores_if = if_model.decision_function(X_scaled)
     assert scores_if.shape == (50,)
     assert np.all(np.isfinite(scores_if))
 
-    # AE deterministic score
+    # AE deterministic score check
     ae_model = runner.load_frozen_autoencoder("Danmini_Doorbell", 42, base_dir)
     scores_ae = ae_model.decision_function(X_scaled)
     assert scores_ae.shape == (50,)
     assert np.all(np.isfinite(scores_ae))
     assert np.all(scores_ae >= 0.0)
+
+
+def test_full_population_auc_vs_subsampling_demonstration():
+    """Proves that exact full-population PR-AUC changes with prevalence, confirming subsampling is invalid."""
+    rng = np.random.RandomState(42)
+    n_neg = 10000
+    n_pos = 50000
+
+    y_true_full = np.concatenate([np.zeros(n_neg), np.ones(n_pos)])
+    scores_full = np.concatenate([rng.normal(0.0, 1.0, n_neg), rng.normal(1.5, 1.0, n_pos)])
+
+    full_pr_auc = float(average_precision_score(y_true_full, scores_full))
+    full_roc_auc = float(roc_auc_score(y_true_full, scores_full))
+
+    # If attack is subsampled by 20x while benign is untouched:
+    idx_sub = np.concatenate([np.arange(n_neg), np.arange(n_neg, len(y_true_full), 20)])
+    sub_pr_auc = float(average_precision_score(y_true_full[idx_sub], scores_full[idx_sub]))
+
+    # Subsampling severely distorts PR-AUC
+    assert abs(full_pr_auc - sub_pr_auc) > 0.05
+    assert 0.5 < full_roc_auc < 1.0
+    assert 0.5 < full_pr_auc < 1.0

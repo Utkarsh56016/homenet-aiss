@@ -43,9 +43,11 @@ class TrackAFinalEvaluationRunner:
     2. Zero threshold selection or quantile calibration calls.
     3. Zero architecture selection calls.
     4. Mandatory cryptographic verification of all frozen artifact digests prior to evaluation.
-    5. Source dataset ZIP digest verification prior to evaluation.
+    5. Source dataset ZIP digest verification against dataset-registry.json prior to evaluation.
     6. Clean Git working tree required for formal evaluation execution.
-    7. Raw per-sample score and prediction evidence serialized to disk in raw/.
+    7. Raw per-sample score and prediction evidence serialized to disk in raw/ without data loss.
+    8. Exact ROC-AUC and PR-AUC computed over 100% of all evaluated final-test samples (no subsampling).
+    9. Boolean ensembles record AUC as 'NA (binary ensemble)'.
     """
 
     def __init__(
@@ -212,7 +214,7 @@ class TrackAFinalEvaluationRunner:
         raw_output_dir: Path | None = None,
         chunk_size: int = 50000,
     ) -> dict[str, Any]:
-        """Evaluates frozen models on BENIGN_FINAL_TEST and ATTACK_FINAL_TEST for one device, persisting raw shards."""
+        """Evaluates frozen models on BENIGN_FINAL_TEST and ATTACK_FINAL_TEST for one device with exact full-population metrics."""
         if self.config.execution_mode != ExecutionMode.FINAL_EVALUATION:
             raise FinalTestAccessBlockedError("Final test evaluation requires FINAL_EVALUATION mode.")
 
@@ -246,12 +248,10 @@ class TrackAFinalEvaluationRunner:
             "q05": {v: {"TP": 0, "FP": 0, "TN": 0, "FN": 0} for v in variants},
         }
 
-        # Subsampled arrays for ROC-AUC and PR-AUC computation across the evaluation partition
-        # (100k samples max per device to ensure deterministic fast exact AUC calculation)
-        subsample_rate = 0.05
-        auc_labels: list[int] = []
-        auc_scores_if: list[float] = []
-        auc_scores_ae: dict[int, list[float]] = {s: [] for s in seeds}
+        # Full population arrays for exact full-dataset ROC-AUC and PR-AUC computation
+        all_ground_truth_chunks: list[np.ndarray] = []
+        all_scores_if_chunks: list[np.ndarray] = []
+        all_scores_ae_chunks: dict[int, list[np.ndarray]] = {s: [] for s in seeds}
 
         # 1. Evaluate BENIGN_FINAL_TEST (ground truth = 0 / negative)
         benign_test_df = self.split_manager.load_benign_partition(device_name, PartitionRole.BENIGN_FINAL_TEST)
@@ -267,11 +267,16 @@ class TrackAFinalEvaluationRunner:
         confusion_counts["q05"]["IF"]["FP"] += int(np.sum(pred_if_05_benign))
         confusion_counts["q05"]["IF"]["TN"] += int(np.sum(~pred_if_05_benign))
 
-        # Sample for AUC
-        auc_labels.extend([0] * benign_count)
-        auc_scores_if.extend(scores_if_benign.tolist())
+        # Retain full benign scores
+        all_ground_truth_chunks.append(np.zeros(benign_count, dtype=np.int8))
+        all_scores_if_chunks.append(scores_if_benign.astype(np.float32))
 
         shard_dict: dict[str, Any] = {
+            "device": device_name,
+            "source_partition": "BENIGN_FINAL_TEST",
+            "source_file": "benign_traffic.csv",
+            "row_start_offset": int(dev_info.get("benign_final_test_start_idx", 0)),
+            "row_end_offset": int(dev_info.get("benign_final_test_start_idx", 0)) + benign_count,
             "row_indices": np.arange(benign_count, dtype=np.int64),
             "ground_truth": np.zeros(benign_count, dtype=np.int8),
             "score_if": scores_if_benign.astype(np.float32),
@@ -304,7 +309,7 @@ class TrackAFinalEvaluationRunner:
             confusion_counts["q05"][f"AND_{s}"]["FP"] += int(np.sum(pred_and_05_b))
             confusion_counts["q05"][f"AND_{s}"]["TN"] += int(np.sum(~pred_and_05_b))
 
-            auc_scores_ae[s].extend(scores_ae_b.tolist())
+            all_scores_ae_chunks[s].append(scores_ae_b.astype(np.float32))
             shard_dict[f"score_ae_{s}"] = scores_ae_b.astype(np.float32)
             shard_dict[f"pred_ae_01_{s}"] = pred_ae_01_b.astype(bool)
             shard_dict[f"pred_ae_05_{s}"] = pred_ae_05_b.astype(bool)
@@ -313,7 +318,6 @@ class TrackAFinalEvaluationRunner:
             shard_dict[f"pred_and_01_{s}"] = pred_and_01_b.astype(bool)
             shard_dict[f"pred_and_05_{s}"] = pred_and_05_b.astype(bool)
 
-        # Save benign prediction shard
         if dev_raw_dir is not None:
             np.savez_compressed(dev_raw_dir / "predictions_benign_final_test.npz", **shard_dict)
 
@@ -324,6 +328,7 @@ class TrackAFinalEvaluationRunner:
 
         for atk_path in attack_files:
             atk_name = atk_path.stem
+            file_row_offset = 0
             for chunk_df in pd.read_csv(atk_path, chunksize=chunk_size):
                 cleaned_chunk = SchemaVerifier.clean_and_validate_dataframe(chunk_df)
                 chunk_len = len(cleaned_chunk)
@@ -342,13 +347,18 @@ class TrackAFinalEvaluationRunner:
                 confusion_counts["q05"]["IF"]["TP"] += int(np.sum(pred_if_05_atk))
                 confusion_counts["q05"]["IF"]["FN"] += int(np.sum(~pred_if_05_atk))
 
-                # Subsample for AUC
-                step = max(1, int(1 / subsample_rate))
-                auc_labels.extend([1] * len(scores_if_atk[::step]))
-                auc_scores_if.extend(scores_if_atk[::step].tolist())
+                # Retain full attack scores without subsampling
+                all_ground_truth_chunks.append(np.ones(chunk_len, dtype=np.int8))
+                all_scores_if_chunks.append(scores_if_atk.astype(np.float32))
 
                 atk_shard_dict: dict[str, Any] = {
-                    "row_indices": np.arange(chunk_len, dtype=np.int64),
+                    "device": device_name,
+                    "source_partition": "ATTACK_FINAL_TEST",
+                    "source_file": atk_path.name,
+                    "shard_index": shard_idx,
+                    "row_start_offset": file_row_offset,
+                    "row_end_offset": file_row_offset + chunk_len,
+                    "row_indices": np.arange(file_row_offset, file_row_offset + chunk_len, dtype=np.int64),
                     "ground_truth": np.ones(chunk_len, dtype=np.int8),
                     "score_if": scores_if_atk.astype(np.float32),
                     "pred_if_01": pred_if_01_atk.astype(bool),
@@ -380,7 +390,7 @@ class TrackAFinalEvaluationRunner:
                     confusion_counts["q05"][f"AND_{s}"]["TP"] += int(np.sum(pred_and_05_a))
                     confusion_counts["q05"][f"AND_{s}"]["FN"] += int(np.sum(~pred_and_05_a))
 
-                    auc_scores_ae[s].extend(scores_ae_a[::step].tolist())
+                    all_scores_ae_chunks[s].append(scores_ae_a.astype(np.float32))
                     atk_shard_dict[f"score_ae_{s}"] = scores_ae_a.astype(np.float32)
                     atk_shard_dict[f"pred_ae_01_{s}"] = pred_ae_01_a.astype(bool)
                     atk_shard_dict[f"pred_ae_05_{s}"] = pred_ae_05_a.astype(bool)
@@ -389,21 +399,26 @@ class TrackAFinalEvaluationRunner:
                     atk_shard_dict[f"pred_and_01_{s}"] = pred_and_01_a.astype(bool)
                     atk_shard_dict[f"pred_and_05_{s}"] = pred_and_05_a.astype(bool)
 
+                file_row_offset += chunk_len
+
                 if dev_raw_dir is not None:
                     shard_file = dev_raw_dir / f"predictions_attack_{atk_name}_shard_{shard_idx:03d}.npz"
                     np.savez_compressed(shard_file, **atk_shard_dict)
                     shard_idx += 1
 
-        # 3. Compute continuous AUC metrics (IF and AE)
-        y_auc = np.array(auc_labels)
-        roc_auc_if = float(roc_auc_score(y_auc, np.array(auc_scores_if))) if len(np.unique(y_auc)) > 1 else float("nan")
-        pr_auc_if = float(average_precision_score(y_auc, np.array(auc_scores_if))) if len(np.unique(y_auc)) > 1 else float("nan")
+        # 3. Exact full-population AUC computation across 100% of samples (NO subsampling)
+        y_full = np.concatenate(all_ground_truth_chunks)
+        scores_if_full = np.concatenate(all_scores_if_chunks)
+
+        roc_auc_if = float(roc_auc_score(y_full, scores_if_full)) if len(np.unique(y_full)) > 1 else float("nan")
+        pr_auc_if = float(average_precision_score(y_full, scores_if_full)) if len(np.unique(y_full)) > 1 else float("nan")
 
         roc_auc_ae: dict[int, float] = {}
         pr_auc_ae: dict[int, float] = {}
         for s in seeds:
-            roc_auc_ae[s] = float(roc_auc_score(y_auc, np.array(auc_scores_ae[s]))) if len(np.unique(y_auc)) > 1 else float("nan")
-            pr_auc_ae[s] = float(average_precision_score(y_auc, np.array(auc_scores_ae[s]))) if len(np.unique(y_auc)) > 1 else float("nan")
+            scores_ae_full = np.concatenate(all_scores_ae_chunks[s])
+            roc_auc_ae[s] = float(roc_auc_score(y_full, scores_ae_full)) if len(np.unique(y_full)) > 1 else float("nan")
+            pr_auc_ae[s] = float(average_precision_score(y_full, scores_ae_full)) if len(np.unique(y_full)) > 1 else float("nan")
 
         # 4. Compute derived metric tables for all variants
         device_metrics: dict[str, dict[str, dict[str, Any]]] = {"q01": {}, "q05": {}}
@@ -422,7 +437,7 @@ class TrackAFinalEvaluationRunner:
                 f1 = 2 * (prec * rec) / (prec + rec) if (not math.isnan(prec) and not math.isnan(rec) and (prec + rec) > 0) else float("nan")
                 bal_acc = 0.5 * (rec + spec) if (not math.isnan(rec) and not math.isnan(spec)) else float("nan")
 
-                # Attach AUC
+                # Attach exact AUC
                 if var == "IF":
                     r_auc = roc_auc_if
                     p_auc = pr_auc_if

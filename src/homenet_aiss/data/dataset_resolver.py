@@ -8,6 +8,7 @@ import os
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
+from homenet_aiss.core.contract_loader import GovernedContractLoader
 from homenet_aiss.core.errors import ManifestIntegrityError
 
 
@@ -15,7 +16,6 @@ class DatasetResolver:
     """Resolves external dataset paths and verifies SHA-256 integrity against authoritative manifests."""
 
     DEFAULT_DATA_DIR = Path("/home/mishaz/Documents/homenet-aiss-data/external/DS-NBAIOT-UCI-2018")
-    EXPECTED_SOURCE_ZIP_SHA256 = "64929678b081d8e579a8d7c488cf11cc588403f282d5fb065b4156edbd55de9b"
 
     DEVICES = [
         "Danmini_Doorbell",
@@ -30,6 +30,11 @@ class DatasetResolver:
     ]
 
     def __init__(self, data_dir: Path | str | None = None, repo_root: Path | str | None = None) -> None:
+        if repo_root is None:
+            self.repo_root = Path(__file__).resolve().parents[3]
+        else:
+            self.repo_root = Path(repo_root).resolve()
+
         if data_dir is not None:
             self.base_dir = Path(data_dir).resolve()
         elif "HOMENET_DATA_DIR" in os.environ:
@@ -42,12 +47,12 @@ class DatasetResolver:
         else:
             self.data_dir = self.base_dir
 
-        if repo_root is None:
-            self.repo_root = Path(__file__).resolve().parents[3]
-        else:
-            self.repo_root = Path(repo_root).resolve()
-
+        self.contract_loader = GovernedContractLoader(self.repo_root)
         self.manifest_path = self.repo_root / "research" / "acquisition" / "manifests" / "nbaiot" / "dataset-manifest.json"
+
+    def get_expected_source_zip_sha256(self) -> str:
+        """Returns the authoritative expected source archive SHA-256 digest from dataset-registry.json."""
+        return self.contract_loader.get_source_zip_sha256()
 
     def is_dataset_available(self) -> bool:
         return self.data_dir.is_dir() and any((self.data_dir / dev).is_dir() for dev in self.DEVICES)
@@ -86,10 +91,11 @@ class DatasetResolver:
         if not zip_path.is_file():
             raise ManifestIntegrityError(f"Source archive not found at {zip_path}")
 
+        expected_sha = self.get_expected_source_zip_sha256()
         digest = self.compute_sha256(zip_path)
-        if digest != self.EXPECTED_SOURCE_ZIP_SHA256:
+        if digest != expected_sha:
             raise ManifestIntegrityError(
-                f"Source archive SHA-256 digest mismatch at {zip_path}. Expected {self.EXPECTED_SOURCE_ZIP_SHA256}, got {digest}"
+                f"Source archive SHA-256 digest mismatch at {zip_path}. Expected {expected_sha}, got {digest}"
             )
 
         return {
