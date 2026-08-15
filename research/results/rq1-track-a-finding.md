@@ -8,6 +8,9 @@
 - **Freeze Manifest SHA-256:** `747f96f1064872c5d6fcae8bab35b2b8e05ddeebcbc1d108a256550130b2c85b`
 - **Primary Operating Point:** $q = 0.01$ (Validation-Derived Quantile Threshold)
 - **Predeclared Ablation:** $q = 0.05$
+- **Track A Detection Gate State:** `RQ1_TRACK_A_DETECTION_EVIDENCE_COMPLETE_H1_NOT_SUPPORTED`
+- **Full RQ1 Gate State:** `OPEN` (Pending hardware resource/latency characterization)
+- **RQ2 State:** `NOT_STARTED`
 
 ---
 
@@ -24,10 +27,13 @@
 
 ---
 
-## 2. Research Question 1 (RQ1)
+## 2. Research Question 1 (RQ1) Scope
 > **RQ1:** How do retained lightweight anomaly-detector families compare empirically in detection behavior and resource cost under a reproducible home-IoT dataset, feature, split, and constrained-edge contract?
 
-*Scope Note:* This Track A offline benchmark experiment establishes empirical detection, false-positive, and thresholding behavior across 9 IoT devices under the frozen N-BaIoT benchmark contract. Resource consumption and latency on physical edge hardware (Jetson) are evaluated in subsequent testbed studies.
+*Scope & Boundary Note:*
+- This Track A offline benchmark establishes the empirical detection, false-positive, and thresholding behavior across 9 IoT devices under the frozen N-BaIoT benchmark contract.
+- Detector resource consumption, throughput, and inference latency on constrained physical edge hardware (e.g., Jetson) remain to be measured in subsequent systems/testbed evaluations.
+- No prior governed scope split currently assigns all resource evaluation exclusively to a separate RQ. Therefore, the **Full RQ1 Gate remains OPEN** pending complete hardware resource characterization.
 
 ---
 
@@ -36,16 +42,20 @@
 
 ---
 
-## 4. Primary Results ($q = 0.01$)
+## 4. Primary Results & Metric Aggregation ($q = 0.01$)
 
-The primary evaluation metric is **Macro-F1 across 9 devices**, summarized over 5 training seeds ($42, 1337, 2026, 7, 99$) using mean and sample standard deviation ($N-1$). Best-seed reporting is structurally prohibited.
+### Metric Aggregation Definitions:
+1. **Primary Governed Endpoint (Macro-F1):** For each seed $s \in \{42, 1337, 2026, 7, 99\}$, compute per-device F1 on each of the 9 devices, calculate the unweighted arithmetic mean $\text{Macro-F1}_s = \frac{1}{9} \sum_{d=1}^9 \text{F1}_{d,s}$, then report the mean and sample standard deviation ($N-1$) across the 5 seeds.
+2. **Macro-Device Secondary Metrics:** Unweighted arithmetic mean across the 9 devices, averaged across 5 seeds:
+   $\text{Macro-Metric} = \frac{1}{5} \sum_{s} \left( \frac{1}{9} \sum_{d=1}^9 \text{Metric}_{d,s} \right)$.
+3. **Micro/Global Sums:** Cumulative sample sums $\sum \text{TP}, \sum \text{FP}, \sum \text{TN}, \sum \text{FN}$ across all $6,617,867$ evaluated test samples.
 
-| Detector Configuration | Primary Macro-F1 (Mean $\pm$ SD) | Range across 5 Seeds | Mean TPR (Recall) | Mean FPR | Mean Balanced Accuracy |
-| :--- | :---: | :---: | :---: | :---: | :---: |
-| **Autoencoder (`AE-115-64-32-64-115`)** | $\mathbf{0.816423} \pm 0.010233$ | $[0.800614, 0.829310]$ | $0.7207$ | $0.0097$ | $0.8555$ |
-| **OR Ensemble (`IF \|\| AE`)** | $\mathbf{0.816374} \pm 0.010233$ | $[0.800565, 0.829261]$ | $0.7207$ | $0.0162$ | $0.8522$ |
-| **AND Ensemble (`IF && AE`)** | $\mathbf{0.283247} \pm 0.000000$ | $[0.283247, 0.283247]$ | $0.2028$ | $0.0023$ | $0.6002$ |
-| **Isolation Forest (Primary Baseline)** | $\mathbf{0.283235} \pm 0.000000$ | $[0.283235, 0.283235]$ | $0.2028$ | $0.0088$ | $0.5970$ |
+| Detector Configuration | Primary Macro-F1 (Mean $\pm$ SD) | 5-Seed Range | Macro-Device TPR (Recall) | Macro-Device FPR | Macro-Device Bal. Acc. | Global Cumulative Confusion ($q=0.01$, Seed 42) |
+| :--- | :---: | :---: | :---: | :---: | :---: | :--- |
+| **Autoencoder (`AE-115-64-32-64-115`)** | $\mathbf{0.816423} \pm 0.010233$ | $[0.800614, 0.829310]$ | $0.7207$ | $0.0097$ | $0.8555$ | $\text{TP}=4.78\text{M}, \text{FP}=918, \text{TN}=110\text{k}, \text{FN}=1.73\text{M}$ |
+| **OR Ensemble (`IF \|\| AE`)** | $\mathbf{0.816374} \pm 0.010233$ | $[0.800565, 0.829261]$ | $0.7207$ | $0.0162$ | $0.8522$ | $\text{TP}=4.84\text{M}, \text{FP}=1.88\text{k}, \text{TN}=109\text{k}, \text{FN}=1.66\text{M}$ |
+| **AND Ensemble (`IF && AE`)** | $\mathbf{0.283247} \pm 0.000000$ | $[0.283247, 0.283247]$ | $0.2028$ | $0.0023$ | $0.6002$ | $\text{TP}=1.42\text{M}, \text{FP}=27, \text{TN}=111\text{k}, \text{FN}=5.09\text{M}$ |
+| **Isolation Forest (Primary Baseline)** | $\mathbf{0.283235} \pm 0.000000$ | $[0.283235, 0.283235]$ | $0.2028$ | $0.0088$ | $0.5970$ | $\text{TP}=1.48\text{M}, \text{FP}=987, \text{TN}=110\text{k}, \text{FN}=5.03\text{M}$ |
 
 ---
 
@@ -53,16 +63,16 @@ The primary evaluation metric is **Macro-F1 across 9 devices**, summarized over 
 
 1. **Autoencoder vs. Isolation Forest:**
    - The selected Autoencoder achieved an absolute Macro-F1 advantage of $+0.533188$ over Isolation Forest ($0.816423$ vs $0.283235$).
-   - Mean TPR (Recall) was substantially higher for the Autoencoder ($0.7207$ vs $0.2028$) at comparable empirical benign FPR ($0.0097$ vs $0.0088$).
+   - Macro-device TPR was substantially higher for the Autoencoder ($0.7207$ vs $0.2028$) at comparable macro-device benign FPR ($0.0097$ vs $0.0088$).
 
 2. **Autoencoder vs. OR Ensemble:**
-   - OR fusion produced virtually no change in overall recall ($0.720668$ vs $0.720668$).
-   - OR fusion increased mean benign false positive rate by approximately $66\%$ ($0.016172$ vs $0.009732$, an absolute FPR increase of $+0.006440$).
+   - OR fusion produced virtually identical macro-device recall ($0.720668$ vs $0.720668$).
+   - OR fusion increased macro-device benign false positive rate by approximately $66\%$ ($0.016172$ vs $0.009732$, an absolute FPR increase of $+0.006440$).
    - Consequently, OR fusion slightly decreased mean Macro-F1 by $-0.000049$ relative to the standalone Autoencoder.
 
 3. **Autoencoder vs. AND Ensemble:**
-   - AND fusion severely degraded recall to $0.2028$, tracking the false negatives of Isolation Forest.
-   - While AND fusion reduced mean benign FPR to $0.0023$, its Macro-F1 dropped by $-0.533176$ down to $0.283247$.
+   - AND fusion severely degraded recall to $0.2028$, constrained by the high false-negative rate of Isolation Forest.
+   - While AND fusion reduced macro-device benign FPR to $0.0023$, its Macro-F1 dropped by $-0.533176$ down to $0.283247$.
 
 ---
 
@@ -83,8 +93,8 @@ Evaluated on 100% full-population samples at primary operating point $q = 0.01$:
 | `SimpleHome_XCS7_1003_WHT_Security_Camera` | $0.4691$ | $0.8626$ | $0.8626$ | $0.4691$ | $0.3064$ | $0.7583$ | $0.0044$ | $0.0030$ | $0.9876$ | $0.9944$ |
 
 ### Device Observations:
-- **Strongest Device:** `Danmini_Doorbell` (AE achieved F1 $= 1.0000$, TPR $= 1.0000$, FPR $= 0.0061$).
-- **Weakest Devices:** `Ennio_Doorbell` (AE F1 $= 0.5197$) and `Samsung_SNH_1011_N_Webcam` (AE F1 $= 0.5241$), where both detectors exhibited lower attack recall.
+- **Strongest Performing Device:** `Danmini_Doorbell` (AE achieved F1 $= 1.0000$, TPR $= 1.0000$, FPR $= 0.0061$).
+- **Lower-Performing Devices:** `Ennio_Doorbell` (AE F1 $= 0.5197$, TPR $= 0.3512$) and `Samsung_SNH_1011_N_Webcam` (AE F1 $= 0.5241$, TPR $= 0.3552$), where both detectors exhibited lower attack recall at this operating point.
 - **Largest AE over IF Advantage:** `Provision_PT_737E_Security_Camera` ($\Delta \text{F1} = +0.8424$) and `Philips_B120N10_Baby_Monitor` ($\Delta \text{F1} = +0.8224$).
 
 ---
@@ -102,24 +112,24 @@ Across all 5 retained evaluation seeds for `AE-115-64-32-64-115`:
 
 ---
 
-## 8. Isolation Forest AUC-vs-Threshold Failure Analysis
+## 8. Isolation Forest AUC-vs-Threshold Evidence
 
-Isolation Forest exhibits a pronounced divergence between ranking capacity and thresholded operational performance:
-- Across all 9 devices, IF maintains strong continuous ranking ability with mean full-population **ROC-AUC of $0.9523$** (ranging from $0.8911$ on Provision 737E to $0.9943$ on Danmini Doorbell) and **PR-AUC exceeding $0.994$** on all devices.
-- However, when evaluated at the frozen validation-derived empirical quantile threshold ($q = 0.01$), IF achieves a mean TPR of only $0.2028$ and a mean Macro-F1 of $0.2832$.
-- *Analytical Insight:* High AUC demonstrates that Isolation Forest effectively separates benign from attack scores in aggregate ranking, but the static empirical quantile operating point derived from pure benign validation data falls at a score boundary where attack density overlaps benign tail density, resulting in high false negative rates at test time.
+Isolation Forest exhibits a divergence between ranking capacity and thresholded operational performance:
+- Across all 9 devices, IF maintains strong continuous ranking ability with mean full-population **ROC-AUC of $0.9523$** (ranging from $0.8911$ on Provision 737E to $0.9943$ on Danmini Doorbell) and **PR-AUC $\ge 0.994$** on all devices.
+- However, when evaluated at the frozen validation-derived empirical quantile threshold ($q = 0.01$), IF achieves a macro-device TPR of only $0.2028$ and a Macro-F1 of $0.2832$.
+- *Evidence-Bounded Interpretation:* Despite strong overall score-ranking discrimination, many held-out attack samples remain below the frozen validation-derived $q = 0.01$ IF threshold, resulting in low thresholded operational recall.
 
 ---
 
 ## 9. Predeclared $q = 0.05$ Threshold Ablation
 
 At the wider $q = 0.05$ threshold:
-- **Isolation Forest:** Mean Macro-F1 increases to $0.731297$ (mean TPR $= 0.6015$, mean FPR $= 0.0465$).
-- **Autoencoder:** Mean Macro-F1 increases to $0.928534 \pm 0.006637$ (mean TPR $= 0.8877$, mean FPR $= 0.0487$).
-- **OR Ensemble:** Mean Macro-F1 reaches $0.931417 \pm 0.010655$ (mean TPR $= 0.8990$, mean FPR $= 0.0841$).
-- **AND Ensemble:** Mean Macro-F1 reaches $0.728392 \pm 0.006860$ (mean TPR $= 0.5902$, mean FPR $= 0.0111$).
+- **Isolation Forest:** Macro-F1 increases to $0.731297$ (Macro TPR $= 0.6015$, Macro FPR $= 0.0465$).
+- **Autoencoder:** Macro-F1 increases to $0.928534 \pm 0.006637$ (Macro TPR $= 0.8877$, Macro FPR $= 0.0487$).
+- **OR Ensemble:** Macro-F1 reaches $0.931417 \pm 0.010655$ (Macro TPR $= 0.8990$, Macro FPR $= 0.0841$).
+- **AND Ensemble:** Macro-F1 reaches $0.728392 \pm 0.006860$ (Macro TPR $= 0.5902$, Macro FPR $= 0.0111$).
 
-*Ablation Finding:* Wider quantile thresholding increases recall for both detectors but elevates benign false alarm rates to approximately $4.8\%-8.4\%$, which is unacceptable for practical autonomous home gateway operation without causing excessive false disruptions. The primary finding that Autoencoder provides the superior standalone operating trade-off holds robustly across both threshold regimes.
+*Ablation Finding:* The $q = 0.05$ operating point substantially increases benign false-positive rates to approximately $4.87\%$ for AE and $8.41\%$ for OR, illustrating the false-alarm cost of the higher-recall operating point. The primary finding that Autoencoder provides the superior standalone operating trade-off remains consistent across both evaluated quantile thresholds.
 
 ---
 
@@ -136,8 +146,8 @@ At the wider $q = 0.05$ threshold:
 ## 11. Supported Claims
 1. Under the frozen N-BaIoT $q = 0.01$ operating contract, the selected autoencoder (`AE-115-64-32-64-115`) achieved the highest mean Macro-F1 ($0.8164 \pm 0.0102$) among all evaluated configurations.
 2. OR ensemble fusion did not improve primary Macro-F1 over the standalone Autoencoder and substantially increased benign false alarm rates.
-3. Isolation Forest demonstrated high aggregate ranking discrimination (mean ROC-AUC $0.9523$) but poor operational recall at the frozen $q = 0.01$ threshold.
-4. Device-level heterogeneity is pronounced, with anomaly detection performing effectively on camera/doorbell devices (F1 $> 0.84$) but encountering lower recall on low-traffic IoT nodes (Ennio Doorbell, Samsung Webcam).
+3. Isolation Forest demonstrated high aggregate ranking AUC alongside poor frozen-threshold operational recall.
+4. Device-level heterogeneity is observed across the benchmark, with detectors achieving strong detection on several camera/doorbell devices (F1 $> 0.84$) while exhibiting lower recall on specific devices such as Ennio Doorbell and Samsung Webcam.
 
 ---
 
