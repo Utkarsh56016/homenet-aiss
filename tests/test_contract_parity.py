@@ -1,0 +1,65 @@
+"""Test contract parity between runtime configuration and governed Phase 0 contracts."""
+
+import pytest
+from homenet_aiss.core.contract_loader import GovernedContractLoader
+from homenet_aiss.core.config import ExperimentConfig
+
+
+def test_contract_loader_extracts_frozen_values():
+    loader = GovernedContractLoader()
+    
+    # 1. Schema digest parity
+    schema_digest = loader.get_frozen_schema_digest()
+    assert schema_digest == "5ca9a48b31986f98463a7b163c3a262f32cdaaf75059b20fb19b4aa55c547983"
+    
+    # 2. Seeds list parity
+    seeds = loader.get_frozen_seeds()
+    assert seeds == [42, 1337, 2026, 7, 99]
+    
+    # 3. Split ratios parity
+    split_ratios = loader.get_frozen_split_ratios()
+    assert split_ratios["train"] == 0.60
+    assert split_ratios["validation"] == 0.20
+    assert split_ratios["final_test"] == 0.20
+    
+    # 4. Primary IF config parity
+    if_config = loader.get_primary_if_config()
+    assert if_config["n_estimators"] == 100
+    assert if_config["max_samples"] == "auto"
+    assert if_config["max_features"] == 1.0
+    assert if_config["bootstrap"] is False
+    assert if_config["contamination"] == "auto"
+    
+    # 5. AE training hyperparameters parity
+    ae_params = loader.get_ae_training_hyperparameters()
+    assert ae_params["batch_size"] == 256
+    assert ae_params["max_epochs"] == 100
+    assert ae_params["early_stopping_patience"] == 10
+    assert ae_params["learning_rate"] == 0.001
+    assert ae_params["weight_decay"] == 1e-5
+    assert ae_params["activation"] == "LeakyReLU"
+    assert ae_params["initialization"] == "kaiming_uniform"
+
+
+def test_experiment_config_factory_matches_contract():
+    config = ExperimentConfig.from_governed_contracts()
+    
+    assert config.dataset.schema_header_sha256 == "5ca9a48b31986f98463a7b163c3a262f32cdaaf75059b20fb19b4aa55c547983"
+    assert config.seeds == (42, 1337, 2026, 7, 99)
+    assert config.split.train_ratio == 0.60
+    assert config.split.validation_ratio == 0.20
+    assert config.split.final_test_ratio == 0.20
+    assert config.isolation_forest.n_estimators == 100
+    assert config.isolation_forest.max_samples == "auto"
+    assert config.autoencoder.batch_size == 256
+    assert config.autoencoder.max_epochs == 100
+    assert config.autoencoder.early_stopping_patience == 10
+    assert config.threshold.primary_target_fpr_q == 0.01
+    assert config.threshold.ablation_target_fpr_q == 0.05
+    assert config.threshold.interpolation_method == "linear"
+    
+    # Config hash must be deterministic
+    h1 = config.compute_config_hash()
+    h2 = config.compute_config_hash()
+    assert len(h1) == 64
+    assert h1 == h2

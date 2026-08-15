@@ -81,6 +81,7 @@ data/processed/
 data/pcap/
 data/honeypot/
 models/
+experiments/
 
 # Allow manifests / documentation where explicitly created later
 !data/manifests/
