@@ -2,7 +2,7 @@
   "record_id": "EVAL-GATE-00",
   "record_kind": "evaluation_readiness_gate",
   "schema_version": "1.0.0",
-  "record_version": 5,
+  "record_version": 6,
   "artifact_status": "NON-FINAL",
   "claim_status": "provisional",
   "contract_status": "proposed",
@@ -60,12 +60,12 @@
   "artifact_hashes": [
     {
       "path": "research/evaluation/metric-dictionary.json",
-      "sha256": "9b9577300587e9d04776718baa0d810972b1730a4cca23f4cea672f02175cd59",
+      "sha256": "9e3035de049211d63e3432a59cf5e6a91e7371d2ed9655c932e91cc1f78f04dc",
       "status": "task2-proposed"
     },
     {
       "path": "research/evaluation/evaluation-protocol.md",
-      "sha256": "8cd1afb9168df757d208bd9a2772743bb6f839e223b200fda85a5cc45884e76a",
+      "sha256": "48159f489552523a91f77d58582d8b5d9c304b56e6036c66f19fd624639b990f",
       "status": "task2-proposed"
     },
     {
@@ -192,8 +192,8 @@
     },
     {
       "blocker_id": "UR-EVAL-LOAD-POINTS-001",
-      "required_action": "Descriptive systems characterization protocol across N=5 repeated runs is frozen.",
-      "status": "satisfied_for_predeclared_load_points"
+      "required_action": "Descriptive systems characterization protocol (mean, std, min, max, p50, p95, p99 across N=5 repeated runs) is frozen. Specific hardware packet/flow load rates are determined during Phase 1 testbed harness configuration before publication-grade systems benchmarking.",
+      "status": "unresolved_procedure_frozen"
     },
     {
       "blocker_id": "UR-EVAL-RQ3-CONDITIONAL-001",

@@ -2,7 +2,7 @@
   "record_id": "metric-dictionary-00",
   "record_kind": "metric_dictionary",
   "schema_version": "1.0.0",
-  "record_version": 3,
+  "record_version": 5,
   "artifact_status": "NON-FINAL",
   "claim_status": "provisional",
   "contract_status": "proposed_frozen",
@@ -1288,5 +1288,51 @@
     ],
     "summary": "Descriptive statistics (mean, std, min, max, p50, p95, p99 across N=5 repeated runs)",
     "separation_rule": "Systems metrics are reported separately and must never be merged into detector or policy utility scores."
+  },
+  "rq1_aggregation_protocol": {
+    "step1_per_device": "For each seed s in [42, 1337, 2026, 7, 99], compute F1_{d, s} separately for each of the 9 devices (d = 1 .. 9).",
+    "step2_seed_macro": "For that seed s, compute the unweighted arithmetic mean across the 9 devices: Macro_F1_s = (1 / 9) * sum_{d=1}^9 F1_{d, s}.",
+    "step3_seed_summary": "Summarize the 5 seed-level Macro_F1 values by computing Mean = (1 / 5) * sum_{s=1}^5 Macro_F1_s and Standard Deviation SD = sqrt((1 / 4) * sum_{s=1}^5 (Macro_F1_s - Mean)^2).",
+    "reporting_rule": "Report Mean +- SD across all 5 seeds along with per-device breakdowns. Selecting or reporting only the best seed is strictly prohibited. Row-level pooling across devices for primary Macro-F1 is prohibited."
+  },
+  "rq2_inferential_hierarchy": {
+    "primary_endpoint": {
+      "metric": "Delta_UCR = UCR_P2 - UCR_P1",
+      "role": "FORMAL_PRIMARY_HYPOTHESIS_ENDPOINT",
+      "alpha": 0.05,
+      "direction": "negative indicates reduction in unnecessary containment under P2"
+    },
+    "mandatory_safety_co_outcome": {
+      "metric": "Delta_ACR = ACR_P2 - ACR_P1",
+      "role": "MANDATORY_SAFETY_CO_OUTCOME",
+      "reporting": "Reported with 95% BCa bootstrap CI alongside Delta_UCR. A reduction in UCR accompanied by materially degraded ACR must NOT be claimed as an unqualified improvement."
+    },
+    "secondary_outcomes": [
+      "Delta_ACS = ACS_P2 - ACS_P1 (Action Severity Score difference)",
+      "Delta_Decision_Latency = Latency_P2 - Latency_P1 (Decision latency difference in ms)"
+    ]
+  },
+  "statistical_inference_procedures": {
+    "primary_ci_procedure": {
+      "method": "95% Bias-Corrected and Accelerated (BCa) Bootstrap Confidence Interval",
+      "bootstrap_replicates": 2000,
+      "resampling_unit": "independent paired scenario / run level",
+      "fallback_condition": "If BCa is undefined or numerically degenerate (e.g. zero acceleration parameter, jackknife variance is zero, or degenerate bootstrap distribution), fallback deterministically to Percentile Bootstrap CI (B=2000). Post-result discretionary switching is prohibited."
+    },
+    "primary_paired_test": {
+      "method": "Paired Bootstrap Difference Test (B=2000 replicates at the independent scenario/run level)",
+      "secondary_nonparametric_test": "Paired Wilcoxon Signed-Rank Test",
+      "wilcoxon_specifications": {
+        "zero_difference_handling": "Pratt method (zero differences retained in ranking and assigned rank before dropping from test statistic)",
+        "tie_handling": "Average rank assigned to tied absolute differences",
+        "minimum_pairs": "N >= 10 paired runs for asymptotic normal approximation; exact permutation distribution if N < 10",
+        "degeneracy_handling": "If all paired differences are zero, test reports p = 1.0 and Delta = 0.0 without failure"
+      }
+    },
+    "multiplicity_correction": {
+      "primary_hypothesis_family": "P1 vs P2 primary endpoint (Delta_UCR) tested at alpha = 0.05 without multiplicity penalty",
+      "secondary_hypothesis_family": "Secondary policy comparisons (P0 vs P1, P0 vs P2 on UCR, ACS, Latency) corrected using Holm-Bonferroni procedure",
+      "safety_and_descriptive_metrics": "Delta_ACR and descriptive systems metrics are reported with 95% CIs and are not subjected to hypothesis multiplicity penalties"
+    }
   }
 }

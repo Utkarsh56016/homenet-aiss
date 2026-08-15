@@ -135,104 +135,24 @@ Load points and operating-envelope thresholds remain unresolved. Traffic rate, p
 
 ## Statistical Decision Protocol
 
-Statistical choices must be selected before final outcome inspection and according to outcome type, aggregation unit, pairing, sample structure, assumption evidence, repeated-run structure, and comparison family.
+Statistical inference follows a predeclared, assumption-driven hierarchy before final outcome inspection:
 
-Decision tree interface:
+### RQ1 Aggregation Order
+1. For each seed s in [42, 1337, 2026, 7, 99]:
+   - Compute F1_{d, s} separately for each of the 9 devices (d = 1 .. 9).
+   - Compute unweighted arithmetic mean: Macro_F1_s = (1 / 9) * sum_{d=1}^9 F1_{d, s}.
+2. Summarize the 5 seed-level values using Mean +- SD. Best-seed reporting is prohibited.
 
-1. Validate pairing.
-   - If pairs are invalid, do not use paired tests; record invalid pairing and choose an approved independent or descriptive-only path later.
-2. Identify outcome type.
-   - Paired binary decisions may support a paired binary comparison branch such as McNemar where assumptions hold.
-   - Paired continuous measurements may support paired-difference procedures such as paired t-test or Wilcoxon signed-rank where assumptions and sample size justify them.
-   - Paired rates/aggregates require the independent unit and denominator structure to be explicit before any inferential branch is selected.
-   - Repeated stochastic runs require run/seed structure to be modeled or aggregated without pseudo-replication.
-   - Multi-model or multi-policy comparison families require predeclared family membership and multiplicity handling where inferential claims are made.
-   - Non-independent subgroup observations require grouping-aware analysis or descriptive-only reporting.
-3. Check assumptions before branch selection.
-4. Record branch, rationale, rejected branches, and unresolved assumptions before final-test outcome inspection.
+### RQ2 Inferential Hierarchy
+- **Primary Hypothesis Endpoint**: Delta_UCR = UCR_P2 - UCR_P1 tested at alpha = 0.05 (negative = less unnecessary containment).
+- **Mandatory Safety Co-Outcome**: Delta_ACR = ACR_P2 - ACR_P1 reported with 95% BCa CI. Lowering UCR while materially degrading ACR is not an unqualified improvement.
+- **Secondary Outcomes**: Delta_ACS and Delta_Decision_Latency.
 
-No exact test, bootstrap method, or multiplicity correction is frozen in Task 2 solely because it is familiar or listed as an option.
-
-## Assumption Checks
-
-Before selecting a statistical branch, record:
-
-- pairing validity;
-- independent evaluation unit;
-- binary/count/continuous nature;
-- denominator structure;
-- zero inflation;
-- heavy tails/outliers;
-- distribution of paired differences where relevant;
-- minimum usable paired sample count;
-- repeated-run/seed structure;
-- subgroup non-independence;
-- missing/failed/invalid/contaminated run handling.
-
-A normality-test p-value alone is not mechanical proof of normality or non-normality. Graphical, descriptive, robust, and domain evidence should be recorded where appropriate.
-
-## Confidence Intervals
-
-Interval estimates are required for primary comparative results where meaningful.
-
-Task 2 status:
-
-- confidence level: unresolved pending human scientific review;
-- paired vs unpaired interval method: unresolved pending statistical branch;
-- bootstrap strategy: unresolved;
-- bootstrap/resampling unit: must respect the independent unit, pairing, and grouping.
-
-Do not bootstrap individual flows when the true independent unit is scenario, device, or run unless the protocol explicitly justifies that choice. Avoid pseudo-replication.
-
-## Effect Sizes
-
-Effect sizes are required where applicable.
-
-Candidate effect-size families:
-
-- paired binary outcomes: paired proportion difference or an approved odds-type paired effect;
-- continuous outcomes: mean paired difference, median paired difference, or standardized effect only when interpretable;
-- rates/aggregates: raw-unit difference and relative change where denominators and aggregation units support interpretation.
-
-Do not force one generic effect size across binary and continuous outcomes. Raw-unit effects are preferred when they are more interpretable.
-
-## Multiplicity
-
-Comparison families must be declared before final outcomes.
-
-Proposed families:
-
-- PRIMARY: unresolved pending human scientific review.
-- SECONDARY: detector family comparisons, policy comparisons, and core resource outcomes not chosen as primary.
-- EXPLORATORY: broad ablations, subgroup diagnostics, and conditional RQ3/deception/adaptation analyses.
-
-Multiplicity handling may be required for multiple detector pairwise comparisons, multiple policy pairwise comparisons, multiple primary outcomes, and multiple ablations. Exact correction method is unresolved and must not be selected after results.
-
-Descriptive metrics do not automatically require multiplicity correction unless used for inferential claims.
-
-## Missing, Failed, Invalid, And Empty Cases
-
-Failed, invalid, contaminated, or aborted runs must remain in the evidence ledger.
-
-Aggregation behavior:
-
-- missing run: preserve missing status; do not impute favorable performance;
-- failed run: exclude from metric aggregation only with recorded rationale, include in reliability/feasibility accounting, and rerun under new attempt ID if rerun is approved;
-- invalid run: preserve invalidity reason and exclude from inferential analysis unless an approved repair rule applies;
-- contaminated run: preserve contamination evidence and exclude from final claims unless explicitly approved otherwise;
-- aborted run: preserve status and partial evidence where safe;
-- partial evidence: preserve raw evidence and mark derived outputs incomplete.
-
-Empty or one-run cases:
-
-- zero eligible observations: undefined/not-applicable;
-- one eligible observation: descriptive-only unless the metric is a single-unit diagnostic;
-- one paired observation: insufficient for inferential paired testing;
-- zero successful runs: no aggregate performance claim;
-- one successful run: descriptive-only unless the approved claim is explicitly single-run feasibility;
-- missing subgroup: report missing/undefined subgroup, not zero.
-
-Do not fabricate confidence intervals, p-values, or favorable performance for insufficient evidence.
+### Confidence Intervals & Statistical Tests
+- **Primary CI Procedure**: 95% Bias-Corrected and Accelerated (BCa) Bootstrap CI (B = 2000 replicates resampled at the independent paired scenario/run level).
+- **Deterministic CI Fallback**: If BCa is undefined or numerically degenerate, fallback deterministically to Percentile Bootstrap CI (B = 2000).
+- **Primary Paired Test**: Paired Bootstrap Difference Test (B = 2000). Secondary Wilcoxon signed-rank uses Pratt zero-difference handling and average tie ranks.
+- **Multiplicity Correction**: Primary P1 vs P2 tested at alpha = 0.05; secondary comparisons (P0 vs P1, P0 vs P2) corrected using Holm-Bonferroni.
 
 ## Precision And Tied Results
 

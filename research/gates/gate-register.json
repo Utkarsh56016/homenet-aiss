@@ -478,7 +478,7 @@
         },
         {
           "path": "research/evaluation/evaluation-protocol.md",
-          "sha256": "8cd1afb9168df757d208bd9a2772743bb6f839e223b200fda85a5cc45884e76a",
+          "sha256": "48159f489552523a91f77d58582d8b5d9c304b56e6036c66f19fd624639b990f",
           "artifact_role": "evaluation-only final-test protocol source",
           "source_gate_relation": "final_test_boundary_source",
           "version_or_status": "task2-proposed"
@@ -586,14 +586,14 @@
       "governed_artifacts": [
         {
           "path": "research/evaluation/metric-dictionary.json",
-          "sha256": "9b9577300587e9d04776718baa0d810972b1730a4cca23f4cea672f02175cd59",
+          "sha256": "9e3035de049211d63e3432a59cf5e6a91e7371d2ed9655c932e91cc1f78f04dc",
           "artifact_role": "metric dictionary",
           "source_gate_relation": "evaluation_source",
           "version_or_status": "task2-proposed"
         },
         {
           "path": "research/evaluation/evaluation-protocol.md",
-          "sha256": "8cd1afb9168df757d208bd9a2772743bb6f839e223b200fda85a5cc45884e76a",
+          "sha256": "48159f489552523a91f77d58582d8b5d9c304b56e6036c66f19fd624639b990f",
           "artifact_role": "pre-result evaluation and statistical protocol",
           "source_gate_relation": "evaluation_source",
           "version_or_status": "task2-proposed"
@@ -621,7 +621,7 @@
         },
         {
           "path": "research/gates/evaluation-readiness.json",
-          "sha256": "5234b203b8355ed46e4643aca4d31c798ffa2e2c378067db5f97a335a3109c02",
+          "sha256": "a8316967c5458ec7be64ecc76dee4da9cc99927d4533b683a202d51710bc4ae8",
           "artifact_role": "evaluation-readiness gate source",
           "source_gate_relation": "governed_gate_source",
           "version_or_status": "readiness_status pending",
