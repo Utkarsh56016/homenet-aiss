@@ -2,7 +2,7 @@
   "record_id": "dataset-registry-00",
   "record_kind": "dataset_registry",
   "schema_version": "1.0.0",
-  "record_version": 1,
+  "record_version": 2,
   "artifact_status": "NON-FINAL",
   "claim_status": "provisional",
   "contract_status": "proposed",
@@ -162,7 +162,9 @@
         "created_by_plan": "00-03",
         "created_date": "2026-08-14",
         "source_priority": "official dataset index first, Zenodo original record second, Plan 00-02 literature evidence for rationale"
-      }
+      },
+      "candidate_classification": "DEFERRED_SECONDARY_VALIDATION",
+      "deferral_rationale": "Deferred secondary validation candidate; storage deficit (canonical flow set requires 44.855 GiB vs 32.12 GiB free), unresolved v2 open license (LICENSE_UNRESOLVED), and mutable WORK_IN_PROGRESS upstream status. Provenance snapshot locked in A2PRE-CANON."
     },
     {
       "record_id": "DS-NBAIOT-UCI-2018",
@@ -186,7 +188,7 @@
         "EVID-0002",
         "COMP-0002"
       ],
-      "candidate_classification": "RETAIN_WITH_LIMITATIONS",
+      "candidate_classification": "ACTIVE_FROZEN",
       "canonical_name": "N-BaIoT: Data for network based detection of IoT botnet attacks",
       "authoritative_sources": [
         {
@@ -341,10 +343,11 @@
         ]
       },
       "scientific_role": {
-        "bounded_primary_role": "RQ1 detector/resource comparison only",
-        "intended_use_boundary": "per-device benign-normality training plus attack evaluation if later split contract resolves benign validation/final-test leakage risk",
-        "rq2_policy_context_role": "not approved; N-BaIoT lacks contracted vulnerability, topology, action-cost, and response-policy context fields",
-        "status": "proposed-with-acquired-evidence"
+        "bounded_primary_role": "Track A: Sole active primary public benchmark for initial RQ1 per-device benign-normality detector evaluation",
+        "intended_use_boundary": "Per-device benign-normality training and attack evaluation on N-BaIoT 9 IoT devices; within-dataset evidence only; no cross-dataset or cross-testbed detector generalization claims",
+        "cross_device_transfer": "optional / secondary and unresolved",
+        "rq2_policy_context_role": "not applicable; N-BaIoT is not forced to supply contextual RQ2 response signals",
+        "status": "active-frozen-scope"
       }
     },
     {
@@ -369,7 +372,7 @@
         "EVID-0008",
         "COMP-0008"
       ],
-      "candidate_classification": "RETAIN_WITH_LIMITATIONS",
+      "candidate_classification": "DEFERRED_SECONDARY_VALIDATION",
       "canonical_name": "The TON_IoT Datasets",
       "authoritative_sources": [
         {
@@ -439,7 +442,8 @@
         "created_by_plan": "00-03",
         "created_date": "2026-08-14",
         "source_priority": "UNSW official project page and Plan 00-02 ToN_IoT evidence"
-      }
+      },
+      "deferral_rationale": "Deferred secondary validation candidate; not acquired; not required for initial active RQ1 benchmark."
     },
     {
       "record_id": "DS-EDGEIIOTSET-2022",
@@ -463,7 +467,7 @@
         "EVID-0007",
         "COMP-0007"
       ],
-      "candidate_classification": "RETAIN_WITH_LIMITATIONS",
+      "candidate_classification": "DEFERRED_SECONDARY_VALIDATION",
       "canonical_name": "Edge-IIoTset: A New Comprehensive Realistic Cyber Security Dataset of IoT and IIoT Applications",
       "authoritative_sources": [
         {
@@ -533,7 +537,8 @@
         "created_by_plan": "00-03",
         "created_date": "2026-08-14",
         "source_priority": "IEEE publisher/DataPort evidence and Plan 00-02 dataset evidence"
-      }
+      },
+      "deferral_rationale": "Deferred secondary validation candidate; not acquired; not required for initial active RQ1 benchmark."
     },
     {
       "record_id": "DS-UNSWNB15-2015",
@@ -591,13 +596,13 @@
   "unresolved_items": [
     {
       "id": "UR-DATASET-IOT23-LICENSE-001",
-      "status": "unresolved",
-      "description": "Exact IoT-23 v2 license or terms must be recorded before final approval."
+      "status": "deferred_scope",
+      "description": "Exact IoT-23 v2 license or terms must be recorded before final approval. (Deferred candidate dataset acquisition/terms uncertainty is preserved as deferred scope evidence and does not block Phase 0 while outside active frozen experiment set)."
     },
     {
       "id": "UR-DATASET-IOT23-HASH-001",
-      "status": "unresolved",
-      "description": "A SHA-256 manifest for acquired v2 scenario files must be generated before publication-grade use."
+      "status": "deferred_scope",
+      "description": "A SHA-256 manifest for acquired v2 scenario files must be generated before publication-grade use. (Deferred candidate dataset acquisition/terms uncertainty is preserved as deferred scope evidence and does not block Phase 0 while outside active frozen experiment set)."
     },
     {
       "id": "UR-DATASET-IOT23-ROLE-001",
@@ -606,13 +611,13 @@
     },
     {
       "id": "UR-DATASET-TONIOT-VERSION-HASH-001",
-      "status": "unresolved",
-      "description": "ToN_IoT exact package version, file manifest, and hashes must be captured from the UNSW download before final approval."
+      "status": "deferred_scope",
+      "description": "ToN_IoT exact package version, file manifest, and hashes must be captured from the UNSW download before final approval. (Deferred candidate dataset acquisition/terms uncertainty is preserved as deferred scope evidence and does not block Phase 0 while outside active frozen experiment set)."
     },
     {
       "id": "UR-DATASET-EDGEIIOTSET-TERMS-HASH-001",
-      "status": "unresolved",
-      "description": "Edge-IIoTset DataPort terms, exact version, and file hashes must be captured before publication-grade use."
+      "status": "deferred_scope",
+      "description": "Edge-IIoTset DataPort terms, exact version, and file hashes must be captured before publication-grade use. (Deferred candidate dataset acquisition/terms uncertainty is preserved as deferred scope evidence and does not block Phase 0 while outside active frozen experiment set)."
     }
   ],
   "resolved_items": [

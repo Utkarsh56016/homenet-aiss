@@ -2,7 +2,7 @@
   "record_id": "EXP-GATE-00",
   "record_kind": "experiment_contract_readiness_gate",
   "schema_version": "1.0.0",
-  "record_version": 2,
+  "record_version": 3,
   "artifact_status": "NON-FINAL",
   "claim_status": "provisional",
   "contract_status": "proposed",
@@ -24,7 +24,7 @@
   "artifact_hashes": [
     {
       "path": "research/contracts/dataset-registry.json",
-      "sha256": "69f06cd34c0198639729a8b93c311f911b1e08cfcc7d4bca3c486dc68bc0eb41",
+      "sha256": "b951429d8eff3f2679917ba0e81253d3189d0e2522961bd089ac50e025b2aab1",
       "status": "proposed-with-nbaiot-manifest-evidence"
     },
     {
@@ -56,23 +56,23 @@
   "dataset_classifications": [
     {
       "dataset_id": "DS-IOT23-V2",
-      "classification": "RETAIN_WITH_LIMITATIONS",
-      "reason": "Most direct IoT malware/benign traffic candidate with scenario grouping and Zeek flow labels; v2 license/hash/final split and RQ3 holdout viability remain unresolved."
+      "classification": "DEFERRED_SECONDARY_VALIDATION",
+      "reason": "Deferred secondary validation candidate; storage deficit, WIP mutable upstream, and unresolved v2 license; provenance locked in A2PRE-CANON."
     },
     {
       "dataset_id": "DS-NBAIOT-UCI-2018",
-      "classification": "RETAIN_WITH_LIMITATIONS",
-      "reason": "Strong per-device IoT botnet detector baseline source for RQ1; not sufficient for RQ2 response-policy context without additional contracted signals."
+      "classification": "ACTIVE_FROZEN",
+      "reason": "Sole active primary public benchmark dataset for Track A (RQ1 per-device benign-normality detector evaluation); acquisition manifest satisfied by MANIFEST-DS-NBAIOT-UCI-2018-20260815-A1B."
     },
     {
       "dataset_id": "DS-TONIOT-UNSW-2021",
-      "classification": "RETAIN_WITH_LIMITATIONS",
-      "reason": "Useful heterogeneous IoT/IIoT benchmark and possible cross-dataset/validation source; exact package, label, and feature mapping remain unresolved."
+      "classification": "DEFERRED_SECONDARY_VALIDATION",
+      "reason": "Deferred secondary validation candidate; not acquired; not required for initial active RQ1 benchmark."
     },
     {
       "dataset_id": "DS-EDGEIIOTSET-2022",
-      "classification": "RETAIN_WITH_LIMITATIONS",
-      "reason": "Useful edge/IIoT dataset benchmark candidate with attack taxonomy and selected features; direct home-IoT equivalence and DataPort terms/hash remain unresolved."
+      "classification": "DEFERRED_SECONDARY_VALIDATION",
+      "reason": "Deferred secondary validation candidate; not acquired; not required for initial active RQ1 benchmark."
     },
     {
       "dataset_id": "DS-UNSWNB15-2015",
@@ -276,12 +276,12 @@
         "UR-DATASET-TONIOT-VERSION-HASH-001",
         "UR-DATASET-EDGEIIOTSET-TERMS-HASH-001"
       ],
-      "required_action": "Acquire approved manifests for remaining retained datasets or explicitly remove/defer them before clearing this global blocker.",
+      "required_action": "Satisfied for active dataset DS-NBAIOT-UCI-2018; deferred secondary validation datasets marked deferred_scope and do not block Phase 0 while outside active frozen experiment set.",
       "dataset_specific_status": {
         "DS-NBAIOT-UCI-2018": "manifest evidence satisfied by MANIFEST-DS-NBAIOT-UCI-2018-20260815-A1B",
-        "DS-IOT23-V2": "manifest required before freeze",
-        "DS-TONIOT-UNSW-2021": "manifest required before freeze",
-        "DS-EDGEIIOTSET-2022": "manifest required before freeze"
+        "DS-IOT23-V2": "deferred_scope (does not block active Phase 0 scope while deferred)",
+        "DS-TONIOT-UNSW-2021": "deferred_scope (does not block active Phase 0 scope while deferred)",
+        "DS-EDGEIIOTSET-2022": "deferred_scope (does not block active Phase 0 scope while deferred)"
       }
     },
     {
@@ -302,7 +302,7 @@
         "UR-FEATURE-TONIOT-SCHEMA-001",
         "UR-FEATURE-EDGEIIOTSET-SCHEMA-001"
       ],
-      "required_action": "Verify source schemas and live FlowBuilder semantics before any public-to-live generalization claim.",
+      "required_action": "N-BaIoT public feature schema (115 features) is KNOWN and schema consistency is SATISFIED for offline RQ1 benchmark. Live FlowBuilder equivalence is NOT_ESTABLISHED and constrains live/transfer claims, but does not block offline RQ1 benchmark.",
       "dataset_specific_status": {
         "DS-NBAIOT-UCI-2018": "internal public schema consistency satisfied; live FlowBuilder equivalence not established"
       }
@@ -401,6 +401,19 @@
     "dataset_id": "DS-NBAIOT-UCI-2018",
     "manifest_id": "MANIFEST-DS-NBAIOT-UCI-2018-20260815-A1B",
     "status": "partial_blocker_resolution_for_dataset_only",
+    "global_gate_status_unchanged": true,
+    "gates_remain_pending": true
+  },
+  "r2_revision_status": {
+    "revision_id": "R2-ACTIVE-EXPERIMENTAL-SCOPE-FREEZE-001",
+    "active_dataset_id": "DS-NBAIOT-UCI-2018",
+    "deferred_datasets": [
+      "DS-IOT23-V2",
+      "DS-TONIOT-UNSW-2021",
+      "DS-EDGEIIOTSET-2022"
+    ],
+    "track_a": "DS-NBAIOT-UCI-2018 (RQ1)",
+    "track_b": "Controlled HomeNet-AiSS Edge Testbed / Replay (RQ2)",
     "global_gate_status_unchanged": true,
     "gates_remain_pending": true
   }

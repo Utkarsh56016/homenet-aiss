@@ -229,7 +229,7 @@
       "governed_artifacts": [
         {
           "path": "research/contracts/dataset-registry.json",
-          "sha256": "69f06cd34c0198639729a8b93c311f911b1e08cfcc7d4bca3c486dc68bc0eb41",
+          "sha256": "b951429d8eff3f2679917ba0e81253d3189d0e2522961bd089ac50e025b2aab1",
           "artifact_role": "dataset identity, role, source/access, and manifest/hash contract",
           "source_gate_relation": "experiment_contract_source",
           "version_or_status": "proposed",
@@ -269,7 +269,7 @@
         },
         {
           "path": "research/gates/experiment-contract-readiness.json",
-          "sha256": "86e42a45c057cf4365eccbecd3fb0e292705094aeea8acce9ba2309c882d30ee",
+          "sha256": "54af13cc6f081cfeb8716777d472a3935f3c46e03aaf186b28ee09eafbc63f7c",
           "artifact_role": "experiment-contract readiness gate source",
           "source_gate_relation": "governed_gate_source",
           "version_or_status": "readiness_status pending",
@@ -485,7 +485,7 @@
         },
         {
           "path": "research/gates/experiment-contract-readiness.json",
-          "sha256": "ade3af3f00371888d7cab6fc16e955080f1b15842a85efb97eb0e4322c97833f",
+          "sha256": "54af13cc6f081cfeb8716777d472a3935f3c46e03aaf186b28ee09eafbc63f7c",
           "artifact_role": "EXP-FREEZE-06 and EXP-FREEZE-14 final-test criteria source",
           "source_gate_relation": "governed_gate_source",
           "version_or_status": "readiness_status pending"
