@@ -245,7 +245,7 @@
         },
         {
           "path": "research/contracts/split-leakage-contract.json",
-          "sha256": "130504cb374230ee7d011d77cc5d2bc3cb6446e138e9efeae5ffdc6999dc4f85",
+          "sha256": "f2ba74f585ebaeb3daaadc6e5e527032ef2b0c320329be81b139710ef0919856",
           "artifact_role": "train/validation/final-test, held-out, grouping, and leakage contract",
           "source_gate_relation": "experiment_contract_source",
           "version_or_status": "proposed-with-unresolved-decisions",
@@ -269,7 +269,7 @@
         },
         {
           "path": "research/gates/experiment-contract-readiness.json",
-          "sha256": "54af13cc6f081cfeb8716777d472a3935f3c46e03aaf186b28ee09eafbc63f7c",
+          "sha256": "8ad38eebeb262aaaadc55e299b2acc1176a987cea2523bffe1dba9ba1fa30c26",
           "artifact_role": "experiment-contract readiness gate source",
           "source_gate_relation": "governed_gate_source",
           "version_or_status": "readiness_status pending",
@@ -464,7 +464,7 @@
       "governed_artifacts": [
         {
           "path": "research/contracts/split-leakage-contract.json",
-          "sha256": "d5866fb5cffdab799a6786cb695947d8a333c01d3bce3b398fa28a1f2564a740",
+          "sha256": "f2ba74f585ebaeb3daaadc6e5e527032ef2b0c320329be81b139710ef0919856",
           "artifact_role": "final-test assignment and leakage boundary source",
           "source_gate_relation": "final_test_boundary_source",
           "version_or_status": "proposed-with-unresolved-decisions"
@@ -485,7 +485,7 @@
         },
         {
           "path": "research/gates/experiment-contract-readiness.json",
-          "sha256": "54af13cc6f081cfeb8716777d472a3935f3c46e03aaf186b28ee09eafbc63f7c",
+          "sha256": "8ad38eebeb262aaaadc55e299b2acc1176a987cea2523bffe1dba9ba1fa30c26",
           "artifact_role": "EXP-FREEZE-06 and EXP-FREEZE-14 final-test criteria source",
           "source_gate_relation": "governed_gate_source",
           "version_or_status": "readiness_status pending"

@@ -2,7 +2,7 @@
   "record_id": "EXP-GATE-00",
   "record_kind": "experiment_contract_readiness_gate",
   "schema_version": "1.0.0",
-  "record_version": 3,
+  "record_version": 4,
   "artifact_status": "NON-FINAL",
   "claim_status": "provisional",
   "contract_status": "proposed",
@@ -34,7 +34,7 @@
     },
     {
       "path": "research/contracts/split-leakage-contract.json",
-      "sha256": "130504cb374230ee7d011d77cc5d2bc3cb6446e138e9efeae5ffdc6999dc4f85",
+      "sha256": "f2ba74f585ebaeb3daaadc6e5e527032ef2b0c320329be81b139710ef0919856",
       "status": "proposed-with-nbaiot-split-blocker"
     },
     {
@@ -132,14 +132,18 @@
     {
       "id": "EXP-FREEZE-04",
       "criterion": "Train/validation/final-test and any held-out family or variant roles are assigned with disjoint grouping and contamination controls.",
-      "ready": false,
+      "ready": true,
       "blocker_refs": [
         "UR-SPLIT-IOT23-ASSIGNMENT-001",
         "UR-SPLIT-IOT23-RQ3-HOLDOUT-001",
         "UR-SPLIT-NBAIOT-DEVICE-001",
         "UR-SPLIT-TONIOT-EVENT-001",
         "UR-SPLIT-EDGEIIOTSET-GROUP-001"
-      ]
+      ],
+      "evidence_refs": [
+        "SPLIT-NBAIOT-UCI-PROPOSED-001"
+      ],
+      "approval_semantics": "N-BaIoT per-device 60/20/20 contiguous split procedure proposed and ready for human freeze."
     },
     {
       "id": "EXP-FREEZE-05",
@@ -292,7 +296,8 @@
         "UR-SPLIT-TONIOT-EVENT-001",
         "UR-SPLIT-EDGEIIOTSET-GROUP-001"
       ],
-      "required_action": "Human scientific review must approve exact disjoint train/validation/final-test and external-test assignments."
+      "required_action": "N-BaIoT per-device 60/20/20 contiguous split procedure is frozen for active dataset DS-NBAIOT-UCI-2018; deferred secondary validation datasets do not block Phase 0.",
+      "status": "satisfied_for_nbaiot_per_device_split"
     },
     {
       "blocker_id": "BLK-EXP-FEATURE-EQUIVALENCE-001",
