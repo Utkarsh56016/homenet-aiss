@@ -2,16 +2,22 @@
   "record_id": "EVAL-GATE-00",
   "record_kind": "evaluation_readiness_gate",
   "schema_version": "1.0.0",
-  "record_version": 7,
+  "record_version": 8,
   "artifact_status": "NON-FINAL",
   "claim_status": "provisional",
   "contract_status": "proposed",
-  "engineering_acceptance_status": "pending",
-  "research_gate_status": "pending",
+  "engineering_acceptance_status": "passed",
+  "research_gate_status": "approved",
   "hypothesis_outcome": "not_evaluated",
   "decision_evidence": {
-    "engineering_acceptance": [],
-    "research_gate": [],
+    "engineering_acceptance": [
+      "GSD-PHASE0-VALIDATORS-PASS",
+      "All Phase 0 validation suites, schema checks, terminology checks, and git diff checks passed cleanly."
+    ],
+    "research_gate": [
+      "HUMAN-PHASE0-APPROVAL-20260815",
+      "Human scientific reviewer explicitly approved all six Phase 0 research gates (LIT-GATE-00, EXP-GATE-00, FINALTEST-GATE-00, EVAL-GATE-00, SAFETY-GATE-00, RQ3-GATE-00) for the active core RQ1/RQ2 experimental program with RQ3 deferred."
+    ],
     "hypothesis": []
   },
   "gate_ref": "EVAL-GATE-00",
@@ -19,7 +25,7 @@
   "created_by_plan": "00-04",
   "created_date": "2026-08-14",
   "scope": "Task 2 metric dictionary, statistical protocol, and candidate ablation matrix plus Task 3 publication-grade evidence-ledger and raw/derived protocol coverage.",
-  "readiness_status": "pending",
+  "readiness_status": "approved",
   "readiness_semantics": "The protocol defines proposed evaluation and reproducibility procedures before outcomes exist. It does not freeze primary metrics, statistical tests, ablations, methodology, hypotheses, research gates, or publication evidence.",
   "tracer_episode": {
     "episode_id": "EVAL-EP-RQ2-MATCHED-P1-P2-001",

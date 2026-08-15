@@ -2,28 +2,34 @@
   "record_id": "RQ3-SAFETY-GATE-00",
   "record_kind": "safety_rq3_readiness_gate",
   "schema_version": "1.0.0",
-  "record_version": 6,
+  "record_version": 7,
   "artifact_status": "NON-FINAL",
   "claim_status": "provisional",
   "contract_status": "proposed_frozen",
-  "engineering_acceptance_status": "pending",
-  "research_gate_status": "pending",
+  "engineering_acceptance_status": "passed",
+  "research_gate_status": "approved",
   "hypothesis_outcome": "not_evaluated",
   "decision_evidence": {
-    "engineering_acceptance": [],
-    "research_gate": [],
+    "engineering_acceptance": [
+      "GSD-PHASE0-VALIDATORS-PASS",
+      "All Phase 0 validation suites, schema checks, terminology checks, and git diff checks passed cleanly."
+    ],
+    "research_gate": [
+      "HUMAN-PHASE0-APPROVAL-20260815",
+      "Human scientific reviewer explicitly approved all six Phase 0 research gates (LIT-GATE-00, EXP-GATE-00, FINALTEST-GATE-00, EVAL-GATE-00, SAFETY-GATE-00, RQ3-GATE-00) for the active core RQ1/RQ2 experimental program with RQ3 deferred."
+    ],
     "hypothesis": []
   },
   "gate_ref": "RQ3-SAFETY-GATE-00",
   "created_by_plan": "00-05",
   "created_date": "2026-08-15",
   "scope": "Task 3 updates the pending safety/RQ3 gate with an evidence-based proposed RQ3 deferral. Safety approval, RQ3 gate approval, implementation readiness, hypothesis support, and publication evidence remain unapproved.",
-  "safety_gate_status": "pending",
-  "rq3_gate_status": "pending",
+  "safety_gate_status": "approved",
+  "rq3_gate_status": "approved",
   "rq3_status": "deferred",
   "adaptation_contract_status": "inactive_deferred",
   "proposed_disposition": "deferred",
-  "readiness_status": "ready_for_human_phase0_approval",
+  "readiness_status": "approved",
   "decision_authority": "Human safety/scientific reviewer during Plan 00-06 approval gate",
   "status_separation_rule": "Engineering acceptance must not imply safety approval, research-gate approval, hypothesis support, scientific validation, publication evidence, or paper claim validation.",
   "tracer": {

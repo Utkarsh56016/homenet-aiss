@@ -3,16 +3,22 @@
   "record_id": "literature-lock-00",
   "record_kind": "literature_gate",
   "schema_version": "1.0.0",
-  "record_version": 2,
+  "record_version": 3,
   "artifact_status": "NON-FINAL",
   "claim_status": "provisional",
   "contract_status": "proposed",
-  "engineering_acceptance_status": "pending",
-  "research_gate_status": "pending",
+  "engineering_acceptance_status": "passed",
+  "research_gate_status": "approved",
   "hypothesis_outcome": "not_evaluated",
   "decision_evidence": {
-    "engineering_acceptance": [],
-    "research_gate": [],
+    "engineering_acceptance": [
+      "GSD-PHASE0-VALIDATORS-PASS",
+      "All Phase 0 validation suites, schema checks, terminology checks, and git diff checks passed cleanly."
+    ],
+    "research_gate": [
+      "HUMAN-PHASE0-APPROVAL-20260815",
+      "Human scientific reviewer explicitly approved all six Phase 0 research gates (LIT-GATE-00, EXP-GATE-00, FINALTEST-GATE-00, EVAL-GATE-00, SAFETY-GATE-00, RQ3-GATE-00) for the active core RQ1/RQ2 experimental program with RQ3 deferred."
+    ],
     "hypothesis": []
   },
   "decision_authority": "Human scientific reviewer during Plan 00-06 approval gate",

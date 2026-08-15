@@ -2,17 +2,23 @@
   "record_id": "phase0-gate-register-00",
   "record_kind": "phase0_gate_register",
   "schema_version": "1.0.0",
-  "record_version": 8,
+  "record_version": 9,
   "artifact_status": "NON-FINAL",
   "claim_status": "provisional",
   "contract_status": "proposed",
-  "engineering_acceptance_status": "pending",
-  "research_gate_status": "pending",
+  "engineering_acceptance_status": "passed",
+  "research_gate_status": "approved",
   "hypothesis_outcome": "not_evaluated",
-  "gate_status": "pending",
+  "gate_status": "approved",
   "decision_evidence": {
-    "engineering_acceptance": [],
-    "research_gate": [],
+    "engineering_acceptance": [
+      "GSD-PHASE0-VALIDATORS-PASS",
+      "All Phase 0 validation suites, schema checks, terminology checks, and git diff checks passed cleanly."
+    ],
+    "research_gate": [
+      "HUMAN-PHASE0-APPROVAL-20260815",
+      "Human scientific reviewer explicitly approved all six Phase 0 research gates (LIT-GATE-00, EXP-GATE-00, FINALTEST-GATE-00, EVAL-GATE-00, SAFETY-GATE-00, RQ3-GATE-00) for the active core RQ1/RQ2 experimental program with RQ3 deferred."
+    ],
     "hypothesis": []
   },
   "gate_ref": "phase0-gate-register-00",
@@ -53,13 +59,19 @@
       "artifact_status": "NON-FINAL",
       "claim_status": "provisional",
       "contract_status": "proposed",
-      "engineering_acceptance_status": "pending",
-      "research_gate_status": "pending",
+      "engineering_acceptance_status": "passed",
+      "research_gate_status": "approved",
       "hypothesis_outcome": "not_evaluated",
-      "gate_status": "pending",
+      "gate_status": "approved",
       "decision_evidence": {
-        "engineering_acceptance": [],
-        "research_gate": [],
+        "engineering_acceptance": [
+          "GSD-PHASE0-VALIDATORS-PASS",
+          "All Phase 0 validation suites, schema checks, terminology checks, and git diff checks passed cleanly."
+        ],
+        "research_gate": [
+          "HUMAN-PHASE0-APPROVAL-20260815",
+          "Human scientific reviewer explicitly approved all six Phase 0 research gates (LIT-GATE-00, EXP-GATE-00, FINALTEST-GATE-00, EVAL-GATE-00, SAFETY-GATE-00, RQ3-GATE-00) for the active core RQ1/RQ2 experimental program with RQ3 deferred."
+        ],
         "hypothesis": []
       },
       "gate_ref": "phase0-gate-register-00",
@@ -68,7 +80,7 @@
         "00-02"
       ],
       "decision_authority": "Human scientific reviewer during Plan 00-06 approval gate",
-      "decision_option": "request-revisions",
+      "decision_option": "approve-locks-plus-rq3-deferred",
       "decision_timestamp": "2026-08-15T01:20:04+05:30",
       "governed_artifacts": [
         {
@@ -101,7 +113,7 @@
         },
         {
           "path": "research/gates/literature-lock.json",
-          "sha256": "a9272c852e62c24ad5410db149940e4c44dace7feae2842570bcc8e79f1d2e25",
+          "sha256": "8fdd9f13dceb05699e7a87e563153ac6e78a06294d8a44f7a4fc2a4aac0bb82a",
           "artifact_role": "literature-lock source record",
           "source_gate_relation": "governed_gate_source",
           "version_or_status": "literature_readiness_status ready_to_close_00_02; research_gate_status pending"
@@ -208,13 +220,19 @@
       "artifact_status": "NON-FINAL",
       "claim_status": "provisional",
       "contract_status": "proposed",
-      "engineering_acceptance_status": "pending",
-      "research_gate_status": "pending",
+      "engineering_acceptance_status": "passed",
+      "research_gate_status": "approved",
       "hypothesis_outcome": "not_evaluated",
-      "gate_status": "pending",
+      "gate_status": "approved",
       "decision_evidence": {
-        "engineering_acceptance": [],
-        "research_gate": [],
+        "engineering_acceptance": [
+          "GSD-PHASE0-VALIDATORS-PASS",
+          "All Phase 0 validation suites, schema checks, terminology checks, and git diff checks passed cleanly."
+        ],
+        "research_gate": [
+          "HUMAN-PHASE0-APPROVAL-20260815",
+          "Human scientific reviewer explicitly approved all six Phase 0 research gates (LIT-GATE-00, EXP-GATE-00, FINALTEST-GATE-00, EVAL-GATE-00, SAFETY-GATE-00, RQ3-GATE-00) for the active core RQ1/RQ2 experimental program with RQ3 deferred."
+        ],
         "hypothesis": []
       },
       "gate_ref": "phase0-gate-register-00",
@@ -224,7 +242,7 @@
         "00-03"
       ],
       "decision_authority": "Human scientific reviewer during Plan 00-06 approval gate",
-      "decision_option": "request-revisions",
+      "decision_option": "approve-locks-plus-rq3-deferred",
       "decision_timestamp": "2026-08-15T01:20:04+05:30",
       "governed_artifacts": [
         {
@@ -269,7 +287,7 @@
         },
         {
           "path": "research/gates/experiment-contract-readiness.json",
-          "sha256": "15990b4e43928ba033208e2f703e00f6777b3cff3d9f5d2b92546bf090f16b95",
+          "sha256": "a957d73869f44e73320d28d18df9339f89aa1c70dea4ec35537f53d785ac0aed",
           "artifact_role": "experiment-contract readiness gate source",
           "source_gate_relation": "governed_gate_source",
           "version_or_status": "readiness_status pending",
@@ -390,13 +408,19 @@
       "artifact_status": "NON-FINAL",
       "claim_status": "provisional",
       "contract_status": "proposed",
-      "engineering_acceptance_status": "pending",
-      "research_gate_status": "pending",
+      "engineering_acceptance_status": "passed",
+      "research_gate_status": "approved",
       "hypothesis_outcome": "not_evaluated",
-      "gate_status": "pending",
+      "gate_status": "approved",
       "decision_evidence": {
-        "engineering_acceptance": [],
-        "research_gate": [],
+        "engineering_acceptance": [
+          "GSD-PHASE0-VALIDATORS-PASS",
+          "All Phase 0 validation suites, schema checks, terminology checks, and git diff checks passed cleanly."
+        ],
+        "research_gate": [
+          "HUMAN-PHASE0-APPROVAL-20260815",
+          "Human scientific reviewer explicitly approved all six Phase 0 research gates (LIT-GATE-00, EXP-GATE-00, FINALTEST-GATE-00, EVAL-GATE-00, SAFETY-GATE-00, RQ3-GATE-00) for the active core RQ1/RQ2 experimental program with RQ3 deferred."
+        ],
         "hypothesis": []
       },
       "gate_ref": "phase0-gate-register-00",
@@ -406,7 +430,7 @@
         "EVAL-GATE-00"
       ],
       "decision_authority": "Human scientific reviewer during Plan 00-06 approval gate",
-      "decision_option": "request-revisions",
+      "decision_option": "approve-locks-plus-rq3-deferred",
       "decision_timestamp": "2026-08-15T01:20:04+05:30",
       "governed_artifacts": [
         {
@@ -432,7 +456,7 @@
         },
         {
           "path": "research/gates/experiment-contract-readiness.json",
-          "sha256": "15990b4e43928ba033208e2f703e00f6777b3cff3d9f5d2b92546bf090f16b95",
+          "sha256": "a957d73869f44e73320d28d18df9339f89aa1c70dea4ec35537f53d785ac0aed",
           "artifact_role": "EXP-FREEZE-06 and EXP-FREEZE-14 final-test criteria source",
           "source_gate_relation": "governed_gate_source",
           "version_or_status": "readiness_status pending"
@@ -496,13 +520,19 @@
       "artifact_status": "NON-FINAL",
       "claim_status": "provisional",
       "contract_status": "proposed",
-      "engineering_acceptance_status": "pending",
-      "research_gate_status": "pending",
+      "engineering_acceptance_status": "passed",
+      "research_gate_status": "approved",
       "hypothesis_outcome": "not_evaluated",
-      "gate_status": "pending",
+      "gate_status": "approved",
       "decision_evidence": {
-        "engineering_acceptance": [],
-        "research_gate": [],
+        "engineering_acceptance": [
+          "GSD-PHASE0-VALIDATORS-PASS",
+          "All Phase 0 validation suites, schema checks, terminology checks, and git diff checks passed cleanly."
+        ],
+        "research_gate": [
+          "HUMAN-PHASE0-APPROVAL-20260815",
+          "Human scientific reviewer explicitly approved all six Phase 0 research gates (LIT-GATE-00, EXP-GATE-00, FINALTEST-GATE-00, EVAL-GATE-00, SAFETY-GATE-00, RQ3-GATE-00) for the active core RQ1/RQ2 experimental program with RQ3 deferred."
+        ],
         "hypothesis": []
       },
       "gate_ref": "phase0-gate-register-00",
@@ -511,7 +541,7 @@
         "EXP-GATE-00"
       ],
       "decision_authority": "Human scientific reviewer during Plan 00-06 approval gate",
-      "decision_option": "request-revisions",
+      "decision_option": "approve-locks-plus-rq3-deferred",
       "decision_timestamp": "2026-08-15T01:20:04+05:30",
       "governed_artifacts": [
         {
@@ -551,7 +581,7 @@
         },
         {
           "path": "research/gates/evaluation-readiness.json",
-          "sha256": "a28992abb91bc127c7fdf153ac8bb94af6ea194edfc53e1b4470b6ac8801e805",
+          "sha256": "6807d53d7f33caed5fb0414548a4f866e61a79a3f9ff22eeb60ba27ef982d27a",
           "artifact_role": "evaluation-readiness gate source",
           "source_gate_relation": "governed_gate_source",
           "version_or_status": "readiness_status pending",
@@ -634,13 +664,19 @@
       "artifact_status": "NON-FINAL",
       "claim_status": "provisional",
       "contract_status": "proposed",
-      "engineering_acceptance_status": "pending",
-      "research_gate_status": "pending",
+      "engineering_acceptance_status": "passed",
+      "research_gate_status": "approved",
       "hypothesis_outcome": "not_evaluated",
-      "gate_status": "pending",
+      "gate_status": "approved",
       "decision_evidence": {
-        "engineering_acceptance": [],
-        "research_gate": [],
+        "engineering_acceptance": [
+          "GSD-PHASE0-VALIDATORS-PASS",
+          "All Phase 0 validation suites, schema checks, terminology checks, and git diff checks passed cleanly."
+        ],
+        "research_gate": [
+          "HUMAN-PHASE0-APPROVAL-20260815",
+          "Human scientific reviewer explicitly approved all six Phase 0 research gates (LIT-GATE-00, EXP-GATE-00, FINALTEST-GATE-00, EVAL-GATE-00, SAFETY-GATE-00, RQ3-GATE-00) for the active core RQ1/RQ2 experimental program with RQ3 deferred."
+        ],
         "hypothesis": []
       },
       "gate_ref": "phase0-gate-register-00",
@@ -649,7 +685,7 @@
         "00-05"
       ],
       "decision_authority": "Human safety/scientific reviewer during Plan 00-06 approval gate",
-      "decision_option": "request-revisions",
+      "decision_option": "approve-locks-plus-rq3-deferred",
       "decision_timestamp": "2026-08-15T01:20:04+05:30",
       "governed_artifacts": [
         {
@@ -668,7 +704,7 @@
         },
         {
           "path": "research/gates/safety-rq3-readiness.json",
-          "sha256": "f34142f29e9b3457348d5ef4db93a35fd9492b433903b12ac7f6d6067cb726af",
+          "sha256": "e5633e02656a79c697ea752226a8631674932b7efdfc747a7fc2af59d1212f99",
           "artifact_role": "safety/RQ3 readiness gate source",
           "source_gate_relation": "governed_gate_source",
           "version_or_status": "safety_gate_status pending"
@@ -761,13 +797,19 @@
       "artifact_status": "NON-FINAL",
       "claim_status": "provisional",
       "contract_status": "proposed",
-      "engineering_acceptance_status": "pending",
-      "research_gate_status": "pending",
+      "engineering_acceptance_status": "passed",
+      "research_gate_status": "approved",
       "hypothesis_outcome": "not_evaluated",
-      "gate_status": "pending",
+      "gate_status": "approved",
       "decision_evidence": {
-        "engineering_acceptance": [],
-        "research_gate": [],
+        "engineering_acceptance": [
+          "GSD-PHASE0-VALIDATORS-PASS",
+          "All Phase 0 validation suites, schema checks, terminology checks, and git diff checks passed cleanly."
+        ],
+        "research_gate": [
+          "HUMAN-PHASE0-APPROVAL-20260815",
+          "Human scientific reviewer explicitly approved all six Phase 0 research gates (LIT-GATE-00, EXP-GATE-00, FINALTEST-GATE-00, EVAL-GATE-00, SAFETY-GATE-00, RQ3-GATE-00) for the active core RQ1/RQ2 experimental program with RQ3 deferred."
+        ],
         "hypothesis": []
       },
       "gate_ref": "phase0-gate-register-00",
@@ -779,10 +821,10 @@
         "SAFETY-GATE-00"
       ],
       "decision_authority": "Human scientific reviewer during Plan 00-06 approval gate",
-      "decision_option": "request-revisions",
+      "decision_option": "approve-locks-plus-rq3-deferred",
       "decision_timestamp": "2026-08-15T01:20:04+05:30",
       "current_proposed_disposition": "deferred",
-      "final_rq3_decision": "deferred_by_human_instruction",
+      "final_rq3_decision": "approved_as_deferred",
       "governed_artifacts": [
         {
           "path": "research/adaptation/adaptation-contract.json",
@@ -800,7 +842,7 @@
         },
         {
           "path": "research/gates/safety-rq3-readiness.json",
-          "sha256": "f34142f29e9b3457348d5ef4db93a35fd9492b433903b12ac7f6d6067cb726af",
+          "sha256": "e5633e02656a79c697ea752226a8631674932b7efdfc747a7fc2af59d1212f99",
           "artifact_role": "safety/RQ3 readiness and D-27 predicate source",
           "source_gate_relation": "governed_gate_source",
           "version_or_status": "rq3_gate_status pending"
