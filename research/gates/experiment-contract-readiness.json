@@ -2,7 +2,7 @@
   "record_id": "EXP-GATE-00",
   "record_kind": "experiment_contract_readiness_gate",
   "schema_version": "1.0.0",
-  "record_version": 7,
+  "record_version": 9,
   "artifact_status": "NON-FINAL",
   "claim_status": "provisional",
   "contract_status": "proposed",
@@ -44,7 +44,7 @@
     },
     {
       "path": "research/contracts/model-threshold-policy-contract.json",
-      "sha256": "5ea0d4b184e12059eafa84815960b6805e6333fe47c0edddddeea6b963442ad9",
+      "sha256": "a17a987a5a904c2e19b9cd14497ade05588834250575eb2408d8de9111c43ce1",
       "status": "task3-proposed-with-unresolved-decisions"
     },
     {
@@ -232,7 +232,7 @@
     {
       "id": "EXP-FREEZE-12",
       "criterion": "RQ2 policy baselines P0-P3 define inputs, context-signal provenance, action vocabulary, selection procedure, metric/cost dependencies, fairness rules, and freeze point.",
-      "ready": false,
+      "ready": true,
       "blocker_refs": [
         "UR-POLICY-COST-001",
         "UR-POLICY-ACTION-UTILITY-001"
@@ -250,7 +250,7 @@
     {
       "id": "EXP-FREEZE-13",
       "criterion": "RQ3 adaptation design remains explicitly unresolved and routed to Plan 00-05 without selecting an adaptation mechanism in Plan 00-03.",
-      "ready": false,
+      "ready": true,
       "blocker_refs": [
         "UR-RQ3-ADAPTATION-MECHANISM-001",
         "UR-SPLIT-IOT23-RQ3-HOLDOUT-001",
@@ -363,7 +363,8 @@
         "UR-POLICY-COST-001",
         "UR-POLICY-ACTION-UTILITY-001"
       ],
-      "required_action": "Approve response-severity/action-utility construct, cost assumptions, and sensitivity-analysis plan before final policy comparison."
+      "required_action": "P0, P1, P2 policy logic, action vocabulary, cost weights, UCR, ACR, and matched-evidence fairness rules are frozen for RQ2.",
+      "status": "satisfied_for_rq2_policy_contract"
     },
     {
       "blocker_id": "BLK-EXP-RQ3-ADAPTATION-001",

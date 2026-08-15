@@ -261,7 +261,7 @@
         },
         {
           "path": "research/contracts/model-threshold-policy-contract.json",
-          "sha256": "5ea0d4b184e12059eafa84815960b6805e6333fe47c0edddddeea6b963442ad9",
+          "sha256": "a17a987a5a904c2e19b9cd14497ade05588834250575eb2408d8de9111c43ce1",
           "artifact_role": "preprocessing, model, threshold, reliability-proxy, and policy procedure contract",
           "source_gate_relation": "experiment_contract_source",
           "version_or_status": "proposed-with-unresolved-decisions",
@@ -269,7 +269,7 @@
         },
         {
           "path": "research/gates/experiment-contract-readiness.json",
-          "sha256": "e2a7447875e6d68d7ccdbb05d51de76da85f63fdba66b83a21802b5414d04b8e",
+          "sha256": "0fe6df1c142b9f49769e248856fa6de1c9a117ce58deceb0e0edd2c22a659aca",
           "artifact_role": "experiment-contract readiness gate source",
           "source_gate_relation": "governed_gate_source",
           "version_or_status": "readiness_status pending",
@@ -471,7 +471,7 @@
         },
         {
           "path": "research/contracts/model-threshold-policy-contract.json",
-          "sha256": "5ea0d4b184e12059eafa84815960b6805e6333fe47c0edddddeea6b963442ad9",
+          "sha256": "a17a987a5a904c2e19b9cd14497ade05588834250575eb2408d8de9111c43ce1",
           "artifact_role": "selection/freeze prohibition source",
           "source_gate_relation": "final_test_boundary_source",
           "version_or_status": "proposed-with-unresolved-decisions"
@@ -485,7 +485,7 @@
         },
         {
           "path": "research/gates/experiment-contract-readiness.json",
-          "sha256": "e2a7447875e6d68d7ccdbb05d51de76da85f63fdba66b83a21802b5414d04b8e",
+          "sha256": "0fe6df1c142b9f49769e248856fa6de1c9a117ce58deceb0e0edd2c22a659aca",
           "artifact_role": "EXP-FREEZE-06 and EXP-FREEZE-14 final-test criteria source",
           "source_gate_relation": "governed_gate_source",
           "version_or_status": "readiness_status pending"

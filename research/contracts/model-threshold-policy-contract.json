@@ -2,7 +2,7 @@
   "record_id": "model-threshold-policy-contract-00",
   "record_kind": "model_threshold_policy_contract",
   "schema_version": "1.0.0",
-  "record_version": 5,
+  "record_version": 7,
   "artifact_status": "NON-FINAL",
   "claim_status": "provisional",
   "contract_status": "proposed",
@@ -693,7 +693,7 @@
       "record_version": 1,
       "artifact_status": "NON-FINAL",
       "claim_status": "provisional",
-      "contract_status": "proposed",
+      "contract_status": "proposed_frozen",
       "engineering_acceptance_status": "pending",
       "research_gate_status": "pending",
       "hypothesis_outcome": "not_evaluated",
@@ -706,24 +706,36 @@
       "actions": [
         {
           "action_id": "MONITOR",
-          "semantics": "observe or log without active containment"
+          "semantics": "observe or log without active containment",
+          "weight": 0
         },
         {
           "action_id": "RATE_LIMIT",
-          "semantics": "reduce allowed traffic rate or priority according to a future enforcement contract"
+          "semantics": "reduce allowed traffic rate or priority",
+          "weight": 1
         },
         {
           "action_id": "BLOCK_CONTAIN",
-          "semantics": "block or contain traffic according to a future enforcement contract; this is not a VLAN action"
+          "semantics": "block or contain traffic (firewall DROP/REJECT; does not establish VLAN isolation or quarantine)",
+          "weight": 2
         },
         {
           "action_id": "REDIRECT",
-          "semantics": "redirect selected traffic to a controlled deception or analysis environment if later approved"
+          "semantics": "redirect selected traffic to controlled analysis/deception environment",
+          "weight": 3
         }
       ],
-      "implementation_boundary": "This is a scientific policy-action vocabulary, not firewall, tc, DNAT, honeypot, or live network-control implementation.",
+      "implementation_boundary": "Scientific policy-action vocabulary; policy decision intent is distinct from later enforcement mechanism.",
       "freeze_point": "Action vocabulary and semantics frozen before response-policy final evaluation.",
-      "final_test_selection_allowed": false
+      "final_test_selection_allowed": false,
+      "status": "proposed_frozen",
+      "severity_order": "MONITOR (0) < RATE_LIMIT (1) < BLOCK_CONTAIN (2) < REDIRECT (3)",
+      "cost_weights": {
+        "MONITOR": 0,
+        "RATE_LIMIT": 1,
+        "BLOCK_CONTAIN": 2,
+        "REDIRECT": 3
+      }
     },
     {
       "record_id": "POLICY-RQ2-P0-001",
@@ -732,7 +744,7 @@
       "record_version": 2,
       "artifact_status": "NON-FINAL",
       "claim_status": "provisional",
-      "contract_status": "proposed",
+      "contract_status": "proposed_frozen",
       "engineering_acceptance_status": "pending",
       "research_gate_status": "pending",
       "hypothesis_outcome": "not_evaluated",
@@ -750,9 +762,9 @@
         "POLICY-COST-SEVERITY-001",
         "BASELINE-FAIRNESS-001"
       ],
-      "baseline_family": "P0 anomaly-only response",
+      "baseline_family": "P0 anomaly-only response baseline",
       "policy_inputs": [
-        "A: frozen anomaly score or binary anomaly state"
+        "A: binary anomaly decision (1 if S(x) > tau_d else 0)"
       ],
       "normalization_dependencies": [
         "THR-RQ1-RQ2-VALIDATION-001"
@@ -765,7 +777,13 @@
         "Plan 00-04 metric protocol"
       ],
       "freeze_point": "Policy parameters frozen before final-test evaluation.",
-      "final_test_selection_allowed": false
+      "final_test_selection_allowed": false,
+      "status": "proposed_frozen",
+      "decision_logic": {
+        "if_A_eq_0": "MONITOR",
+        "if_A_eq_1": "BLOCK_CONTAIN"
+      },
+      "prohibitions": "P0 must not use V (vulnerability), D (asset importance), or C (detector consensus)."
     },
     {
       "record_id": "POLICY-RQ2-P1-001",
@@ -774,7 +792,7 @@
       "record_version": 2,
       "artifact_status": "NON-FINAL",
       "claim_status": "provisional",
-      "contract_status": "proposed",
+      "contract_status": "proposed_frozen",
       "engineering_acceptance_status": "pending",
       "research_gate_status": "pending",
       "hypothesis_outcome": "not_evaluated",
@@ -796,9 +814,9 @@
       ],
       "baseline_family": "P1 contextual anomaly plus vulnerability plus device-importance policy",
       "policy_inputs": [
-        "A: frozen anomaly evidence",
-        "V: approved vulnerability context signal",
-        "D: approved device or asset importance signal"
+        "A: binary anomaly decision",
+        "V: ordinal vulnerability context signal (0=Low, 1=Medium, 2=High, 3=Critical)",
+        "D: ordinal device asset importance signal (0=Low, 1=Medium, 2=High, 3=Critical)"
       ],
       "vulnerability_context_modes": [
         {
@@ -824,7 +842,16 @@
         "Plan 00-04 metric protocol"
       ],
       "freeze_point": "Policy inputs, scaling, and parameters frozen before final-test evaluation.",
-      "final_test_selection_allowed": false
+      "final_test_selection_allowed": false,
+      "status": "proposed_frozen",
+      "contextual_risk_score": "R(V, D) = V + D (range 0 to 6)",
+      "cve_vs_heuristic_distinction": "Exact CVE/CVSS device attribution is used where controlled; vendor/device-class prior heuristics are labeled as heuristic context and mapped via versioned fixture if exact CVE is unavailable in replay.",
+      "decision_logic": {
+        "if_A_eq_0": "MONITOR",
+        "if_A_eq_1_and_R_le_1": "RATE_LIMIT",
+        "if_A_eq_1_and_R_ge_2": "BLOCK_CONTAIN"
+      },
+      "prohibitions": "P1 must not use C (detector consensus)."
     },
     {
       "record_id": "POLICY-RQ2-P2-001",
@@ -833,7 +860,7 @@
       "record_version": 2,
       "artifact_status": "NON-FINAL",
       "claim_status": "provisional",
-      "contract_status": "proposed",
+      "contract_status": "proposed_frozen",
       "engineering_acceptance_status": "pending",
       "research_gate_status": "pending",
       "hypothesis_outcome": "not_evaluated",
@@ -854,12 +881,12 @@
         "POLICY-COST-SEVERITY-001",
         "BASELINE-FAIRNESS-001"
       ],
-      "baseline_family": "P2 contextual anomaly plus vulnerability plus device-importance plus non-calibrated reliability proxy",
+      "baseline_family": "P2 contextual anomaly plus vulnerability plus device-importance plus non-calibrated detector-consensus reliability proxy",
       "policy_inputs": [
-        "A: frozen anomaly evidence",
-        "V: approved vulnerability context signal",
-        "D: approved device or asset importance signal",
-        "C: non-calibrated detector-consensus or model-agreement reliability proxy if validated for policy selection"
+        "A: binary anomaly decision",
+        "V: ordinal vulnerability context signal",
+        "D: ordinal device asset importance signal",
+        "C: binary detector consensus signal (1 if Decision_IF == Decision_AE else 0)"
       ],
       "normalization_dependencies": [
         "POLICY-RQ2-P1-001 input normalization",
@@ -873,7 +900,17 @@
         "Plan 00-04 metric protocol"
       ],
       "freeze_point": "Policy inputs, proxy definition, scaling, and parameters frozen before final-test evaluation.",
-      "final_test_selection_allowed": false
+      "final_test_selection_allowed": false,
+      "status": "proposed_frozen",
+      "causal_difference_from_p1": "P2 differs from P1 ONLY through the reliability/consensus term C for causal interpretability.",
+      "decision_logic": {
+        "if_A_eq_0": "MONITOR",
+        "if_A_eq_1_and_R_le_1_and_C_eq_1": "RATE_LIMIT",
+        "if_A_eq_1_and_R_le_1_and_C_eq_0": "MONITOR",
+        "if_A_eq_1_and_R_ge_2_and_C_eq_1": "BLOCK_CONTAIN",
+        "if_A_eq_1_and_R_ge_2_and_C_eq_0": "RATE_LIMIT"
+      },
+      "prohibited_interpretation": "C is detector consensus / model agreement; does not establish calibrated confidence or probability unless experimentally validated."
     },
     {
       "record_id": "POLICY-RQ2-P3-001",
@@ -924,7 +961,7 @@
       "record_version": 1,
       "artifact_status": "NON-FINAL",
       "claim_status": "provisional",
-      "contract_status": "unresolved",
+      "contract_status": "proposed_frozen",
       "engineering_acceptance_status": "pending",
       "research_gate_status": "pending",
       "hypothesis_outcome": "not_evaluated",
@@ -960,7 +997,39 @@
       "ordinal_assumptions": "Permitted only if documented and justified before final policy selection.",
       "sensitivity_analysis_requirement": "Any numeric or ordinal cost/severity assumptions require sensitivity analysis in Plan 00-04/00-06 before publication-grade use.",
       "freeze_point": "Cost/severity construct frozen before final policy selection and final-test evaluation.",
-      "final_test_selection_allowed": false
+      "final_test_selection_allowed": false,
+      "status": "proposed_frozen",
+      "unnecessary_containment_rate": {
+        "formula": "UCR = sum(GroundTruth == Benign AND Action IN {BLOCK_CONTAIN, REDIRECT}) / sum(GroundTruth == Benign)",
+        "numerator": "sum(GroundTruth == Benign AND Action IN {BLOCK_CONTAIN, REDIRECT})",
+        "denominator": "sum(GroundTruth == Benign)",
+        "zero_denominator_behavior": "undefined / NA"
+      },
+      "attack_containment_rate": {
+        "formula": "ACR = sum(GroundTruth == Attack AND Action IN {BLOCK_CONTAIN, REDIRECT}) / sum(GroundTruth == Attack)",
+        "numerator": "sum(GroundTruth == Attack AND Action IN {BLOCK_CONTAIN, REDIRECT})",
+        "denominator": "sum(GroundTruth == Attack)",
+        "zero_denominator_behavior": "undefined / NA"
+      },
+      "action_cost_score": {
+        "formula": "ACS = (1 / N) * sum(Weight(Action_i))",
+        "weights": {
+          "MONITOR": 0,
+          "RATE_LIMIT": 1,
+          "BLOCK_CONTAIN": 2,
+          "REDIRECT": 3
+        }
+      },
+      "primary_vs_secondary_metrics": "Component metrics (UCR, ACR, ACS, decision latency) are reported separately as primary evidence. Any scalar aggregate utility (Utility = ACR - alpha * UCR) is secondary to avoid hiding trade-offs.",
+      "comparison_hierarchy": {
+        "primary_comparison": "P1 vs P2 (directly tests incremental contribution of C)",
+        "secondary_comparisons": [
+          "P0 vs P1 (tests value of context V, D)",
+          "P0 vs P2 (tests composite policy)"
+        ]
+      },
+      "matched_evidence_fairness": "For the same replay event: identical detector outputs (A, C), identical contextual inputs (V, D), identical device identity, identical ground truth, identical timing inputs. Only policy logic differs.",
+      "enforcement_boundary": "Policy decision intent is distinct from live enforcement success."
     },
     {
       "record_id": "BASELINE-FAIRNESS-001",
