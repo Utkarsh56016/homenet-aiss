@@ -275,7 +275,7 @@
         {
           "practice": "random row mixing within the same source CSV across train/validation/final-test",
           "status": "prohibited-default-invalid",
-          "rationale": "No explicit sessions or timestamps are present, there is one benign CSV per device, features are stream-derived, adjacent-row dependence cannot currently be excluded."
+          "rationale": "Random row mixing is prohibited because the released stream-derived feature representation does not provide sufficient timestamp/session information to establish independence between rows. Source-order-preserving contiguous partitioning reduces random-mixing leakage/dependence risk but does not guarantee independence across partition boundaries."
         }
       ],
       "benign_train_validation_final_test_issue": {
@@ -397,7 +397,8 @@
           "train_rows": 333556,
           "val_rows": 111183,
           "final_test_rows": 111193
-        }
+        },
+        "random_split_rationale": "Random row mixing is prohibited because the released stream-derived feature representation does not provide sufficient timestamp/session information to establish independence between rows. Source-order-preserving contiguous partitioning reduces random-mixing leakage/dependence risk but does not guarantee independence across partition boundaries."
       },
       "attack_evaluation_partition": {
         "role": "ATTACK_FINAL_TEST",

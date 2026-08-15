@@ -2,7 +2,7 @@
   "record_id": "model-threshold-policy-contract-00",
   "record_kind": "model_threshold_policy_contract",
   "schema_version": "1.0.0",
-  "record_version": 2,
+  "record_version": 4,
   "artifact_status": "NON-FINAL",
   "claim_status": "provisional",
   "contract_status": "proposed",
@@ -97,7 +97,7 @@
       "record_version": 1,
       "artifact_status": "NON-FINAL",
       "claim_status": "provisional",
-      "contract_status": "proposed",
+      "contract_status": "proposed_frozen",
       "engineering_acceptance_status": "pending",
       "research_gate_status": "pending",
       "hypothesis_outcome": "not_evaluated",
@@ -125,17 +125,14 @@
         "final_test"
       ],
       "numeric_scaling_candidate_family": [
-        "none",
-        "standardization",
-        "robust_scaling",
-        "min_max_scaling"
+        "standardization"
       ],
       "categorical_encoding_candidate_family": [
         "not_applicable_unless_source_metadata_adds_categories",
         "explicit_unknown_bucket"
       ],
       "unknown_category_handling": "No category-bearing source field is currently selected; if added later, categories must be learned from training only.",
-      "missing_value_procedure": "Candidate imputation or exclusion procedure is unresolved; learned parameters must fit on training only.",
+      "missing_value_procedure": "UCI dataset reports zero missing values. Fail-safe rule: any NaN or +-inf encountered during transformation is imputed with the BENIGN_TRAIN column median.",
       "feature_selection_procedure": "Validation-only selection is permitted before freeze; final-test evidence is prohibited. Exact selected N-BaIoT stream-stat subset remains unresolved.",
       "freeze_point": "Preprocessing choices and fitted artifacts frozen before final-test evaluation.",
       "provenance_serialization": [
@@ -147,7 +144,13 @@
         "fitted_preprocessing_artifacts",
         "feature_order"
       ],
-      "final_test_selection_allowed": false
+      "final_test_selection_allowed": false,
+      "status": "proposed_frozen",
+      "selected_scaler": "StandardScaler",
+      "scaler_rationale": "Stream statistics in N-BaIoT are continuous totals and rates across multiple time windows. StandardScaler (zero mean, unit variance fit on BENIGN_TRAIN only) prevents large-magnitude byte/packet counters from dominating Autoencoder gradient updates while preserving identical split locations for Isolation Forests.",
+      "constant_features_handling": "Zero-variance features in BENIGN_TRAIN are dropped prior to scaler fitting.",
+      "feature_order": "Locked to exact 115-column schema header order (schema_header_sha256: 5ca9a48b31986f98463a7b163c3a262f32cdaaf75059b20fb19b4aa55c547983).",
+      "numeric_dtype": "float64"
     },
     {
       "record_id": "PREPROC-FS-TONIOT-NETWORK-V1-001",
@@ -272,7 +275,7 @@
       "record_version": 1,
       "artifact_status": "NON-FINAL",
       "claim_status": "provisional",
-      "contract_status": "proposed",
+      "contract_status": "proposed_frozen",
       "engineering_acceptance_status": "pending",
       "research_gate_status": "pending",
       "hypothesis_outcome": "not_evaluated",
@@ -297,9 +300,17 @@
         "Distinguish reproducible configuration from bitwise deterministic execution.",
         "Record known nondeterminism from threads, GPU kernels, hardware, or library implementation."
       ],
-      "seed_list_status": "unresolved",
+      "seed_list_status": "frozen_5_seed_list",
       "freeze_point": "Seed policy and seed lists frozen before final model, threshold, and policy selection runs.",
-      "final_test_selection_allowed": false
+      "final_test_selection_allowed": false,
+      "seed_list": [
+        42,
+        1337,
+        2026,
+        7,
+        99
+      ],
+      "seed_policy": "Predeclared 5-seed list [42, 1337, 2026, 7, 99] for all random_state, initializations, and framework random number generators."
     },
     {
       "record_id": "MODEL-RQ1-IF-001",
@@ -308,7 +319,7 @@
       "record_version": 2,
       "artifact_status": "NON-FINAL",
       "claim_status": "provisional",
-      "contract_status": "proposed",
+      "contract_status": "proposed_frozen",
       "engineering_acceptance_status": "pending",
       "research_gate_status": "pending",
       "hypothesis_outcome": "not_evaluated",
@@ -334,25 +345,32 @@
       "scientific_role": "RQ1 detector and resource baseline; retained as a comparator, not a standalone HomeNet-AiSS novelty claim.",
       "allowed_training_data": "Trusted-benign training split only for benign-normality configuration unless a later approved supervised baseline explicitly defines otherwise.",
       "candidate_configuration_space": {
-        "status": "bounded_procedure_unresolved_ranges",
-        "dimensions": [
-          "number_of_trees",
-          "subsample_size",
-          "feature_subsampling",
-          "contamination_or_score_cut_method",
-          "per_device_per_class_or_global_scope",
-          "random_state"
+        "status": "frozen_bounded_space",
+        "n_estimators": [
+          100,
+          200,
+          300
         ],
-        "prohibited_defaults": [
-          "Do not freeze n_estimators from prior architecture notes.",
-          "Do not freeze contamination from prior architecture notes."
+        "max_samples": [
+          "auto",
+          256,
+          512
         ],
-        "range_selection_rule": "Exact numeric ranges must be justified from literature, scikit-learn constraints, pilot resource feasibility, and Plan 00-04 metric priorities before final selection."
+        "max_features": [
+          1.0
+        ],
+        "bootstrap": [
+          false
+        ],
+        "contamination": "auto",
+        "n_jobs": -1
       },
       "model_selection_ref": "MODELSEL-RQ1-001",
       "resource_constraints": "Jetson Nano 4GB target resource limits must be measured or bounded before final retention.",
       "freeze_point": "Configuration frozen before final-test evaluation.",
-      "final_test_selection_allowed": false
+      "final_test_selection_allowed": false,
+      "score_orientation": "S_IF(x) = -score_samples(x) (higher score = more anomalous)",
+      "selection_criterion": "Fitted on BENIGN_TRAIN; model selection evaluated by BENIGN_VALIDATION anomaly score stability; tie-break: smaller n_estimators, then smaller max_samples."
     },
     {
       "record_id": "MODEL-RQ1-AE-001",
@@ -361,7 +379,7 @@
       "record_version": 2,
       "artifact_status": "NON-FINAL",
       "claim_status": "provisional",
-      "contract_status": "proposed",
+      "contract_status": "proposed_frozen",
       "engineering_acceptance_status": "pending",
       "research_gate_status": "pending",
       "hypothesis_outcome": "not_evaluated",
@@ -389,31 +407,54 @@
       "scientific_role": "RQ1 detector and resource baseline; retained because AE and lightweight AE prior work constrain the comparison.",
       "allowed_training_data": "Trusted-benign training split only for benign-normality learning.",
       "candidate_configuration_space": {
-        "status": "bounded_procedure_unresolved_ranges",
-        "dimensions": [
-          "network_depth",
-          "hidden_widths",
-          "latent_dimension",
-          "activation_functions",
-          "loss_function",
-          "optimizer",
-          "learning_rate",
-          "batch_size",
-          "epochs_or_early_stopping",
-          "regularization",
-          "initialization_seed",
-          "per_device_per_class_or_global_scope"
+        "status": "frozen_bounded_space",
+        "architectures": [
+          {
+            "name": "AE-115-64-32-64-115",
+            "layers": [
+              115,
+              64,
+              32,
+              64,
+              115
+            ]
+          },
+          {
+            "name": "AE-115-48-16-48-115",
+            "layers": [
+              115,
+              48,
+              16,
+              48,
+              115
+            ]
+          },
+          {
+            "name": "AE-115-32-8-32-115",
+            "layers": [
+              115,
+              32,
+              8,
+              32,
+              115
+            ]
+          }
         ],
-        "prohibited_defaults": [
-          "Do not freeze architecture from prior proposal notes.",
-          "Do not freeze epoch count, batch size, or optimizer settings from prior proposal notes."
-        ],
-        "range_selection_rule": "Exact ranges must be justified from nearest AE literature, implementation feasibility, and Plan 00-04 metric priorities before final selection."
+        "hidden_activation": "LeakyReLU(alpha=0.1)",
+        "output_activation": "Linear",
+        "optimizer": "Adam(learning_rate=1e-3, weight_decay=1e-5)",
+        "loss_function": "Mean Squared Error (MSE)",
+        "batch_size": 256,
+        "max_epochs": 100,
+        "early_stopping": "Patience = 10 epochs monitoring BENIGN_VALIDATION MSE loss",
+        "weight_initialization": "Kaiming / He Uniform"
       },
       "model_selection_ref": "MODELSEL-RQ1-001",
       "resource_constraints": "Training/inference memory, latency, and CPU/GPU use must be measured or bounded before final retention.",
       "freeze_point": "Configuration frozen before final-test evaluation.",
-      "final_test_selection_allowed": false
+      "final_test_selection_allowed": false,
+      "score_orientation": "S_AE(x) = MSE(x, hat_x) (higher score = more anomalous)",
+      "selection_criterion": "Fitted on BENIGN_TRAIN; model architecture selected by minimum BENIGN_VALIDATION MSE loss; tie-break: lower parameter count."
     },
     {
       "record_id": "MODEL-RQ1-ENSEMBLE-001",
@@ -422,7 +463,7 @@
       "record_version": 2,
       "artifact_status": "NON-FINAL",
       "claim_status": "provisional",
-      "contract_status": "unresolved",
+      "contract_status": "proposed_frozen",
       "engineering_acceptance_status": "pending",
       "research_gate_status": "pending",
       "hypothesis_outcome": "not_evaluated",
@@ -441,7 +482,7 @@
         "REL-RQ2-MODEL-AGREEMENT-001"
       ],
       "model_family": "IF plus AE, hybrid, or ensemble-style anomaly detection if feasible",
-      "scientific_role": "Recommended comparator family if feasible; combining IF and AE is not a standalone novelty claim.",
+      "scientific_role": "Track A ensemble detector evaluation comparing component detector decisions against logical OR/AND combinations under validation-frozen thresholds.",
       "allowed_training_data": "Must preserve trusted-benign normality learning boundary for unsupervised components.",
       "candidate_configuration_space": {
         "status": "unresolved",
@@ -461,7 +502,11 @@
       },
       "model_selection_ref": "MODELSEL-RQ1-001",
       "freeze_point": "Configuration frozen before final-test evaluation if retained.",
-      "final_test_selection_allowed": false
+      "final_test_selection_allowed": false,
+      "ensemble_detection_rules": {
+        "logical_or": "Decision_Ensemble_OR(x) = Decision_IF(x) OR Decision_AE(x)",
+        "logical_and": "Decision_Ensemble_AND(x) = Decision_IF(x) AND Decision_AE(x)"
+      }
     },
     {
       "record_id": "MODELSEL-RQ1-001",
@@ -470,7 +515,7 @@
       "record_version": 1,
       "artifact_status": "NON-FINAL",
       "claim_status": "provisional",
-      "contract_status": "proposed",
+      "contract_status": "proposed_frozen",
       "engineering_acceptance_status": "pending",
       "research_gate_status": "pending",
       "hypothesis_outcome": "not_evaluated",
@@ -486,7 +531,7 @@
         "MODEL-RQ1-ENSEMBLE-001",
         "SEED-DETERMINISM-001"
       ],
-      "selection_data": "validation_only",
+      "selection_data": "BENIGN_TRAIN for fitting; BENIGN_VALIDATION for hyperparameter and architecture selection. Final-test partitions are strictly inaccessible.",
       "selection_objective": "Unresolved until Plan 00-04 approves detector, resource, and policy metric priorities.",
       "resource_constraints": [
         "Jetson Nano 4GB memory budget",
@@ -500,7 +545,8 @@
       "tie_handling": "Ties must be recorded. A deterministic secondary rule must be approved before final selection; until then tied configurations remain unresolved.",
       "failed_configuration_policy": "Failed, invalid, or non-converged configurations receive recorded status, command/output evidence where available, and exclusion rationale; they must not be overwritten.",
       "freeze_point": "Model family/configuration selected and frozen before threshold selection for final evaluation and before final-test access.",
-      "final_test_selection_allowed": false
+      "final_test_selection_allowed": false,
+      "benign_only_selection_rule": "Attack detection performance from ATTACK_FINAL_TEST must never select models or hyperparameters."
     },
     {
       "record_id": "THR-RQ1-RQ2-VALIDATION-001",
@@ -509,7 +555,7 @@
       "record_version": 2,
       "artifact_status": "NON-FINAL",
       "claim_status": "provisional",
-      "contract_status": "proposed",
+      "contract_status": "proposed_frozen",
       "engineering_acceptance_status": "pending",
       "research_gate_status": "pending",
       "hypothesis_outcome": "not_evaluated",
@@ -526,7 +572,7 @@
         "SPLIT-TONIOT-UNSW-PROPOSED-001",
         "SPLIT-EDGEIIOTSET-PROPOSED-001"
       ],
-      "threshold_selection_data": "validation_only",
+      "threshold_selection_data": "BENIGN_VALIDATION only",
       "candidate_generation": "Finite thresholds generated from validation scores or a predeclared grid. Candidate construction must be recorded before final selection.",
       "optimization_objective": "Unresolved until Plan 00-04 approves metric priorities and response-policy utility semantics.",
       "boundary_behavior": "A sample is treated as meeting the anomaly threshold when normalized_anomaly_score >= threshold. The score definition remains model-specific until frozen.",
@@ -534,7 +580,12 @@
       "numeric_precision": "Thresholds must be serialized with decimal text, binary float type, software version, and comparison precision policy.",
       "invalid_or_empty_validation_behavior": "If validation evidence is empty, invalid, mislabeled, contaminated, or insufficient for the approved objective, no threshold is selected and the run fails safely.",
       "freeze_point": "Thresholds frozen after validation-only selection and before final-test evaluation.",
-      "final_test_selection_allowed": false
+      "final_test_selection_allowed": false,
+      "procedure": "Validation Empirical Quantile",
+      "target_benign_fpr": 0.01,
+      "ablation_benign_fpr": 0.05,
+      "per_device_threshold_rule": "Per-device threshold tau_d = Quantile(S_val_d, 1 - target_FPR). Flagged as anomalous if S(x) > tau_d.",
+      "score_orientation": "Higher score = more anomalous for both IF and AE."
     },
     {
       "record_id": "REL-RQ2-MODEL-AGREEMENT-001",
@@ -543,7 +594,7 @@
       "record_version": 2,
       "artifact_status": "NON-FINAL",
       "claim_status": "provisional",
-      "contract_status": "unresolved",
+      "contract_status": "proposed_frozen",
       "engineering_acceptance_status": "pending",
       "research_gate_status": "pending",
       "hypothesis_outcome": "not_evaluated",
@@ -568,7 +619,7 @@
         "model agreement",
         "reliability proxy"
       ],
-      "prohibited_interpretation": "The signal is not calibrated confidence unless experimentally validated.",
+      "prohibited_interpretation": "Signal does not establish calibrated confidence or probability unless experimentally validated.",
       "inputs": [
         "frozen detector outputs",
         "frozen detector binary decisions where applicable",
@@ -590,7 +641,9 @@
       ],
       "selection_scope": "validation_only_if_used_for_policy_selection",
       "freeze_point": "Reliability proxy definition frozen before final policy selection and final-test evaluation.",
-      "final_test_selection_allowed": false
+      "final_test_selection_allowed": false,
+      "reliability_proxy_formula": "C(x) = 1 if Decision_IF(x) == Decision_AE(x) else 0",
+      "track_a_track_b_distinction": "Track A ensemble rules combine decisions via logical OR/AND for RQ1 detector comparison. Track B consumes C(x) agreement indicator as an input feature for RQ2 policy P2."
     },
     {
       "record_id": "ACTION-VOCAB-001",

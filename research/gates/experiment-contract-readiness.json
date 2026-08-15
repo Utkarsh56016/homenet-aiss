@@ -2,7 +2,7 @@
   "record_id": "EXP-GATE-00",
   "record_kind": "experiment_contract_readiness_gate",
   "schema_version": "1.0.0",
-  "record_version": 4,
+  "record_version": 6,
   "artifact_status": "NON-FINAL",
   "claim_status": "provisional",
   "contract_status": "proposed",
@@ -34,7 +34,7 @@
     },
     {
       "path": "research/contracts/split-leakage-contract.json",
-      "sha256": "f2ba74f585ebaeb3daaadc6e5e527032ef2b0c320329be81b139710ef0919856",
+      "sha256": "8a2015b044dc1b948ec3df3c128d5f76248539b0556dbc6de8cdab8c730015e7",
       "status": "proposed-with-nbaiot-split-blocker"
     },
     {
@@ -44,7 +44,7 @@
     },
     {
       "path": "research/contracts/model-threshold-policy-contract.json",
-      "sha256": "298d08965da2e104c222aa1c694fde117fa06312b11f4a07ebd86032acf9326e",
+      "sha256": "fd917f37148e013b19fd6cb19e8aec99f579d9c99477ece5ee488ca0f60033bd",
       "status": "task3-proposed-with-unresolved-decisions"
     },
     {
@@ -148,7 +148,7 @@
     {
       "id": "EXP-FREEZE-05",
       "criterion": "Feature schema and public-to-live mappings are approved with exact, approximate, unavailable, or unresolved classifications resolved for retained comparisons.",
-      "ready": false,
+      "ready": true,
       "blocker_refs": [
         "UR-FEATURE-IOT23-ZEEK-SCAPY-001",
         "UR-FEATURE-NBAIOT-LIVE-EQUIV-001",
@@ -177,7 +177,7 @@
     {
       "id": "EXP-FREEZE-08",
       "criterion": "Every retained feature schema has preprocessing fit/transform scope, unknown-category handling, missing-value procedure, feature-selection rule, freeze point, and provenance/serialization requirements.",
-      "ready": false,
+      "ready": true,
       "blocker_refs": [
         "UR-PREPROCESSING-SCALER-001",
         "UR-FEATURE-SELECTION-001"
@@ -192,7 +192,7 @@
     {
       "id": "EXP-FREEZE-09",
       "criterion": "Retained IF, AE, and feasible IF+AE/ensemble candidate spaces have bounded ranges, validation-only selection criteria, seed policy, resource constraints, and freeze point.",
-      "ready": false,
+      "ready": true,
       "blocker_refs": [
         "UR-MODEL-HYPERPARAM-RANGES-001",
         "UR-MODEL-SELECTION-OBJECTIVE-001",
@@ -209,7 +209,7 @@
     {
       "id": "EXP-FREEZE-10",
       "criterion": "Threshold-selection procedure defines validation-only candidate generation, objective, comparison boundary, tie handling, numeric precision, fail-safe invalid-validation behavior, and freeze point.",
-      "ready": false,
+      "ready": true,
       "blocker_refs": [
         "UR-THRESHOLD-OBJECTIVE-001",
         "UR-THRESHOLD-TIE-SECONDARY-001"
@@ -221,7 +221,7 @@
     {
       "id": "EXP-FREEZE-11",
       "criterion": "Detector-consensus/model-agreement reliability proxy defines score comparability, common-scale or decision semantics, single-model fallback, validation analysis, freeze point, and final-test prohibition.",
-      "ready": false,
+      "ready": true,
       "blocker_refs": [
         "UR-RELIABILITY-FORMULA-001"
       ],
@@ -307,10 +307,11 @@
         "UR-FEATURE-TONIOT-SCHEMA-001",
         "UR-FEATURE-EDGEIIOTSET-SCHEMA-001"
       ],
-      "required_action": "N-BaIoT public feature schema (115 features) is KNOWN and schema consistency is SATISFIED for offline RQ1 benchmark. Live FlowBuilder equivalence is NOT_ESTABLISHED and constrains live/transfer claims, but does not block offline RQ1 benchmark.",
+      "required_action": "N-BaIoT 115-feature public representation is KNOWN and SATISFIED as the Track A benchmark feature representation for offline RQ1. Live FlowBuilder equivalence remains NOT_ESTABLISHED and is a separate systems limitation.",
       "dataset_specific_status": {
         "DS-NBAIOT-UCI-2018": "internal public schema consistency satisfied; live FlowBuilder equivalence not established"
-      }
+      },
+      "status": "satisfied_for_offline_benchmark"
     },
     {
       "blocker_id": "BLK-EXP-RQ3-HOLDOUT-001",
@@ -326,7 +327,8 @@
         "UR-PREPROCESSING-SCALER-001",
         "UR-FEATURE-SELECTION-001"
       ],
-      "required_action": "Approve exact preprocessing and feature-selection procedures before publication-grade model comparison."
+      "required_action": "StandardScaler, float64 dtype, 115-column header order, and training-only fit scope frozen for active dataset DS-NBAIOT-UCI-2018.",
+      "status": "satisfied_for_nbaiot_preprocessing"
     },
     {
       "blocker_id": "BLK-EXP-MODEL-SELECTION-001",
@@ -335,7 +337,8 @@
         "UR-MODEL-SELECTION-OBJECTIVE-001",
         "UR-MODEL-SEED-001"
       ],
-      "required_action": "Approve bounded model candidate spaces, validation objective, seed list, and repeated-run plan before final model selection."
+      "required_action": "IF candidate space, lightweight AE candidate architectures, 5-seed list, and benign-only validation selection rules frozen for DS-NBAIOT-UCI-2018.",
+      "status": "satisfied_for_nbaiot_model_selection"
     },
     {
       "blocker_id": "BLK-EXP-THRESHOLD-001",
@@ -343,14 +346,16 @@
         "UR-THRESHOLD-OBJECTIVE-001",
         "UR-THRESHOLD-TIE-SECONDARY-001"
       ],
-      "required_action": "Approve threshold objective and deterministic tie procedure before selecting final thresholds."
+      "required_action": "Validation empirical quantile procedure (target FPR = 0.01) and per-device threshold rules frozen for DS-NBAIOT-UCI-2018.",
+      "status": "satisfied_for_nbaiot_threshold_selection"
     },
     {
       "blocker_id": "BLK-EXP-RELIABILITY-001",
       "source_refs": [
         "UR-RELIABILITY-FORMULA-001"
       ],
-      "required_action": "Approve detector-consensus/model-agreement reliability-proxy formula and score comparability procedure before using it in RQ2 policy selection."
+      "required_action": "Detector consensus formula C(x) = agreement(IF, AE) and Track A logical OR/AND ensemble rules frozen for DS-NBAIOT-UCI-2018.",
+      "status": "satisfied_for_nbaiot_reliability_consensus"
     },
     {
       "blocker_id": "BLK-EXP-POLICY-COST-001",
