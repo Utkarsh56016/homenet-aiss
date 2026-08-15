@@ -61,10 +61,10 @@ class PreprocessingConfig:
 @dataclasses.dataclass(frozen=True)
 class IFModelConfig:
     n_estimators: int = 100
-    max_samples: str = "auto"
+    max_samples: Any = "auto"
     max_features: float = 1.0
     bootstrap: bool = False
-    contamination: str = "auto"
+    contamination: Any = "auto"
     n_jobs: int = -1
     score_orientation: str = "negative_score_samples"
 
@@ -95,6 +95,7 @@ class ThresholdConfig:
 
 @dataclasses.dataclass(frozen=True)
 class ExperimentConfig:
+    """Master immutable experiment configuration model."""
     experiment_id_prefix: str = "HN-AISS-P1A"
     execution_mode: ExecutionMode = ExecutionMode.DEVELOPMENT_VALIDATION
     seeds: tuple[int, ...] = (42, 1337, 2026, 7, 99)
@@ -121,6 +122,10 @@ class ExperimentConfig:
         """Computes deterministic SHA-256 digest of the serialized configuration."""
         dumped = json.dumps(self.to_dict(), sort_keys=True, indent=2)
         return hashlib.sha256(dumped.encode("utf-8")).hexdigest()
+
+    def config_hash(self) -> str:
+        """Returns compute_config_hash() for backward compatibility."""
+        return self.compute_config_hash()
 
     @classmethod
     def from_governed_contracts(cls, repo_root: Path | str | None = None) -> ExperimentConfig:

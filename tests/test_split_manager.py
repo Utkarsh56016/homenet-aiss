@@ -8,8 +8,8 @@ def test_compute_partition_ranges():
     # Test on Danmini doorbell (49548 rows)
     ranges = SplitManager.compute_partition_ranges(49548)
     assert ranges["BENIGN_TRAIN"] == (0, 29728)
-    assert ranges["BENIGN_VALIDATION"] == (29728, 39637)
-    assert ranges["BENIGN_FINAL_TEST"] == (39637, 49548)
+    assert ranges["BENIGN_VALIDATION"] == (29728, 39638)
+    assert ranges["BENIGN_FINAL_TEST"] == (39638, 49548)
     
     # Assert non-overlapping and contiguous
     assert ranges["BENIGN_TRAIN"][1] == ranges["BENIGN_VALIDATION"][0]

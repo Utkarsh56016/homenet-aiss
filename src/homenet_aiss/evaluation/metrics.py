@@ -62,3 +62,7 @@ class EvaluationMetrics:
         if not valid_scores:
             return float("nan")
         return float(np.mean(valid_scores))
+
+
+# Alias
+DetectionMetrics = EvaluationMetrics

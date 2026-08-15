@@ -2,10 +2,11 @@
 
 from homenet_aiss.evaluation.thresholding import ThresholdSelector
 from homenet_aiss.evaluation.consensus import DetectorConsensusEvaluator
-from homenet_aiss.evaluation.metrics import EvaluationMetrics
+from homenet_aiss.evaluation.metrics import EvaluationMetrics, DetectionMetrics
 
 __all__ = [
     "ThresholdSelector",
     "DetectorConsensusEvaluator",
     "EvaluationMetrics",
+    "DetectionMetrics",
 ]

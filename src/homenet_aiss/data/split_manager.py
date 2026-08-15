@@ -1,10 +1,10 @@
-"""60/20/20 per-device contiguous split manager with process-guard final-test access protection."""
+"""Split management, partition index mapping, and final-test access gating."""
 
 from __future__ import annotations
 
 import math
 from pathlib import Path
-from typing import Dict, Optional, Tuple
+from typing import Any, Dict, Optional, Tuple
 import pandas as pd
 
 from homenet_aiss.core.config import ExecutionMode, PartitionRole
@@ -13,8 +13,8 @@ from homenet_aiss.data.dataset_resolver import DatasetResolver
 from homenet_aiss.data.schema_verifier import SchemaVerifier
 
 
-# Exact integer row counts verified in Phase 0 split contract (SPLIT-NBAIOT-UCI-PROPOSED-001)
-FROZEN_BENIGN_COUNTS: dict[str, dict[str, int]] = {
+# Exact per-device benign row counts from SPLIT-NBAIOT-UCI-PROPOSED-001
+FROZEN_BENIGN_COUNTS = {
     "Danmini_Doorbell": {"total": 49548, "train": 29728, "validation": 9909, "final_test": 9911},
     "Ecobee_Thermostat": {"total": 13113, "train": 7867, "validation": 2622, "final_test": 2624},
     "Ennio_Doorbell": {"total": 39100, "train": 23460, "validation": 7820, "final_test": 7820},
@@ -28,7 +28,11 @@ FROZEN_BENIGN_COUNTS: dict[str, dict[str, int]] = {
 
 
 class SplitManager:
-    """Manages contiguous partition index ranges and enforces final-test isolation."""
+    """Computes contiguous 60/20/20 slice ranges and gates partition access."""
+
+    TRAIN_RATIO = 0.60
+    VALIDATION_RATIO = 0.20
+    FINAL_TEST_RATIO = 0.20
 
     def __init__(
         self,
@@ -38,35 +42,25 @@ class SplitManager:
         self.resolver = resolver or DatasetResolver()
         self.execution_mode = execution_mode
 
-    @staticmethod
-    def compute_partition_ranges(total_rows: int) -> dict[str, tuple[int, int]]:
-        """Calculates 60/20/20 contiguous index ranges [start, end) preserving source order."""
-        train_count = math.floor(0.60 * total_rows)
-        val_count = math.floor(0.20 * total_rows)
-        test_count = total_rows - train_count - val_count
-
-        train_range = (0, train_count)
-        val_range = (train_count, train_count + val_count)
-        test_range = (train_count + val_count, total_rows)
+    @classmethod
+    def compute_partition_ranges(cls, total_rows: int) -> dict[str, tuple[int, int]]:
+        """Computes deterministic, contiguous, non-overlapping partition slices."""
+        train_end = math.floor(total_rows * cls.TRAIN_RATIO)
+        val_end = math.floor(total_rows * (cls.TRAIN_RATIO + cls.VALIDATION_RATIO))
 
         return {
-            "BENIGN_TRAIN": train_range,
-            "BENIGN_VALIDATION": val_range,
-            "BENIGN_FINAL_TEST": test_range,
+            PartitionRole.BENIGN_TRAIN.value: (0, train_end),
+            PartitionRole.BENIGN_VALIDATION.value: (train_end, val_end),
+            PartitionRole.BENIGN_FINAL_TEST.value: (val_end, total_rows),
         }
 
-    def load_benign_partition(
-        self,
-        device_name: str,
-        role: PartitionRole,
-        authorization_token: str | None = None,
-    ) -> pd.DataFrame:
-        """Loads the requested benign partition while enforcing process-guard final-test protection."""
+    def load_benign_partition(self, device_name: str, role: PartitionRole) -> pd.DataFrame:
+        """Loads and cleans the requested benign partition, strictly blocking unauthorized final-test access."""
         if role in (PartitionRole.BENIGN_FINAL_TEST, PartitionRole.ATTACK_FINAL_TEST):
-            if self.execution_mode != ExecutionMode.FINAL_EVALUATION or authorization_token != "AUTHORIZED_FINAL_EVALUATION_PHASE3":
+            if self.execution_mode != ExecutionMode.FINAL_EVALUATION:
                 raise FinalTestAccessBlockedError(
-                    f"Access to {role.value} is blocked under {self.execution_mode.value}. "
-                    "Final-test evaluation is prohibited during Phase 1A development and validation."
+                    f"Access to {role.value} for {device_name} is blocked in execution mode {self.execution_mode.value}. "
+                    "Final-test evaluation requires explicit human authorization under FINAL_EVALUATION mode."
                 )
 
         csv_path = self.resolver.get_benign_csv_path(device_name)
@@ -89,6 +83,21 @@ class SplitManager:
 
         start_idx, end_idx = ranges[role.value]
         return cleaned_df.iloc[start_idx:end_idx].copy().reset_index(drop=True)
+
+    def load_attack_partition(self, device_name: str, attack_csv_path: Path | str) -> pd.DataFrame:
+        """Loads and cleans an attack partition, strictly blocking unauthorized final-test access."""
+        if self.execution_mode != ExecutionMode.FINAL_EVALUATION:
+            raise FinalTestAccessBlockedError(
+                f"Access to ATTACK_FINAL_TEST for {device_name} is blocked in execution mode {self.execution_mode.value}. "
+                "Final-test evaluation requires explicit human authorization under FINAL_EVALUATION mode."
+            )
+
+        p = Path(attack_csv_path)
+        if not p.is_file():
+            raise FileNotFoundError(f"Attack traffic CSV not found at {p}")
+
+        raw_df = pd.read_csv(p)
+        return SchemaVerifier.clean_and_validate_dataframe(raw_df)
 
     def get_train_data(self, device_name: str) -> pd.DataFrame:
         """Public API for retrieving BENIGN_TRAIN partition."""

@@ -15,6 +15,9 @@ from typing import Any, Dict, Optional
 class EnvironmentProvenance:
     """Captures exact system, runtime, Git, and package metadata for reproducible experiment tracking."""
 
+    def __init__(self, repo_root: Path | None = None) -> None:
+        self.repo_root = repo_root
+
     @staticmethod
     def get_git_commit(repo_root: Path | None = None) -> str:
         try:
@@ -74,3 +77,10 @@ class EnvironmentProvenance:
             },
             "packages": cls.get_installed_package_versions(),
         }
+
+    def capture_provenance(self) -> dict[str, Any]:
+        return self.capture_manifest_metadata(self.repo_root)
+
+
+# Alias
+ProvenanceTracker = EnvironmentProvenance

@@ -3,23 +3,27 @@
 from homenet_aiss.core.errors import (
     HomeNetAiSSError,
     FinalTestAccessBlockedError,
+    LeakageProtectionError,
     EvidenceOverwriteBlockedError,
     PreprocessingIntegrityError,
     SchemaMismatchError,
     ManifestIntegrityError,
     SplitIntegrityError,
-    LeakageProtectionError,
     ContractParityError,
+    ProvenanceIntegrityError,
+    ArtifactIntegrityError,
 )
 
 __all__ = [
     "HomeNetAiSSError",
     "FinalTestAccessBlockedError",
+    "LeakageProtectionError",
     "EvidenceOverwriteBlockedError",
     "PreprocessingIntegrityError",
     "SchemaMismatchError",
     "ManifestIntegrityError",
     "SplitIntegrityError",
-    "LeakageProtectionError",
     "ContractParityError",
+    "ProvenanceIntegrityError",
+    "ArtifactIntegrityError",
 ]
