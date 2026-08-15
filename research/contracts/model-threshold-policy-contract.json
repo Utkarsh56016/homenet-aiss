@@ -2,7 +2,7 @@
   "record_id": "model-threshold-policy-contract-00",
   "record_kind": "model_threshold_policy_contract",
   "schema_version": "1.0.0",
-  "record_version": 4,
+  "record_version": 5,
   "artifact_status": "NON-FINAL",
   "claim_status": "provisional",
   "contract_status": "proposed",
@@ -132,7 +132,7 @@
         "explicit_unknown_bucket"
       ],
       "unknown_category_handling": "No category-bearing source field is currently selected; if added later, categories must be learned from training only.",
-      "missing_value_procedure": "UCI dataset reports zero missing values. Fail-safe rule: any NaN or +-inf encountered during transformation is imputed with the BENIGN_TRAIN column median.",
+      "missing_value_procedure": "UCI N-BaIoT dataset has no observed missing values. Step 3-5 serves as a deterministic fail-safe procedure and is not described as observed imputation unless nonfinite values actually occur.",
       "feature_selection_procedure": "Validation-only selection is permitted before freeze; final-test evidence is prohibited. Exact selected N-BaIoT stream-stat subset remains unresolved.",
       "freeze_point": "Preprocessing choices and fitted artifacts frozen before final-test evaluation.",
       "provenance_serialization": [
@@ -140,17 +140,28 @@
         "feature_schema_id",
         "device_scope",
         "training_split_ref",
-        "lambda_or_window_metadata_if_used",
-        "fitted_preprocessing_artifacts",
-        "feature_order"
+        "schema_header_sha256",
+        "fitted_median_vector_115",
+        "fitted_scaler_mean_vector_115",
+        "fitted_scaler_scale_vector_115",
+        "software_version_metadata"
       ],
       "final_test_selection_allowed": false,
       "status": "proposed_frozen",
       "selected_scaler": "StandardScaler",
-      "scaler_rationale": "Stream statistics in N-BaIoT are continuous totals and rates across multiple time windows. StandardScaler (zero mean, unit variance fit on BENIGN_TRAIN only) prevents large-magnitude byte/packet counters from dominating Autoencoder gradient updates while preserving identical split locations for Isolation Forests.",
-      "constant_features_handling": "Zero-variance features in BENIGN_TRAIN are dropped prior to scaler fitting.",
+      "scaler_rationale": "Stream statistics in N-BaIoT are continuous totals and rates across multiple time windows. StandardScaler fit on BENIGN_TRAIN retains all 115 schema columns without dropping zero-variance features to preserve 115-dimensional input/output for AE and exact schema alignment across all devices.",
+      "constant_features_handling": "All 115 schema columns are retained. Zero-variance columns in BENIGN_TRAIN are preserved with scale=1.0 (mean=val, scale=1.0) so transformed values remain non-informative constants without reducing dimensionality.",
       "feature_order": "Locked to exact 115-column schema header order (schema_header_sha256: 5ca9a48b31986f98463a7b163c3a262f32cdaaf75059b20fb19b4aa55c547983).",
-      "numeric_dtype": "float64"
+      "numeric_dtype": "float64",
+      "exact_preprocessing_sequence": [
+        "1. Verify exact 115-column ordered schema (schema_header_sha256: 5ca9a48b31986f98463a7b163c3a262f32cdaaf75059b20fb19b4aa55c547983)",
+        "2. Coerce and validate float64 numeric representation",
+        "3. Replace any +inf / -inf values with NaN missing value marker",
+        "4. Fit per-column median imputation values on BENIGN_TRAIN only",
+        "5. Apply fitted BENIGN_TRAIN medians to BENIGN_TRAIN, BENIGN_VALIDATION, BENIGN_FINAL_TEST, and ATTACK_FINAL_TEST",
+        "6. Fit StandardScaler on imputed BENIGN_TRAIN only, retaining all 115 features",
+        "7. Transform BENIGN_VALIDATION, BENIGN_FINAL_TEST, and ATTACK_FINAL_TEST using the frozen training scaler without refitting"
+      ]
     },
     {
       "record_id": "PREPROC-FS-TONIOT-NETWORK-V1-001",
@@ -310,7 +321,7 @@
         7,
         99
       ],
-      "seed_policy": "Predeclared 5-seed list [42, 1337, 2026, 7, 99] for all random_state, initializations, and framework random number generators."
+      "seed_policy": "Predeclared 5-seed list [42, 1337, 2026, 7, 99] for all random_state, weight initializations, and framework random number generators. Seeds represent repeated stochastic realizations; reporting must present mean, std, and per-seed results. Selecting or reporting only the best seed is prohibited."
     },
     {
       "record_id": "MODEL-RQ1-IF-001",
@@ -370,7 +381,35 @@
       "freeze_point": "Configuration frozen before final-test evaluation.",
       "final_test_selection_allowed": false,
       "score_orientation": "S_IF(x) = -score_samples(x) (higher score = more anomalous)",
-      "selection_criterion": "Fitted on BENIGN_TRAIN; model selection evaluated by BENIGN_VALIDATION anomaly score stability; tie-break: smaller n_estimators, then smaller max_samples."
+      "selection_criterion": "Fitted on BENIGN_TRAIN; model selection evaluated by BENIGN_VALIDATION anomaly score stability; tie-break: smaller n_estimators, then smaller max_samples.",
+      "primary_configuration": {
+        "n_estimators": 100,
+        "max_samples": "auto",
+        "max_features": 1.0,
+        "bootstrap": false,
+        "contamination": "auto",
+        "n_jobs": -1,
+        "rationale": "Fixed primary IF baseline prior to evaluation; n_jobs=-1 is for dev/offline execution; formal resource benchmarking uses frozen single-threaded / controlled resource execution."
+      },
+      "ablation_configurations": [
+        {
+          "name": "IF-ABLATION-EST200",
+          "n_estimators": 200,
+          "max_samples": "auto",
+          "max_features": 1.0,
+          "bootstrap": false,
+          "contamination": "auto"
+        },
+        {
+          "name": "IF-ABLATION-SAMP512",
+          "n_estimators": 100,
+          "max_samples": 512,
+          "max_features": 1.0,
+          "bootstrap": false,
+          "contamination": "auto"
+        }
+      ],
+      "selection_semantics": "Primary IF hyperparameters are structurally fixed prior to evaluation. BENIGN_VALIDATION is NOT used to select IF hyperparameters. Neither BENIGN_FINAL_TEST nor ATTACK_FINAL_TEST is accessible for model or hyperparameter selection."
     },
     {
       "record_id": "MODEL-RQ1-AE-001",
@@ -454,7 +493,8 @@
       "freeze_point": "Configuration frozen before final-test evaluation.",
       "final_test_selection_allowed": false,
       "score_orientation": "S_AE(x) = MSE(x, hat_x) (higher score = more anomalous)",
-      "selection_criterion": "Fitted on BENIGN_TRAIN; model architecture selected by minimum BENIGN_VALIDATION MSE loss; tie-break: lower parameter count."
+      "selection_criterion": "Fitted on BENIGN_TRAIN; model architecture selected by minimum BENIGN_VALIDATION MSE loss; tie-break: lower parameter count.",
+      "five_seed_architecture_selection_rule": "Each candidate architecture is trained and evaluated across all 5 seeds on BENIGN_TRAIN (fitting) and BENIGN_VALIDATION (early stopping & validation loss). The architecture with minimum MEAN BENIGN_VALIDATION MSE across the 5 seeds is selected. Tie-break: lower parameter count, then lower index in architecture list. Per-seed trained models for the selected architecture are retained for repeated evaluation."
     },
     {
       "record_id": "MODEL-RQ1-ENSEMBLE-001",
@@ -531,7 +571,7 @@
         "MODEL-RQ1-ENSEMBLE-001",
         "SEED-DETERMINISM-001"
       ],
-      "selection_data": "BENIGN_TRAIN for fitting; BENIGN_VALIDATION for hyperparameter and architecture selection. Final-test partitions are strictly inaccessible.",
+      "selection_data": "BENIGN_TRAIN for fitting; BENIGN_VALIDATION for AE early stopping & 5-seed mean validation loss architecture selection. Primary IF configuration is structurally fixed. Final-test partitions are strictly inaccessible.",
       "selection_objective": "Unresolved until Plan 00-04 approves detector, resource, and policy metric priorities.",
       "resource_constraints": [
         "Jetson Nano 4GB memory budget",
@@ -546,7 +586,7 @@
       "failed_configuration_policy": "Failed, invalid, or non-converged configurations receive recorded status, command/output evidence where available, and exclusion rationale; they must not be overwritten.",
       "freeze_point": "Model family/configuration selected and frozen before threshold selection for final evaluation and before final-test access.",
       "final_test_selection_allowed": false,
-      "benign_only_selection_rule": "Attack detection performance from ATTACK_FINAL_TEST must never select models or hyperparameters."
+      "benign_only_selection_rule": "Attack detection performance from ATTACK_FINAL_TEST must never select models, architectures, or hyperparameters."
     },
     {
       "record_id": "THR-RQ1-RQ2-VALIDATION-001",
@@ -584,8 +624,9 @@
       "procedure": "Validation Empirical Quantile",
       "target_benign_fpr": 0.01,
       "ablation_benign_fpr": 0.05,
-      "per_device_threshold_rule": "Per-device threshold tau_d = Quantile(S_val_d, 1 - target_FPR). Flagged as anomalous if S(x) > tau_d.",
-      "score_orientation": "Higher score = more anomalous for both IF and AE."
+      "per_device_threshold_rule": "Per-device threshold tau_d = Quantile(S_val_d, 1 - target_FPR, method='linear'). Flagged as anomalous iff S(x) > tau_d.",
+      "score_orientation": "Higher score = more anomalous for both IF and AE.",
+      "quantile_interpolation_method": "linear (numpy default percentile linear interpolation: i + (j - i) * fraction)"
     },
     {
       "record_id": "REL-RQ2-MODEL-AGREEMENT-001",

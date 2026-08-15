@@ -2,7 +2,7 @@
   "record_id": "EXP-GATE-00",
   "record_kind": "experiment_contract_readiness_gate",
   "schema_version": "1.0.0",
-  "record_version": 6,
+  "record_version": 7,
   "artifact_status": "NON-FINAL",
   "claim_status": "provisional",
   "contract_status": "proposed",
@@ -44,7 +44,7 @@
     },
     {
       "path": "research/contracts/model-threshold-policy-contract.json",
-      "sha256": "fd917f37148e013b19fd6cb19e8aec99f579d9c99477ece5ee488ca0f60033bd",
+      "sha256": "5ea0d4b184e12059eafa84815960b6805e6333fe47c0edddddeea6b963442ad9",
       "status": "task3-proposed-with-unresolved-decisions"
     },
     {
