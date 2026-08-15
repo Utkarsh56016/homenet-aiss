@@ -2,7 +2,7 @@
   "record_id": "EXP-GATE-00",
   "record_kind": "experiment_contract_readiness_gate",
   "schema_version": "1.0.0",
-  "record_version": 1,
+  "record_version": 2,
   "artifact_status": "NON-FINAL",
   "claim_status": "provisional",
   "contract_status": "proposed",
@@ -24,23 +24,23 @@
   "artifact_hashes": [
     {
       "path": "research/contracts/dataset-registry.json",
-      "sha256": "111ba0b71660d8437353ae3bbf9507e2c0da4d152b291ae53ef31a0c5e878735",
-      "status": "proposed"
+      "sha256": "69f06cd34c0198639729a8b93c311f911b1e08cfcc7d4bca3c486dc68bc0eb41",
+      "status": "proposed-with-nbaiot-manifest-evidence"
     },
     {
       "path": "research/contracts/mapping-contract.json",
-      "sha256": "352413671150df198101e89b72ae4a6e9a7595fcab145488b9ecd5b022f4749c",
-      "status": "proposed"
+      "sha256": "b41e2df3ee7dea980813cf39b50e21ad9f50e10a3d5de18becc84b0f20ec038d",
+      "status": "proposed-with-nbaiot-mapping-evidence"
     },
     {
       "path": "research/contracts/split-leakage-contract.json",
-      "sha256": "d5866fb5cffdab799a6786cb695947d8a333c01d3bce3b398fa28a1f2564a740",
-      "status": "proposed-with-unresolved-decisions"
+      "sha256": "130504cb374230ee7d011d77cc5d2bc3cb6446e138e9efeae5ffdc6999dc4f85",
+      "status": "proposed-with-nbaiot-split-blocker"
     },
     {
       "path": "research/contracts/feature-public-live-contract.json",
-      "sha256": "9117fe537a58f2e732c2fcd82fc22841eb4add0ef05d786d1f93ccfa916043a1",
-      "status": "proposed-with-unresolved-decisions"
+      "sha256": "76c4f81a4d3b684ecd2e33f6d5ca144a67ad3423e7e723a61bf59d4e39917bc8",
+      "status": "proposed-with-nbaiot-public-schema-evidence"
     },
     {
       "path": "research/contracts/model-threshold-policy-contract.json",
@@ -49,7 +49,7 @@
     },
     {
       "path": "schemas/phase0/research-contract.schema.json",
-      "sha256": "88e215cb09fff888d6f612f50ab539a2c38c5bf4d4bd4567bd42687b26b0bd90",
+      "sha256": "c9325f16ea74051167c3d328f6fae360a9ba25105801999243680a3206bcb445",
       "status": "validator-manifest-support"
     }
   ],
@@ -115,7 +115,6 @@
       "ready": false,
       "blocker_refs": [
         "UR-DATASET-IOT23-HASH-001",
-        "UR-DATASET-NBAIOT-HASH-001",
         "UR-DATASET-TONIOT-VERSION-HASH-001",
         "UR-DATASET-EDGEIIOTSET-TERMS-HASH-001"
       ]
@@ -126,7 +125,6 @@
       "ready": false,
       "blocker_refs": [
         "UR-MAP-IOT23-LABEL-VOCAB-001",
-        "UR-MAP-NBAIOT-DEVICE-LIST-001",
         "UR-MAP-TONIOT-LABELS-001",
         "UR-MAP-EDGEIIOTSET-LABELS-001"
       ]
@@ -275,11 +273,16 @@
       "blocker_id": "BLK-EXP-DATASET-MANIFESTS-001",
       "source_refs": [
         "UR-DATASET-IOT23-HASH-001",
-        "UR-DATASET-NBAIOT-HASH-001",
         "UR-DATASET-TONIOT-VERSION-HASH-001",
         "UR-DATASET-EDGEIIOTSET-TERMS-HASH-001"
       ],
-      "required_action": "Acquire approved dataset packages outside git and generate dataset manifests before publication-grade use."
+      "required_action": "Acquire approved manifests for remaining retained datasets or explicitly remove/defer them before clearing this global blocker.",
+      "dataset_specific_status": {
+        "DS-NBAIOT-UCI-2018": "manifest evidence satisfied by MANIFEST-DS-NBAIOT-UCI-2018-20260815-A1B",
+        "DS-IOT23-V2": "manifest required before freeze",
+        "DS-TONIOT-UNSW-2021": "manifest required before freeze",
+        "DS-EDGEIIOTSET-2022": "manifest required before freeze"
+      }
     },
     {
       "blocker_id": "BLK-EXP-FINAL-SPLITS-001",
@@ -299,7 +302,10 @@
         "UR-FEATURE-TONIOT-SCHEMA-001",
         "UR-FEATURE-EDGEIIOTSET-SCHEMA-001"
       ],
-      "required_action": "Verify source schemas and live FlowBuilder semantics before any public-to-live generalization claim."
+      "required_action": "Verify source schemas and live FlowBuilder semantics before any public-to-live generalization claim.",
+      "dataset_specific_status": {
+        "DS-NBAIOT-UCI-2018": "internal public schema consistency satisfied; live FlowBuilder equivalence not established"
+      }
     },
     {
       "blocker_id": "BLK-EXP-RQ3-HOLDOUT-001",
@@ -389,5 +395,13 @@
     "RU-0002",
     "RU-0009",
     "RU-0014"
-  ]
+  ],
+  "r1_revision_status": {
+    "revision_id": "R1-NBAIOT-ACQUISITION-MAPPING-001",
+    "dataset_id": "DS-NBAIOT-UCI-2018",
+    "manifest_id": "MANIFEST-DS-NBAIOT-UCI-2018-20260815-A1B",
+    "status": "partial_blocker_resolution_for_dataset_only",
+    "global_gate_status_unchanged": true,
+    "gates_remain_pending": true
+  }
 }

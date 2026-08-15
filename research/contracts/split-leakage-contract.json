@@ -181,7 +181,7 @@
       "record_id": "SPLIT-NBAIOT-UCI-PROPOSED-001",
       "record_kind": "split_contract",
       "schema_version": "1.0.0",
-      "record_version": 1,
+      "record_version": 2,
       "artifact_status": "NON-FINAL",
       "claim_status": "provisional",
       "contract_status": "proposed",
@@ -197,24 +197,31 @@
       "references": [
         "split-leakage-contract-00",
         "DS-NBAIOT-UCI-2018",
-        "MAP-NBAIOT-UCI-001"
+        "MAP-NBAIOT-UCI-001",
+        "MANIFEST-DS-NBAIOT-UCI-2018-20260815-A1B"
       ],
       "dataset_id": "DS-NBAIOT-UCI-2018",
       "mapping_id": "MAP-NBAIOT-UCI-001",
       "split_status": "unresolved",
       "available_grouping_keys": [
         "device directory",
-        "botnet family",
-        "attack class",
-        "source file",
-        "row order within file"
+        "attack family from parent archive/directory",
+        "attack subtype from child CSV filename",
+        "parent archive",
+        "complete source CSV file",
+        "row block/order within source CSV with unresolved independence"
       ],
       "supported_split_modes": [
         {
-          "mode": "per_device_train_validation_test",
-          "status": "proposed",
-          "use": "RQ1 detector comparison only",
-          "caveat": "Final allocation cannot simply copy paper split ratios without HomeNet-AiSS approval."
+          "mode": "per_device_benign_normality_training_plus_attack_evaluation",
+          "status": "candidate-not-frozen",
+          "use": "RQ1 detector/resource comparison only",
+          "caveat": "Benign validation/final-test separation remains unresolved."
+        },
+        {
+          "mode": "attack_subtype_or_file_holdout",
+          "status": "candidate-not-frozen",
+          "use": "attack generalization evaluation if selected by later split contract"
         },
         {
           "mode": "held_out_device",
@@ -256,12 +263,43 @@
       },
       "leakage_controls": [
         "group device/source files atomically where used as holdout units",
-        "exclude attack classes from trusted-benign training",
+        "exclude attack classes from trusted-benign normality training",
+        "prohibit random row mixing within the same source CSV across train/validation/final-test by default",
+        "do not declare row blocks independent without additional evidence and an approved rule",
         "fit preprocessing on training data only",
         "select thresholds with validation data only",
         "record contamination if final-test labels influence any decision"
       ],
-      "status": "unresolved"
+      "status": "unresolved",
+      "prohibited_split_practices": [
+        {
+          "practice": "random row mixing within the same source CSV across train/validation/final-test",
+          "status": "prohibited-default-invalid",
+          "rationale": "No explicit sessions or timestamps are present, there is one benign CSV per device, features are stream-derived, adjacent-row dependence cannot currently be excluded."
+        }
+      ],
+      "benign_train_validation_final_test_issue": {
+        "status": "true_blocker_unresolved",
+        "evidence": "Only one benign CSV per device is present; no explicit timestamp/session identifier is available.",
+        "not_selected_options": [
+          "deterministic contiguous blocks with guard gaps if later dependence analysis supports it",
+          "device-level holdout",
+          "use benign data only for training/validation and rely on another dataset for benign final-test evidence",
+          "narrower N-BaIoT role with attack evaluation only"
+        ],
+        "rule": "Do not silently partition benign rows randomly."
+      },
+      "attack_holdout_design": {
+        "status": "candidate-not-frozen",
+        "more_defensible_than_random_row_mixing": true,
+        "potential_grouping_keys": [
+          "device",
+          "family",
+          "subtype",
+          "source_file"
+        ],
+        "exact_assignment": "unresolved"
+      }
     },
     {
       "record_id": "SPLIT-TONIOT-UNSW-PROPOSED-001",
@@ -465,7 +503,7 @@
     {
       "id": "UR-SPLIT-NBAIOT-DEVICE-001",
       "status": "unresolved",
-      "description": "N-BaIoT final per-device and held-out-family split design remains pending human approval."
+      "description": "N-BaIoT final benign train/validation/final-test design remains unresolved because only one benign CSV per device is available, no explicit sessions/timestamps are present, and random row mixing is prohibited by default."
     },
     {
       "id": "UR-SPLIT-TONIOT-EVENT-001",

@@ -168,7 +168,7 @@
       "record_id": "DS-NBAIOT-UCI-2018",
       "record_kind": "dataset_source",
       "schema_version": "1.0.0",
-      "record_version": 1,
+      "record_version": 2,
       "artifact_status": "NON-FINAL",
       "claim_status": "provisional",
       "contract_status": "proposed",
@@ -187,7 +187,7 @@
         "COMP-0002"
       ],
       "candidate_classification": "RETAIN_WITH_LIMITATIONS",
-      "canonical_name": "detection_of_IoT_botnet_attacks_N_BaIoT",
+      "canonical_name": "N-BaIoT: Data for network based detection of IoT botnet attacks",
       "authoritative_sources": [
         {
           "source_id": "SRC-NBAIOT-UCI-001",
@@ -214,12 +214,34 @@
         "method": "UCI Machine Learning Repository dataset download or ucimlrepo fetch by id 442",
         "download_policy": "metadata-only in repository; raw archives and extracted CSV files are not committed",
         "license_or_terms": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
-        "required_action": "Record downloaded file list, sizes, and SHA-256 manifest before publication-grade use."
+        "required_action": "Use the approved A1/A1B acquisition manifests for N-BaIoT provenance; do not commit raw archives or extracted CSV files."
       },
       "hash_or_manifest": {
-        "status": "manifest-required-before-freeze",
-        "verified_available_hashes": [],
-        "manifest_procedure": "Acquire from UCI, preserve the UCI metadata snapshot, record all file paths, byte sizes, and SHA-256 hashes."
+        "status": "satisfied-for-dataset-acquisition",
+        "manifest_id": "MANIFEST-DS-NBAIOT-UCI-2018-20260815-A1B",
+        "parent_manifest_id": "MANIFEST-DS-NBAIOT-UCI-2018-20260815-A1",
+        "source_zip_byte_size": 1772922927,
+        "source_zip_sha256": "64929678b081d8e579a8d7c488cf11cc588403f282d5fb065b4156edbd55de9b",
+        "top_level_extracted_leaf_files": 27,
+        "nested_attack_archives": 16,
+        "nested_attack_csvs": 80,
+        "schema_width": 115,
+        "schema_header_sha256": "5ca9a48b31986f98463a7b163c3a262f32cdaaf75059b20fb19b4aa55c547983",
+        "verified_available_hashes": [
+          {
+            "scope": "official UCI ZIP acquired outside git",
+            "algorithm": "sha256",
+            "value": "64929678b081d8e579a8d7c488cf11cc588403f282d5fb065b4156edbd55de9b",
+            "manifest_id": "MANIFEST-DS-NBAIOT-UCI-2018-20260815-A1B"
+          },
+          {
+            "scope": "all extracted A1 leaf files and A1B child CSVs",
+            "algorithm": "sha256",
+            "value": "see acquisition manifests",
+            "manifest_id": "MANIFEST-DS-NBAIOT-UCI-2018-20260815-A1B"
+          }
+        ],
+        "manifest_procedure": "Use the approved external acquisition manifests for source ZIP, 27 top-level leaf files, 16 RAR archives, and 80 extracted attack CSVs; raw bytes remain outside git."
       },
       "proposed_roles": [
         {
@@ -248,13 +270,46 @@
         }
       ],
       "device_and_label_evidence": {
-        "devices": "9 commercial IoT devices according to UCI; exact device list must be verified from acquired file tree before freeze",
-        "malware": [
-          "Mirai",
-          "BASHLITE"
+        "device_count": 9,
+        "devices": [
+          "Danmini_Doorbell",
+          "Ecobee_Thermostat",
+          "Ennio_Doorbell",
+          "Philips_B120N10_Baby_Monitor",
+          "Provision_PT_737E_Security_Camera",
+          "Provision_PT_838_Security_Camera",
+          "Samsung_SNH_1011_N_Webcam",
+          "SimpleHome_XCS7_1002_WHT_Security_Camera",
+          "SimpleHome_XCS7_1003_WHT_Security_Camera"
         ],
-        "labels": "10 attack classes plus benign according to UCI",
-        "label_caveat": "N-BaIoT supports per-device detector evaluation but does not by itself provide HomeNet-AiSS response-policy context."
+        "malware_families_observed_from_paths": {
+          "gafgyt_or_bashlite": [
+            "combo",
+            "junk",
+            "scan",
+            "tcp",
+            "udp"
+          ],
+          "mirai": [
+            "ack",
+            "scan",
+            "syn",
+            "udp",
+            "udpplain"
+          ]
+        },
+        "mirai_absent_for_devices": [
+          "Ennio_Doorbell",
+          "Samsung_SNH_1011_N_Webcam"
+        ],
+        "labels": "benign/attack/family/subtype labels are provenance/path-derived from immutable device directory, parent archive/directory, and child filename; CSV rows contain no explicit label column.",
+        "label_caveat": "Row content must not be used to infer ground truth. Path-derived labels are acceptable only when manifest provenance is preserved.",
+        "csv_schema": {
+          "checked_csv_files": 90,
+          "columns": 115,
+          "header_sha256": "5ca9a48b31986f98463a7b163c3a262f32cdaaf75059b20fb19b4aa55c547983",
+          "explicit_label_timestamp_session_device_columns_observed": false
+        }
       },
       "exclusions": [
         {
@@ -266,7 +321,30 @@
       "provenance": {
         "created_by_plan": "00-03",
         "created_date": "2026-08-14",
-        "source_priority": "UCI official dataset record and Plan 00-02 N-BaIoT evidence"
+        "source_priority": "UCI official dataset record and Plan 00-02 N-BaIoT evidence",
+        "last_updated_by_revision": "Plan 00-06 R1 N-BaIoT only",
+        "last_updated_date": "2026-08-15"
+      },
+      "acquisition_evidence": {
+        "dataset_specific_manifest_status": "SATISFIED",
+        "manifest_id": "MANIFEST-DS-NBAIOT-UCI-2018-20260815-A1B",
+        "parent_manifest_id": "MANIFEST-DS-NBAIOT-UCI-2018-20260815-A1",
+        "authoritative_source": "UCI Machine Learning Repository dataset 442",
+        "doi": "10.24432/C5RC8J",
+        "license": "CC BY 4.0",
+        "acquired_evidence_scope": "provenance, device hierarchy, path-derived labels, archive/child-file hashes, and internal CSV schema consistency only",
+        "does_not_resolve": [
+          "final train/validation/final-test split",
+          "live FlowBuilder feature equivalence",
+          "response-policy context suitability",
+          "global retained-dataset manifest blocker"
+        ]
+      },
+      "scientific_role": {
+        "bounded_primary_role": "RQ1 detector/resource comparison only",
+        "intended_use_boundary": "per-device benign-normality training plus attack evaluation if later split contract resolves benign validation/final-test leakage risk",
+        "rq2_policy_context_role": "not approved; N-BaIoT lacks contracted vulnerability, topology, action-cost, and response-policy context fields",
+        "status": "proposed-with-acquired-evidence"
       }
     },
     {
@@ -527,11 +605,6 @@
       "description": "Final dataset roles and scenario assignments remain pending human scientific review."
     },
     {
-      "id": "UR-DATASET-NBAIOT-HASH-001",
-      "status": "unresolved",
-      "description": "N-BaIoT file manifest and SHA-256 hashes must be generated from UCI-acquired files before publication-grade use."
-    },
-    {
       "id": "UR-DATASET-TONIOT-VERSION-HASH-001",
       "status": "unresolved",
       "description": "ToN_IoT exact package version, file manifest, and hashes must be captured from the UNSW download before final approval."
@@ -540,6 +613,16 @@
       "id": "UR-DATASET-EDGEIIOTSET-TERMS-HASH-001",
       "status": "unresolved",
       "description": "Edge-IIoTset DataPort terms, exact version, and file hashes must be captured before publication-grade use."
+    }
+  ],
+  "resolved_items": [
+    {
+      "id": "UR-DATASET-NBAIOT-HASH-001",
+      "status": "satisfied",
+      "description": "N-BaIoT file manifest and SHA-256 hashes must be generated from UCI-acquired files before publication-grade use.",
+      "resolution": "A1/A1B acquisition manifests record source ZIP SHA-256, top-level extracted leaf files, nested RAR archives, child CSV hashes, and schema evidence for DS-NBAIOT-UCI-2018 only.",
+      "resolved_by_manifest": "MANIFEST-DS-NBAIOT-UCI-2018-20260815-A1B",
+      "resolved_date": "2026-08-15"
     }
   ]
 }

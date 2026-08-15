@@ -2,7 +2,7 @@
   "record_id": "phase0-gate-register-00",
   "record_kind": "phase0_gate_register",
   "schema_version": "1.0.0",
-  "record_version": 3,
+  "record_version": 4,
   "artifact_status": "NON-FINAL",
   "claim_status": "provisional",
   "contract_status": "proposed",
@@ -18,7 +18,7 @@
   "gate_ref": "phase0-gate-register-00",
   "created_by_plan": "00-06",
   "created_date": "2026-08-14",
-  "scope": "Plan 00-06 Task 3 request-revisions checkpoint. All gates remain pending; revision issues are recorded for targeted follow-up.",
+  "scope": "Plan 00-06 Task 3 request-revisions checkpoint with R1 N-BaIoT dataset-specific acquisition/mapping evidence recorded; all gates remain pending.",
   "status_separation_rule": "Engineering acceptance does not imply research-gate approval, hypothesis support, publication evidence, scientific validation, or paper claim validity.",
   "change_control_rule_ref": "D-16-CHANGE-CONTROL-00",
   "review_outcomes": [
@@ -204,7 +204,7 @@
       "record_id": "EXP-GATE-00",
       "record_kind": "experiment_contract_gate_register_entry",
       "schema_version": "1.0.0",
-      "record_version": 1,
+      "record_version": 2,
       "artifact_status": "NON-FINAL",
       "claim_status": "provisional",
       "contract_status": "proposed",
@@ -229,45 +229,51 @@
       "governed_artifacts": [
         {
           "path": "research/contracts/dataset-registry.json",
-          "sha256": "111ba0b71660d8437353ae3bbf9507e2c0da4d152b291ae53ef31a0c5e878735",
+          "sha256": "69f06cd34c0198639729a8b93c311f911b1e08cfcc7d4bca3c486dc68bc0eb41",
           "artifact_role": "dataset identity, role, source/access, and manifest/hash contract",
           "source_gate_relation": "experiment_contract_source",
-          "version_or_status": "proposed"
+          "version_or_status": "proposed",
+          "status": "proposed-with-nbaiot-manifest-evidence"
         },
         {
           "path": "research/contracts/mapping-contract.json",
-          "sha256": "352413671150df198101e89b72ae4a6e9a7595fcab145488b9ecd5b022f4749c",
+          "sha256": "b41e2df3ee7dea980813cf39b50e21ad9f50e10a3d5de18becc84b0f20ec038d",
           "artifact_role": "device/class, attack-family/variant, label, ambiguity, and exclusion mapping contract",
           "source_gate_relation": "experiment_contract_source",
-          "version_or_status": "proposed"
+          "version_or_status": "proposed",
+          "status": "proposed-with-nbaiot-mapping-evidence"
         },
         {
           "path": "research/contracts/split-leakage-contract.json",
-          "sha256": "d5866fb5cffdab799a6786cb695947d8a333c01d3bce3b398fa28a1f2564a740",
+          "sha256": "130504cb374230ee7d011d77cc5d2bc3cb6446e138e9efeae5ffdc6999dc4f85",
           "artifact_role": "train/validation/final-test, held-out, grouping, and leakage contract",
           "source_gate_relation": "experiment_contract_source",
-          "version_or_status": "proposed-with-unresolved-decisions"
+          "version_or_status": "proposed-with-unresolved-decisions",
+          "status": "proposed-with-nbaiot-split-blocker"
         },
         {
           "path": "research/contracts/feature-public-live-contract.json",
-          "sha256": "9117fe537a58f2e732c2fcd82fc22841eb4add0ef05d786d1f93ccfa916043a1",
+          "sha256": "76c4f81a4d3b684ecd2e33f6d5ca144a67ad3423e7e723a61bf59d4e39917bc8",
           "artifact_role": "feature schema and public-to-live mapping contract",
           "source_gate_relation": "experiment_contract_source",
-          "version_or_status": "proposed-with-unresolved-decisions"
+          "version_or_status": "proposed-with-unresolved-decisions",
+          "status": "proposed-with-nbaiot-public-schema-evidence"
         },
         {
           "path": "research/contracts/model-threshold-policy-contract.json",
           "sha256": "298d08965da2e104c222aa1c694fde117fa06312b11f4a07ebd86032acf9326e",
           "artifact_role": "preprocessing, model, threshold, reliability-proxy, and policy procedure contract",
           "source_gate_relation": "experiment_contract_source",
-          "version_or_status": "proposed-with-unresolved-decisions"
+          "version_or_status": "proposed-with-unresolved-decisions",
+          "status": "proposed-with-unresolved-decisions"
         },
         {
           "path": "research/gates/experiment-contract-readiness.json",
-          "sha256": "ade3af3f00371888d7cab6fc16e955080f1b15842a85efb97eb0e4322c97833f",
+          "sha256": "86e42a45c057cf4365eccbecd3fb0e292705094aeea8acce9ba2309c882d30ee",
           "artifact_role": "experiment-contract readiness gate source",
           "source_gate_relation": "governed_gate_source",
-          "version_or_status": "readiness_status pending"
+          "version_or_status": "readiness_status pending",
+          "status": "readiness_status pending; R1 N-BaIoT evidence recorded"
         }
       ],
       "freeze_criteria": [
@@ -285,7 +291,6 @@
           "ready": false,
           "blocker_refs": [
             "UR-DATASET-IOT23-HASH-001",
-            "UR-DATASET-NBAIOT-HASH-001",
             "UR-DATASET-TONIOT-VERSION-HASH-001",
             "UR-DATASET-EDGEIIOTSET-TERMS-HASH-001"
           ]
@@ -295,7 +300,6 @@
           "ready": false,
           "blocker_refs": [
             "UR-MAP-IOT23-LABEL-VOCAB-001",
-            "UR-MAP-NBAIOT-DEVICE-LIST-001",
             "UR-MAP-TONIOT-LABELS-001",
             "UR-MAP-EDGEIIOTSET-LABELS-001"
           ]
@@ -414,7 +418,22 @@
         "hypothesis support",
         "publication-grade results"
       ],
-      "decision_rationale": "Request revisions because one or more core Phase 0 gates have nonzero blockers; no partial approval is recorded."
+      "decision_rationale": "Request revisions because one or more core Phase 0 gates have nonzero blockers; no partial approval is recorded.",
+      "r1_dataset_specific_status": {
+        "DS-NBAIOT-UCI-2018": {
+          "dataset_manifest": "SATISFIED",
+          "mapping_taxonomy": "SATISFIED for device/family/subtype provenance mapping",
+          "feature_internal_schema_consistency": "SATISFIED",
+          "live_feature_equivalence": "NOT ESTABLISHED",
+          "final_split": "TRUE BLOCKER UNRESOLVED"
+        },
+        "global_dataset_manifest_blocker_remains": true,
+        "remaining_manifest_required_datasets": [
+          "DS-IOT23-V2",
+          "DS-TONIOT-UNSW-2021",
+          "DS-EDGEIIOTSET-2022"
+        ]
+      }
     },
     {
       "record_id": "FINALTEST-GATE-00",
@@ -543,7 +562,7 @@
       "record_id": "EVAL-GATE-00",
       "record_kind": "evaluation_statistics_gate_register_entry",
       "schema_version": "1.0.0",
-      "record_version": 1,
+      "record_version": 2,
       "artifact_status": "NON-FINAL",
       "claim_status": "provisional",
       "contract_status": "proposed",
@@ -602,10 +621,11 @@
         },
         {
           "path": "research/gates/evaluation-readiness.json",
-          "sha256": "f7a978c5e16c8b302984decc9400306b75ea70cf70b8e1afd50e8a5d173f88ee",
+          "sha256": "bef9094026a639746036a96fd604769e53181250628b72b9b99c51d35f2e4f0b",
           "artifact_role": "evaluation-readiness gate source",
           "source_gate_relation": "governed_gate_source",
-          "version_or_status": "readiness_status pending"
+          "version_or_status": "readiness_status pending",
+          "status": "readiness_status pending; N-BaIoT dataset-specific evaluation blockers annotated"
         }
       ],
       "freeze_criteria": [
@@ -686,7 +706,19 @@
         "hypothesis support",
         "final-test tuning"
       ],
-      "decision_rationale": "Request revisions because one or more core Phase 0 gates have nonzero blockers; no partial approval is recorded."
+      "decision_rationale": "Request revisions because one or more core Phase 0 gates have nonzero blockers; no partial approval is recorded.",
+      "r1_dataset_specific_status": {
+        "DS-NBAIOT-UCI-2018": {
+          "dataset_manifest": "SATISFIED",
+          "split_assignments": "UNRESOLVED",
+          "feature_equivalence": "NOT ESTABLISHED"
+        },
+        "global_evaluation_blockers_remain": [
+          "UR-EVAL-DATASET-MANIFESTS-001",
+          "UR-EVAL-SPLIT-ASSIGNMENTS-001",
+          "UR-EVAL-FEATURE-EQUIVALENCE-001"
+        ]
+      }
     },
     {
       "record_id": "SAFETY-GATE-00",
@@ -1278,6 +1310,26 @@
         "deception implementation",
         "adaptation implementation"
       ]
+    }
+  },
+  "r1_revision_status": {
+    "revision_id": "R1-NBAIOT-ACQUISITION-MAPPING-001",
+    "dataset_id": "DS-NBAIOT-UCI-2018",
+    "manifest_id": "MANIFEST-DS-NBAIOT-UCI-2018-20260815-A1B",
+    "dataset_manifest_status": "satisfied-for-this-dataset-only",
+    "final_split_status": "unresolved",
+    "live_feature_equivalence_status": "not_established",
+    "global_gates_remain_pending": true
+  },
+  "blocker_count_summary": {
+    "after_r1_nbaiot_revision": {
+      "LIT-GATE-00": 0,
+      "EXP-GATE-00": 10,
+      "FINALTEST-GATE-00": 7,
+      "EVAL-GATE-00": 11,
+      "SAFETY-GATE-00": 6,
+      "RQ3-GATE-00": 6,
+      "note": "Counts unchanged because R1 records dataset-specific N-BaIoT satisfaction but does not clear global blockers or any gate."
     }
   }
 }

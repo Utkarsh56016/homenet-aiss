@@ -223,7 +223,7 @@
       "record_id": "FS-NBAIOT-STREAM-STATS-V1",
       "record_kind": "feature_schema",
       "schema_version": "1.0.0",
-      "record_version": 1,
+      "record_version": 2,
       "artifact_status": "NON-FINAL",
       "claim_status": "provisional",
       "contract_status": "proposed",
@@ -240,14 +240,15 @@
         "feature-public-live-contract-00",
         "DS-NBAIOT-UCI-2018",
         "MAP-NBAIOT-UCI-001",
-        "SPLIT-NBAIOT-UCI-PROPOSED-001"
+        "SPLIT-NBAIOT-UCI-PROPOSED-001",
+        "MANIFEST-DS-NBAIOT-UCI-2018-20260815-A1B"
       ],
       "feature_schema_id": "FS-NBAIOT-STREAM-STATS-V1",
       "flow_or_session_semantics": {
-        "public_source": "N-BaIoT packet-stream aggregate statistics from UCI feature documentation",
+        "public_source": "N-BaIoT dataset-provided 115-column engineered packet-stream aggregate feature CSVs",
         "live_target": "future Scapy FlowBuilder flow/session records",
-        "equivalence_status": "not_assumed",
-        "caveat": "N-BaIoT uses engineered stream aggregates, not raw Zeek-style flow records; live equivalence is mostly approximate or unresolved."
+        "equivalence_status": "not_established",
+        "caveat": "Acquired N-BaIoT CSVs are internally consistent public-dataset feature sets, but public-to-live equivalence with future HomeNet-AiSS FlowBuilder is not established."
       },
       "features": [
         {
@@ -263,7 +264,7 @@
           "preprocessing": "candidate scaling fitted on training data only",
           "preprocessing_fit_scope": "training_only",
           "source_availability": {
-            "nbaiot": "EXACT source feature family",
+            "nbaiot": "EXACT for acquired N-BaIoT public dataset feature family",
             "iot23_zeek": "UNAVAILABLE",
             "toniot": "UNAVAILABLE",
             "edgeiiotset": "UNRESOLVED",
@@ -271,7 +272,7 @@
             "mapping_quality": "UNRESOLVED",
             "caveat": "Requires implementing equivalent streaming aggregation before live comparison."
           },
-          "status": "unresolved"
+          "status": "proposed-with-internal-schema-evidence"
         },
         {
           "feature_id": "FEAT-NBAIOT-HH-JIT",
@@ -286,14 +287,14 @@
           "preprocessing": "candidate scaling fitted on training data only",
           "preprocessing_fit_scope": "training_only",
           "source_availability": {
-            "nbaiot": "EXACT source feature family",
+            "nbaiot": "EXACT for acquired N-BaIoT public dataset feature family",
             "iot23_zeek": "UNAVAILABLE",
             "toniot": "UNAVAILABLE",
             "edgeiiotset": "UNRESOLVED",
             "live_scapy": "UNRESOLVED",
             "mapping_quality": "UNRESOLVED"
           },
-          "status": "unresolved"
+          "status": "proposed-with-internal-schema-evidence"
         }
       ],
       "public_to_live_mapping": [
@@ -303,9 +304,25 @@
           "live_feature": "flow.streaming_host_statistics",
           "mapping_quality": "UNRESOLVED",
           "validation_gate": "FEATURE-LIVE-GATE-00",
-          "caveat": "A matching name or intuitive statistic is insufficient; exact streaming window semantics must be implemented and validated."
+          "caveat": "Acquired 115-column schema consistency does not establish exact live FlowBuilder equivalence; exact streaming aggregation semantics must be implemented and validated later."
         }
-      ]
+      ],
+      "schema_evidence": {
+        "manifest_id": "MANIFEST-DS-NBAIOT-UCI-2018-20260815-A1B",
+        "checked_csv_files": 90,
+        "benign_csv_files": 9,
+        "attack_csv_files": 80,
+        "schema_width": 115,
+        "header_sha256": "5ca9a48b31986f98463a7b163c3a262f32cdaaf75059b20fb19b4aa55c547983",
+        "internal_schema_consistency_status": "SATISFIED",
+        "explicit_label_timestamp_session_device_columns_observed": false
+      },
+      "feature_set_status": {
+        "public_dataset_feature_set": "SATISFIED",
+        "live_feature_equivalence": "NOT_ESTABLISHED",
+        "feature_derivation": "dataset-provided engineered stream aggregates",
+        "raw_packet_or_session_identity_available_in_csv": false
+      }
     },
     {
       "record_id": "FS-TONIOT-NETWORK-V1",

@@ -168,7 +168,7 @@
       "record_id": "MAP-NBAIOT-UCI-001",
       "record_kind": "dataset_mapping",
       "schema_version": "1.0.0",
-      "record_version": 1,
+      "record_version": 2,
       "artifact_status": "NON-FINAL",
       "claim_status": "provisional",
       "contract_status": "proposed",
@@ -188,53 +188,205 @@
       "dataset_id": "DS-NBAIOT-UCI-2018",
       "source_label_locations": [
         "device directory",
-        "CSV filename"
+        "benign_traffic.csv filename",
+        "parent attack archive/directory",
+        "child attack CSV filename"
       ],
       "device_mappings": [
         {
-          "mapping_id": "DEV-NBAIOT-COMMERCIAL-IOT-UNRESOLVED",
-          "source_device": "9 commercial IoT devices; exact names resolved from acquired UCI file tree",
-          "canonical_device": "nbaiot-commercial-iot-device",
-          "device_class": "CLASS-IOT-COMMERCIAL-DEVICE",
-          "status": "unresolved",
-          "rationale": "UCI verifies 9 commercial IoT devices but final canonical per-device IDs require acquisition manifest."
+          "mapping_id": "DEV-NBAIOT-DANMINI-DOORBELL",
+          "source_device": "Danmini_Doorbell",
+          "canonical_device": "Danmini_Doorbell",
+          "source_identity_rule": "derived exactly from acquired UCI device directory name",
+          "device_class": "CLASS-IOT-DOORBELL",
+          "status": "satisfied-for-acquired-provenance-mapping"
+        },
+        {
+          "mapping_id": "DEV-NBAIOT-ECOBEE-THERMOSTAT",
+          "source_device": "Ecobee_Thermostat",
+          "canonical_device": "Ecobee_Thermostat",
+          "source_identity_rule": "derived exactly from acquired UCI device directory name",
+          "device_class": "CLASS-IOT-THERMOSTAT",
+          "status": "satisfied-for-acquired-provenance-mapping"
+        },
+        {
+          "mapping_id": "DEV-NBAIOT-ENNIO-DOORBELL",
+          "source_device": "Ennio_Doorbell",
+          "canonical_device": "Ennio_Doorbell",
+          "source_identity_rule": "derived exactly from acquired UCI device directory name",
+          "device_class": "CLASS-IOT-DOORBELL",
+          "status": "satisfied-for-acquired-provenance-mapping"
+        },
+        {
+          "mapping_id": "DEV-NBAIOT-PHILIPS-B120N10-BABY-MONITOR",
+          "source_device": "Philips_B120N10_Baby_Monitor",
+          "canonical_device": "Philips_B120N10_Baby_Monitor",
+          "source_identity_rule": "derived exactly from acquired UCI device directory name",
+          "device_class": "CLASS-IOT-BABY-MONITOR",
+          "status": "satisfied-for-acquired-provenance-mapping"
+        },
+        {
+          "mapping_id": "DEV-NBAIOT-PROVISION-PT-737E-SECURITY-CAMERA",
+          "source_device": "Provision_PT_737E_Security_Camera",
+          "canonical_device": "Provision_PT_737E_Security_Camera",
+          "source_identity_rule": "derived exactly from acquired UCI device directory name",
+          "device_class": "CLASS-IOT-SECURITY-CAMERA",
+          "status": "satisfied-for-acquired-provenance-mapping"
+        },
+        {
+          "mapping_id": "DEV-NBAIOT-PROVISION-PT-838-SECURITY-CAMERA",
+          "source_device": "Provision_PT_838_Security_Camera",
+          "canonical_device": "Provision_PT_838_Security_Camera",
+          "source_identity_rule": "derived exactly from acquired UCI device directory name",
+          "device_class": "CLASS-IOT-SECURITY-CAMERA",
+          "status": "satisfied-for-acquired-provenance-mapping"
+        },
+        {
+          "mapping_id": "DEV-NBAIOT-SAMSUNG-SNH-1011-N-WEBCAM",
+          "source_device": "Samsung_SNH_1011_N_Webcam",
+          "canonical_device": "Samsung_SNH_1011_N_Webcam",
+          "source_identity_rule": "derived exactly from acquired UCI device directory name",
+          "device_class": "CLASS-IOT-WEBCAM",
+          "status": "satisfied-for-acquired-provenance-mapping"
+        },
+        {
+          "mapping_id": "DEV-NBAIOT-SIMPLEHOME-XCS7-1002-WHT-SECURITY-CAMERA",
+          "source_device": "SimpleHome_XCS7_1002_WHT_Security_Camera",
+          "canonical_device": "SimpleHome_XCS7_1002_WHT_Security_Camera",
+          "source_identity_rule": "derived exactly from acquired UCI device directory name",
+          "device_class": "CLASS-IOT-SECURITY-CAMERA",
+          "status": "satisfied-for-acquired-provenance-mapping"
+        },
+        {
+          "mapping_id": "DEV-NBAIOT-SIMPLEHOME-XCS7-1003-WHT-SECURITY-CAMERA",
+          "source_device": "SimpleHome_XCS7_1003_WHT_Security_Camera",
+          "canonical_device": "SimpleHome_XCS7_1003_WHT_Security_Camera",
+          "source_identity_rule": "derived exactly from acquired UCI device directory name",
+          "device_class": "CLASS-IOT-SECURITY-CAMERA",
+          "status": "satisfied-for-acquired-provenance-mapping"
         }
       ],
       "attack_mappings": [
         {
-          "mapping_id": "AV-NBAIOT-MIRAI",
-          "source_label": "Mirai",
-          "canonical_attack_family": "AF-BOTNET",
-          "canonical_attack_variant": "AV-BOTNET-MIRAI-NBAIOT",
-          "status": "proposed"
+          "mapping_id": "AV-NBAIOT-GAFGYT-COMBO",
+          "source_family": "gafgyt",
+          "source_subtype": "combo",
+          "source_path_rule": "*/gafgyt_attacks/combo.csv",
+          "canonical_attack_family": "AF-BOTNET-BASHLITE-GAFGYT",
+          "canonical_attack_variant": "AV-NBAIOT-GAFGYT-COMBO",
+          "status": "satisfied-for-acquired-provenance-mapping"
         },
         {
-          "mapping_id": "AV-NBAIOT-BASHLITE",
-          "source_label": "BASHLITE",
-          "canonical_attack_family": "AF-BOTNET",
-          "canonical_attack_variant": "AV-BOTNET-BASHLITE-NBAIOT",
-          "status": "proposed"
+          "mapping_id": "AV-NBAIOT-GAFGYT-JUNK",
+          "source_family": "gafgyt",
+          "source_subtype": "junk",
+          "source_path_rule": "*/gafgyt_attacks/junk.csv",
+          "canonical_attack_family": "AF-BOTNET-BASHLITE-GAFGYT",
+          "canonical_attack_variant": "AV-NBAIOT-GAFGYT-JUNK",
+          "status": "satisfied-for-acquired-provenance-mapping"
+        },
+        {
+          "mapping_id": "AV-NBAIOT-GAFGYT-SCAN",
+          "source_family": "gafgyt",
+          "source_subtype": "scan",
+          "source_path_rule": "*/gafgyt_attacks/scan.csv",
+          "canonical_attack_family": "AF-BOTNET-BASHLITE-GAFGYT",
+          "canonical_attack_variant": "AV-NBAIOT-GAFGYT-SCAN",
+          "status": "satisfied-for-acquired-provenance-mapping"
+        },
+        {
+          "mapping_id": "AV-NBAIOT-GAFGYT-TCP",
+          "source_family": "gafgyt",
+          "source_subtype": "tcp",
+          "source_path_rule": "*/gafgyt_attacks/tcp.csv",
+          "canonical_attack_family": "AF-BOTNET-BASHLITE-GAFGYT",
+          "canonical_attack_variant": "AV-NBAIOT-GAFGYT-TCP",
+          "status": "satisfied-for-acquired-provenance-mapping"
+        },
+        {
+          "mapping_id": "AV-NBAIOT-GAFGYT-UDP",
+          "source_family": "gafgyt",
+          "source_subtype": "udp",
+          "source_path_rule": "*/gafgyt_attacks/udp.csv",
+          "canonical_attack_family": "AF-BOTNET-BASHLITE-GAFGYT",
+          "canonical_attack_variant": "AV-NBAIOT-GAFGYT-UDP",
+          "status": "satisfied-for-acquired-provenance-mapping"
+        },
+        {
+          "mapping_id": "AV-NBAIOT-MIRAI-ACK",
+          "source_family": "mirai",
+          "source_subtype": "ack",
+          "source_path_rule": "*/mirai_attacks/ack.csv",
+          "canonical_attack_family": "AF-BOTNET-MIRAI",
+          "canonical_attack_variant": "AV-NBAIOT-MIRAI-ACK",
+          "status": "satisfied-for-acquired-provenance-mapping"
+        },
+        {
+          "mapping_id": "AV-NBAIOT-MIRAI-SCAN",
+          "source_family": "mirai",
+          "source_subtype": "scan",
+          "source_path_rule": "*/mirai_attacks/scan.csv",
+          "canonical_attack_family": "AF-BOTNET-MIRAI",
+          "canonical_attack_variant": "AV-NBAIOT-MIRAI-SCAN",
+          "status": "satisfied-for-acquired-provenance-mapping"
+        },
+        {
+          "mapping_id": "AV-NBAIOT-MIRAI-SYN",
+          "source_family": "mirai",
+          "source_subtype": "syn",
+          "source_path_rule": "*/mirai_attacks/syn.csv",
+          "canonical_attack_family": "AF-BOTNET-MIRAI",
+          "canonical_attack_variant": "AV-NBAIOT-MIRAI-SYN",
+          "status": "satisfied-for-acquired-provenance-mapping"
+        },
+        {
+          "mapping_id": "AV-NBAIOT-MIRAI-UDP",
+          "source_family": "mirai",
+          "source_subtype": "udp",
+          "source_path_rule": "*/mirai_attacks/udp.csv",
+          "canonical_attack_family": "AF-BOTNET-MIRAI",
+          "canonical_attack_variant": "AV-NBAIOT-MIRAI-UDP",
+          "status": "satisfied-for-acquired-provenance-mapping"
+        },
+        {
+          "mapping_id": "AV-NBAIOT-MIRAI-UDPPLAIN",
+          "source_family": "mirai",
+          "source_subtype": "udpplain",
+          "source_path_rule": "*/mirai_attacks/udpplain.csv",
+          "canonical_attack_family": "AF-BOTNET-MIRAI",
+          "canonical_attack_variant": "AV-NBAIOT-MIRAI-UDPPLAIN",
+          "status": "satisfied-for-acquired-provenance-mapping"
         }
       ],
       "label_rules": [
         {
           "rule_id": "LBL-NBAIOT-BENIGN-001",
-          "source_label": "benign",
+          "source_path_pattern": "*/benign_traffic.csv",
+          "source_label_derivation": "device directory plus benign_traffic.csv filename",
           "canonical_binary_label": "benign",
           "trusted_benign_allowed": true,
-          "status": "proposed",
-          "caveat": "Trusted-benign use is restricted to approved benign training groups."
+          "status": "satisfied-for-path-derived-mapping",
+          "caveat": "Trusted-benign use is restricted to approved benign training groups; final split remains unresolved."
         },
         {
-          "rule_id": "LBL-NBAIOT-MALICIOUS-001",
-          "source_label_pattern": "mirai or gafgyt/BASHLITE attack file names and class labels",
+          "rule_id": "LBL-NBAIOT-GAFGYT-001",
+          "source_path_pattern": "*/gafgyt_attacks/{combo,junk,scan,tcp,udp}.csv",
+          "source_label_derivation": "parent archive/directory and child filename",
           "canonical_binary_label": "malicious",
           "trusted_benign_allowed": false,
-          "status": "proposed"
+          "status": "satisfied-for-path-derived-mapping"
+        },
+        {
+          "rule_id": "LBL-NBAIOT-MIRAI-001",
+          "source_path_pattern": "*/mirai_attacks/{ack,scan,syn,udp,udpplain}.csv",
+          "source_label_derivation": "parent archive/directory and child filename",
+          "canonical_binary_label": "malicious",
+          "trusted_benign_allowed": false,
+          "status": "satisfied-for-path-derived-mapping"
         },
         {
           "rule_id": "LBL-NBAIOT-UNKNOWN-001",
-          "source_label": "unknown or nonconforming filename",
+          "source_label": "unknown or nonconforming path/filename",
           "canonical_binary_label": "unknown",
           "handling": "exclude from training and final metrics until reviewed",
           "status": "proposed"
@@ -244,6 +396,55 @@
         "controlled_exact_device_mode": "unresolved; requires exact device model and software identity beyond UCI high-level device evidence",
         "vendor_prior_mode": "not approved for exact device vulnerability claims",
         "status": "unresolved"
+      },
+      "manifest_ref": "MANIFEST-DS-NBAIOT-UCI-2018-20260815-A1B",
+      "attack_availability": {
+        "all_devices_with_gafgyt_subtypes": [
+          "Danmini_Doorbell",
+          "Ecobee_Thermostat",
+          "Ennio_Doorbell",
+          "Philips_B120N10_Baby_Monitor",
+          "Provision_PT_737E_Security_Camera",
+          "Provision_PT_838_Security_Camera",
+          "Samsung_SNH_1011_N_Webcam",
+          "SimpleHome_XCS7_1002_WHT_Security_Camera",
+          "SimpleHome_XCS7_1003_WHT_Security_Camera"
+        ],
+        "gafgyt_subtypes": [
+          "combo",
+          "junk",
+          "scan",
+          "tcp",
+          "udp"
+        ],
+        "devices_with_mirai_subtypes": [
+          "Danmini_Doorbell",
+          "Ecobee_Thermostat",
+          "Philips_B120N10_Baby_Monitor",
+          "Provision_PT_737E_Security_Camera",
+          "Provision_PT_838_Security_Camera",
+          "SimpleHome_XCS7_1002_WHT_Security_Camera",
+          "SimpleHome_XCS7_1003_WHT_Security_Camera"
+        ],
+        "mirai_subtypes": [
+          "ack",
+          "scan",
+          "syn",
+          "udp",
+          "udpplain"
+        ],
+        "devices_without_mirai_data_in_acquired_bundle": [
+          "Ennio_Doorbell",
+          "Samsung_SNH_1011_N_Webcam"
+        ],
+        "missing_mirai_rule": "Do not infer missing Mirai examples for Ennio_Doorbell or Samsung_SNH_1011_N_Webcam."
+      },
+      "label_semantics": {
+        "label_source": "immutable source path/archive/file identity from approved A1B manifest",
+        "csv_label_column_present": false,
+        "csv_timestamp_session_device_columns_present": false,
+        "path_metadata_not_model_prediction": true,
+        "row_content_ground_truth_inference_allowed": false
       }
     },
     {
@@ -431,11 +632,6 @@
       "description": "Whether IoT-23 supports a leakage-safe RQ3 held-out variant/family protocol remains pending Plan 00-05."
     },
     {
-      "id": "UR-MAP-NBAIOT-DEVICE-LIST-001",
-      "status": "unresolved",
-      "description": "N-BaIoT exact device names and per-device source label spellings must be verified from acquired files."
-    },
-    {
       "id": "UR-MAP-TONIOT-LABELS-001",
       "status": "unresolved",
       "description": "ToN_IoT exact label/type values and event-to-record mapping must be verified from source files."
@@ -444,6 +640,16 @@
       "id": "UR-MAP-EDGEIIOTSET-LABELS-001",
       "status": "unresolved",
       "description": "Edge-IIoTset exact 14 attack labels and selected dataset class fields must be verified from authoritative files."
+    }
+  ],
+  "resolved_items": [
+    {
+      "id": "UR-MAP-NBAIOT-DEVICE-LIST-001",
+      "status": "satisfied",
+      "description": "N-BaIoT exact device names and per-device source label spellings must be verified from acquired files.",
+      "resolution": "A1/A1B manifests verify exact device directories, Gafgyt subtypes, Mirai subtypes, and Mirai absence for Ennio_Doorbell and Samsung_SNH_1011_N_Webcam.",
+      "resolved_by_manifest": "MANIFEST-DS-NBAIOT-UCI-2018-20260815-A1B",
+      "resolved_date": "2026-08-15"
     }
   ]
 }

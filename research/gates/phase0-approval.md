@@ -45,6 +45,33 @@ All six gates remain pending. No partial approval is recorded, no hypothesis out
 | `SAFETY-GATE-00` | 6 |
 | `RQ3-GATE-00` | 6 |
 
+### R1 N-BaIoT Revision Record
+
+**Revision ID:** `R1-NBAIOT-ACQUISITION-MAPPING-001`
+**Dataset:** `DS-NBAIOT-UCI-2018`
+**Approved manifest:** `MANIFEST-DS-NBAIOT-UCI-2018-20260815-A1B`
+
+The N-BaIoT acquisition and nested-archive evidence satisfies the dataset-specific manifest, device/family/subtype provenance mapping, and internal 115-column public CSV schema consistency evidence for `DS-NBAIOT-UCI-2018` only.
+
+This does not clear the global dataset-manifest blocker, final-split blocker, public/live feature-equivalence blocker, any research gate, or Phase 0. `DS-IOT23-V2`, `DS-TONIOT-UNSW-2021`, and `DS-EDGEIIOTSET-2022` still require acquisition manifests or explicit removal/deferment before the global dataset-manifest blocker can clear.
+
+Current R1 blocker counts remain unchanged:
+
+| Gate ID | Blockers |
+|---|---:|
+| `LIT-GATE-00` | 0 |
+| `EXP-GATE-00` | 10 |
+| `FINALTEST-GATE-00` | 7 |
+| `EVAL-GATE-00` | 11 |
+| `SAFETY-GATE-00` | 6 |
+| `RQ3-GATE-00` | 6 |
+
+Current R1 gate-register hash:
+
+| Artifact | SHA-256 | Status |
+|---|---|---|
+| `research/gates/gate-register.json` | `91d405b722379d13dad00a55b9298a7938710f4c177b01486ff45f9289bcbaba` | pending; N-BaIoT dataset-specific R1 status recorded |
+
 ### Revision Principle
 
 A later revision pass must classify each blocker into one of:
@@ -97,6 +124,17 @@ Approval, if later granted, applies to exact artifact versions and SHA-256 hashe
 | `research/contracts/model-threshold-policy-contract.json` | `298d08965da2e104c222aa1c694fde117fa06312b11f4a07ebd86032acf9326e` | Preprocessing/model/threshold/policy contract | proposed with unresolved decisions |
 | `research/gates/experiment-contract-readiness.json` | `ade3af3f00371888d7cab6fc16e955080f1b15842a85efb97eb0e4322c97833f` | Experiment readiness source gate | pending |
 
+Current R1 experiment-contract artifact hashes:
+
+| Artifact | SHA-256 | Role | Status |
+|---|---|---|---|
+| `research/contracts/dataset-registry.json` | `69f06cd34c0198639729a8b93c311f911b1e08cfcc7d4bca3c486dc68bc0eb41` | Dataset identity/role/source/hash contract | proposed with N-BaIoT manifest evidence |
+| `research/contracts/mapping-contract.json` | `b41e2df3ee7dea980813cf39b50e21ad9f50e10a3d5de18becc84b0f20ec038d` | Device/attack/label mapping contract | proposed with N-BaIoT mapping evidence |
+| `research/contracts/split-leakage-contract.json` | `130504cb374230ee7d011d77cc5d2bc3cb6446e138e9efeae5ffdc6999dc4f85` | Split/leakage/final-test boundary | N-BaIoT final split unresolved |
+| `research/contracts/feature-public-live-contract.json` | `76c4f81a4d3b684ecd2e33f6d5ca144a67ad3423e7e723a61bf59d4e39917bc8` | Feature and public/live mapping contract | N-BaIoT internal schema satisfied; live equivalence unresolved |
+| `research/contracts/model-threshold-policy-contract.json` | `298d08965da2e104c222aa1c694fde117fa06312b11f4a07ebd86032acf9326e` | Preprocessing/model/threshold/policy contract | unchanged |
+| `research/gates/experiment-contract-readiness.json` | `86e42a45c057cf4365eccbecd3fb0e292705094aeea8acce9ba2309c882d30ee` | Experiment readiness source gate | pending; R1 N-BaIoT evidence recorded |
+
 ### Final Test
 
 | Artifact | SHA-256 | Role | Status |
@@ -116,6 +154,12 @@ Approval, if later granted, applies to exact artifact versions and SHA-256 hashe
 | `research/reproducibility/evidence-ledger-contract.json` | `7414f40921cc2cf5293724f7b42279c600ef21f8748b239738d75edb5b7c913c` | Evidence-ledger contract | proposed |
 | `research/reproducibility/raw-derived-protocol.md` | `5bf3f3110761c31cab49b0e46e80447c004e151e861cadcf91068fdf4232639b` | Raw/derived/failure protocol | proposed |
 | `research/gates/evaluation-readiness.json` | `f7a978c5e16c8b302984decc9400306b75ea70cf70b8e1afd50e8a5d173f88ee` | Evaluation readiness source gate | pending |
+
+Current R1 evaluation-readiness artifact hash:
+
+| Artifact | SHA-256 | Role | Status |
+|---|---|---|---|
+| `research/gates/evaluation-readiness.json` | `bef9094026a639746036a96fd604769e53181250628b72b9b99c51d35f2e4f0b` | Evaluation readiness source gate | pending; N-BaIoT dataset-specific evaluation blockers annotated |
 
 ### Safety
 
