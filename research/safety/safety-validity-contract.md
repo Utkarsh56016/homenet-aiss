@@ -1,7 +1,7 @@
 # Safety And Validity Contract
 
 artifact_status: NON-FINAL
-contract_status: proposed
+contract_status: proposed_frozen_frozen_frozen
 engineering_acceptance_status: pending
 research_gate_status: pending
 hypothesis_outcome: not_evaluated

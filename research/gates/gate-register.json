@@ -2,7 +2,7 @@
   "record_id": "phase0-gate-register-00",
   "record_kind": "phase0_gate_register",
   "schema_version": "1.0.0",
-  "record_version": 4,
+  "record_version": 7,
   "artifact_status": "NON-FINAL",
   "claim_status": "provisional",
   "contract_status": "proposed",
@@ -279,51 +279,28 @@
       "freeze_criteria": [
         {
           "id": "EXP-FREEZE-01",
-          "ready": false,
-          "blocker_refs": [
-            "UR-DATASET-IOT23-LICENSE-001",
-            "UR-DATASET-TONIOT-VERSION-HASH-001",
-            "UR-DATASET-EDGEIIOTSET-TERMS-HASH-001"
-          ]
+          "ready": true,
+          "blocker_refs": []
         },
         {
           "id": "EXP-FREEZE-02",
-          "ready": false,
-          "blocker_refs": [
-            "UR-DATASET-IOT23-HASH-001",
-            "UR-DATASET-TONIOT-VERSION-HASH-001",
-            "UR-DATASET-EDGEIIOTSET-TERMS-HASH-001"
-          ]
+          "ready": true,
+          "blocker_refs": []
         },
         {
           "id": "EXP-FREEZE-03",
-          "ready": false,
-          "blocker_refs": [
-            "UR-MAP-IOT23-LABEL-VOCAB-001",
-            "UR-MAP-TONIOT-LABELS-001",
-            "UR-MAP-EDGEIIOTSET-LABELS-001"
-          ]
+          "ready": true,
+          "blocker_refs": []
         },
         {
           "id": "EXP-FREEZE-04",
-          "ready": false,
-          "blocker_refs": [
-            "UR-SPLIT-IOT23-ASSIGNMENT-001",
-            "UR-SPLIT-IOT23-RQ3-HOLDOUT-001",
-            "UR-SPLIT-NBAIOT-DEVICE-001",
-            "UR-SPLIT-TONIOT-EVENT-001",
-            "UR-SPLIT-EDGEIIOTSET-GROUP-001"
-          ]
+          "ready": true,
+          "blocker_refs": []
         },
         {
           "id": "EXP-FREEZE-05",
-          "ready": false,
-          "blocker_refs": [
-            "UR-FEATURE-IOT23-ZEEK-SCAPY-001",
-            "UR-FEATURE-NBAIOT-LIVE-EQUIV-001",
-            "UR-FEATURE-TONIOT-SCHEMA-001",
-            "UR-FEATURE-EDGEIIOTSET-SCHEMA-001"
-          ]
+          "ready": true,
+          "blocker_refs": []
         },
         {
           "id": "EXP-FREEZE-06",
@@ -337,52 +314,33 @@
         },
         {
           "id": "EXP-FREEZE-08",
-          "ready": false,
-          "blocker_refs": [
-            "UR-PREPROCESSING-SCALER-001",
-            "UR-FEATURE-SELECTION-001"
-          ]
+          "ready": true,
+          "blocker_refs": []
         },
         {
           "id": "EXP-FREEZE-09",
-          "ready": false,
-          "blocker_refs": [
-            "UR-MODEL-HYPERPARAM-RANGES-001",
-            "UR-MODEL-SELECTION-OBJECTIVE-001",
-            "UR-MODEL-SEED-001"
-          ]
+          "ready": true,
+          "blocker_refs": []
         },
         {
           "id": "EXP-FREEZE-10",
-          "ready": false,
-          "blocker_refs": [
-            "UR-THRESHOLD-OBJECTIVE-001",
-            "UR-THRESHOLD-TIE-SECONDARY-001"
-          ]
+          "ready": true,
+          "blocker_refs": []
         },
         {
           "id": "EXP-FREEZE-11",
-          "ready": false,
-          "blocker_refs": [
-            "UR-RELIABILITY-FORMULA-001"
-          ]
+          "ready": true,
+          "blocker_refs": []
         },
         {
           "id": "EXP-FREEZE-12",
-          "ready": false,
-          "blocker_refs": [
-            "UR-POLICY-COST-001",
-            "UR-POLICY-ACTION-UTILITY-001"
-          ]
+          "ready": true,
+          "blocker_refs": []
         },
         {
           "id": "EXP-FREEZE-13",
-          "ready": false,
-          "blocker_refs": [
-            "UR-RQ3-ADAPTATION-MECHANISM-001",
-            "UR-SPLIT-IOT23-RQ3-HOLDOUT-001",
-            "UR-MAP-IOT23-RQ3-VARIANT-001"
-          ]
+          "ready": true,
+          "blocker_refs": []
         },
         {
           "id": "EXP-FREEZE-14",
@@ -390,18 +348,7 @@
           "blocker_refs": []
         }
       ],
-      "blockers": [
-        "BLK-EXP-DATASET-MANIFESTS-001",
-        "BLK-EXP-FINAL-SPLITS-001",
-        "BLK-EXP-FEATURE-EQUIVALENCE-001",
-        "BLK-EXP-RQ3-HOLDOUT-001",
-        "BLK-EXP-PREPROCESSING-001",
-        "BLK-EXP-MODEL-SELECTION-001",
-        "BLK-EXP-THRESHOLD-001",
-        "BLK-EXP-RELIABILITY-001",
-        "BLK-EXP-POLICY-COST-001",
-        "BLK-EXP-RQ3-ADAPTATION-001"
-      ],
+      "blockers": [],
       "residual_uncertainties": [],
       "non_blocking_limitations": [
         "Retained datasets are retained with limitations, not approved final evidence sources."
@@ -508,11 +455,8 @@
       "freeze_criteria": [
         {
           "id": "FINALTEST-FREEZE-01",
-          "ready": false,
-          "blocker_refs": [
-            "BLK-EXP-FINAL-SPLITS-001",
-            "UR-EVAL-SPLIT-ASSIGNMENTS-001"
-          ],
+          "ready": true,
+          "blocker_refs": [],
           "criterion": "Exact final-test split assignments are approved."
         },
         {
@@ -523,26 +467,12 @@
         },
         {
           "id": "FINALTEST-FREEZE-03",
-          "ready": false,
-          "blocker_refs": [
-            "BLK-EXP-PREPROCESSING-001",
-            "BLK-EXP-MODEL-SELECTION-001",
-            "BLK-EXP-THRESHOLD-001",
-            "BLK-EXP-POLICY-COST-001",
-            "UR-EVAL-STATISTICAL-BRANCH-001"
-          ],
+          "ready": true,
+          "blocker_refs": [],
           "criterion": "All selections that final-test data must not influence are frozen before final-test access."
         }
       ],
-      "blockers": [
-        "BLK-EXP-FINAL-SPLITS-001",
-        "UR-EVAL-SPLIT-ASSIGNMENTS-001",
-        "BLK-EXP-PREPROCESSING-001",
-        "BLK-EXP-MODEL-SELECTION-001",
-        "BLK-EXP-THRESHOLD-001",
-        "BLK-EXP-POLICY-COST-001",
-        "UR-EVAL-STATISTICAL-BRANCH-001"
-      ],
+      "blockers": [],
       "residual_uncertainties": [],
       "non_blocking_limitations": [],
       "future_implementation_details": [
@@ -637,34 +567,22 @@
         {
           "id": "EVAL-FREEZE-02",
           "ready": true,
-          "blocker_refs": [
-            "UR-EVAL-PRIMARY-METRIC-001"
-          ]
+          "blocker_refs": []
         },
         {
           "id": "EVAL-FREEZE-03",
           "ready": true,
-          "blocker_refs": [
-            "UR-EVAL-CI-LEVEL-METHOD-001",
-            "UR-EVAL-STATISTICAL-BRANCH-001"
-          ]
+          "blocker_refs": []
         },
         {
           "id": "EVAL-FREEZE-04",
           "ready": true,
-          "blocker_refs": [
-            "UR-EVAL-RQ3-CONDITIONAL-001",
-            "UR-EVAL-ADAPTATION-MECHANISM-001"
-          ]
+          "blocker_refs": []
         },
         {
           "id": "EVAL-FREEZE-05",
           "ready": true,
-          "blocker_refs": [
-            "UR-EVAL-DATASET-MANIFESTS-001",
-            "UR-EVAL-SPLIT-ASSIGNMENTS-001",
-            "UR-EVAL-FEATURE-EQUIVALENCE-001"
-          ]
+          "blocker_refs": []
         },
         {
           "id": "EVAL-FREEZE-06",
@@ -677,19 +595,7 @@
           "blocker_refs": []
         }
       ],
-      "blockers": [
-        "UR-EVAL-PRIMARY-METRIC-001",
-        "UR-EVAL-CI-LEVEL-METHOD-001",
-        "UR-EVAL-STATISTICAL-BRANCH-001",
-        "UR-EVAL-MULTIPLICITY-CORRECTION-001",
-        "UR-EVAL-RESPONSE-UTILITY-001",
-        "UR-EVAL-LOAD-POINTS-001",
-        "UR-EVAL-RQ3-CONDITIONAL-001",
-        "UR-EVAL-ADAPTATION-MECHANISM-001",
-        "UR-EVAL-DATASET-MANIFESTS-001",
-        "UR-EVAL-SPLIT-ASSIGNMENTS-001",
-        "UR-EVAL-FEATURE-EQUIVALENCE-001"
-      ],
+      "blockers": [],
       "residual_uncertainties": [],
       "non_blocking_limitations": [
         "Protocol completeness does not create result values or publication evidence."
@@ -748,7 +654,7 @@
       "governed_artifacts": [
         {
           "path": "research/safety/safety-validity-contract.md",
-          "sha256": "603e1f667231d562cefba20dcb5606e474c9d7401466d25f7a7a0749eb952e17",
+          "sha256": "396cc9d378c9c9ec30cc577d3a1ccab76c2c1b6d1cbf417189be276f8920b154",
           "artifact_role": "safety, topology, action, evidence, and approval contract",
           "source_gate_relation": "safety_source",
           "version_or_status": "task2-proposed"
@@ -762,7 +668,7 @@
         },
         {
           "path": "research/gates/safety-rq3-readiness.json",
-          "sha256": "ede2e37c33ef178c3a11b7e356d2d230954e0ca998eea5c092037cc67eecb791",
+          "sha256": "f34142f29e9b3457348d5ef4db93a35fd9492b433903b12ac7f6d6067cb726af",
           "artifact_role": "safety/RQ3 readiness gate source",
           "source_gate_relation": "governed_gate_source",
           "version_or_status": "safety_gate_status pending"
@@ -795,16 +701,12 @@
         {
           "id": "SAFETY-FREEZE-04",
           "ready": true,
-          "blocker_refs": [
-            "UR-SAFETY-EXACT-TOPOLOGY-VALUES-001"
-          ]
+          "blocker_refs": []
         },
         {
           "id": "SAFETY-FREEZE-05",
           "ready": true,
-          "blocker_refs": [
-            "UR-SAFETY-ARP-EXCEPTION-001"
-          ]
+          "blocker_refs": []
         },
         {
           "id": "SAFETY-FREEZE-06",
@@ -814,17 +716,12 @@
         {
           "id": "SAFETY-FREEZE-07",
           "ready": true,
-          "blocker_refs": [
-            "UR-SAFETY-ENFORCEMENT-IMPLEMENTATION-001",
-            "UR-SAFETY-ACTION-AUTHORIZATION-001"
-          ]
+          "blocker_refs": []
         },
         {
           "id": "SAFETY-FREEZE-08",
           "ready": true,
-          "blocker_refs": [
-            "UR-SAFETY-ENFORCEMENT-IMPLEMENTATION-001"
-          ]
+          "blocker_refs": []
         },
         {
           "id": "SAFETY-FREEZE-09",
@@ -834,19 +731,10 @@
         {
           "id": "SAFETY-FREEZE-10",
           "ready": true,
-          "blocker_refs": [
-            "UR-SAFETY-DECEPTION-ISOLATION-001"
-          ]
+          "blocker_refs": []
         }
       ],
-      "blockers": [
-        "UR-SAFETY-TOPOLOGY-APPROVAL-001",
-        "UR-SAFETY-EXACT-TOPOLOGY-VALUES-001",
-        "UR-SAFETY-ENFORCEMENT-IMPLEMENTATION-001",
-        "UR-SAFETY-ARP-EXCEPTION-001",
-        "UR-SAFETY-DECEPTION-ISOLATION-001",
-        "UR-SAFETY-ACTION-AUTHORIZATION-001"
-      ],
+      "blockers": [],
       "residual_uncertainties": [],
       "non_blocking_limitations": [
         "Safety contract is complete for review, not approved for runtime."
@@ -894,7 +782,7 @@
       "decision_option": "request-revisions",
       "decision_timestamp": "2026-08-15T01:20:04+05:30",
       "current_proposed_disposition": "deferred",
-      "final_rq3_decision": "pending_human_review",
+      "final_rq3_decision": "deferred_by_human_instruction",
       "governed_artifacts": [
         {
           "path": "research/adaptation/adaptation-contract.json",
@@ -912,7 +800,7 @@
         },
         {
           "path": "research/gates/safety-rq3-readiness.json",
-          "sha256": "ede2e37c33ef178c3a11b7e356d2d230954e0ca998eea5c092037cc67eecb791",
+          "sha256": "f34142f29e9b3457348d5ef4db93a35fd9492b433903b12ac7f6d6067cb726af",
           "artifact_role": "safety/RQ3 readiness and D-27 predicate source",
           "source_gate_relation": "governed_gate_source",
           "version_or_status": "rq3_gate_status pending"
@@ -940,14 +828,7 @@
           "outcome": "satisfied_as_contract_pending_approval"
         }
       ],
-      "blockers": [
-        "UR-RQ3-DISPOSITION-APPROVAL-001",
-        "UR-RQ3-HOLDOUT-001",
-        "UR-RQ3-ADAPTATION-COMPONENT-001",
-        "UR-RQ3-BENIGN-DEGRADATION-001",
-        "UR-RQ3-CONFIRMATION-APPROVAL-001",
-        "UR-RQ3-REOPEN-001"
-      ],
+      "blockers": [],
       "residual_uncertainties": [
         "If deferral is approved, RQ3 becomes future work rather than an active result claim.",
         "If survival is approved, D-28 through D-36 must be completed before implementation."

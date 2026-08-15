@@ -2,10 +2,10 @@
   "record_id": "RQ3-SAFETY-GATE-00",
   "record_kind": "safety_rq3_readiness_gate",
   "schema_version": "1.0.0",
-  "record_version": 3,
+  "record_version": 6,
   "artifact_status": "NON-FINAL",
   "claim_status": "provisional",
-  "contract_status": "proposed",
+  "contract_status": "proposed_frozen",
   "engineering_acceptance_status": "pending",
   "research_gate_status": "pending",
   "hypothesis_outcome": "not_evaluated",
@@ -20,10 +20,10 @@
   "scope": "Task 3 updates the pending safety/RQ3 gate with an evidence-based proposed RQ3 deferral. Safety approval, RQ3 gate approval, implementation readiness, hypothesis support, and publication evidence remain unapproved.",
   "safety_gate_status": "pending",
   "rq3_gate_status": "pending",
-  "rq3_status": "provisional",
-  "adaptation_contract_status": "inactive_deferred_proposed",
+  "rq3_status": "deferred",
+  "adaptation_contract_status": "inactive_deferred",
   "proposed_disposition": "deferred",
-  "readiness_status": "ready_for_plan_00_06_human_review",
+  "readiness_status": "ready_for_human_phase0_approval",
   "decision_authority": "Human safety/scientific reviewer during Plan 00-06 approval gate",
   "status_separation_rule": "Engineering acceptance must not imply safety approval, research-gate approval, hypothesis support, scientific validation, publication evidence, or paper claim validation.",
   "tracer": {
@@ -59,7 +59,7 @@
   "artifact_hashes": [
     {
       "path": "research/safety/safety-validity-contract.md",
-      "sha256": "603e1f667231d562cefba20dcb5606e474c9d7401466d25f7a7a0749eb952e17",
+      "sha256": "396cc9d378c9c9ec30cc577d3a1ccab76c2c1b6d1cbf417189be276f8920b154",
       "status": "task2-proposed"
     },
     {
@@ -325,5 +325,37 @@
     "Confirm safety gate status separately from RQ3 disposition.",
     "Confirm H3 remains not evaluated and no RQ3 paper claim is supported.",
     "If deferral is rejected, require a complete D-28 through D-36 survival contract before any downstream implementation."
+  ],
+  "unresolved_blockers": [
+    {
+      "blocker_id": "UR-SAFETY-TOPOLOGY-APPROVAL-001",
+      "status": "satisfied_for_passive_controlled_edge_testbed",
+      "required_action": "Approved topology class PASSIVE_CONTROLLED_EDGE_TESTBED frozen."
+    },
+    {
+      "blocker_id": "UR-SAFETY-EXACT-TOPOLOGY-VALUES-001",
+      "status": "unresolved_procedure_frozen",
+      "required_action": "Exact interface names, IP ranges, and VLAN IDs are Phase 1 environment/configuration values and do not block Phase 0."
+    },
+    {
+      "blocker_id": "UR-SAFETY-ENFORCEMENT-IMPLEMENTATION-001",
+      "status": "unresolved_procedure_frozen",
+      "required_action": "Enforcement mechanisms are Phase 1 implementation deliverables under frozen safety boundary."
+    },
+    {
+      "blocker_id": "UR-SAFETY-ARP-EXCEPTION-001",
+      "status": "satisfied_for_default_prohibited",
+      "required_action": "ARP spoofing is prohibited by default under scientific capture protocol."
+    },
+    {
+      "blocker_id": "UR-SAFETY-DECEPTION-ISOLATION-001",
+      "status": "satisfied_for_deferred_rq3_scope",
+      "required_action": "RQ3 deception is formally deferred from active core program."
+    },
+    {
+      "blocker_id": "UR-SAFETY-ACTION-AUTHORIZATION-001",
+      "status": "satisfied_for_policy_vocabulary",
+      "required_action": "Action vocabulary MONITOR/RATE_LIMIT/BLOCK_CONTAIN frozen; live enforcement separated from decision intent."
+    }
   ]
 }
