@@ -1,0 +1,120 @@
+{
+  "workload_id": "WORKLOAD-RQ1-BENIGN-VAL-111183-V1",
+  "source_dataset_id": "DS-NBAIOT-UCI-2018",
+  "source_partition": "BENIGN_VALIDATION",
+  "generation_utc": "2026-08-15T20:49:14.940869+00:00",
+  "total_devices": 9,
+  "total_validation_rows": 111183,
+  "final_test_rows_accessed": 0,
+  "freeze_id": "HN-AISS-FREEZE-TRACK-A-20260816-001",
+  "device_fixtures": {
+    "Danmini_Doorbell": {
+      "device": "Danmini_Doorbell",
+      "row_count": 9909,
+      "feature_count": 115,
+      "validation_start_idx": 29728,
+      "validation_end_idx": 39637,
+      "raw_fixture_path": "workload_raw_Danmini_Doorbell.npz",
+      "raw_fixture_sha256": "aed488708baa327d7effa8430ac56c2d9e1fd5068d9e9a92c49237e46e2c588a",
+      "preprocessed_fixture_path": "workload_preprocessed_Danmini_Doorbell.npz",
+      "preprocessed_fixture_sha256": "ed74a0926fd174b42ef02ad5a78b0865bba99b329f1f66e6f746a30a529d0da9",
+      "preprocessor_sha256": "ec30cab8786cdce26a11810af69e11457d7bb4d879b3f0a38716c21b5e0af014"
+    },
+    "Ecobee_Thermostat": {
+      "device": "Ecobee_Thermostat",
+      "row_count": 2622,
+      "feature_count": 115,
+      "validation_start_idx": 7867,
+      "validation_end_idx": 10489,
+      "raw_fixture_path": "workload_raw_Ecobee_Thermostat.npz",
+      "raw_fixture_sha256": "32d4958679e2dace9fb6447ea1984dd03e922d1738fb193064aaf0b018d45055",
+      "preprocessed_fixture_path": "workload_preprocessed_Ecobee_Thermostat.npz",
+      "preprocessed_fixture_sha256": "5c0dc4726d080fcf98bc04662b9a49702ec9ff20d499940d73e5b035efc8bc64",
+      "preprocessor_sha256": "72171b799b5bfcc1106ffb522ef56f1d2f3b2abec8d3b42284219bf6c256185c"
+    },
+    "Ennio_Doorbell": {
+      "device": "Ennio_Doorbell",
+      "row_count": 7820,
+      "feature_count": 115,
+      "validation_start_idx": 23460,
+      "validation_end_idx": 31280,
+      "raw_fixture_path": "workload_raw_Ennio_Doorbell.npz",
+      "raw_fixture_sha256": "72b957947b78a2fae2a30c4d83aed105f151c3128d151d0879523e707457f359",
+      "preprocessed_fixture_path": "workload_preprocessed_Ennio_Doorbell.npz",
+      "preprocessed_fixture_sha256": "705c5a34a1d48197ee4857d6581cc09eac1c8ca65905208377b975acb841ece1",
+      "preprocessor_sha256": "b40b28690a5fc92c5827a2c504490f13b883c2fb72ad173bd338e8c7485a7fc8"
+    },
+    "Philips_B120N10_Baby_Monitor": {
+      "device": "Philips_B120N10_Baby_Monitor",
+      "row_count": 35048,
+      "feature_count": 115,
+      "validation_start_idx": 105144,
+      "validation_end_idx": 140192,
+      "raw_fixture_path": "workload_raw_Philips_B120N10_Baby_Monitor.npz",
+      "raw_fixture_sha256": "f7f4314c91c1ddd32f85b49ef6224081ee0f87584059c76cb69e373f9cd41f70",
+      "preprocessed_fixture_path": "workload_preprocessed_Philips_B120N10_Baby_Monitor.npz",
+      "preprocessed_fixture_sha256": "ad4e0896899fae3a25b27de890368c58d6efebbc8644fcefa8095af9c355b6ac",
+      "preprocessor_sha256": "2e3eb17a0049f8bdaa959136893b9687cb09b665eebac7c52591ccad2f3e199e"
+    },
+    "Provision_PT_737E_Security_Camera": {
+      "device": "Provision_PT_737E_Security_Camera",
+      "row_count": 12430,
+      "feature_count": 115,
+      "validation_start_idx": 37292,
+      "validation_end_idx": 49722,
+      "raw_fixture_path": "workload_raw_Provision_PT_737E_Security_Camera.npz",
+      "raw_fixture_sha256": "1e19c97eecd368ed494a9c5b6252267083f164cf344dc5edb7218c43b8f1b908",
+      "preprocessed_fixture_path": "workload_preprocessed_Provision_PT_737E_Security_Camera.npz",
+      "preprocessed_fixture_sha256": "8d56ee3ef537913cda0106b0e09200334586fe4832c2b25bbcea3828912daa54",
+      "preprocessor_sha256": "0c4ed3d169f23b977a03b56ad8f99bcc0ce779603a05ca816705d1e619fba895"
+    },
+    "Provision_PT_838_Security_Camera": {
+      "device": "Provision_PT_838_Security_Camera",
+      "row_count": 19702,
+      "feature_count": 115,
+      "validation_start_idx": 59108,
+      "validation_end_idx": 78810,
+      "raw_fixture_path": "workload_raw_Provision_PT_838_Security_Camera.npz",
+      "raw_fixture_sha256": "64f064f775d3befad61682d419b04a0442245c29b5ccf83906d81f10ac905e04",
+      "preprocessed_fixture_path": "workload_preprocessed_Provision_PT_838_Security_Camera.npz",
+      "preprocessed_fixture_sha256": "8c825d05d9ae60fc7dcaa905adb9a0d51540f3ae76c41c358f29b13907dd8834",
+      "preprocessor_sha256": "6ebbd1095a90d55d53535e522231395bc7d7394f47dd667f0cc4b41d0a2f70f3"
+    },
+    "Samsung_SNH_1011_N_Webcam": {
+      "device": "Samsung_SNH_1011_N_Webcam",
+      "row_count": 10430,
+      "feature_count": 115,
+      "validation_start_idx": 31290,
+      "validation_end_idx": 41720,
+      "raw_fixture_path": "workload_raw_Samsung_SNH_1011_N_Webcam.npz",
+      "raw_fixture_sha256": "edd3f7448b82dc9a31e5601473c3eddd7a57e5cd4c5c16c06caf830241a4dbcd",
+      "preprocessed_fixture_path": "workload_preprocessed_Samsung_SNH_1011_N_Webcam.npz",
+      "preprocessed_fixture_sha256": "2362a34081c148e2fee4bfafeacba8d7abf7e9c5dd0e4ec388689a811a773005",
+      "preprocessor_sha256": "f3f25bfb7db0b543f57fda031d60335340e359339603a542bca7c5a256c99784"
+    },
+    "SimpleHome_XCS7_1002_WHT_Security_Camera": {
+      "device": "SimpleHome_XCS7_1002_WHT_Security_Camera",
+      "row_count": 9317,
+      "feature_count": 115,
+      "validation_start_idx": 27951,
+      "validation_end_idx": 37268,
+      "raw_fixture_path": "workload_raw_SimpleHome_XCS7_1002_WHT_Security_Camera.npz",
+      "raw_fixture_sha256": "3bee7f79e7c1343ac54d5d6b708f31562a1e5d648e32d3ef282142261817b9eb",
+      "preprocessed_fixture_path": "workload_preprocessed_SimpleHome_XCS7_1002_WHT_Security_Camera.npz",
+      "preprocessed_fixture_sha256": "115fce09ebc982d7c94f9d9eaea77c0245d972ceaabaf8056cd00b50cbb9b2a3",
+      "preprocessor_sha256": "b4112c8a6ae32a05517b384682e7523d9093755b5dc96d96bd5bb37522583374"
+    },
+    "SimpleHome_XCS7_1003_WHT_Security_Camera": {
+      "device": "SimpleHome_XCS7_1003_WHT_Security_Camera",
+      "row_count": 3905,
+      "feature_count": 115,
+      "validation_start_idx": 11716,
+      "validation_end_idx": 15621,
+      "raw_fixture_path": "workload_raw_SimpleHome_XCS7_1003_WHT_Security_Camera.npz",
+      "raw_fixture_sha256": "74ef47f9ec83f930803e627a7982d23108f56ec65d05a1b780515c505986ef69",
+      "preprocessed_fixture_path": "workload_preprocessed_SimpleHome_XCS7_1003_WHT_Security_Camera.npz",
+      "preprocessed_fixture_sha256": "3dc11d3cb7df4af1f98d526f59299598145c7492478c7a10aff6a6f3e7855108",
+      "preprocessor_sha256": "6b42b5a78e7fd692201601512618762ae4f755689b5e688721332489063e4230"
+    }
+  }
+}

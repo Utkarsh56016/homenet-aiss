@@ -43,3 +43,7 @@ class ProvenanceIntegrityError(HomeNetAiSSError):
 
 class ArtifactIntegrityError(HomeNetAiSSError):
     """Raised when frozen model or preprocessing artifact checksum does not match expected digest."""
+
+
+class WorkloadIntegrityError(HomeNetAiSSError):
+    """Raised when representative resource workload generation or validation fails."""

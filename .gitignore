@@ -84,6 +84,7 @@ data/pcap/
 data/honeypot/
 models/
 experiments/
+research/workloads/**/*.npz
 
 # Allow manifests / documentation where explicitly created later
 !data/manifests/
@@ -91,3 +92,4 @@ experiments/
 !data/**/README.md
 !data/**/.gitkeep
 !models/README.md
+!research/workloads/**/workload-manifest.json
