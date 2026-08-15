@@ -15,6 +15,7 @@ class DatasetResolver:
     """Resolves external dataset paths and verifies SHA-256 integrity against authoritative manifests."""
 
     DEFAULT_DATA_DIR = Path("/home/mishaz/Documents/homenet-aiss-data/external/DS-NBAIOT-UCI-2018")
+    EXPECTED_SOURCE_ZIP_SHA256 = "64929678b081d8e579a8d7c488cf11cc588403f282d5fb065b4156edbd55de9b"
 
     DEVICES = [
         "Danmini_Doorbell",
@@ -30,16 +31,16 @@ class DatasetResolver:
 
     def __init__(self, data_dir: Path | str | None = None, repo_root: Path | str | None = None) -> None:
         if data_dir is not None:
-            base = Path(data_dir).resolve()
+            self.base_dir = Path(data_dir).resolve()
         elif "HOMENET_DATA_DIR" in os.environ:
-            base = Path(os.environ["HOMENET_DATA_DIR"]).resolve()
+            self.base_dir = Path(os.environ["HOMENET_DATA_DIR"]).resolve()
         else:
-            base = self.DEFAULT_DATA_DIR.resolve()
+            self.base_dir = self.DEFAULT_DATA_DIR.resolve()
 
-        if (base / "extracted").is_dir():
-            self.data_dir = base / "extracted"
+        if (self.base_dir / "extracted").is_dir():
+            self.data_dir = self.base_dir / "extracted"
         else:
-            self.data_dir = base
+            self.data_dir = self.base_dir
 
         if repo_root is None:
             self.repo_root = Path(__file__).resolve().parents[3]
@@ -75,10 +76,31 @@ class DatasetResolver:
                 h.update(chunk)
         return h.hexdigest()
 
+    def get_source_zip_path(self) -> Path:
+        """Returns the canonical path to the raw source dataset zip archive."""
+        return self.base_dir / "source" / "detection+of+iot+botnet+attacks+n+baiot.zip"
+
+    def verify_source_archive_integrity(self) -> dict[str, Any]:
+        """Validates that the raw source zip archive exists and matches the governed SHA-256 digest."""
+        zip_path = self.get_source_zip_path()
+        if not zip_path.is_file():
+            raise ManifestIntegrityError(f"Source archive not found at {zip_path}")
+
+        digest = self.compute_sha256(zip_path)
+        if digest != self.EXPECTED_SOURCE_ZIP_SHA256:
+            raise ManifestIntegrityError(
+                f"Source archive SHA-256 digest mismatch at {zip_path}. Expected {self.EXPECTED_SOURCE_ZIP_SHA256}, got {digest}"
+            )
+
+        return {
+            "verified": True,
+            "source_zip_path": str(zip_path),
+            "sha256": digest,
+        }
+
     def verify_manifest(self) -> dict[str, Any]:
         """Verifies that all device files match the authoritative SHA-256 acquisition manifest or dataset structure."""
         if not self.manifest_path.is_file():
-            # Verify file structure on disk across all 9 devices
             verified_count = 0
             for dev in self.DEVICES:
                 benign_csv = self.get_benign_csv_path(dev)
@@ -98,25 +120,29 @@ class DatasetResolver:
         mismatches = []
 
         for item in expected_files:
-            rel_path = item["path"]
-            exp_sha256 = item["sha256"]
+            rel_path = item.get("path")
+            exp_sha = item.get("sha256")
             target_path = self.data_dir / rel_path
 
             if not target_path.is_file():
-                mismatches.append(f"Missing file: {rel_path}")
+                mismatches.append({"path": rel_path, "error": "file_not_found"})
                 continue
 
-            actual_sha256 = self.compute_sha256(target_path)
-            if actual_sha256 != exp_sha256:
-                mismatches.append(f"SHA-256 mismatch for {rel_path}: expected {exp_sha256}, got {actual_sha256}")
+            actual_sha = self.compute_sha256(target_path)
+            if actual_sha != exp_sha:
+                mismatches.append({
+                    "path": rel_path,
+                    "expected": exp_sha,
+                    "actual": actual_sha,
+                })
             else:
                 verified_count += 1
 
         if mismatches:
-            raise ManifestIntegrityError(f"Manifest verification failed with {len(mismatches)} errors: {mismatches[:5]}")
+            raise ManifestIntegrityError(f"Dataset integrity verification failed for {len(mismatches)} files.")
 
         return {
             "verified": True,
             "verified_files_count": verified_count,
-            "manifest_id": manifest.get("manifest_id"),
+            "manifest_id": manifest.get("manifest_id", "UNKNOWN"),
         }

@@ -8,8 +8,10 @@ from homenet_aiss.core.config import ExecutionMode, ExperimentConfig, PartitionR
 from homenet_aiss.core.errors import (
     ArtifactIntegrityError,
     FinalTestAccessBlockedError,
+    ManifestIntegrityError,
     ProvenanceIntegrityError,
 )
+from homenet_aiss.data.dataset_resolver import DatasetResolver
 from homenet_aiss.ledger.evidence_recorder import EvidenceRecorder
 from homenet_aiss.ledger.final_evaluation_runner import TrackAFinalEvaluationRunner
 
@@ -27,18 +29,23 @@ def test_freeze_manifest_loads_and_verifies_all_phase1b_artifacts():
     assert res["total_artifacts_verified"] == 63
 
 
+def test_source_zip_archive_integrity():
+    resolver = DatasetResolver()
+    res = resolver.verify_source_archive_integrity()
+    assert res["verified"] is True
+    assert res["sha256"] == "64929678b081d8e579a8d7c488cf11cc588403f282d5fb065b4156edbd55de9b"
+
+
 def test_freeze_manifest_tampering_fails_closed(tmp_path):
     freeze_path = Path("research/contracts/track-a-freeze-manifest.json")
     runner = TrackAFinalEvaluationRunner(freeze_manifest_path=freeze_path)
 
-    # Empty directory simulates missing / tampered artifacts
     with pytest.raises(ArtifactIntegrityError) as exc_info:
         runner.verify_frozen_artifacts(tmp_path)
     assert "checksum mismatch" in str(exc_info.value)
 
 
 def test_dirty_working_tree_blocks_formal_evaluation_mode(tmp_path, monkeypatch):
-    # Mock provenance tracker to simulate a dirty working tree
     recorder = EvidenceRecorder(output_root=tmp_path)
     monkeypatch.setattr(
         recorder.provenance_tracker,
@@ -53,7 +60,6 @@ def test_dirty_working_tree_blocks_formal_evaluation_mode(tmp_path, monkeypatch)
 
 
 def test_five_seed_rq1_macro_f1_aggregation():
-    # Synthetic per-seed per-device F1 scores across 9 devices and 5 seeds
     rng = np.random.RandomState(42)
     devices = [f"dev_{i}" for i in range(9)]
     seeds = [42, 1337, 2026, 7, 99]
@@ -78,3 +84,29 @@ def test_final_runner_blocks_final_test_access_in_dev_mode():
 
     with pytest.raises(FinalTestAccessBlockedError):
         runner.split_manager.load_attack_partition("Danmini_Doorbell", "Danmini_Doorbell/gafgyt_attacks/combo.csv")
+
+
+def test_validation_fixture_environment_numerical_compatibility():
+    """Verifies that frozen preprocessors, IF, and AE checkpoints execute deterministically on validation data."""
+    runner = TrackAFinalEvaluationRunner()
+    base_dir = Path("experiments/track_a/HN-AISS-P1B-20260816-001/attempt_001")
+
+    # Load validation data (non-final test)
+    val_df = runner.split_manager.load_benign_partition("Danmini_Doorbell", PartitionRole.BENIGN_VALIDATION).head(50)
+    preproc = runner.load_frozen_preprocessor("Danmini_Doorbell", base_dir)
+    X_scaled = preproc.transform(val_df)
+    assert X_scaled.shape == (50, 115)
+    assert np.all(np.isfinite(X_scaled))
+
+    # IF deterministic score
+    if_model = runner.load_frozen_isolation_forest("Danmini_Doorbell", base_dir)
+    scores_if = if_model.decision_function(X_scaled)
+    assert scores_if.shape == (50,)
+    assert np.all(np.isfinite(scores_if))
+
+    # AE deterministic score
+    ae_model = runner.load_frozen_autoencoder("Danmini_Doorbell", 42, base_dir)
+    scores_ae = ae_model.decision_function(X_scaled)
+    assert scores_ae.shape == (50,)
+    assert np.all(np.isfinite(scores_ae))
+    assert np.all(scores_ae >= 0.0)

@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import math
 from pathlib import Path
 from typing import Any, Dict, Optional, Tuple
 import pandas as pd
@@ -13,7 +12,7 @@ from homenet_aiss.data.dataset_resolver import DatasetResolver
 from homenet_aiss.data.schema_verifier import SchemaVerifier
 
 
-# Exact per-device benign row counts from SPLIT-NBAIOT-UCI-PROPOSED-001
+# Exact per-device benign row counts from SPLIT-NBAIOT-UCI-PROPOSED-001 / split-leakage-contract.json
 FROZEN_BENIGN_COUNTS = {
     "Danmini_Doorbell": {"total": 49548, "train": 29728, "validation": 9909, "final_test": 9911},
     "Ecobee_Thermostat": {"total": 13113, "train": 7867, "validation": 2622, "final_test": 2624},
@@ -28,7 +27,7 @@ FROZEN_BENIGN_COUNTS = {
 
 
 class SplitManager:
-    """Computes contiguous 60/20/20 slice ranges and gates partition access."""
+    """Computes exact contiguous 60/20/20 partition slice ranges using governed additive integer counts."""
 
     TRAIN_RATIO = 0.60
     VALIDATION_RATIO = 0.20
@@ -44,9 +43,12 @@ class SplitManager:
 
     @classmethod
     def compute_partition_ranges(cls, total_rows: int) -> dict[str, tuple[int, int]]:
-        """Computes deterministic, contiguous, non-overlapping partition slices."""
-        train_end = math.floor(total_rows * cls.TRAIN_RATIO)
-        val_end = math.floor(total_rows * (cls.TRAIN_RATIO + cls.VALIDATION_RATIO))
+        """Computes exact non-overlapping partition slices strictly matching governed additive integer counts."""
+        train_count = int(total_rows * cls.TRAIN_RATIO)
+        val_count = int(total_rows * cls.VALIDATION_RATIO)
+
+        train_end = train_count
+        val_end = train_count + val_count
 
         return {
             PartitionRole.BENIGN_TRAIN.value: (0, train_end),

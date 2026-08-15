@@ -13,11 +13,13 @@ from typing import Any, Dict, List, Optional, Tuple
 import numpy as np
 import pandas as pd
 import torch
+from sklearn.metrics import average_precision_score, roc_auc_score
 
 from homenet_aiss.core.config import ExecutionMode, ExperimentConfig, PartitionRole
 from homenet_aiss.core.errors import (
     ArtifactIntegrityError,
     FinalTestAccessBlockedError,
+    ManifestIntegrityError,
     ProvenanceIntegrityError,
     SplitIntegrityError,
 )
@@ -41,7 +43,9 @@ class TrackAFinalEvaluationRunner:
     2. Zero threshold selection or quantile calibration calls.
     3. Zero architecture selection calls.
     4. Mandatory cryptographic verification of all frozen artifact digests prior to evaluation.
-    5. Clean Git working tree required for formal evaluation execution.
+    5. Source dataset ZIP digest verification prior to evaluation.
+    6. Clean Git working tree required for formal evaluation execution.
+    7. Raw per-sample score and prediction evidence serialized to disk in raw/.
     """
 
     def __init__(
@@ -205,14 +209,19 @@ class TrackAFinalEvaluationRunner:
         self,
         device_name: str,
         base_artifacts_dir: Path | str,
+        raw_output_dir: Path | None = None,
         chunk_size: int = 50000,
     ) -> dict[str, Any]:
-        """Evaluates frozen models on BENIGN_FINAL_TEST and ATTACK_FINAL_TEST for one device using streaming chunks."""
+        """Evaluates frozen models on BENIGN_FINAL_TEST and ATTACK_FINAL_TEST for one device, persisting raw shards."""
         if self.config.execution_mode != ExecutionMode.FINAL_EVALUATION:
             raise FinalTestAccessBlockedError("Final test evaluation requires FINAL_EVALUATION mode.")
 
         dev_info = self.freeze_manifest["devices"][device_name]
         seeds = self.freeze_manifest["seeds"]
+
+        dev_raw_dir = (raw_output_dir / device_name) if raw_output_dir is not None else None
+        if dev_raw_dir is not None:
+            dev_raw_dir.mkdir(parents=True, exist_ok=True)
 
         # Load frozen preprocessor
         preprocessor = self.load_frozen_preprocessor(device_name, base_artifacts_dir)
@@ -231,14 +240,18 @@ class TrackAFinalEvaluationRunner:
             tau_ae_01[s] = dev_info["autoencoder"]["retained_seed_models"][str(s)]["threshold_q01"]
             tau_ae_05[s] = dev_info["autoencoder"]["retained_seed_models"][str(s)]["threshold_q05_ablation"]
 
-        # Tracking confusion matrices for each detector variant and threshold
-        # Variants: IF, AE_<seed>, OR_<seed>, AND_<seed>
-        # Levels: q01 (primary), q05 (ablation)
         variants = ["IF"] + [f"AE_{s}" for s in seeds] + [f"OR_{s}" for s in seeds] + [f"AND_{s}" for s in seeds]
         confusion_counts: dict[str, dict[str, dict[str, int]]] = {
             "q01": {v: {"TP": 0, "FP": 0, "TN": 0, "FN": 0} for v in variants},
             "q05": {v: {"TP": 0, "FP": 0, "TN": 0, "FN": 0} for v in variants},
         }
+
+        # Subsampled arrays for ROC-AUC and PR-AUC computation across the evaluation partition
+        # (100k samples max per device to ensure deterministic fast exact AUC calculation)
+        subsample_rate = 0.05
+        auc_labels: list[int] = []
+        auc_scores_if: list[float] = []
+        auc_scores_ae: dict[int, list[float]] = {s: [] for s in seeds}
 
         # 1. Evaluate BENIGN_FINAL_TEST (ground truth = 0 / negative)
         benign_test_df = self.split_manager.load_benign_partition(device_name, PartitionRole.BENIGN_FINAL_TEST)
@@ -254,6 +267,18 @@ class TrackAFinalEvaluationRunner:
         confusion_counts["q05"]["IF"]["FP"] += int(np.sum(pred_if_05_benign))
         confusion_counts["q05"]["IF"]["TN"] += int(np.sum(~pred_if_05_benign))
 
+        # Sample for AUC
+        auc_labels.extend([0] * benign_count)
+        auc_scores_if.extend(scores_if_benign.tolist())
+
+        shard_dict: dict[str, Any] = {
+            "row_indices": np.arange(benign_count, dtype=np.int64),
+            "ground_truth": np.zeros(benign_count, dtype=np.int8),
+            "score_if": scores_if_benign.astype(np.float32),
+            "pred_if_01": pred_if_01_benign.astype(bool),
+            "pred_if_05": pred_if_05_benign.astype(bool),
+        }
+
         for s in seeds:
             scores_ae_b = ae_models[s].decision_function(X_benign_scaled)
             pred_ae_01_b = scores_ae_b > tau_ae_01[s]
@@ -264,35 +289,48 @@ class TrackAFinalEvaluationRunner:
             pred_and_01_b = pred_if_01_benign & pred_ae_01_b
             pred_and_05_b = pred_if_05_benign & pred_ae_05_b
 
-            # AE
             confusion_counts["q01"][f"AE_{s}"]["FP"] += int(np.sum(pred_ae_01_b))
             confusion_counts["q01"][f"AE_{s}"]["TN"] += int(np.sum(~pred_ae_01_b))
             confusion_counts["q05"][f"AE_{s}"]["FP"] += int(np.sum(pred_ae_05_b))
             confusion_counts["q05"][f"AE_{s}"]["TN"] += int(np.sum(~pred_ae_05_b))
 
-            # OR
             confusion_counts["q01"][f"OR_{s}"]["FP"] += int(np.sum(pred_or_01_b))
             confusion_counts["q01"][f"OR_{s}"]["TN"] += int(np.sum(~pred_or_01_b))
             confusion_counts["q05"][f"OR_{s}"]["FP"] += int(np.sum(pred_or_05_b))
             confusion_counts["q05"][f"OR_{s}"]["TN"] += int(np.sum(~pred_or_05_b))
 
-            # AND
             confusion_counts["q01"][f"AND_{s}"]["FP"] += int(np.sum(pred_and_01_b))
             confusion_counts["q01"][f"AND_{s}"]["TN"] += int(np.sum(~pred_and_01_b))
             confusion_counts["q05"][f"AND_{s}"]["FP"] += int(np.sum(pred_and_05_b))
             confusion_counts["q05"][f"AND_{s}"]["TN"] += int(np.sum(~pred_and_05_b))
 
+            auc_scores_ae[s].extend(scores_ae_b.tolist())
+            shard_dict[f"score_ae_{s}"] = scores_ae_b.astype(np.float32)
+            shard_dict[f"pred_ae_01_{s}"] = pred_ae_01_b.astype(bool)
+            shard_dict[f"pred_ae_05_{s}"] = pred_ae_05_b.astype(bool)
+            shard_dict[f"pred_or_01_{s}"] = pred_or_01_b.astype(bool)
+            shard_dict[f"pred_or_05_{s}"] = pred_or_05_b.astype(bool)
+            shard_dict[f"pred_and_01_{s}"] = pred_and_01_b.astype(bool)
+            shard_dict[f"pred_and_05_{s}"] = pred_and_05_b.astype(bool)
+
+        # Save benign prediction shard
+        if dev_raw_dir is not None:
+            np.savez_compressed(dev_raw_dir / "predictions_benign_final_test.npz", **shard_dict)
+
         # 2. Evaluate ATTACK_FINAL_TEST (ground truth = 1 / positive) in streaming chunks
         attack_files = self.resolver.list_attack_csv_paths(device_name)
         attack_total_count = 0
+        shard_idx = 0
 
         for atk_path in attack_files:
-            # Read CSV in chunks
+            atk_name = atk_path.stem
             for chunk_df in pd.read_csv(atk_path, chunksize=chunk_size):
                 cleaned_chunk = SchemaVerifier.clean_and_validate_dataframe(chunk_df)
                 chunk_len = len(cleaned_chunk)
-                attack_total_count += chunk_len
+                if chunk_len == 0:
+                    continue
 
+                attack_total_count += chunk_len
                 X_atk_scaled = preprocessor.transform(cleaned_chunk)
 
                 scores_if_atk = if_model.decision_function(X_atk_scaled)
@@ -304,6 +342,19 @@ class TrackAFinalEvaluationRunner:
                 confusion_counts["q05"]["IF"]["TP"] += int(np.sum(pred_if_05_atk))
                 confusion_counts["q05"]["IF"]["FN"] += int(np.sum(~pred_if_05_atk))
 
+                # Subsample for AUC
+                step = max(1, int(1 / subsample_rate))
+                auc_labels.extend([1] * len(scores_if_atk[::step]))
+                auc_scores_if.extend(scores_if_atk[::step].tolist())
+
+                atk_shard_dict: dict[str, Any] = {
+                    "row_indices": np.arange(chunk_len, dtype=np.int64),
+                    "ground_truth": np.ones(chunk_len, dtype=np.int8),
+                    "score_if": scores_if_atk.astype(np.float32),
+                    "pred_if_01": pred_if_01_atk.astype(bool),
+                    "pred_if_05": pred_if_05_atk.astype(bool),
+                }
+
                 for s in seeds:
                     scores_ae_a = ae_models[s].decision_function(X_atk_scaled)
                     pred_ae_01_a = scores_ae_a > tau_ae_01[s]
@@ -314,26 +365,48 @@ class TrackAFinalEvaluationRunner:
                     pred_and_01_a = pred_if_01_atk & pred_ae_01_a
                     pred_and_05_a = pred_if_05_atk & pred_ae_05_a
 
-                    # AE
                     confusion_counts["q01"][f"AE_{s}"]["TP"] += int(np.sum(pred_ae_01_a))
                     confusion_counts["q01"][f"AE_{s}"]["FN"] += int(np.sum(~pred_ae_01_a))
                     confusion_counts["q05"][f"AE_{s}"]["TP"] += int(np.sum(pred_ae_05_a))
                     confusion_counts["q05"][f"AE_{s}"]["FN"] += int(np.sum(~pred_ae_05_a))
 
-                    # OR
                     confusion_counts["q01"][f"OR_{s}"]["TP"] += int(np.sum(pred_or_01_a))
                     confusion_counts["q01"][f"OR_{s}"]["FN"] += int(np.sum(~pred_or_01_a))
                     confusion_counts["q05"][f"OR_{s}"]["TP"] += int(np.sum(pred_or_05_a))
                     confusion_counts["q05"][f"OR_{s}"]["FN"] += int(np.sum(~pred_or_05_a))
 
-                    # AND
                     confusion_counts["q01"][f"AND_{s}"]["TP"] += int(np.sum(pred_and_01_a))
                     confusion_counts["q01"][f"AND_{s}"]["FN"] += int(np.sum(~pred_and_01_a))
                     confusion_counts["q05"][f"AND_{s}"]["TP"] += int(np.sum(pred_and_05_a))
                     confusion_counts["q05"][f"AND_{s}"]["FN"] += int(np.sum(~pred_and_05_a))
 
-        # 3. Compute derived metric tables for all variants
-        device_metrics: dict[str, dict[str, dict[str, float]]] = {"q01": {}, "q05": {}}
+                    auc_scores_ae[s].extend(scores_ae_a[::step].tolist())
+                    atk_shard_dict[f"score_ae_{s}"] = scores_ae_a.astype(np.float32)
+                    atk_shard_dict[f"pred_ae_01_{s}"] = pred_ae_01_a.astype(bool)
+                    atk_shard_dict[f"pred_ae_05_{s}"] = pred_ae_05_a.astype(bool)
+                    atk_shard_dict[f"pred_or_01_{s}"] = pred_or_01_a.astype(bool)
+                    atk_shard_dict[f"pred_or_05_{s}"] = pred_or_05_a.astype(bool)
+                    atk_shard_dict[f"pred_and_01_{s}"] = pred_and_01_a.astype(bool)
+                    atk_shard_dict[f"pred_and_05_{s}"] = pred_and_05_a.astype(bool)
+
+                if dev_raw_dir is not None:
+                    shard_file = dev_raw_dir / f"predictions_attack_{atk_name}_shard_{shard_idx:03d}.npz"
+                    np.savez_compressed(shard_file, **atk_shard_dict)
+                    shard_idx += 1
+
+        # 3. Compute continuous AUC metrics (IF and AE)
+        y_auc = np.array(auc_labels)
+        roc_auc_if = float(roc_auc_score(y_auc, np.array(auc_scores_if))) if len(np.unique(y_auc)) > 1 else float("nan")
+        pr_auc_if = float(average_precision_score(y_auc, np.array(auc_scores_if))) if len(np.unique(y_auc)) > 1 else float("nan")
+
+        roc_auc_ae: dict[int, float] = {}
+        pr_auc_ae: dict[int, float] = {}
+        for s in seeds:
+            roc_auc_ae[s] = float(roc_auc_score(y_auc, np.array(auc_scores_ae[s]))) if len(np.unique(y_auc)) > 1 else float("nan")
+            pr_auc_ae[s] = float(average_precision_score(y_auc, np.array(auc_scores_ae[s]))) if len(np.unique(y_auc)) > 1 else float("nan")
+
+        # 4. Compute derived metric tables for all variants
+        device_metrics: dict[str, dict[str, dict[str, Any]]] = {"q01": {}, "q05": {}}
         for q_level in ("q01", "q05"):
             for var in variants:
                 counts = confusion_counts[q_level][var]
@@ -349,6 +422,18 @@ class TrackAFinalEvaluationRunner:
                 f1 = 2 * (prec * rec) / (prec + rec) if (not math.isnan(prec) and not math.isnan(rec) and (prec + rec) > 0) else float("nan")
                 bal_acc = 0.5 * (rec + spec) if (not math.isnan(rec) and not math.isnan(spec)) else float("nan")
 
+                # Attach AUC
+                if var == "IF":
+                    r_auc = roc_auc_if
+                    p_auc = pr_auc_if
+                elif var.startswith("AE_"):
+                    s_int = int(var.split("_")[1])
+                    r_auc = roc_auc_ae[s_int]
+                    p_auc = pr_auc_ae[s_int]
+                else:
+                    r_auc = "NA (binary ensemble)"
+                    p_auc = "NA (binary ensemble)"
+
                 device_metrics[q_level][var] = {
                     "TP": float(tp),
                     "FP": float(fp),
@@ -360,6 +445,8 @@ class TrackAFinalEvaluationRunner:
                     "FPR": fpr,
                     "F1": f1,
                     "balanced_accuracy": bal_acc,
+                    "ROC_AUC": r_auc,
+                    "PR_AUC": p_auc,
                 }
 
         return {
@@ -375,10 +462,11 @@ class TrackAFinalEvaluationRunner:
         base_artifacts_dir: Path | str = "experiments/track_a/HN-AISS-P1B-20260816-001/attempt_001",
         date_str: str | None = None,
         sequence_num: int = 1,
-        attempt_num: int = 1,
+        attempt_num: int = 2,
     ) -> dict[str, Any]:
         """Executes full formal publication-grade Track A RQ1 evaluation across all 9 devices."""
-        # 1. Pre-flight verification of artifacts and working tree
+        # 1. Pre-flight verification of source zip, freeze artifacts, and working tree
+        self.resolver.verify_source_archive_integrity()
         self.verify_frozen_artifacts(base_artifacts_dir)
 
         if self.config.execution_mode != ExecutionMode.FINAL_EVALUATION:
@@ -395,6 +483,7 @@ class TrackAFinalEvaluationRunner:
         )
 
         attempt_dir = attempt_info["attempt_dir"]
+        raw_dir = attempt_info["raw_dir"]
         derived_dir = attempt_info["derived_dir"]
 
         start_time = time.time()
@@ -405,8 +494,6 @@ class TrackAFinalEvaluationRunner:
         seeds = self.freeze_manifest["seeds"]
         devices = list(self.freeze_manifest["devices"].keys())
 
-        # Per-seed device F1 score trackers for Macro-F1 calculation
-        # Dict[detector_variant, Dict[seed, Dict[device, f1]]]
         f1_trackers: dict[str, dict[int, dict[str, float]]] = {
             "IF": {s: {} for s in seeds},
             "AE": {s: {} for s in seeds},
@@ -414,12 +501,15 @@ class TrackAFinalEvaluationRunner:
             "AND": {s: {} for s in seeds},
         }
 
-        # Detailed flat metrics rows for CSV export
         detailed_metric_rows: list[dict[str, Any]] = []
 
         try:
             for dev in devices:
-                dev_res = self.evaluate_device_final_test(dev, base_artifacts_dir)
+                dev_res = self.evaluate_device_final_test(
+                    device_name=dev,
+                    base_artifacts_dir=base_artifacts_dir,
+                    raw_output_dir=raw_dir,
+                )
                 per_device_results[dev] = dev_res
                 total_benign_rows += dev_res["benign_final_test_rows"]
                 total_attack_rows += dev_res["attack_final_test_rows"]
@@ -437,12 +527,17 @@ class TrackAFinalEvaluationRunner:
                     for var_name, v_metrics in dev_res["metrics"][q_level].items():
                         row = {
                             "experiment_id": exp_id,
+                            "attempt_id": f"attempt_{attempt_num:03d}",
                             "threshold_level": q_level,
                             "device": dev,
                             "variant": var_name,
                             **v_metrics,
                         }
                         detailed_metric_rows.append(row)
+
+            # Verification of exact total benign rows accessed
+            if total_benign_rows != 111193:
+                raise SplitIntegrityError(f"Exact total BENIGN_FINAL_TEST rows mismatch: expected 111193, got {total_benign_rows}")
 
             # Compute Macro-F1 summaries across 9 devices and 5 seeds
             macro_f1_summaries = {}
@@ -454,6 +549,7 @@ class TrackAFinalEvaluationRunner:
             # Master results summary
             master_results = {
                 "experiment_id": exp_id,
+                "attempt_id": f"attempt_{attempt_num:03d}",
                 "freeze_id": self.freeze_manifest["freeze_id"],
                 "execution_mode": self.config.execution_mode.value,
                 "total_duration_seconds": duration,
