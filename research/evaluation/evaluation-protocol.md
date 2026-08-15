@@ -151,7 +151,15 @@ Statistical inference follows a predeclared, assumption-driven hierarchy before 
 ### Confidence Intervals & Statistical Tests
 - **Primary CI Procedure**: 95% Bias-Corrected and Accelerated (BCa) Bootstrap CI (B = 2000 replicates resampled at the independent paired scenario/run level).
 - **Deterministic CI Fallback**: If BCa is undefined or numerically degenerate, fallback deterministically to Percentile Bootstrap CI (B = 2000).
-- **Primary Paired Test**: Paired Bootstrap Difference Test (B = 2000). Secondary Wilcoxon signed-rank uses Pratt zero-difference handling and average tie ranks.
+- **Primary Paired Test**: Paired Bootstrap Difference Test for Delta_UCR:
+  - *Inference Unit*: matched scenario/run i in {1 .. N}.
+  - *Paired Difference*: d_i = UCR_P2,i - UCR_P1,i.
+  - *Observed Statistic*: T_obs = (1 / N) * sum_{i=1}^N d_i.
+  - *Hypotheses*: H0: E[Delta_UCR] = 0 vs H1: E[Delta_UCR] < 0 (one-sided predeclared directional test).
+  - *Null Construction*: Centered differences d_{i, null} = d_i - mean(d). For B = 2000 resamples of size N, calculate T_b^* = mean(resample).
+  - *Finite-Bootstrap p-value*: p = (1 + count(T_b^* <= T_obs)) / (B + 1).
+  - *Degenerate Handling*: Zero usable runs -> p = NA; all differences zero -> Delta_UCR = 0.0, p = 1.0. Post-result tail switching prohibited.
+- **Secondary Non-Parametric Test**: Wilcoxon signed-rank uses Pratt zero-difference handling and average tie ranks.
 - **Multiplicity Correction**: Primary P1 vs P2 tested at alpha = 0.05; secondary comparisons (P0 vs P1, P0 vs P2) corrected using Holm-Bonferroni.
 
 ## Precision And Tied Results

@@ -2,7 +2,7 @@
   "record_id": "EVAL-GATE-00",
   "record_kind": "evaluation_readiness_gate",
   "schema_version": "1.0.0",
-  "record_version": 6,
+  "record_version": 7,
   "artifact_status": "NON-FINAL",
   "claim_status": "provisional",
   "contract_status": "proposed",
@@ -60,12 +60,12 @@
   "artifact_hashes": [
     {
       "path": "research/evaluation/metric-dictionary.json",
-      "sha256": "9e3035de049211d63e3432a59cf5e6a91e7371d2ed9655c932e91cc1f78f04dc",
+      "sha256": "738002235757628d428aabead844899869315c4e424f9aa62f4a92c1f7c93730",
       "status": "task2-proposed"
     },
     {
       "path": "research/evaluation/evaluation-protocol.md",
-      "sha256": "48159f489552523a91f77d58582d8b5d9c304b56e6036c66f19fd624639b990f",
+      "sha256": "fe75ff308d3bf8fffe79d787cb4786eb3540944b792344a7cc0ce9dbfc51fb35",
       "status": "task2-proposed"
     },
     {

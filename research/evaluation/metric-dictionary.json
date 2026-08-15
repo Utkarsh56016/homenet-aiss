@@ -2,7 +2,7 @@
   "record_id": "metric-dictionary-00",
   "record_kind": "metric_dictionary",
   "schema_version": "1.0.0",
-  "record_version": 5,
+  "record_version": 6,
   "artifact_status": "NON-FINAL",
   "claim_status": "provisional",
   "contract_status": "proposed_frozen",
@@ -1320,7 +1320,23 @@
       "fallback_condition": "If BCa is undefined or numerically degenerate (e.g. zero acceleration parameter, jackknife variance is zero, or degenerate bootstrap distribution), fallback deterministically to Percentile Bootstrap CI (B=2000). Post-result discretionary switching is prohibited."
     },
     "primary_paired_test": {
-      "method": "Paired Bootstrap Difference Test (B=2000 replicates at the independent scenario/run level)",
+      "method": "Paired Bootstrap Difference Test",
+      "inference_unit": "matched scenario/run i in {1 .. N}",
+      "paired_difference_per_run": "d_i = UCR_P2,i - UCR_P1,i",
+      "observed_statistic": "T_obs = (1 / N) * sum_{i=1}^N d_i = mean(d)",
+      "hypotheses": {
+        "H0": "expected Delta_UCR == 0",
+        "H1": "expected Delta_UCR < 0 (one-sided directional alternative predeclared before results: P2 reduces unnecessary containment)"
+      },
+      "null_distribution_construction": "Center paired differences: d_{i, null} = d_i - mean(d). For b = 1 .. B (B=2000 replicates): sample N centered differences with replacement to obtain {d^*_{1, b}, ..., d^*_{N, b}} and compute T_b^* = (1 / N) * sum_{i=1}^N d^*_{i, b}.",
+      "p_value_formula": "p = (1 + sum_{b=1}^B I(T_b^* <= T_obs)) / (B + 1)",
+      "bootstrap_replicates": 2000,
+      "finite_sample_correction": "Retain +1 numerator and denominator correction so p is never exactly zero.",
+      "degenerate_handling": {
+        "no_usable_paired_runs": "p = NA",
+        "all_differences_zero": "Delta_UCR = 0.0, p = 1.0",
+        "tail_direction_rule": "One-sided left-tail direction is frozen before results; post-result switching of tail direction is strictly prohibited."
+      },
       "secondary_nonparametric_test": "Paired Wilcoxon Signed-Rank Test",
       "wilcoxon_specifications": {
         "zero_difference_handling": "Pratt method (zero differences retained in ranking and assigned rank before dropping from test statistic)",

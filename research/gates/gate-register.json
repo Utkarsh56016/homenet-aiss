@@ -2,7 +2,7 @@
   "record_id": "phase0-gate-register-00",
   "record_kind": "phase0_gate_register",
   "schema_version": "1.0.0",
-  "record_version": 7,
+  "record_version": 8,
   "artifact_status": "NON-FINAL",
   "claim_status": "provisional",
   "contract_status": "proposed",
@@ -425,7 +425,7 @@
         },
         {
           "path": "research/evaluation/evaluation-protocol.md",
-          "sha256": "48159f489552523a91f77d58582d8b5d9c304b56e6036c66f19fd624639b990f",
+          "sha256": "fe75ff308d3bf8fffe79d787cb4786eb3540944b792344a7cc0ce9dbfc51fb35",
           "artifact_role": "evaluation-only final-test protocol source",
           "source_gate_relation": "final_test_boundary_source",
           "version_or_status": "task2-proposed"
@@ -516,14 +516,14 @@
       "governed_artifacts": [
         {
           "path": "research/evaluation/metric-dictionary.json",
-          "sha256": "9e3035de049211d63e3432a59cf5e6a91e7371d2ed9655c932e91cc1f78f04dc",
+          "sha256": "738002235757628d428aabead844899869315c4e424f9aa62f4a92c1f7c93730",
           "artifact_role": "metric dictionary",
           "source_gate_relation": "evaluation_source",
           "version_or_status": "task2-proposed"
         },
         {
           "path": "research/evaluation/evaluation-protocol.md",
-          "sha256": "48159f489552523a91f77d58582d8b5d9c304b56e6036c66f19fd624639b990f",
+          "sha256": "fe75ff308d3bf8fffe79d787cb4786eb3540944b792344a7cc0ce9dbfc51fb35",
           "artifact_role": "pre-result evaluation and statistical protocol",
           "source_gate_relation": "evaluation_source",
           "version_or_status": "task2-proposed"
@@ -551,7 +551,7 @@
         },
         {
           "path": "research/gates/evaluation-readiness.json",
-          "sha256": "a8316967c5458ec7be64ecc76dee4da9cc99927d4533b683a202d51710bc4ae8",
+          "sha256": "a28992abb91bc127c7fdf153ac8bb94af6ea194edfc53e1b4470b6ac8801e805",
           "artifact_role": "evaluation-readiness gate source",
           "source_gate_relation": "governed_gate_source",
           "version_or_status": "readiness_status pending",

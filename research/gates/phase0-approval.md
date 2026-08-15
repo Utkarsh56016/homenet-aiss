@@ -59,7 +59,7 @@ Phase 0 remains in pending status until explicit human approval is granted, and 
 - Action Vocabulary & Cost Scheme: MONITOR (0) < RATE_LIMIT (1) < BLOCK_CONTAIN (2). REDIRECT is RESERVED_NOT_EXERCISED_IN_PRIMARY_RQ2.
 - Primary Inferential Endpoint: Delta_UCR = UCR_P2 - UCR_P1 at alpha = 0.05.
 - Mandatory Safety Co-Outcome: Delta_ACR = ACR_P2 - ACR_P1 reported with 95% BCa bootstrap CI.
-- Confidence Intervals & Statistical Tests: 95% BCa Bootstrap CI (B = 2000 replicates resampled at independent scenario/run level; percentile fallback if degenerate). Paired Bootstrap Difference Test at independent run level.
+- Confidence Intervals & Statistical Tests: 95% BCa Bootstrap CI (B = 2000 replicates resampled at independent scenario/run level; percentile fallback if degenerate). Paired Bootstrap Difference Test with centered null distribution, one-sided direction (H1: E[Delta_UCR] < 0), B = 2000 replicates, and finite-bootstrap p-value p = (1 + count(T_b* <= T_obs)) / (B + 1).
 - Multiplicity Handling: Primary hypothesis tested at alpha = 0.05; secondary comparisons (P0 vs P1, P0 vs P2) corrected using Holm-Bonferroni.
 
 ### Safety & Topology Class
