@@ -132,11 +132,12 @@ function validateStructuredRecord(record, schema) {
       if (current.claim_status === 'frozen') {
         diagnostics.push(diagnostic(`${entry.path}.claim_status`, 'NON-FINAL records cannot freeze claims.'));
       }
-      if (current.contract_status === 'frozen' && current.engineering_acceptance_status !== 'passed') {
-        diagnostics.push(diagnostic(`${entry.path}.contract_status`, 'NON-FINAL records cannot freeze contracts without passed engineering acceptance.'));
+      if (current.contract_status === 'frozen') {
+        diagnostics.push(diagnostic(`${entry.path}.contract_status`, 'NON-FINAL records cannot freeze contracts.'));
       }
       hasNonNullFinalValue(current.methodology, `${entry.path}.methodology`, diagnostics);
     }
+
     for (const [key] of Object.entries(current)) {
       if (/(secret|credential|password|access_token|raw_dataset|pcap|final_test_label)/i.test(key)) {
         diagnostics.push(diagnostic(`${entry.path}.${key}`, 'Synthetic Phase 0 fixtures must not contain secrets, raw datasets, PCAPs, or final-test labels.'));
@@ -244,6 +245,98 @@ function extractDocumentStatus(content) {
   return status;
 }
 
+function validateResourceBenchmarkContract(record, filename = 'research/contracts/rq1-resource-benchmark-contract.json') {
+  const diagnostics = [];
+  const prefix = filename ? `${filename}:` : '';
+
+  if (!record || typeof record !== 'object') {
+    return result([diagnostic(`${prefix}$`, 'Resource benchmark contract must be an object.')]);
+  }
+
+  if (record.record_id !== 'rq1-resource-benchmark-contract-00') {
+    diagnostics.push(diagnostic(`${prefix}$.record_id`, `Expected record_id rq1-resource-benchmark-contract-00, got ${record.record_id}`));
+  }
+  if (record.artifact_status !== 'NON-FINAL') {
+    diagnostics.push(diagnostic(`${prefix}$.artifact_status`, `Expected artifact_status NON-FINAL, got ${record.artifact_status}`));
+  }
+  if (record.contract_status !== 'proposed') {
+    diagnostics.push(diagnostic(`${prefix}$.contract_status`, `Expected contract_status proposed, got ${record.contract_status}`));
+  }
+  if (record.protocol_status !== 'frozen') {
+    diagnostics.push(diagnostic(`${prefix}$.protocol_status`, `Expected protocol_status frozen, got ${record.protocol_status}`));
+  }
+  if (record.engineering_acceptance_status !== 'passed') {
+    diagnostics.push(diagnostic(`${prefix}$.engineering_acceptance_status`, `Expected engineering_acceptance_status passed, got ${record.engineering_acceptance_status}`));
+  }
+  if (record.research_gate_status !== 'pending') {
+    diagnostics.push(diagnostic(`${prefix}$.research_gate_status`, `Expected research_gate_status pending, got ${record.research_gate_status}`));
+  }
+  if (record.hypothesis_outcome !== 'not_evaluated') {
+    diagnostics.push(diagnostic(`${prefix}$.hypothesis_outcome`, `Expected hypothesis_outcome not_evaluated, got ${record.hypothesis_outcome}`));
+  }
+
+  const spec = record.records && record.records[0] ? record.records[0] : null;
+  if (!spec) {
+    diagnostics.push(diagnostic(`${prefix}$.records[0]`, 'Missing primary resource benchmark specification record.'));
+    return result(diagnostics);
+  }
+
+  const expectedFields = {
+    record_id: 'CONTRACT-RQ1-RESOURCE-BENCHMARK-001',
+    protocol_status: 'frozen',
+    engineering_acceptance_status: 'passed',
+    research_gate_status: 'pending',
+    hypothesis_outcome: 'not_evaluated',
+    workload_id: 'WORKLOAD-RQ1-BENIGN-VAL-111183-V1',
+    authorized_workload_manifest_sha256: '278d58d1eed7cbe94dd5d8ecf17210c15befe77ab8c946ac2438dfc1850e8742',
+    source_partition: 'BENIGN_VALIDATION',
+    total_validation_rows: 111183,
+    total_devices: 9,
+    feature_count: 115,
+    canonical_dtype: '<f4',
+    dataset_id: 'DS-NBAIOT-UCI-2018',
+    governed_source_zip_sha256: '64929678b081d8e579a8d7c488cf11cc588403f282d5fb065b4156edbd55de9b',
+    schema_header_sha256: '5ca9a48b31986f98463a7b163c3a262f32cdaaf75059b20fb19b4aa55c547983',
+    split_contract_sha256: '8a2015b044dc1b948ec3df3c128d5f76248539b0556dbc6de8cdab8c730015e7',
+    freeze_manifest_sha256: '747f96f1064872c5d6fcae8bab35b2b8e05ddeebcbc1d108a256550130b2c85b',
+    target_hardware: 'NVIDIA Jetson Nano Developer Kit 4GB',
+    final_test_access_prohibited: true,
+    final_test_rows_accessed: 0,
+  };
+
+  for (const [key, expectedVal] of Object.entries(expectedFields)) {
+    if (spec[key] !== expectedVal) {
+      diagnostics.push(diagnostic(`${prefix}$.records[0].${key}`, `Expected ${key} to be ${JSON.stringify(expectedVal)}, got ${JSON.stringify(spec[key])}`));
+    }
+  }
+
+  const bundle = spec.portable_workload_bundle || {};
+  const expectedBundle = {
+    bundle_id: 'BUNDLE-RQ1-RESOURCE-WORKLOAD-V1',
+    filename: 'rq1-resource-workload-v1.tar.gz',
+    sha256: '581fb38398f916c0969209f3b9f4ee96cce147b097775c398e5ea58933dae230',
+    size_bytes: 49653321,
+    file_count: 20,
+    inventory_path: 'research/workloads/rq1-resource/bundle-inventory.json',
+    inventory_sha256: 'fa8252e2c5b2ed17976386e6849170bdaf060d6ab92f571e5ac512de33cdd1d6',
+    workload_manifest_sha256: '278d58d1eed7cbe94dd5d8ecf17210c15befe77ab8c946ac2438dfc1850e8742',
+    storage_policy: 'EXTERNAL_GITIGNORED',
+  };
+
+  for (const [key, expectedVal] of Object.entries(expectedBundle)) {
+    if (bundle[key] !== expectedVal) {
+      diagnostics.push(diagnostic(`${prefix}$.records[0].portable_workload_bundle.${key}`, `Expected portable_workload_bundle.${key} to be ${JSON.stringify(expectedVal)}, got ${JSON.stringify(bundle[key])}`));
+    }
+  }
+
+  const approval = record.approval_record || {};
+  if (approval.jetson_measurement_status !== 'NO_JETSON_MEASUREMENT_HAS_OCCURRED') {
+    diagnostics.push(diagnostic(`${prefix}$.approval_record.jetson_measurement_status`, `Expected jetson_measurement_status to be "NO_JETSON_MEASUREMENT_HAS_OCCURRED", got ${JSON.stringify(approval.jetson_measurement_status)}`));
+  }
+
+  return result(diagnostics);
+}
+
 function validateDocument(area, options = {}) {
   const root = path.resolve(options.root || process.cwd());
   const schema = options.schema || JSON.parse(readBoundedFile(resolveWithinRoot(root, 'schemas/phase0/research-contract.schema.json')));
@@ -276,6 +369,9 @@ function validateDocument(area, options = {}) {
         }
         if (options.expectPending) {
           diagnostics.push(...validateExpectPending(parsed, fileSpec.path).diagnostics);
+        }
+        if (fileSpec.path.includes('rq1-resource-benchmark-contract.json') || parsed.record_kind === 'resource_benchmark_contract') {
+          diagnostics.push(...validateResourceBenchmarkContract(parsed, fileSpec.path).diagnostics);
         }
       } else {
         for (const field of fileSpec.fields) {
@@ -366,6 +462,7 @@ if (require.main === module) runMain(main);
 
 module.exports = {
   validateStructuredRecord,
+  validateResourceBenchmarkContract,
   validateDocument,
   validateTerminology,
   validateStatusSeparation,

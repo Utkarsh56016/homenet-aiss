@@ -10,9 +10,11 @@ const {
   validateDocument,
   validateExpectPending,
   validateStructuredRecord,
+  validateResourceBenchmarkContract,
   validateStatusSeparation,
   validateTerminology,
 } = require('./validate-phase0-contract.cjs');
+
 
 const ROOT = path.resolve(__dirname, '..');
 const schema = JSON.parse(fs.readFileSync(
@@ -293,13 +295,16 @@ test('validates resource benchmark contract fields and approved protocol status'
   ));
 
   assert.equal(contract.record_id, 'rq1-resource-benchmark-contract-00');
-  assert.equal(contract.contract_status, 'frozen');
+  assert.equal(contract.contract_status, 'proposed');
+  assert.equal(contract.protocol_status, 'frozen');
   assert.equal(contract.engineering_acceptance_status, 'passed');
   assert.equal(contract.research_gate_status, 'pending');
   assert.equal(contract.hypothesis_outcome, 'not_evaluated');
 
   const spec = contract.records[0];
   assert.equal(spec.record_id, 'CONTRACT-RQ1-RESOURCE-BENCHMARK-001');
+  assert.equal(spec.contract_status, 'proposed');
+  assert.equal(spec.protocol_status, 'frozen');
   assert.equal(spec.workload_id, 'WORKLOAD-RQ1-BENIGN-VAL-111183-V1');
   assert.equal(spec.authorized_workload_manifest_sha256, '278d58d1eed7cbe94dd5d8ecf17210c15befe77ab8c946ac2438dfc1850e8742');
   assert.equal(spec.source_partition, 'BENIGN_VALIDATION');
@@ -325,34 +330,59 @@ test('validates resource benchmark contract fields and approved protocol status'
   assert.equal(bundle.workload_manifest_sha256, '278d58d1eed7cbe94dd5d8ecf17210c15befe77ab8c946ac2438dfc1850e8742');
   assert.equal(bundle.storage_policy, 'EXTERNAL_GITIGNORED');
 
-  // Area-level validation (--all) covers structural checks.
-  // Cross-document gate_ref/references (EXP-GATE-00, DS-NBAIOT-UCI-2018, etc.)
-  // are expected and validated at the experiment area level, not per-file.
+  // Verify dedicated validator accepts the contract
+  const valResult = validateResourceBenchmarkContract(contract);
+  assert.equal(valResult.ok, true, valResult.diagnostics.map((d) => d.message).join('\n'));
 });
 
-test('detects resource benchmark contract corruption as a negative self-test', () => {
+test('detects resource benchmark contract workload SHA corruption as a negative validator test', () => {
   const contract = JSON.parse(fs.readFileSync(
     path.join(ROOT, 'research/contracts/rq1-resource-benchmark-contract.json'),
     'utf8',
   ));
 
-  // Corrupt a critical field
-  contract.records[0].authorized_workload_manifest_sha256 = 'CORRUPTED_SHA_VALUE';
+  // Corrupt authorized workload manifest SHA
+  contract.records[0].authorized_workload_manifest_sha256 = 'CORRUPTED_WORKLOAD_MANIFEST_SHA';
 
-  // The structured record validation itself still passes (it checks shape, not SHA values)
-  // But the resource-specific assertion should detect the corruption
-  assert.notEqual(
-    contract.records[0].authorized_workload_manifest_sha256,
-    '278d58d1eed7cbe94dd5d8ecf17210c15befe77ab8c946ac2438dfc1850e8742',
-    'Corruption self-test: corrupted SHA must differ from authorized value',
-  );
-
-  // Also verify corrupting record_id breaks structured validation
-  const broken = structuredClone(contract);
-  delete broken.records[0].record_id;
-  const result = validateStructuredRecord(broken, schema);
-  assert.equal(result.ok, false, 'Removing record_id must cause structured validation failure');
+  const valResult = validateResourceBenchmarkContract(contract, 'test-contract.json');
+  assert.equal(valResult.ok, false, 'Validator must fail on corrupted workload manifest SHA');
+  assert.equal(valResult.diagnostics.length > 0, true);
+  const paths = valResult.diagnostics.map((d) => d.path);
+  assert.ok(paths.some((p) => p.includes('authorized_workload_manifest_sha256')));
 });
+
+test('detects resource benchmark contract bundle SHA corruption as a negative validator test', () => {
+  const contract = JSON.parse(fs.readFileSync(
+    path.join(ROOT, 'research/contracts/rq1-resource-benchmark-contract.json'),
+    'utf8',
+  ));
+
+  // Corrupt bundle SHA
+  contract.records[0].portable_workload_bundle.sha256 = 'CORRUPTED_BUNDLE_SHA';
+
+  const valResult = validateResourceBenchmarkContract(contract, 'test-contract.json');
+  assert.equal(valResult.ok, false, 'Validator must fail on corrupted bundle SHA');
+  assert.equal(valResult.diagnostics.length > 0, true);
+  const paths = valResult.diagnostics.map((d) => d.path);
+  assert.ok(paths.some((p) => p.includes('portable_workload_bundle.sha256')));
+});
+
+test('detects resource benchmark contract total validation rows corruption as a negative validator test', () => {
+  const contract = JSON.parse(fs.readFileSync(
+    path.join(ROOT, 'research/contracts/rq1-resource-benchmark-contract.json'),
+    'utf8',
+  ));
+
+  // Corrupt validation row count
+  contract.records[0].total_validation_rows = 99999;
+
+  const valResult = validateResourceBenchmarkContract(contract, 'test-contract.json');
+  assert.equal(valResult.ok, false, 'Validator must fail on corrupted total validation rows');
+  assert.equal(valResult.diagnostics.length > 0, true);
+  const paths = valResult.diagnostics.map((d) => d.path);
+  assert.ok(paths.some((p) => p.includes('total_validation_rows')));
+});
+
 
 function pendingGateRecord() {
   return {

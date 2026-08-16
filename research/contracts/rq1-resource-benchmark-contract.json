@@ -5,14 +5,15 @@
   "record_version": 2,
   "artifact_status": "NON-FINAL",
   "claim_status": "provisional",
-  "contract_status": "frozen",
+  "contract_status": "proposed",
+  "protocol_status": "frozen",
   "engineering_acceptance_status": "passed",
   "research_gate_status": "pending",
   "hypothesis_outcome": "not_evaluated",
   "decision_evidence": {
     "engineering_acceptance": [
       "HUMAN-RQ1-RESOURCE-PROTOCOL-APPROVAL-20260816",
-      "Human reviewer approved RQ1 resource benchmark protocol and deployment package. Implementation commits: f8168630, 67929491. All 47 pytest tests passed, 17 Phase 0 contract validator tests passed, git diff --check clean."
+      "Human reviewer approved RQ1 resource benchmark protocol and deployment package. Implementation commits: f8168630, 67929491, 529720e8. All 47 pytest tests passed, 19 Phase 0 contract validator tests passed, git diff --check clean."
     ],
     "research_gate": [],
     "hypothesis": []
@@ -29,7 +30,8 @@
       "4d9615de23cd14828a05afe3af560e2df496680e",
       "89cb1260642ceb71aa7f85d65d70c527340fd962",
       "f8168630c6e8583e94e708514486ebf258d3e1f5",
-      "67929491a57a4bd03220b794919b4736df744753"
+      "67929491a57a4bd03220b794919b4736df744753",
+      "529720e8af60ee8a9916151030499aae66293832"
     ],
     "jetson_measurement_status": "NO_JETSON_MEASUREMENT_HAS_OCCURRED",
     "does_not_establish": [
@@ -47,7 +49,8 @@
       "record_version": 2,
       "artifact_status": "NON-FINAL",
       "claim_status": "provisional",
-      "contract_status": "frozen",
+      "contract_status": "proposed",
+      "protocol_status": "frozen",
       "engineering_acceptance_status": "passed",
       "research_gate_status": "pending",
       "hypothesis_outcome": "not_evaluated",

@@ -41,11 +41,16 @@ def test_contract_loader_extracts_frozen_values():
     # 6. Resource benchmark contract parity
     res_contract = loader.load_resource_benchmark_contract()
     assert res_contract["record_id"] == "rq1-resource-benchmark-contract-00"
+    assert res_contract["contract_status"] == "proposed"
+    assert res_contract["protocol_status"] == "frozen"
     spec = res_contract["records"][0]
     assert spec["record_id"] == "CONTRACT-RQ1-RESOURCE-BENCHMARK-001"
+    assert spec["contract_status"] == "proposed"
+    assert spec["protocol_status"] == "frozen"
     assert spec["total_validation_rows"] == 111183
     assert spec["target_hardware"] == "NVIDIA Jetson Nano Developer Kit 4GB"
     assert loader.get_authorized_workload_manifest_sha256() == "278d58d1eed7cbe94dd5d8ecf17210c15befe77ab8c946ac2438dfc1850e8742"
+
 
 
 def test_experiment_config_factory_matches_contract():
