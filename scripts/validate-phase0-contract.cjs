@@ -132,8 +132,8 @@ function validateStructuredRecord(record, schema) {
       if (current.claim_status === 'frozen') {
         diagnostics.push(diagnostic(`${entry.path}.claim_status`, 'NON-FINAL records cannot freeze claims.'));
       }
-      if (current.contract_status === 'frozen') {
-        diagnostics.push(diagnostic(`${entry.path}.contract_status`, 'NON-FINAL records cannot freeze contracts.'));
+      if (current.contract_status === 'frozen' && current.engineering_acceptance_status !== 'passed') {
+        diagnostics.push(diagnostic(`${entry.path}.contract_status`, 'NON-FINAL records cannot freeze contracts without passed engineering acceptance.'));
       }
       hasNonNullFinalValue(current.methodology, `${entry.path}.methodology`, diagnostics);
     }

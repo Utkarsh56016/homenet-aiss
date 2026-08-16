@@ -8,12 +8,14 @@ This document defines the authoritative, frozen protocol for deploying, verifyin
 
 Before initiating target setup, the following identities must match exactly:
 
+* **Protocol Status:** `RESOURCE_BENCHMARK_PROTOCOL_FROZEN` (approved 2026-08-16)
 * **Governed Resource Contract:** [`research/contracts/rq1-resource-benchmark-contract.json`](file:///home/mishaz/Documents/homenet-aiss/research/contracts/rq1-resource-benchmark-contract.json)
 * **Track A Freeze Manifest SHA-256:** `747f96f1064872c5d6fcae8bab35b2b8e05ddeebcbc1d108a256550130b2c85b`
 * **Authorized Workload Manifest SHA-256:** `278d58d1eed7cbe94dd5d8ecf17210c15befe77ab8c946ac2438dfc1850e8742`
 * **Portable Workload Bundle:** `rq1-resource-workload-v1.tar.gz`
   * Bundle SHA-256: `581fb38398f916c0969209f3b9f4ee96cce147b097775c398e5ea58933dae230`
   * Size: `49,653,321 bytes` (20 files total: 18 NPZ fixtures + manifest + inventory)
+  * Bundle Inventory SHA-256: `fa8252e2c5b2ed17976386e6849170bdaf060d6ab92f571e5ac512de33cdd1d6`
 * **N-BaIoT Source ZIP SHA-256:** `64929678b081d8e579a8d7c488cf11cc588403f282d5fb065b4156edbd55de9b`
 * **115-Feature Schema Header SHA-256:** `5ca9a48b31986f98463a7b163c3a262f32cdaaf75059b20fb19b4aa55c547983`
 

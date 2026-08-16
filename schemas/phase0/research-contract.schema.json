@@ -79,6 +79,11 @@
           "fields": ["record_id", "record_kind", "schema_version", "record_version", "artifact_status", "decision_evidence", "gate_ref", "contract_status", "records"]
         },
         {
+          "path": "research/contracts/rq1-resource-benchmark-contract.json",
+          "fields": ["record_id", "record_kind", "schema_version", "record_version", "artifact_status", "decision_evidence", "gate_ref", "contract_status", "records"]
+        },
+
+        {
           "path": "research/gates/experiment-contract-readiness.json",
           "fields": ["record_id", "record_kind", "schema_version", "record_version", "artifact_status", "decision_evidence", "gate_ref", "contract_status", "research_gate_status", "artifact_hashes", "freeze_criteria", "unresolved_blockers"]
         }

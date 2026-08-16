@@ -2,33 +2,60 @@
   "record_id": "rq1-resource-benchmark-contract-00",
   "record_kind": "resource_benchmark_contract",
   "schema_version": "1.0.0",
-  "record_version": 1,
+  "record_version": 2,
   "artifact_status": "NON-FINAL",
   "claim_status": "provisional",
-  "contract_status": "proposed",
-  "engineering_acceptance_status": "pending",
+  "contract_status": "frozen",
+  "engineering_acceptance_status": "passed",
   "research_gate_status": "pending",
   "hypothesis_outcome": "not_evaluated",
   "decision_evidence": {
-    "engineering_acceptance": [],
+    "engineering_acceptance": [
+      "HUMAN-RQ1-RESOURCE-PROTOCOL-APPROVAL-20260816",
+      "Human reviewer approved RQ1 resource benchmark protocol and deployment package. Implementation commits: f8168630, 67929491. All 47 pytest tests passed, 17 Phase 0 contract validator tests passed, git diff --check clean."
+    ],
     "research_gate": [],
     "hypothesis": []
   },
   "gate_ref": "EXP-GATE-00",
+  "approval_record": {
+    "decision_id": "RQ1_RESOURCE_PROTOCOL_APPROVED",
+    "decision_date": "2026-08-16",
+    "approval_scope": "RESOURCE_BENCHMARK_PROTOCOL_FROZEN_FOR_EXECUTION_PREPARATION",
+    "resource_contract_path": "research/contracts/rq1-resource-benchmark-contract.json",
+    "authorized_workload_manifest_sha256": "278d58d1eed7cbe94dd5d8ecf17210c15befe77ab8c946ac2438dfc1850e8742",
+    "bundle_sha256": "581fb38398f916c0969209f3b9f4ee96cce147b097775c398e5ea58933dae230",
+    "implementation_commit_lineage": [
+      "4d9615de23cd14828a05afe3af560e2df496680e",
+      "89cb1260642ceb71aa7f85d65d70c527340fd962",
+      "f8168630c6e8583e94e708514486ebf258d3e1f5",
+      "67929491a57a4bd03220b794919b4736df744753"
+    ],
+    "jetson_measurement_status": "NO_JETSON_MEASUREMENT_HAS_OCCURRED",
+    "does_not_establish": [
+      "RQ1 complete",
+      "resource hypothesis supported",
+      "Jetson feasibility established",
+      "publication-grade resource results"
+    ]
+  },
   "records": [
     {
       "record_id": "CONTRACT-RQ1-RESOURCE-BENCHMARK-001",
       "record_kind": "resource_benchmark_specification",
       "schema_version": "1.0.0",
-      "record_version": 1,
+      "record_version": 2,
       "artifact_status": "NON-FINAL",
       "claim_status": "provisional",
-      "contract_status": "proposed",
-      "engineering_acceptance_status": "pending",
+      "contract_status": "frozen",
+      "engineering_acceptance_status": "passed",
       "research_gate_status": "pending",
       "hypothesis_outcome": "not_evaluated",
       "decision_evidence": {
-        "engineering_acceptance": [],
+        "engineering_acceptance": [
+          "HUMAN-RQ1-RESOURCE-PROTOCOL-APPROVAL-20260816",
+          "Human reviewer approved RQ1 resource benchmark protocol and deployment package."
+        ],
         "research_gate": [],
         "hypothesis": []
       },
@@ -71,7 +98,18 @@
       "formal_execution_mode": "FORMAL_JETSON_RESOURCE",
       "network_throughput_boundary": "NOT_MEASURED_IN_DETECTOR_MICROBENCHMARK",
       "final_test_rows_accessed": 0,
-      "final_test_access_prohibited": true
+      "final_test_access_prohibited": true,
+      "portable_workload_bundle": {
+        "bundle_id": "BUNDLE-RQ1-RESOURCE-WORKLOAD-V1",
+        "filename": "rq1-resource-workload-v1.tar.gz",
+        "sha256": "581fb38398f916c0969209f3b9f4ee96cce147b097775c398e5ea58933dae230",
+        "size_bytes": 49653321,
+        "file_count": 20,
+        "inventory_path": "research/workloads/rq1-resource/bundle-inventory.json",
+        "inventory_sha256": "fa8252e2c5b2ed17976386e6849170bdaf060d6ab92f571e5ac512de33cdd1d6",
+        "workload_manifest_sha256": "278d58d1eed7cbe94dd5d8ecf17210c15befe77ab8c946ac2438dfc1850e8742",
+        "storage_policy": "EXTERNAL_GITIGNORED"
+      }
     }
   ]
 }

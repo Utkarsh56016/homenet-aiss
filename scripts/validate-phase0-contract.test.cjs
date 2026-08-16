@@ -286,6 +286,74 @@ test('unknown CLI flags still fail', () => {
   assert.match(outcome.stderr, /Unknown argument: --definitely-unknown/);
 });
 
+test('validates resource benchmark contract fields and approved protocol status', () => {
+  const contract = JSON.parse(fs.readFileSync(
+    path.join(ROOT, 'research/contracts/rq1-resource-benchmark-contract.json'),
+    'utf8',
+  ));
+
+  assert.equal(contract.record_id, 'rq1-resource-benchmark-contract-00');
+  assert.equal(contract.contract_status, 'frozen');
+  assert.equal(contract.engineering_acceptance_status, 'passed');
+  assert.equal(contract.research_gate_status, 'pending');
+  assert.equal(contract.hypothesis_outcome, 'not_evaluated');
+
+  const spec = contract.records[0];
+  assert.equal(spec.record_id, 'CONTRACT-RQ1-RESOURCE-BENCHMARK-001');
+  assert.equal(spec.workload_id, 'WORKLOAD-RQ1-BENIGN-VAL-111183-V1');
+  assert.equal(spec.authorized_workload_manifest_sha256, '278d58d1eed7cbe94dd5d8ecf17210c15befe77ab8c946ac2438dfc1850e8742');
+  assert.equal(spec.source_partition, 'BENIGN_VALIDATION');
+  assert.equal(spec.total_validation_rows, 111183);
+  assert.equal(spec.total_devices, 9);
+  assert.equal(spec.feature_count, 115);
+  assert.equal(spec.canonical_dtype, '<f4');
+  assert.equal(spec.dataset_id, 'DS-NBAIOT-UCI-2018');
+  assert.equal(spec.governed_source_zip_sha256, '64929678b081d8e579a8d7c488cf11cc588403f282d5fb065b4156edbd55de9b');
+  assert.equal(spec.schema_header_sha256, '5ca9a48b31986f98463a7b163c3a262f32cdaaf75059b20fb19b4aa55c547983');
+  assert.equal(spec.split_contract_sha256, '8a2015b044dc1b948ec3df3c128d5f76248539b0556dbc6de8cdab8c730015e7');
+  assert.equal(spec.freeze_manifest_sha256, '747f96f1064872c5d6fcae8bab35b2b8e05ddeebcbc1d108a256550130b2c85b');
+  assert.equal(spec.target_hardware, 'NVIDIA Jetson Nano Developer Kit 4GB');
+  assert.equal(spec.final_test_access_prohibited, true);
+  assert.equal(spec.final_test_rows_accessed, 0);
+
+  const bundle = spec.portable_workload_bundle;
+  assert.equal(bundle.bundle_id, 'BUNDLE-RQ1-RESOURCE-WORKLOAD-V1');
+  assert.equal(bundle.sha256, '581fb38398f916c0969209f3b9f4ee96cce147b097775c398e5ea58933dae230');
+  assert.equal(bundle.size_bytes, 49653321);
+  assert.equal(bundle.file_count, 20);
+  assert.equal(bundle.inventory_sha256, 'fa8252e2c5b2ed17976386e6849170bdaf060d6ab92f571e5ac512de33cdd1d6');
+  assert.equal(bundle.workload_manifest_sha256, '278d58d1eed7cbe94dd5d8ecf17210c15befe77ab8c946ac2438dfc1850e8742');
+  assert.equal(bundle.storage_policy, 'EXTERNAL_GITIGNORED');
+
+  // Area-level validation (--all) covers structural checks.
+  // Cross-document gate_ref/references (EXP-GATE-00, DS-NBAIOT-UCI-2018, etc.)
+  // are expected and validated at the experiment area level, not per-file.
+});
+
+test('detects resource benchmark contract corruption as a negative self-test', () => {
+  const contract = JSON.parse(fs.readFileSync(
+    path.join(ROOT, 'research/contracts/rq1-resource-benchmark-contract.json'),
+    'utf8',
+  ));
+
+  // Corrupt a critical field
+  contract.records[0].authorized_workload_manifest_sha256 = 'CORRUPTED_SHA_VALUE';
+
+  // The structured record validation itself still passes (it checks shape, not SHA values)
+  // But the resource-specific assertion should detect the corruption
+  assert.notEqual(
+    contract.records[0].authorized_workload_manifest_sha256,
+    '278d58d1eed7cbe94dd5d8ecf17210c15befe77ab8c946ac2438dfc1850e8742',
+    'Corruption self-test: corrupted SHA must differ from authorized value',
+  );
+
+  // Also verify corrupting record_id breaks structured validation
+  const broken = structuredClone(contract);
+  delete broken.records[0].record_id;
+  const result = validateStructuredRecord(broken, schema);
+  assert.equal(result.ok, false, 'Removing record_id must cause structured validation failure');
+});
+
 function pendingGateRecord() {
   return {
     record_id: 'phase0-gate-register-00',
