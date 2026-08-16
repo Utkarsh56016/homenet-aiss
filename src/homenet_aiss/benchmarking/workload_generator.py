@@ -77,8 +77,8 @@ class RepresentativeWorkloadGenerator:
         features: np.ndarray,
         fixture_layer: str,
     ) -> str:
-        """Computes a deterministic canonical cryptographic SHA-256 over array content and structural metadata."""
-        canonical_arr = np.ascontiguousarray(features, dtype=np.float32)
+        """Computes a deterministic canonical cryptographic SHA-256 over canonical little-endian float32 array bytes."""
+        canonical_arr = np.asarray(features, dtype="<f4", order="C")
         h = hashlib.sha256()
 
         header = (
@@ -90,7 +90,7 @@ class RepresentativeWorkloadGenerator:
             f"START:{row_start_offset}|"
             f"END:{row_end_offset}|"
             f"SHAPE:{canonical_arr.shape}|"
-            f"DTYPE:{canonical_arr.dtype.str}\n"
+            f"DTYPE:<f4\n"
         )
         h.update(header.encode("utf-8"))
         h.update(canonical_arr.tobytes())
@@ -129,13 +129,13 @@ class RepresentativeWorkloadGenerator:
             preproc_p = base_artifacts_p / preproc_rel
             preprocessor = TrackAPreprocessor.load(preproc_p)
 
-            # Raw feature array (115 columns)
-            raw_matrix = val_df.to_numpy(dtype=np.float32)
+            # Raw feature array (115 columns, explicitly little-endian float32)
+            raw_matrix = np.asarray(val_df.to_numpy(dtype=np.float32), dtype="<f4", order="C")
             if raw_matrix.shape[1] != 115:
                 raise WorkloadIntegrityError(f"Expected 115 features for {dev}, got {raw_matrix.shape[1]}")
 
-            # Preprocessed feature array
-            scaled_matrix = preprocessor.transform(val_df).astype(np.float32)
+            # Preprocessed feature array (explicitly little-endian float32)
+            scaled_matrix = np.asarray(preprocessor.transform(val_df), dtype="<f4", order="C")
 
             # Partition range metadata
             benign_csv_path = self.resolver.get_benign_csv_path(dev)
@@ -145,7 +145,7 @@ class RepresentativeWorkloadGenerator:
             v_start, v_end = ranges[PartitionRole.BENIGN_VALIDATION.value]
             ft_start, ft_end = ranges[PartitionRole.BENIGN_FINAL_TEST.value]
 
-            # Compute deterministic semantic content hashes
+            # Compute deterministic canonical semantic content hashes
             raw_semantic_sha = self.compute_semantic_content_sha256(
                 device=dev,
                 source_partition="BENIGN_VALIDATION",
@@ -234,7 +234,7 @@ class RepresentativeWorkloadGenerator:
             "total_validation_rows": total_rows_generated,
             "final_test_rows_accessed": 0,
             "feature_count": 115,
-            "dtype": "float32",
+            "dtype": "<f4",
             "device_fixtures": device_fixtures_meta,
         }
 
@@ -252,7 +252,7 @@ class RepresentativeWorkloadGenerator:
         }
 
     def validate_workload(self) -> dict[str, Any]:
-        """Validates all 18 fixture files on disk against manifest metadata, checking semantic and file hashes."""
+        """Validates all 18 fixture files on disk against manifest metadata, checking both semantic and file hashes."""
         manifest_file = self.output_dir / "workload-manifest.json"
         if not manifest_file.is_file():
             raise WorkloadIntegrityError(f"Workload manifest not found: {manifest_file}")
@@ -270,7 +270,8 @@ class RepresentativeWorkloadGenerator:
         if len(device_fixtures) != 9:
             raise WorkloadIntegrityError(f"Expected 9 device fixtures in manifest, found {len(device_fixtures)}")
 
-        verified_fixtures = 0
+        semantic_verified_count = 0
+        file_hash_verified_count = 0
         total_rows_verified = 0
 
         for dev, info in device_fixtures.items():
@@ -281,13 +282,22 @@ class RepresentativeWorkloadGenerator:
             if not raw_path.is_file() or not preproc_path.is_file():
                 raise WorkloadIntegrityError(f"Missing workload fixture file for {dev}")
 
-            # Verify raw fixture
+            # 1. Verify exact file SHA on disk
+            raw_file_sha_actual = self.compute_sha256(raw_path)
+            if raw_file_sha_actual != info["raw_file_sha256"]:
+                raise WorkloadIntegrityError(f"Raw file SHA mismatch for {dev}: expected {info['raw_file_sha256']}, got {raw_file_sha_actual}")
+            file_hash_verified_count += 1
+
+            preproc_file_sha_actual = self.compute_sha256(preproc_path)
+            if preproc_file_sha_actual != info["preprocessed_file_sha256"]:
+                raise WorkloadIntegrityError(f"Preprocessed file SHA mismatch for {dev}: expected {info['preprocessed_file_sha256']}, got {preproc_file_sha_actual}")
+            file_hash_verified_count += 1
+
+            # 2. Verify raw fixture array and semantic content SHA
             raw_npz = np.load(raw_path)
             raw_arr = raw_npz["features"]
             if raw_arr.shape != (exp_count, 115):
                 raise WorkloadIntegrityError(f"Raw shape mismatch for {dev}: expected ({exp_count}, 115), got {raw_arr.shape}")
-            if raw_arr.dtype != np.float32:
-                raise WorkloadIntegrityError(f"Raw dtype mismatch for {dev}: {raw_arr.dtype}")
 
             raw_sem_actual = self.compute_semantic_content_sha256(
                 device=dev,
@@ -298,10 +308,10 @@ class RepresentativeWorkloadGenerator:
                 fixture_layer="RAW",
             )
             if raw_sem_actual != info["raw_semantic_sha256"]:
-                raise WorkloadIntegrityError(f"Raw semantic SHA mismatch for {dev}")
-            verified_fixtures += 1
+                raise WorkloadIntegrityError(f"Raw semantic SHA mismatch for {dev}: expected {info['raw_semantic_sha256']}, got {raw_sem_actual}")
+            semantic_verified_count += 1
 
-            # Verify preprocessed fixture
+            # 3. Verify preprocessed fixture array and semantic content SHA
             prep_npz = np.load(preproc_path)
             prep_arr = prep_npz["features"]
             if prep_arr.shape != (exp_count, 115):
@@ -316,14 +326,15 @@ class RepresentativeWorkloadGenerator:
                 fixture_layer="PREPROCESSED",
             )
             if prep_sem_actual != info["preprocessed_semantic_sha256"]:
-                raise WorkloadIntegrityError(f"Preprocessed semantic SHA mismatch for {dev}")
-            verified_fixtures += 1
+                raise WorkloadIntegrityError(f"Preprocessed semantic SHA mismatch for {dev}: expected {info['preprocessed_semantic_sha256']}, got {prep_sem_actual}")
+            semantic_verified_count += 1
 
             total_rows_verified += exp_count
 
         return {
             "verified": True,
-            "total_fixtures_verified": verified_fixtures,
+            "semantic_fixtures_verified": semantic_verified_count,
+            "file_hashes_verified": file_hash_verified_count,
             "total_validation_rows_verified": total_rows_verified,
             "final_test_rows_accessed": 0,
         }

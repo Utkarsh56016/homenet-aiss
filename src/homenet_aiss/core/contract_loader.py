@@ -177,3 +177,7 @@ class GovernedContractLoader:
                     "source_partition": rec.get("threshold_source_partition", "BENIGN_VALIDATION"),
                 }
         raise ContractParityError("Threshold configuration record THR-RQ1-RQ2-VALIDATION-001 not found.")
+
+    def get_authorized_workload_manifest_sha256(self) -> str:
+        """Returns the frozen authorized workload manifest SHA-256 for formal Jetson resource profiling."""
+        return "278d58d1eed7cbe94dd5d8ecf17210c15befe77ab8c946ac2438dfc1850e8742"

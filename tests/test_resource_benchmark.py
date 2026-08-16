@@ -1,6 +1,8 @@
 """Test suite for RQ1 detector-level resource profiling, workload generator, and target preflight guards."""
 
 import json
+import shutil
+import tempfile
 from pathlib import Path
 import pytest
 import numpy as np
@@ -11,7 +13,10 @@ from homenet_aiss.benchmarking.workload_generator import RepresentativeWorkloadG
 from homenet_aiss.core.config import ExecutionMode, PartitionRole
 from homenet_aiss.core.errors import (
     ArtifactIntegrityError,
+    ContractParityError,
+    EvidenceOverwriteBlockedError,
     FinalTestAccessBlockedError,
+    ManifestIntegrityError,
     ProvenanceIntegrityError,
     SplitIntegrityError,
     WorkloadIntegrityError,
@@ -35,6 +40,7 @@ def test_workload_generator_exact_counts_and_disjoint_boundaries():
     assert data["dataset_id"] == "DS-NBAIOT-UCI-2018"
     assert data["total_validation_rows"] == 111183
     assert data["final_test_rows_accessed"] == 0
+    assert data["dtype"] == "<f4"
     assert len(data["device_fixtures"]) == 9
 
     for dev, exp_count in generator.GOVERNED_VALIDATION_COUNTS.items():
@@ -43,22 +49,65 @@ def test_workload_generator_exact_counts_and_disjoint_boundaries():
         assert dev_info["feature_count"] == 115
         assert len(dev_info["raw_semantic_sha256"]) == 64
         assert len(dev_info["preprocessed_semantic_sha256"]) == 64
+        assert len(dev_info["raw_file_sha256"]) == 64
+        assert len(dev_info["preprocessed_file_sha256"]) == 64
         assert dev_info["validation_range"][1] - dev_info["validation_range"][0] == exp_count
 
 
-def test_workload_generator_validate_workload_method():
+def test_workload_generator_validate_workload_dual_semantic_and_file_verification():
     generator = RepresentativeWorkloadGenerator()
     res = generator.validate_workload()
     assert res["verified"] is True
-    assert res["total_fixtures_verified"] == 18
+    assert res["semantic_fixtures_verified"] == 18
+    assert res["file_hashes_verified"] == 18
     assert res["total_validation_rows_verified"] == 111183
     assert res["final_test_rows_accessed"] == 0
 
 
-def test_workload_generator_detects_tampering(tmp_path):
-    generator = RepresentativeWorkloadGenerator(output_dir=tmp_path)
+def test_workload_generator_detects_corrupted_file_bytes(tmp_path):
+    # Copy workload directory to temp and corrupt file bytes
+    src_dir = Path("research/workloads/rq1-resource")
+    shutil.copytree(src_dir, tmp_path, dirs_exist_ok=True)
+
+    # Corrupt a raw NPZ file's trailing byte
+    target_npz = tmp_path / "workload_raw_Danmini_Doorbell.npz"
+    with open(target_npz, "ab") as f:
+        f.write(b"CORRUPTION_BYTES")
+
+    gen = RepresentativeWorkloadGenerator(output_dir=tmp_path)
+    with pytest.raises(WorkloadIntegrityError) as exc_info:
+        gen.validate_workload()
+    assert "Raw file SHA mismatch for Danmini_Doorbell" in str(exc_info.value)
+
+
+def test_workload_generator_detects_tampered_array_content(tmp_path):
+    src_dir = Path("research/workloads/rq1-resource")
+    shutil.copytree(src_dir, tmp_path, dirs_exist_ok=True)
+
+    # Load and alter raw array content, then re-save with same manifest (so file SHA will mismatch first)
+    target_npz = tmp_path / "workload_raw_Danmini_Doorbell.npz"
+    data = dict(np.load(target_npz))
+    data["features"][0, 0] += 999.0
+    np.savez_compressed(target_npz, **data)
+
+    gen = RepresentativeWorkloadGenerator(output_dir=tmp_path)
     with pytest.raises(WorkloadIntegrityError):
-        generator.validate_workload()
+        gen.validate_workload()
+
+
+def test_explicit_little_endian_semantic_hash_two_generation_reproducibility():
+    with tempfile.TemporaryDirectory() as tmp1, tempfile.TemporaryDirectory() as tmp2:
+        g1 = RepresentativeWorkloadGenerator(output_dir=tmp1)
+        r1 = g1.generate_and_serialize_fixtures()
+
+        g2 = RepresentativeWorkloadGenerator(output_dir=tmp2)
+        r2 = g2.generate_and_serialize_fixtures()
+
+        for dev in g1.GOVERNED_VALIDATION_COUNTS:
+            info1 = r1["device_fixtures"][dev]
+            info2 = r2["device_fixtures"][dev]
+            assert info1["raw_semantic_sha256"] == info2["raw_semantic_sha256"]
+            assert info1["preprocessed_semantic_sha256"] == info2["preprocessed_semantic_sha256"]
 
 
 def test_host_classification_matrix():
@@ -86,21 +135,21 @@ def test_host_classification_matrix():
     )
     assert c3 == HostType.OTHER_JETSON
 
-    # 4. x86_64 development host -> DEVELOPMENT_HOST
+    # 4. Tegra release without model -> UNKNOWN_HOST
     c4 = JetsonTargetProbe.classify_host(
+        model_str=None,
+        is_tegra=True,
+        machine="aarch64",
+    )
+    assert c4 == HostType.UNKNOWN_HOST
+
+    # 5. x86_64 development host -> DEVELOPMENT_HOST
+    c5 = JetsonTargetProbe.classify_host(
         model_str=None,
         is_tegra=False,
         machine="x86_64",
     )
-    assert c4 == HostType.DEVELOPMENT_HOST
-
-    # 5. Generic unknown ARM -> UNKNOWN_HOST
-    c5 = JetsonTargetProbe.classify_host(
-        model_str="Generic ARM Board",
-        is_tegra=False,
-        machine="aarch64",
-    )
-    assert c5 == HostType.UNKNOWN_HOST
+    assert c5 == HostType.DEVELOPMENT_HOST
 
 
 def test_tegrastats_line_parser():
@@ -126,7 +175,6 @@ def test_resource_profiler_telemetry_and_monotonic_timing():
     assert "process_cpu_percent" in telemetry
     assert "system_cpu_percent" in telemetry
 
-    # Verify monotonic timing
     import time
     t0 = time.perf_counter_ns()
     time.sleep(0.005)
@@ -138,8 +186,12 @@ def test_resource_profiler_telemetry_and_monotonic_timing():
 def test_runner_permits_smoke_mode_on_development_host():
     runner = TrackAResourceBenchmarkRunner(mode=BenchmarkExecutionMode.DEVELOPMENT_SMOKE)
     guards = runner.verify_preflight_guards()
-    assert guards["preflight_passed"] is True
-    assert guards["execution_mode"] == BenchmarkExecutionMode.DEVELOPMENT_SMOKE.value
+    assert guards["host_type"] in (HostType.DEVELOPMENT_HOST.value, HostType.UNKNOWN_HOST.value)
+    assert guards["freeze_manifest_sha"] == "747f96f1064872c5d6fcae8bab35b2b8e05ddeebcbc1d108a256550130b2c85b"
+    assert guards["workload_semantic_fixtures_verified"] == 18
+    assert guards["workload_file_hashes_verified"] == 18
+    assert guards["validation_rows"] == 111183
+    assert guards["final_test_rows_accessed"] == 0
 
 
 def test_runner_blocks_formal_jetson_mode_on_development_host():
@@ -149,11 +201,29 @@ def test_runner_blocks_formal_jetson_mode_on_development_host():
     assert "requires JETSON_NANO_TARGET host" in str(exc_info.value)
 
 
+def test_runner_blocks_existing_formal_attempt_directory(tmp_path):
+    runner = TrackAResourceBenchmarkRunner(
+        mode=BenchmarkExecutionMode.DEVELOPMENT_SMOKE,
+        output_root=tmp_path,
+    )
+    # Create fake existing attempt directory
+    exp_dir = tmp_path / "HN-AISS-R1-RES-20260816-001" / "attempt_001"
+    exp_dir.mkdir(parents=True, exist_ok=True)
+
+    with pytest.raises(EvidenceOverwriteBlockedError) as exc_info:
+        runner.verify_preflight_guards(
+            experiment_id="HN-AISS-R1-RES-20260816-001",
+            attempt_id="attempt_001",
+        )
+    assert "Formal attempt directory already exists" in str(exc_info.value)
+
+
 def test_runner_workload_validation_mode():
     runner = TrackAResourceBenchmarkRunner(mode=BenchmarkExecutionMode.WORKLOAD_VALIDATION)
     res = runner.execute_workload_validation_mode()
     assert res["status"] == "COMPLETED"
-    assert res["total_fixtures_verified"] == 18
+    assert res["semantic_fixtures_verified"] == 18
+    assert res["file_hashes_verified"] == 18
     assert res["total_validation_rows_verified"] == 111183
     assert res["final_test_rows_accessed"] == 0
 

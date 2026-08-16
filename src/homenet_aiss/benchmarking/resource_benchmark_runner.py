@@ -22,6 +22,8 @@ from homenet_aiss.core.config import ExecutionMode, ExperimentConfig, PartitionR
 from homenet_aiss.core.contract_loader import GovernedContractLoader
 from homenet_aiss.core.errors import (
     ArtifactIntegrityError,
+    ContractParityError,
+    EvidenceOverwriteBlockedError,
     FinalTestAccessBlockedError,
     ManifestIntegrityError,
     ProvenanceIntegrityError,
@@ -101,43 +103,124 @@ class TrackAResourceBenchmarkRunner:
     def verify_preflight_guards(
         self,
         base_artifacts_dir: Path | str = "experiments/track_a/HN-AISS-P1B-20260816-001/attempt_001",
+        experiment_id: str = "HN-AISS-R1-RES-20260816-001",
+        attempt_id: str = "attempt_001",
     ) -> dict[str, Any]:
-        """Comprehensive fail-closed preflight verification for formal and development modes."""
-        # 1. Freeze manifest verification
+        """Comprehensive fail-closed preflight verification auditing live contract parity and target state."""
+        # 1. Freeze manifest live parity
         if not self.freeze_manifest_path.is_file():
             raise ArtifactIntegrityError(f"Freeze manifest not found: {self.freeze_manifest_path}")
+        freeze_manifest_actual_sha = self._compute_sha256(self.freeze_manifest_path)
+        expected_freeze_sha = "747f96f1064872c5d6fcae8bab35b2b8e05ddeebcbc1d108a256550130b2c85b"
+        if freeze_manifest_actual_sha != expected_freeze_sha:
+            raise ArtifactIntegrityError(
+                f"Freeze manifest SHA mismatch: expected {expected_freeze_sha}, got {freeze_manifest_actual_sha}"
+            )
 
-        # 2. Host classification verification
+        # 2. Split contract live parity
+        split_contract_p = self.repo_root / "research" / "contracts" / "split-leakage-contract.json"
+        split_contract_actual_sha = self._compute_sha256(split_contract_p)
+        expected_split_sha = "8a2015b044dc1b948ec3df3c128d5f76248539b0556dbc6de8cdab8c730015e7"
+        if split_contract_actual_sha != expected_split_sha:
+            raise ContractParityError(
+                f"Split contract SHA mismatch: expected {expected_split_sha}, got {split_contract_actual_sha}"
+            )
+
+        # 3. Schema header live parity
+        schema_actual_sha = self.contract_loader.get_frozen_schema_digest()
+        expected_schema_sha = "5ca9a48b31986f98463a7b163c3a262f32cdaaf75059b20fb19b4aa55c547983"
+        if schema_actual_sha != expected_schema_sha:
+            raise ContractParityError(
+                f"Schema header SHA mismatch: expected {expected_schema_sha}, got {schema_actual_sha}"
+            )
+
+        # 4. Dataset source archive live parity
+        expected_zip_sha = self.contract_loader.get_source_zip_sha256()
+        source_zip_p = self.resolver.get_source_zip_path()
+        zip_actual_sha = self._compute_sha256(source_zip_p) if source_zip_p.is_file() else None
+        if zip_actual_sha != expected_zip_sha:
+            raise ManifestIntegrityError(
+                f"Source ZIP archive SHA mismatch: expected {expected_zip_sha}, got {zip_actual_sha}"
+            )
+
+
+        # 5. Workload manifest live parity & authorized SHA check
+        if not self.workload_manifest_path.is_file():
+            raise WorkloadIntegrityError(f"Workload manifest not found: {self.workload_manifest_path}")
+        workload_manifest_actual_sha = self._compute_sha256(self.workload_manifest_path)
+        expected_workload_sha = self.contract_loader.get_authorized_workload_manifest_sha256()
+        if workload_manifest_actual_sha != expected_workload_sha:
+            raise WorkloadIntegrityError(
+                f"Workload manifest SHA mismatch: authorized {expected_workload_sha}, got {workload_manifest_actual_sha}"
+            )
+
+        with open(self.workload_manifest_path, "r", encoding="utf-8") as f:
+            wl_data = json.load(f)
+
+        if wl_data.get("freeze_manifest_sha256") != expected_freeze_sha:
+            raise WorkloadIntegrityError("Workload manifest embedded freeze_manifest_sha256 does not match live contract.")
+        if wl_data.get("split_contract_sha256") != expected_split_sha:
+            raise WorkloadIntegrityError("Workload manifest embedded split_contract_sha256 does not match live contract.")
+        if wl_data.get("schema_header_sha256") != expected_schema_sha:
+            raise WorkloadIntegrityError("Workload manifest embedded schema_header_sha256 does not match live contract.")
+        if wl_data.get("governed_source_zip_sha256") != expected_zip_sha:
+            raise WorkloadIntegrityError("Workload manifest embedded governed_source_zip_sha256 does not match live contract.")
+        if wl_data.get("total_validation_rows") != 111183:
+            raise WorkloadIntegrityError(f"Workload validation rows != 111183: {wl_data.get('total_validation_rows')}")
+        if wl_data.get("final_test_rows_accessed") != 0:
+            raise WorkloadIntegrityError("Workload manifest records non-zero final test rows accessed.")
+
+        # 6. Validate all 18 fixtures on disk (both semantic and file hashes)
+        wl_gen = RepresentativeWorkloadGenerator(
+            resolver=self.resolver,
+            output_dir=self.workload_manifest_path.parent,
+            freeze_manifest_path=self.freeze_manifest_path,
+            repo_root=self.repo_root,
+        )
+        val_workload_res = wl_gen.validate_workload()
+
+        # 7. Check 63 frozen artifacts
+        artifact_audit = self.verify_frozen_artifacts(base_artifacts_dir)
+
+        # 8. Check attempt collision
+        target_attempt_dir = self.output_root / experiment_id / attempt_id
+        if target_attempt_dir.exists():
+            raise EvidenceOverwriteBlockedError(
+                f"Formal attempt directory already exists: {target_attempt_dir}. Evidence is append-only."
+            )
+
+        # 9. Host and Git tree guards for formal mode
+        git_clean = self.recorder.provenance_tracker.get_git_status_clean(self.repo_root)
+
         if self.mode == BenchmarkExecutionMode.FORMAL_JETSON_RESOURCE:
             if self.target_probe["host_type"] != HostType.JETSON_NANO_TARGET.value:
                 raise ProvenanceIntegrityError(
                     f"FORMAL_JETSON_RESOURCE requires JETSON_NANO_TARGET host, detected {self.target_probe['host_type']} on {self.target_probe['machine']}"
                 )
-
-            status = self.recorder.provenance_tracker.get_git_status()
-            if not status.get("git_working_tree_clean", False):
+            if not git_clean:
                 raise ProvenanceIntegrityError("FORMAL_JETSON_RESOURCE requires a clean Git working tree.")
 
-            # Verify 63 frozen artifacts
-            self.verify_frozen_artifacts(base_artifacts_dir)
 
-            # Verify workload manifest & fixtures
-            wl_gen = RepresentativeWorkloadGenerator(
-                resolver=self.resolver,
-                output_dir=self.workload_manifest_path.parent,
-                freeze_manifest_path=self.freeze_manifest_path,
-                repo_root=self.repo_root,
-            )
-            wl_gen.validate_workload()
-
-            # Verify dataset source archive
-            self.resolver.verify_source_archive_integrity()
-
-        return {
-            "preflight_passed": True,
+        audit_result = {
+            "git_clean": git_clean,
             "host_type": self.target_probe["host_type"],
-            "execution_mode": self.mode.value,
+            "device_tree_model": self.target_probe.get("device_tree_model"),
+            "freeze_manifest_sha": freeze_manifest_actual_sha,
+            "frozen_artifacts_verified": artifact_audit["total_artifacts_verified"],
+            "workload_manifest_sha": workload_manifest_actual_sha,
+            "workload_semantic_fixtures_verified": val_workload_res["semantic_fixtures_verified"],
+            "workload_file_hashes_verified": val_workload_res["file_hashes_verified"],
+            "dataset_zip_expected_sha": expected_zip_sha,
+            "dataset_zip_actual_sha": zip_actual_sha,
+            "schema_expected_sha": expected_schema_sha,
+            "schema_actual_sha": schema_actual_sha,
+            "split_contract_expected_sha": expected_split_sha,
+            "split_contract_actual_sha": split_contract_actual_sha,
+            "validation_rows": val_workload_res["total_validation_rows_verified"],
+            "final_test_rows_accessed": 0,
+            "attempt_collision_check": "PASSED_TARGET_DIRECTORY_FREE",
         }
+        return audit_result
 
     def verify_frozen_artifacts(self, base_artifacts_dir: Path | str) -> dict[str, bool]:
         """Validates that all 63 frozen preprocessors, IF models, and AE checkpoints match freeze manifest digests."""
@@ -193,7 +276,8 @@ class TrackAResourceBenchmarkRunner:
             "status": "COMPLETED",
             "mode": BenchmarkExecutionMode.WORKLOAD_VALIDATION.value,
             "workload_manifest_path": str(self.workload_manifest_path),
-            "total_fixtures_verified": res["total_fixtures_verified"],
+            "semantic_fixtures_verified": res["semantic_fixtures_verified"],
+            "file_hashes_verified": res["file_hashes_verified"],
             "total_validation_rows_verified": res["total_validation_rows_verified"],
             "final_test_rows_accessed": 0,
         }
@@ -268,8 +352,8 @@ class TrackAResourceBenchmarkRunner:
         sm = SplitManager(resolver=self.resolver, execution_mode=ExecutionMode.DEVELOPMENT_VALIDATION)
         val_df = sm.load_benign_partition(device_name, PartitionRole.BENIGN_VALIDATION)
 
-        X_raw = val_df.to_numpy(dtype=np.float32)
-        X_scaled = preprocessor.transform(val_df).astype(np.float32)
+        X_raw = np.asarray(val_df.to_numpy(dtype=np.float32), dtype="<f4", order="C")
+        X_scaled = np.asarray(preprocessor.transform(val_df), dtype="<f4", order="C")
         N_val = len(X_raw)
 
         variants = ["PREPROCESS", "IF", "AE", "OR", "AND", "PIPELINE_FULL"]

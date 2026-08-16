@@ -27,13 +27,20 @@ class JetsonTargetProbe:
     def classify_host(cls, model_str: Optional[str], is_tegra: bool, machine: str) -> HostType:
         """Classifies host with fine-grained distinction between Jetson Nano, other Jetson models, and development hosts."""
         model_lower = (model_str or "").lower()
-        if "jetson" in model_lower or is_tegra:
+        if "jetson" in model_lower:
             if "nano" in model_lower or "t210" in model_lower:
                 return HostType.JETSON_NANO_TARGET
             return HostType.OTHER_JETSON
+        if is_tegra:
+            if "nano" in model_lower or "t210" in model_lower:
+                return HostType.JETSON_NANO_TARGET
+            if model_str:
+                return HostType.OTHER_JETSON
+            return HostType.UNKNOWN_HOST
         if machine in ("x86_64", "AMD64"):
             return HostType.DEVELOPMENT_HOST
         return HostType.UNKNOWN_HOST
+
 
     @classmethod
     def probe_host(cls) -> dict[str, Any]:
