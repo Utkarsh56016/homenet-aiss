@@ -315,36 +315,31 @@ def test_formal_cpu_resource_mode_uses_cpu_even_when_cuda_available():
     assert runner.device == "cpu"
 
 
-def test_candidate_fingerprint_generation_and_unauthorized_formal_rejection():
+def test_unauthorized_formal_rejection_when_fingerprint_not_authorized():
     runner = TrackAResourceBenchmarkRunner(
         mode=BenchmarkExecutionMode.FORMAL_DEVELOPMENT_HOST_RESOURCE
     )
     runner.recorder.provenance_tracker.get_git_status_clean = lambda path: True
 
-    # When contract status is PENDING_HUMAN_AUTHORIZATION, loader returns None
-    assert runner.contract_loader.get_authorized_host_fingerprint_sha256() is None
+    # When loader returns None (pending / unauthorized)
+    runner.contract_loader.get_authorized_host_fingerprint_sha256 = lambda: None
 
-    # Formal execution preflight MUST fail closed because no authorized fingerprint SHA exists yet
+    # Formal execution preflight MUST fail closed because no authorized fingerprint SHA exists
     with pytest.raises(ProvenanceIntegrityError) as exc_info:
         runner.verify_preflight_guards()
     assert "host fingerprint is not yet authorized in governing contract" in str(exc_info.value)
 
 
-def test_formal_guards_pass_with_matching_mocked_authorized_fingerprint():
+def test_formal_guards_pass_with_live_authorized_fingerprint():
     runner = TrackAResourceBenchmarkRunner(
         mode=BenchmarkExecutionMode.FORMAL_DEVELOPMENT_HOST_RESOURCE
     )
     runner.recorder.provenance_tracker.get_git_status_clean = lambda path: True
 
-    cand_p = runner.repo_root / "research" / "environments" / "rq1-development-host-fingerprint-candidate.json"
-    actual_sha = runner._compute_sha256(cand_p)
-
-    # Mock loader returning the authorized SHA matching the candidate file
-    runner.contract_loader.get_authorized_host_fingerprint_sha256 = lambda: actual_sha
-
     audit = runner.verify_preflight_guards()
     assert audit["git_clean"] is True
     assert audit["validation_rows"] == 111183
+
 
 
 def test_formal_guards_fail_on_fingerprint_sha_mismatch():

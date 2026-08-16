@@ -311,8 +311,8 @@ test('validates resource benchmark contract fields and approved protocol status'
   assert.equal(amendment.if_execution_device, 'CPU');
   assert.equal(amendment.ae_execution_device, 'CPU');
   assert.equal(amendment.cuda_accelerated_x86_resource, 'NOT_PRIMARY');
-  assert.equal(amendment.development_host_fingerprint_status, 'PENDING_FORMAL_HOST_PREFLIGHT');
-  assert.equal(amendment.authorized_development_host_fingerprint_sha256, 'PENDING_HUMAN_AUTHORIZATION');
+  assert.equal(amendment.development_host_fingerprint_status, 'OBSERVED_AND_FROZEN');
+  assert.equal(amendment.authorized_development_host_fingerprint_sha256, '8708b25b854e1c2982c1c95127282a55cb96ff06b60441d44966d004967b5bfc');
   assert.equal(amendment.deployment_target, 'NVIDIA Jetson Nano Developer Kit 4GB');
   assert.equal(amendment.portability_evidence_mode, 'ARM64_LINUX_USERSPACE_PORTABILITY');
   assert.equal(amendment.physical_jetson_resource_benchmark, 'DEFERRED_HARDWARE_UNAVAILABLE');
@@ -334,8 +334,10 @@ test('validates resource benchmark contract fields and approved protocol status'
   assert.equal(spec.if_execution_device, 'CPU');
   assert.equal(spec.ae_execution_device, 'CPU');
   assert.equal(spec.cuda_accelerated_x86_resource, 'NOT_PRIMARY');
-  assert.equal(spec.authorized_development_host_fingerprint_sha256, 'PENDING_HUMAN_AUTHORIZATION');
+  assert.equal(spec.development_host_fingerprint_status, 'OBSERVED_AND_FROZEN');
+  assert.equal(spec.authorized_development_host_fingerprint_sha256, '8708b25b854e1c2982c1c95127282a55cb96ff06b60441d44966d004967b5bfc');
   assert.equal(spec.workload_id, 'WORKLOAD-RQ1-BENIGN-VAL-111183-V1');
+
 
 
   assert.equal(spec.authorized_workload_manifest_sha256, '278d58d1eed7cbe94dd5d8ecf17210c15befe77ab8c946ac2438dfc1850e8742');
@@ -461,6 +463,23 @@ test('detects resource benchmark contract total validation rows corruption as a 
   const paths = valResult.diagnostics.map((d) => d.path);
   assert.ok(paths.some((p) => p.includes('total_validation_rows')));
 });
+
+test('detects corrupted authorized development host fingerprint SHA as a negative validator test', () => {
+  const contract = JSON.parse(fs.readFileSync(
+    path.join(ROOT, 'research/contracts/rq1-resource-benchmark-contract.json'),
+    'utf8',
+  ));
+
+  // Corrupt authorized development host fingerprint SHA
+  contract.records[0].authorized_development_host_fingerprint_sha256 = 'CORRUPTED_FINGERPRINT_SHA';
+
+  const valResult = validateResourceBenchmarkContract(contract, 'test-contract.json');
+  assert.equal(valResult.ok, false, 'Validator must fail on corrupted authorized fingerprint SHA');
+  assert.equal(valResult.diagnostics.length > 0, true);
+  const paths = valResult.diagnostics.map((d) => d.path);
+  assert.ok(paths.some((p) => p.includes('authorized_development_host_fingerprint_sha256')));
+});
+
 
 
 

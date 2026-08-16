@@ -46,6 +46,8 @@ def test_contract_loader_extracts_frozen_values():
     assert res_contract["amendment"]["amendment_id"] == "AMENDMENT-RQ1-RES-PLATFORM-20260816-001"
     assert res_contract["amendment"]["primary_measurement_platform"] == "DEVELOPMENT_HOST_X86_64"
     assert res_contract["amendment"]["primary_execution_backend"] == "CPU_ONLY_SINGLE_THREAD"
+    assert res_contract["amendment"]["development_host_fingerprint_status"] == "OBSERVED_AND_FROZEN"
+    assert res_contract["amendment"]["authorized_development_host_fingerprint_sha256"] == "8708b25b854e1c2982c1c95127282a55cb96ff06b60441d44966d004967b5bfc"
     spec = res_contract["records"][0]
     assert spec["record_id"] == "CONTRACT-RQ1-RESOURCE-BENCHMARK-001"
     assert spec["contract_status"] == "proposed"
@@ -56,9 +58,12 @@ def test_contract_loader_extracts_frozen_values():
     assert spec["if_execution_device"] == "CPU"
     assert spec["ae_execution_device"] == "CPU"
     assert spec["cuda_accelerated_x86_resource"] == "NOT_PRIMARY"
+    assert spec["development_host_fingerprint_status"] == "OBSERVED_AND_FROZEN"
     assert spec["deployment_target"] == "NVIDIA Jetson Nano Developer Kit 4GB"
     assert spec["total_validation_rows"] == 111183
     assert loader.get_authorized_workload_manifest_sha256() == "278d58d1eed7cbe94dd5d8ecf17210c15befe77ab8c946ac2438dfc1850e8742"
+    assert loader.get_authorized_host_fingerprint_sha256() == "8708b25b854e1c2982c1c95127282a55cb96ff06b60441d44966d004967b5bfc"
+
 
 
 
