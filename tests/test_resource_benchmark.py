@@ -251,3 +251,106 @@ def test_development_smoke_benchmark_execution():
     assert "AND" in stats
     assert "PIPELINE_FULL" in stats
     assert stats["PIPELINE_FULL"]["p50_us"] > 0.0
+
+
+def test_development_host_fingerprint_capture_and_verification():
+    from homenet_aiss.benchmarking.resource_profiler import DevelopmentHostFingerprint
+
+    fp = DevelopmentHostFingerprint.capture_fingerprint()
+    assert fp["fingerprint_schema_version"] == "1.0.0"
+    assert fp["fingerprint_status"] == "OBSERVED_AND_FROZEN"
+    assert "exact_required" in fp
+    assert "recorded_context" in fp
+
+    req = fp["exact_required"]
+    assert req["architecture"] in ("x86_64", "AMD64")
+    assert req["critical_packages_present"] is True
+
+    # Test verification matches itself
+    matches, mismatches = DevelopmentHostFingerprint.verify_fingerprint_match(fp, fp)
+    assert matches is True
+    assert len(mismatches) == 0
+
+    # Test verification rejects architecture mismatch
+    tampered = dict(fp)
+    tampered["exact_required"] = dict(fp["exact_required"])
+    tampered["exact_required"]["architecture"] = "aarch64"
+    matches, mismatches = DevelopmentHostFingerprint.verify_fingerprint_match(tampered, fp)
+    assert matches is False
+    assert any("architecture" in m for m in mismatches)
+
+
+def test_formal_development_host_guards_on_clean_host():
+    runner = TrackAResourceBenchmarkRunner(
+        mode=BenchmarkExecutionMode.FORMAL_DEVELOPMENT_HOST_RESOURCE
+    )
+    # Ensure git status mock is clean
+    runner.recorder.provenance_tracker.get_git_status_clean = lambda path: True
+    audit = runner.verify_preflight_guards()
+    assert audit["git_clean"] is True
+    assert audit["validation_rows"] == 111183
+    assert audit["final_test_rows_accessed"] == 0
+
+
+def test_formal_development_host_guards_reject_wrong_architecture():
+    runner = TrackAResourceBenchmarkRunner(
+        mode=BenchmarkExecutionMode.FORMAL_DEVELOPMENT_HOST_RESOURCE
+    )
+    runner.target_probe["machine"] = "aarch64"
+    with pytest.raises(ProvenanceIntegrityError) as exc_info:
+        runner.verify_preflight_guards()
+    assert "requires x86_64 development host" in str(exc_info.value)
+
+
+def test_formal_development_host_guards_reject_dirty_git():
+    runner = TrackAResourceBenchmarkRunner(
+        mode=BenchmarkExecutionMode.FORMAL_DEVELOPMENT_HOST_RESOURCE
+    )
+    runner.recorder.provenance_tracker.get_git_status_clean = lambda path: False
+    with pytest.raises(ProvenanceIntegrityError) as exc_info:
+        runner.verify_preflight_guards()
+    assert "requires a clean Git working tree" in str(exc_info.value)
+
+
+def test_formal_development_host_benchmark_execution_retains_5_ae_seeds_and_outputs(tmp_path):
+    runner = TrackAResourceBenchmarkRunner(
+        mode=BenchmarkExecutionMode.FORMAL_DEVELOPMENT_HOST_RESOURCE,
+        output_root=tmp_path,
+    )
+    runner.recorder.provenance_tracker.get_git_status_clean = lambda path: True
+
+    res = runner.run_formal_development_host_benchmark(
+        experiment_id="HN-AISS-R1-RES-X86-20260816-TEST",
+        attempt_id="attempt_001",
+        devices=["Danmini_Doorbell"],
+        retained_seeds=[42, 1337, 2026, 7, 99],
+        batch_sizes=[1],
+        num_warmup=2,
+        num_measured=5,
+        replicates=1,
+    )
+
+    assert res["execution_mode"] == "FORMAL_DEVELOPMENT_HOST_RESOURCE"
+    assert res["primary_measurement_platform"] == "DEVELOPMENT_HOST_X86_64"
+    assert res["retained_seeds"] == [42, 1337, 2026, 7, 99]
+    assert res["final_test_rows_accessed"] == 0
+    assert res["final_test_access_prohibited"] is True
+
+    # 1 device * 5 seeds * 1 batch * 1 rep * 5 obs = 25 observations
+    assert res["total_observations"] == 25
+
+    derived_dir = tmp_path / "HN-AISS-R1-RES-X86-20260816-TEST" / "attempt_001" / "derived"
+    raw_dir = tmp_path / "HN-AISS-R1-RES-X86-20260816-TEST" / "attempt_001" / "raw"
+
+    assert (derived_dir / "preflight_audit.json").is_file()
+    assert (derived_dir / "host_fingerprint.json").is_file()
+    assert (derived_dir / "resource_benchmark_summary.json").is_file()
+    assert (raw_dir / "raw_telemetry.csv").is_file()
+
+    # Re-running to the same attempt directory must fail with EvidenceOverwriteBlockedError
+    with pytest.raises(EvidenceOverwriteBlockedError):
+        runner.run_formal_development_host_benchmark(
+            experiment_id="HN-AISS-R1-RES-X86-20260816-TEST",
+            attempt_id="attempt_001",
+            devices=["Danmini_Doorbell"],
+        )

@@ -301,10 +301,30 @@ test('validates resource benchmark contract fields and approved protocol status'
   assert.equal(contract.research_gate_status, 'pending');
   assert.equal(contract.hypothesis_outcome, 'not_evaluated');
 
+  const amendment = contract.amendment;
+  assert.equal(amendment.amendment_id, 'AMENDMENT-RQ1-RES-PLATFORM-20260816-001');
+  assert.equal(amendment.rq1_wording, 'How do retained lightweight anomaly-detector families compare empirically in detection behavior and resource cost under a reproducible home-IoT dataset, feature, split, and constrained-edge contract?');
+  assert.equal(amendment.rq1_wording_changed, false);
+  assert.equal(amendment.primary_measurement_platform, 'DEVELOPMENT_HOST_X86_64');
+  assert.equal(amendment.formal_resource_mode, 'FORMAL_DEVELOPMENT_HOST_RESOURCE');
+  assert.equal(amendment.development_host_fingerprint_status, 'PENDING_FORMAL_HOST_PREFLIGHT');
+  assert.equal(amendment.deployment_target, 'NVIDIA Jetson Nano Developer Kit 4GB');
+  assert.equal(amendment.portability_evidence_mode, 'ARM64_LINUX_USERSPACE_PORTABILITY');
+  assert.equal(amendment.physical_jetson_resource_benchmark, 'DEFERRED_HARDWARE_UNAVAILABLE');
+  assert.equal(amendment.physical_jetson_deployment_validation, 'DEFERRED_UNTIL_FINAL_DEMONSTRATION_HARDWARE_AVAILABLE');
+  assert.equal(amendment.no_jetson_specific_performance_claims, true);
+  assert.equal(amendment.x86_to_jetson_resource_transferability, 'UNKNOWN');
+  assert.equal(amendment.final_test_access_prohibited, true);
+  assert.equal(amendment.final_test_rows_accessed, 0);
+
   const spec = contract.records[0];
   assert.equal(spec.record_id, 'CONTRACT-RQ1-RESOURCE-BENCHMARK-001');
   assert.equal(spec.contract_status, 'proposed');
   assert.equal(spec.protocol_status, 'frozen');
+  assert.equal(spec.rq1_wording, 'How do retained lightweight anomaly-detector families compare empirically in detection behavior and resource cost under a reproducible home-IoT dataset, feature, split, and constrained-edge contract?');
+  assert.equal(spec.rq1_wording_changed, false);
+  assert.equal(spec.primary_measurement_platform, 'DEVELOPMENT_HOST_X86_64');
+  assert.equal(spec.formal_resource_mode, 'FORMAL_DEVELOPMENT_HOST_RESOURCE');
   assert.equal(spec.workload_id, 'WORKLOAD-RQ1-BENIGN-VAL-111183-V1');
   assert.equal(spec.authorized_workload_manifest_sha256, '278d58d1eed7cbe94dd5d8ecf17210c15befe77ab8c946ac2438dfc1850e8742');
   assert.equal(spec.source_partition, 'BENIGN_VALIDATION');
@@ -317,7 +337,6 @@ test('validates resource benchmark contract fields and approved protocol status'
   assert.equal(spec.schema_header_sha256, '5ca9a48b31986f98463a7b163c3a262f32cdaaf75059b20fb19b4aa55c547983');
   assert.equal(spec.split_contract_sha256, '8a2015b044dc1b948ec3df3c128d5f76248539b0556dbc6de8cdab8c730015e7');
   assert.equal(spec.freeze_manifest_sha256, '747f96f1064872c5d6fcae8bab35b2b8e05ddeebcbc1d108a256550130b2c85b');
-  assert.equal(spec.target_hardware, 'NVIDIA Jetson Nano Developer Kit 4GB');
   assert.equal(spec.final_test_access_prohibited, true);
   assert.equal(spec.final_test_rows_accessed, 0);
 
@@ -333,6 +352,54 @@ test('validates resource benchmark contract fields and approved protocol status'
   // Verify dedicated validator accepts the contract
   const valResult = validateResourceBenchmarkContract(contract);
   assert.equal(valResult.ok, true, valResult.diagnostics.map((d) => d.message).join('\n'));
+});
+
+test('detects altered exact RQ1 wording as a negative validator test', () => {
+  const contract = JSON.parse(fs.readFileSync(
+    path.join(ROOT, 'research/contracts/rq1-resource-benchmark-contract.json'),
+    'utf8',
+  ));
+
+  contract.amendment.rq1_wording = 'Paraphrased RQ1 question';
+  const valResult = validateResourceBenchmarkContract(contract, 'test-contract.json');
+  assert.equal(valResult.ok, false, 'Validator must fail on altered exact RQ1 text');
+  assert.ok(valResult.diagnostics.some((d) => d.path.includes('rq1_wording')));
+});
+
+test('detects changed primary measurement platform as a negative validator test', () => {
+  const contract = JSON.parse(fs.readFileSync(
+    path.join(ROOT, 'research/contracts/rq1-resource-benchmark-contract.json'),
+    'utf8',
+  ));
+
+  contract.amendment.primary_measurement_platform = 'ARM64_EMULATION_HOST';
+  const valResult = validateResourceBenchmarkContract(contract, 'test-contract.json');
+  assert.equal(valResult.ok, false, 'Validator must fail on unexpected primary platform');
+  assert.ok(valResult.diagnostics.some((d) => d.path.includes('primary_measurement_platform')));
+});
+
+test('detects allowing Jetson performance claims as a negative validator test', () => {
+  const contract = JSON.parse(fs.readFileSync(
+    path.join(ROOT, 'research/contracts/rq1-resource-benchmark-contract.json'),
+    'utf8',
+  ));
+
+  contract.amendment.no_jetson_specific_performance_claims = false;
+  const valResult = validateResourceBenchmarkContract(contract, 'test-contract.json');
+  assert.equal(valResult.ok, false, 'Validator must fail when Jetson performance claims are falsely allowed');
+  assert.ok(valResult.diagnostics.some((d) => d.path.includes('no_jetson_specific_performance_claims')));
+});
+
+test('detects final-test access prohibition violation as a negative validator test', () => {
+  const contract = JSON.parse(fs.readFileSync(
+    path.join(ROOT, 'research/contracts/rq1-resource-benchmark-contract.json'),
+    'utf8',
+  ));
+
+  contract.records[0].final_test_access_prohibited = false;
+  const valResult = validateResourceBenchmarkContract(contract, 'test-contract.json');
+  assert.equal(valResult.ok, false, 'Validator must fail when final test access is permitted');
+  assert.ok(valResult.diagnostics.some((d) => d.path.includes('final_test_access_prohibited')));
 });
 
 test('detects resource benchmark contract workload SHA corruption as a negative validator test', () => {
@@ -382,6 +449,7 @@ test('detects resource benchmark contract total validation rows corruption as a 
   const paths = valResult.diagnostics.map((d) => d.path);
   assert.ok(paths.some((p) => p.includes('total_validation_rows')));
 });
+
 
 
 function pendingGateRecord() {

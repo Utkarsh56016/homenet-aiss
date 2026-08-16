@@ -287,6 +287,17 @@ function validateResourceBenchmarkContract(record, filename = 'research/contract
     engineering_acceptance_status: 'passed',
     research_gate_status: 'pending',
     hypothesis_outcome: 'not_evaluated',
+    rq1_wording: 'How do retained lightweight anomaly-detector families compare empirically in detection behavior and resource cost under a reproducible home-IoT dataset, feature, split, and constrained-edge contract?',
+    rq1_wording_changed: false,
+    primary_measurement_platform: 'DEVELOPMENT_HOST_X86_64',
+    formal_resource_mode: 'FORMAL_DEVELOPMENT_HOST_RESOURCE',
+    development_host_fingerprint_status: 'PENDING_FORMAL_HOST_PREFLIGHT',
+    deployment_target: 'NVIDIA Jetson Nano Developer Kit 4GB',
+    portability_evidence_mode: 'ARM64_LINUX_USERSPACE_PORTABILITY',
+    physical_jetson_resource_benchmark: 'DEFERRED_HARDWARE_UNAVAILABLE',
+    physical_jetson_deployment_validation: 'DEFERRED_UNTIL_FINAL_DEMONSTRATION_HARDWARE_AVAILABLE',
+    no_jetson_specific_performance_claims: true,
+    x86_to_jetson_resource_transferability: 'UNKNOWN',
     workload_id: 'WORKLOAD-RQ1-BENIGN-VAL-111183-V1',
     authorized_workload_manifest_sha256: '278d58d1eed7cbe94dd5d8ecf17210c15befe77ab8c946ac2438dfc1850e8742',
     source_partition: 'BENIGN_VALIDATION',
@@ -299,7 +310,6 @@ function validateResourceBenchmarkContract(record, filename = 'research/contract
     schema_header_sha256: '5ca9a48b31986f98463a7b163c3a262f32cdaaf75059b20fb19b4aa55c547983',
     split_contract_sha256: '8a2015b044dc1b948ec3df3c128d5f76248539b0556dbc6de8cdab8c730015e7',
     freeze_manifest_sha256: '747f96f1064872c5d6fcae8bab35b2b8e05ddeebcbc1d108a256550130b2c85b',
-    target_hardware: 'NVIDIA Jetson Nano Developer Kit 4GB',
     final_test_access_prohibited: true,
     final_test_rows_accessed: 0,
   };
@@ -307,6 +317,30 @@ function validateResourceBenchmarkContract(record, filename = 'research/contract
   for (const [key, expectedVal] of Object.entries(expectedFields)) {
     if (spec[key] !== expectedVal) {
       diagnostics.push(diagnostic(`${prefix}$.records[0].${key}`, `Expected ${key} to be ${JSON.stringify(expectedVal)}, got ${JSON.stringify(spec[key])}`));
+    }
+  }
+
+  const amendment = record.amendment || {};
+  const expectedAmendment = {
+    amendment_id: 'AMENDMENT-RQ1-RES-PLATFORM-20260816-001',
+    rq1_wording: 'How do retained lightweight anomaly-detector families compare empirically in detection behavior and resource cost under a reproducible home-IoT dataset, feature, split, and constrained-edge contract?',
+    rq1_wording_changed: false,
+    primary_measurement_platform: 'DEVELOPMENT_HOST_X86_64',
+    formal_resource_mode: 'FORMAL_DEVELOPMENT_HOST_RESOURCE',
+    development_host_fingerprint_status: 'PENDING_FORMAL_HOST_PREFLIGHT',
+    deployment_target: 'NVIDIA Jetson Nano Developer Kit 4GB',
+    portability_evidence_mode: 'ARM64_LINUX_USERSPACE_PORTABILITY',
+    physical_jetson_resource_benchmark: 'DEFERRED_HARDWARE_UNAVAILABLE',
+    physical_jetson_deployment_validation: 'DEFERRED_UNTIL_FINAL_DEMONSTRATION_HARDWARE_AVAILABLE',
+    no_jetson_specific_performance_claims: true,
+    x86_to_jetson_resource_transferability: 'UNKNOWN',
+    final_test_access_prohibited: true,
+    final_test_rows_accessed: 0,
+  };
+
+  for (const [key, expectedVal] of Object.entries(expectedAmendment)) {
+    if (amendment[key] !== expectedVal) {
+      diagnostics.push(diagnostic(`${prefix}$.amendment.${key}`, `Expected amendment.${key} to be ${JSON.stringify(expectedVal)}, got ${JSON.stringify(amendment[key])}`));
     }
   }
 
@@ -329,13 +363,9 @@ function validateResourceBenchmarkContract(record, filename = 'research/contract
     }
   }
 
-  const approval = record.approval_record || {};
-  if (approval.jetson_measurement_status !== 'NO_JETSON_MEASUREMENT_HAS_OCCURRED') {
-    diagnostics.push(diagnostic(`${prefix}$.approval_record.jetson_measurement_status`, `Expected jetson_measurement_status to be "NO_JETSON_MEASUREMENT_HAS_OCCURRED", got ${JSON.stringify(approval.jetson_measurement_status)}`));
-  }
-
   return result(diagnostics);
 }
+
 
 function validateDocument(area, options = {}) {
   const root = path.resolve(options.root || process.cwd());

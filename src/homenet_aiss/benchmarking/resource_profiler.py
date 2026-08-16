@@ -20,6 +20,113 @@ class HostType(str, enum.Enum):
     UNKNOWN_HOST = "UNKNOWN_HOST"
 
 
+class DevelopmentHostFingerprint:
+    """Captures and verifies the execution host environment fingerprint for x86 formal resource benchmarks."""
+
+    EXACT_REQUIRED_FIELDS = ("architecture", "python_major_minor", "critical_packages_present")
+    RECORDED_CONTEXT_FIELDS = (
+        "hostname",
+        "cpu_model",
+        "physical_cores",
+        "logical_threads",
+        "total_ram_bytes",
+        "swap_total_bytes",
+        "kernel",
+        "os_name",
+        "os_version",
+        "python_version",
+        "python_executable",
+        "package_versions",
+        "torch_cuda_available",
+        "torch_cuda_version",
+        "thread_env_vars",
+    )
+
+    @classmethod
+    def capture_fingerprint(cls, repo_root: Path | str | None = None) -> dict[str, Any]:
+        """Captures structured host and runtime fingerprint for formal development-host benchmarks."""
+        pkgs = {}
+        for name in ("numpy", "scipy", "pandas", "sklearn", "joblib", "torch"):
+            try:
+                mod = __import__(name)
+                pkgs[name] = getattr(mod, "__version__", "UNKNOWN")
+            except Exception:
+                pkgs[name] = None
+
+        critical_present = all(pkgs.get(k) is not None for k in ("numpy", "scipy", "pandas", "sklearn", "joblib", "torch"))
+        cpu_model = platform.processor() or "UNKNOWN"
+        try:
+            with open("/proc/cpuinfo", "r", encoding="utf-8") as f:
+                for line in f:
+                    if line.startswith("model name"):
+                        cpu_model = line.split(":", 1)[1].strip()
+                        break
+        except Exception:
+            pass
+
+        total_ram = None
+        swap_total = None
+        try:
+            with open("/proc/meminfo", "r", encoding="utf-8") as f:
+                for line in f:
+                    if line.startswith("MemTotal:"):
+                        total_ram = int(line.split()[1]) * 1024
+                    elif line.startswith("SwapTotal:"):
+                        swap_total = int(line.split()[1]) * 1024
+        except Exception:
+            pass
+
+        thread_vars = [
+            f"{k}={os.environ.get(k, 'UNSET')}"
+            for k in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "VECLIB_MAXIMUM_THREADS", "NUMEXPR_NUM_THREADS")
+        ]
+
+        fingerprint = {
+            "fingerprint_schema_version": "1.0.0",
+            "fingerprint_status": "OBSERVED_AND_FROZEN",
+            "capture_timestamp": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
+            "exact_required": {
+                "architecture": platform.machine(),
+                "python_major_minor": f"{sys.version_info.major}.{sys.version_info.minor}",
+                "critical_packages_present": critical_present,
+            },
+            "recorded_context": {
+                "hostname": platform.node(),
+                "cpu_model": cpu_model,
+                "physical_cores": os.cpu_count(),
+                "logical_threads": os.cpu_count(),
+                "total_ram_bytes": total_ram,
+                "swap_total_bytes": swap_total,
+                "kernel": platform.release(),
+                "os_name": platform.system(),
+                "os_version": platform.version(),
+                "python_version": platform.python_version(),
+                "python_executable": sys.executable,
+                "package_versions": pkgs,
+                "torch_cuda_available": torch.cuda.is_available(),
+                "torch_cuda_version": torch.version.cuda if torch.cuda.is_available() else None,
+                "thread_env_vars": thread_vars,
+            },
+        }
+        return fingerprint
+
+    @classmethod
+    def verify_fingerprint_match(cls, observed: dict[str, Any], expected: dict[str, Any]) -> tuple[bool, list[str]]:
+        """Verifies observed host fingerprint against expected exact-required fields."""
+        mismatches = []
+        obs_req = observed.get("exact_required", {})
+        exp_req = expected.get("exact_required", {})
+
+        for field in cls.EXACT_REQUIRED_FIELDS:
+            if obs_req.get(field) != exp_req.get(field):
+                mismatches.append(
+                    f"EXACT_REQUIRED mismatch on '{field}': expected {exp_req.get(field)}, observed {obs_req.get(field)}"
+                )
+
+        return len(mismatches) == 0, mismatches
+
+
+
 class JetsonTargetProbe:
     """Probes execution host hardware identity, Tegra release, and software stack with Nano-specific classification."""
 

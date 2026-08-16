@@ -16,7 +16,7 @@ import numpy as np
 import pandas as pd
 import torch
 
-from homenet_aiss.benchmarking.resource_profiler import HostType, JetsonTargetProbe, ResourceProfiler
+from homenet_aiss.benchmarking.resource_profiler import DevelopmentHostFingerprint, HostType, JetsonTargetProbe, ResourceProfiler
 from homenet_aiss.benchmarking.workload_generator import RepresentativeWorkloadGenerator
 from homenet_aiss.core.config import ExecutionMode, ExperimentConfig, PartitionRole
 from homenet_aiss.core.contract_loader import GovernedContractLoader
@@ -41,7 +41,9 @@ from homenet_aiss.models.isolation_forest import TrackAIsolationForest
 class BenchmarkExecutionMode(str, enum.Enum):
     DEVELOPMENT_SMOKE = "DEVELOPMENT_SMOKE"
     WORKLOAD_VALIDATION = "WORKLOAD_VALIDATION"
+    FORMAL_DEVELOPMENT_HOST_RESOURCE = "FORMAL_DEVELOPMENT_HOST_RESOURCE"
     FORMAL_JETSON_RESOURCE = "FORMAL_JETSON_RESOURCE"
+
 
 
 class TrackAResourceBenchmarkRunner:
@@ -192,6 +194,19 @@ class TrackAResourceBenchmarkRunner:
         # 9. Host and Git tree guards for formal mode
         git_clean = self.recorder.provenance_tracker.get_git_status_clean(self.repo_root)
 
+        if self.mode == BenchmarkExecutionMode.FORMAL_DEVELOPMENT_HOST_RESOURCE:
+            if self.target_probe["machine"] not in ("x86_64", "AMD64"):
+                raise ProvenanceIntegrityError(
+                    f"FORMAL_DEVELOPMENT_HOST_RESOURCE requires x86_64 development host, detected '{self.target_probe['machine']}'."
+                )
+            if not git_clean:
+                raise ProvenanceIntegrityError("FORMAL_DEVELOPMENT_HOST_RESOURCE requires a clean Git working tree.")
+            for pkg in ("sklearn_version", "numpy_version", "joblib_version"):
+                if not self.target_probe.get(pkg):
+                    raise ProvenanceIntegrityError(
+                        f"FORMAL_DEVELOPMENT_HOST_RESOURCE requires critical package '{pkg}' available."
+                    )
+
         if self.mode == BenchmarkExecutionMode.FORMAL_JETSON_RESOURCE:
             if self.target_probe["host_type"] != HostType.JETSON_NANO_TARGET.value:
                 raise ProvenanceIntegrityError(
@@ -199,6 +214,7 @@ class TrackAResourceBenchmarkRunner:
                 )
             if not git_clean:
                 raise ProvenanceIntegrityError("FORMAL_JETSON_RESOURCE requires a clean Git working tree.")
+
 
 
         audit_result = {
@@ -459,3 +475,199 @@ class TrackAResourceBenchmarkRunner:
             "summary_statistics": summary_stats,
             "final_test_rows_accessed": 0,
         }
+
+    def run_formal_development_host_benchmark(
+        self,
+        experiment_id: str = "HN-AISS-R1-RES-X86-20260816-001",
+        attempt_id: str = "attempt_001",
+        base_artifacts_dir: Path | str = "experiments/track_a/HN-AISS-P1B-20260816-001/attempt_001",
+        devices: list[str] | None = None,
+        retained_seeds: list[int] | None = None,
+        batch_sizes: list[int] | None = None,
+        num_warmup: int = 100,
+        num_measured: int = 1000,
+        replicates: int = 5,
+    ) -> dict[str, Any]:
+        """Executes the formal publication-grade development host resource benchmark across 9 devices, 5 AE seeds, and 5 batch sizes."""
+        if batch_sizes is None:
+            batch_sizes = [1, 16, 64, 256, 1024]
+        if retained_seeds is None:
+            retained_seeds = [42, 1337, 2026, 7, 99]
+
+        with open(self.freeze_manifest_path, "r", encoding="utf-8") as f:
+            freeze = json.load(f)
+        if devices is None:
+            devices = list(freeze["devices"].keys())
+
+        # 1. Preflight guards
+        audit = self.verify_preflight_guards(
+            base_artifacts_dir=base_artifacts_dir,
+            experiment_id=experiment_id,
+            attempt_id=attempt_id,
+        )
+
+        # 2. Host fingerprint capture
+        fingerprint = DevelopmentHostFingerprint.capture_fingerprint(repo_root=self.repo_root)
+
+        # 3. Create attempt directory structure
+        attempt_dir = self.output_root / experiment_id / attempt_id
+        raw_dir = attempt_dir / "raw"
+        derived_dir = attempt_dir / "derived"
+        raw_dir.mkdir(parents=True, exist_ok=True)
+        derived_dir.mkdir(parents=True, exist_ok=True)
+
+        # 4. Save preflight audit and host fingerprint
+        with open(derived_dir / "preflight_audit.json", "w", encoding="utf-8") as f:
+            json.dump(audit, f, indent=2)
+        with open(derived_dir / "host_fingerprint.json", "w", encoding="utf-8") as f:
+            json.dump(fingerprint, f, indent=2)
+
+        sm = SplitManager(resolver=self.resolver, execution_mode=ExecutionMode.DEVELOPMENT_VALIDATION)
+
+        raw_telemetry: list[dict[str, Any]] = []
+        device_summaries: dict[str, Any] = {}
+
+        for device_name in devices:
+            dev_freeze = freeze["devices"][device_name]
+            tau_if_01 = dev_freeze["isolation_forest_primary"]["threshold_q01"]
+
+            preprocessor = self.load_frozen_preprocessor(device_name, base_artifacts_dir)
+            if_model = self.load_frozen_isolation_forest(device_name, base_artifacts_dir)
+
+            val_df = sm.load_benign_partition(device_name, PartitionRole.BENIGN_VALIDATION)
+            X_raw = np.asarray(val_df.to_numpy(dtype=np.float32), dtype="<f4", order="C")
+            X_scaled = np.asarray(preprocessor.transform(val_df), dtype="<f4", order="C")
+            N_val = len(X_raw)
+
+            dev_results: dict[str, list[float]] = {
+                "PREPROCESS": [],
+                "IF": [],
+                "AE": [],
+                "DECISION": [],
+                "PIPELINE_FULL": [],
+            }
+
+            for seed in retained_seeds:
+                tau_ae_01 = dev_freeze["autoencoder"]["retained_seed_models"][str(seed)]["threshold_q01"]
+                ae_model = self.load_frozen_autoencoder(device_name, seed, base_artifacts_dir)
+
+                # Warm-up pass per seed
+                for _ in range(num_warmup):
+                    idx = np.random.randint(0, N_val, size=1)
+                    b_raw = X_raw[idx]
+                    b_sc = preprocessor.transform(pd.DataFrame(b_raw, columns=val_df.columns))
+                    s_if = if_model.decision_function(b_sc)
+                    s_ae = ae_model.decision_function(b_sc)
+                    _ = (s_if > tau_if_01) | (s_ae > tau_ae_01)
+                    self.profiler.synchronize()
+
+                # Measured pass
+                for rep in range(replicates):
+                    for B in batch_sizes:
+                        for obs_i in range(num_measured):
+                            start_offset = (obs_i * B) % max(1, N_val - B)
+                            raw_slice = X_raw[start_offset : start_offset + B]
+                            scaled_slice = X_scaled[start_offset : start_offset + B]
+
+                            # Timing: Preprocess
+                            t0 = time.perf_counter_ns()
+                            _ = preprocessor.transform(pd.DataFrame(raw_slice, columns=val_df.columns))
+                            t1 = time.perf_counter_ns()
+                            dt_prep = (t1 - t0) / 1000.0
+
+                            # Timing: IF
+                            t0 = time.perf_counter_ns()
+                            scores_if = if_model.decision_function(scaled_slice)
+                            t1 = time.perf_counter_ns()
+                            dt_if = (t1 - t0) / 1000.0
+
+                            # Timing: AE
+                            self.profiler.synchronize()
+                            t0 = time.perf_counter_ns()
+                            scores_ae = ae_model.decision_function(scaled_slice)
+                            self.profiler.synchronize()
+                            t1 = time.perf_counter_ns()
+                            dt_ae = (t1 - t0) / 1000.0
+
+                            # Timing: Decision reduction
+                            t0 = time.perf_counter_ns()
+                            pred_if = scores_if > tau_if_01
+                            pred_ae = scores_ae > tau_ae_01
+                            _ = pred_if | pred_ae
+                            t1 = time.perf_counter_ns()
+                            dt_dec = (t1 - t0) / 1000.0
+
+                            dt_full = dt_prep + dt_if + dt_ae + dt_dec
+
+                            dev_results["PREPROCESS"].append(dt_prep)
+                            dev_results["IF"].append(dt_if)
+                            dev_results["AE"].append(dt_ae)
+                            dev_results["DECISION"].append(dt_dec)
+                            dev_results["PIPELINE_FULL"].append(dt_full)
+
+                            mem_tel = self.profiler.get_current_memory_telemetry()
+                            throughput = (B / (dt_full / 1e6)) if dt_full > 0 else 0.0
+
+                            raw_telemetry.append({
+                                "experiment_id": experiment_id,
+                                "attempt": attempt_id,
+                                "device": device_name,
+                                "ae_seed": seed,
+                                "batch_size": B,
+                                "replicate": rep,
+                                "observation_idx": obs_i,
+                                "timestamp_iso": datetime.datetime.now(datetime.timezone.utc).isoformat(),
+                                "dt_preproc_us": dt_prep,
+                                "dt_if_us": dt_if,
+                                "dt_ae_us": dt_ae,
+                                "dt_decision_us": dt_dec,
+                                "dt_full_us": dt_full,
+                                "throughput_vectors_per_sec": throughput,
+                                **mem_tel,
+                            })
+
+            # Calculate device summary statistics
+            summary_stats = {}
+            for var, latencies in dev_results.items():
+                arr = np.array(latencies)
+                summary_stats[var] = {
+                    "count": len(arr),
+                    "mean_us": float(np.mean(arr)),
+                    "std_us": float(np.std(arr, ddof=1)) if len(arr) > 1 else 0.0,
+                    "p50_us": float(np.percentile(arr, 50)),
+                    "p95_us": float(np.percentile(arr, 95)),
+                    "p99_us": float(np.percentile(arr, 99)),
+                    "min_us": float(np.min(arr)),
+                    "max_us": float(np.max(arr)),
+                }
+            device_summaries[device_name] = summary_stats
+
+        # Save raw telemetry to CSV
+        raw_csv_path = raw_dir / "raw_telemetry.csv"
+        if raw_telemetry:
+            keys = list(raw_telemetry[0].keys())
+            with open(raw_csv_path, "w", newline="", encoding="utf-8") as f:
+                writer = csv.DictWriter(f, fieldnames=keys)
+                writer.writeheader()
+                writer.writerows(raw_telemetry)
+
+        # Save derived summary
+        summary_payload = {
+            "experiment_id": experiment_id,
+            "attempt": attempt_id,
+            "execution_mode": BenchmarkExecutionMode.FORMAL_DEVELOPMENT_HOST_RESOURCE.value,
+            "primary_measurement_platform": "DEVELOPMENT_HOST_X86_64",
+            "fingerprint_sha256": self._compute_sha256(derived_dir / "host_fingerprint.json"),
+            "total_devices": len(devices),
+            "retained_seeds": retained_seeds,
+            "batch_sizes": batch_sizes,
+            "replicates": replicates,
+            "total_observations": len(raw_telemetry),
+            "device_summaries": device_summaries,
+            "final_test_rows_accessed": 0,
+            "final_test_access_prohibited": True,
+        }
+        with open(derived_dir / "resource_benchmark_summary.json", "w", encoding="utf-8") as f:
+            json.dump(summary_payload, f, indent=2)
+
+        return summary_payload

@@ -43,13 +43,18 @@ def test_contract_loader_extracts_frozen_values():
     assert res_contract["record_id"] == "rq1-resource-benchmark-contract-00"
     assert res_contract["contract_status"] == "proposed"
     assert res_contract["protocol_status"] == "frozen"
+    assert res_contract["amendment"]["amendment_id"] == "AMENDMENT-RQ1-RES-PLATFORM-20260816-001"
+    assert res_contract["amendment"]["primary_measurement_platform"] == "DEVELOPMENT_HOST_X86_64"
     spec = res_contract["records"][0]
     assert spec["record_id"] == "CONTRACT-RQ1-RESOURCE-BENCHMARK-001"
     assert spec["contract_status"] == "proposed"
     assert spec["protocol_status"] == "frozen"
+    assert spec["primary_measurement_platform"] == "DEVELOPMENT_HOST_X86_64"
+    assert spec["formal_resource_mode"] == "FORMAL_DEVELOPMENT_HOST_RESOURCE"
+    assert spec["deployment_target"] == "NVIDIA Jetson Nano Developer Kit 4GB"
     assert spec["total_validation_rows"] == 111183
-    assert spec["target_hardware"] == "NVIDIA Jetson Nano Developer Kit 4GB"
     assert loader.get_authorized_workload_manifest_sha256() == "278d58d1eed7cbe94dd5d8ecf17210c15befe77ab8c946ac2438dfc1850e8742"
+
 
 
 
