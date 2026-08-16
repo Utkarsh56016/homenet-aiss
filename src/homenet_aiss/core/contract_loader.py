@@ -178,6 +178,17 @@ class GovernedContractLoader:
                 }
         raise ContractParityError("Threshold configuration record THR-RQ1-RQ2-VALIDATION-001 not found.")
 
+    def load_resource_benchmark_contract(self) -> dict[str, Any]:
+        """Loads the governed RQ1 resource benchmark specification contract."""
+        return self._load_json(self.contracts_dir / "rq1-resource-benchmark-contract.json")
+
+
     def get_authorized_workload_manifest_sha256(self) -> str:
-        """Returns the frozen authorized workload manifest SHA-256 for formal Jetson resource profiling."""
-        return "278d58d1eed7cbe94dd5d8ecf17210c15befe77ab8c946ac2438dfc1850e8742"
+        """Returns the frozen authorized workload manifest SHA-256 derived from the governed contract."""
+        contract = self.load_resource_benchmark_contract()
+        for rec in contract.get("records", []):
+            if rec.get("record_id") == "CONTRACT-RQ1-RESOURCE-BENCHMARK-001":
+                sha = rec.get("authorized_workload_manifest_sha256")
+                if sha:
+                    return str(sha)
+        raise ContractParityError("Authorized workload manifest SHA not found in rq1-resource-benchmark-contract.json.")

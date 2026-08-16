@@ -82,6 +82,7 @@ data/raw/
 data/processed/
 data/pcap/
 data/honeypot/
+data/workloads/
 models/
 experiments/
 research/workloads/**/*.npz
@@ -93,3 +94,4 @@ research/workloads/**/*.npz
 !data/**/.gitkeep
 !models/README.md
 !research/workloads/**/workload-manifest.json
+!research/workloads/**/bundle-inventory.json

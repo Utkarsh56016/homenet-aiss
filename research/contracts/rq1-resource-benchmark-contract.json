@@ -1,0 +1,77 @@
+{
+  "record_id": "rq1-resource-benchmark-contract-00",
+  "record_kind": "resource_benchmark_contract",
+  "schema_version": "1.0.0",
+  "record_version": 1,
+  "artifact_status": "NON-FINAL",
+  "claim_status": "provisional",
+  "contract_status": "proposed",
+  "engineering_acceptance_status": "pending",
+  "research_gate_status": "pending",
+  "hypothesis_outcome": "not_evaluated",
+  "decision_evidence": {
+    "engineering_acceptance": [],
+    "research_gate": [],
+    "hypothesis": []
+  },
+  "gate_ref": "EXP-GATE-00",
+  "records": [
+    {
+      "record_id": "CONTRACT-RQ1-RESOURCE-BENCHMARK-001",
+      "record_kind": "resource_benchmark_specification",
+      "schema_version": "1.0.0",
+      "record_version": 1,
+      "artifact_status": "NON-FINAL",
+      "claim_status": "provisional",
+      "contract_status": "proposed",
+      "engineering_acceptance_status": "pending",
+      "research_gate_status": "pending",
+      "hypothesis_outcome": "not_evaluated",
+      "decision_evidence": {
+        "engineering_acceptance": [],
+        "research_gate": [],
+        "hypothesis": []
+      },
+      "gate_ref": "EXP-GATE-00",
+      "references": [
+        "rq1-resource-benchmark-contract-00",
+        "DS-NBAIOT-UCI-2018",
+        "SPLIT-NBAIOT-UCI-PROPOSED-001",
+        "MODEL-RQ1-IF-001",
+        "MODEL-RQ1-AE-001"
+      ],
+      "protocol_version": "1.0.0",
+      "workload_id": "WORKLOAD-RQ1-BENIGN-VAL-111183-V1",
+      "authorized_workload_manifest_sha256": "278d58d1eed7cbe94dd5d8ecf17210c15befe77ab8c946ac2438dfc1850e8742",
+      "source_partition": "BENIGN_VALIDATION",
+      "total_validation_rows": 111183,
+      "total_devices": 9,
+      "feature_count": 115,
+      "canonical_dtype": "<f4",
+      "semantic_hash_algorithm": "SHA256(Header || canonical_array_bytes_little_endian_float32)",
+      "dataset_id": "DS-NBAIOT-UCI-2018",
+      "governed_source_zip_sha256": "64929678b081d8e579a8d7c488cf11cc588403f282d5fb065b4156edbd55de9b",
+      "schema_header_sha256": "5ca9a48b31986f98463a7b163c3a262f32cdaaf75059b20fb19b4aa55c547983",
+      "split_contract_sha256": "8a2015b044dc1b948ec3df3c128d5f76248539b0556dbc6de8cdab8c730015e7",
+      "freeze_manifest_sha256": "747f96f1064872c5d6fcae8bab35b2b8e05ddeebcbc1d108a256550130b2c85b",
+      "target_hardware": "NVIDIA Jetson Nano Developer Kit 4GB",
+      "target_runtime_status": "UNRESOLVED_UNTIL_TARGET_PROBE",
+      "primary_if_threading_policy": {
+        "n_jobs": 1,
+        "environment_threads": 1,
+        "thread_env_vars": [
+          "OMP_NUM_THREADS=1",
+          "OPENBLAS_NUM_THREADS=1",
+          "MKL_NUM_THREADS=1",
+          "VECLIB_MAXIMUM_THREADS=1",
+          "NUMEXPR_NUM_THREADS=1"
+        ]
+      },
+      "primary_execution_topology": "PREPROCESS -> IF -> AE -> BOOLEAN_REDUCTION",
+      "formal_execution_mode": "FORMAL_JETSON_RESOURCE",
+      "network_throughput_boundary": "NOT_MEASURED_IN_DETECTOR_MICROBENCHMARK",
+      "final_test_rows_accessed": 0,
+      "final_test_access_prohibited": true
+    }
+  ]
+}

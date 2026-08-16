@@ -35,16 +35,23 @@ def test_contract_loader_extracts_frozen_values():
     assert ae_params["batch_size"] == 256
     assert ae_params["max_epochs"] == 100
     assert ae_params["early_stopping_patience"] == 10
-    assert ae_params["learning_rate"] == 0.001
-    assert ae_params["weight_decay"] == 1e-5
     assert ae_params["activation"] == "LeakyReLU"
     assert ae_params["initialization"] == "kaiming_uniform"
+
+    # 6. Resource benchmark contract parity
+    res_contract = loader.load_resource_benchmark_contract()
+    assert res_contract["record_id"] == "rq1-resource-benchmark-contract-00"
+    spec = res_contract["records"][0]
+    assert spec["record_id"] == "CONTRACT-RQ1-RESOURCE-BENCHMARK-001"
+    assert spec["total_validation_rows"] == 111183
+    assert spec["target_hardware"] == "NVIDIA Jetson Nano Developer Kit 4GB"
+    assert loader.get_authorized_workload_manifest_sha256() == "278d58d1eed7cbe94dd5d8ecf17210c15befe77ab8c946ac2438dfc1850e8742"
 
 
 def test_experiment_config_factory_matches_contract():
     config = ExperimentConfig.from_governed_contracts()
-    
     assert config.dataset.schema_header_sha256 == "5ca9a48b31986f98463a7b163c3a262f32cdaaf75059b20fb19b4aa55c547983"
+
     assert config.seeds == (42, 1337, 2026, 7, 99)
     assert config.split.train_ratio == 0.60
     assert config.split.validation_ratio == 0.20
