@@ -1,4 +1,4 @@
-"""Resource and latency profiler with high-resolution telemetry and fail-closed Jetson target probing."""
+"""Resource and latency profiler with high-resolution telemetry, CPU tracking, and fail-closed Jetson target probing."""
 
 from __future__ import annotations
 
@@ -14,13 +14,26 @@ import torch
 
 
 class HostType(str, enum.Enum):
-    JETSON_TARGET = "JETSON_TARGET"
+    JETSON_NANO_TARGET = "JETSON_NANO_TARGET"
+    OTHER_JETSON = "OTHER_JETSON"
     DEVELOPMENT_HOST = "DEVELOPMENT_HOST"
     UNKNOWN_HOST = "UNKNOWN_HOST"
 
 
 class JetsonTargetProbe:
-    """Probes execution host hardware identity, Tegra release, and software stack."""
+    """Probes execution host hardware identity, Tegra release, and software stack with Nano-specific classification."""
+
+    @classmethod
+    def classify_host(cls, model_str: Optional[str], is_tegra: bool, machine: str) -> HostType:
+        """Classifies host with fine-grained distinction between Jetson Nano, other Jetson models, and development hosts."""
+        model_lower = (model_str or "").lower()
+        if "jetson" in model_lower or is_tegra:
+            if "nano" in model_lower or "t210" in model_lower:
+                return HostType.JETSON_NANO_TARGET
+            return HostType.OTHER_JETSON
+        if machine in ("x86_64", "AMD64"):
+            return HostType.DEVELOPMENT_HOST
+        return HostType.UNKNOWN_HOST
 
     @classmethod
     def probe_host(cls) -> dict[str, Any]:
@@ -80,15 +93,14 @@ class JetsonTargetProbe:
         info["nvpmodel_available"] = cls._command_exists("nvpmodel")
         info["jetson_clocks_available"] = cls._command_exists("jetson_clocks")
 
-        # Classify host
-        model_str = (info["device_tree_model"] or "").lower()
-        if "jetson" in model_str or tegra_p.is_file():
-            info["is_jetson"] = True
-            info["host_type"] = HostType.JETSON_TARGET.value
-        elif platform.machine() in ("x86_64", "AMD64"):
-            info["host_type"] = HostType.DEVELOPMENT_HOST.value
-        else:
-            info["host_type"] = HostType.UNKNOWN_HOST.value
+        # Classify host using fine-grained classifier
+        host_enum = cls.classify_host(
+            model_str=info["device_tree_model"],
+            is_tegra=tegra_p.is_file(),
+            machine=platform.machine(),
+        )
+        info["host_type"] = host_enum.value
+        info["is_jetson"] = host_enum in (HostType.JETSON_NANO_TARGET, HostType.OTHER_JETSON)
 
         return info
 
@@ -102,19 +114,84 @@ class JetsonTargetProbe:
 
 
 class ResourceProfiler:
-    """High-resolution timing and memory telemetry collector for model benchmarks."""
+    """High-resolution timing, CPU tracking, and memory telemetry collector for model benchmarks."""
 
     def __init__(self, device: str = "cpu") -> None:
         self.device = device
         self.is_cuda = (device == "cuda" or (isinstance(device, torch.device) and device.type == "cuda")) and torch.cuda.is_available()
+        self._prev_proc_time: Optional[float] = None
+        self._prev_sys_time: Optional[float] = None
+        self._prev_proc_ticks: Optional[float] = None
+        self._prev_sys_ticks: Optional[tuple[float, float]] = None
 
     def synchronize(self) -> None:
         if self.is_cuda:
             torch.cuda.synchronize()
 
+    def _get_process_cpu_ticks(self) -> Optional[float]:
+        try:
+            stat_p = Path("/proc/self/stat")
+            if stat_p.is_file():
+                parts = stat_p.read_text().split()
+                # utime is field 13, stime is field 14 (0-indexed)
+                utime = float(parts[13])
+                stime = float(parts[14])
+                return utime + stime
+        except Exception:
+            pass
+        return None
+
+    def _get_system_cpu_ticks(self) -> Optional[tuple[float, float]]:
+        try:
+            stat_p = Path("/proc/stat")
+            if stat_p.is_file():
+                first_line = stat_p.read_text().splitlines()[0]
+                if first_line.startswith("cpu "):
+                    fields = [float(x) for x in first_line.split()[1:]]
+                    idle = fields[3] + (fields[4] if len(fields) > 4 else 0.0)
+                    total = sum(fields)
+                    return total, idle
+        except Exception:
+            pass
+        return None
+
+    def get_cpu_telemetry(self) -> tuple[Optional[float], Optional[float]]:
+        """Calculates process CPU % and system CPU % across time deltas."""
+        now = time.monotonic()
+        cur_proc_ticks = self._get_process_cpu_ticks()
+        cur_sys_ticks = self._get_system_cpu_ticks()
+
+        proc_pct: Optional[float] = None
+        sys_pct: Optional[float] = None
+
+        if self._prev_proc_time is not None and cur_proc_ticks is not None and self._prev_proc_ticks is not None:
+            dt = now - self._prev_proc_time
+            if dt > 0:
+                clk_tck = os.sysconf("SC_CLK_TCK") if hasattr(os, "sysconf") else 100
+                d_proc_ticks = cur_proc_ticks - self._prev_proc_ticks
+                proc_pct = float(100.0 * (d_proc_ticks / clk_tck) / dt)
+
+        if cur_sys_ticks is not None and self._prev_sys_ticks is not None:
+            total_now, idle_now = cur_sys_ticks
+            total_prev, idle_prev = self._prev_sys_ticks
+            d_total = total_now - total_prev
+            d_idle = idle_now - idle_prev
+            if d_total > 0:
+                sys_pct = float(100.0 * (d_total - d_idle) / d_total)
+
+        self._prev_proc_time = now
+        self._prev_proc_ticks = cur_proc_ticks
+        self._prev_sys_ticks = cur_sys_ticks
+
+        return proc_pct, sys_pct
+
     def get_current_memory_telemetry(self) -> dict[str, Any]:
-        """Collects process RSS and CUDA allocator memory states without external dependencies."""
+        """Collects process RSS, system RAM, swap, CPU %, and CUDA allocator memory states."""
+        proc_cpu, sys_cpu = self.get_cpu_telemetry()
+
         mem: dict[str, Any] = {
+            "process_cpu_percent": proc_cpu,
+            "system_cpu_percent": sys_cpu,
             "rss_mb": None,
             "system_ram_used_mb": None,
             "swap_used_mb": None,
@@ -122,12 +199,11 @@ class ResourceProfiler:
             "cuda_allocator_peak_mb": None,
         }
 
-        # Process RSS from /proc/self/status or /proc/self/statm
+        # Process RSS from /proc/self/statm
         try:
             statm_p = Path("/proc/self/statm")
             if statm_p.is_file():
                 parts = statm_p.read_text().split()
-                # page size is typically 4096 bytes
                 page_size_kb = os.sysconf("SC_PAGE_SIZE") / 1024
                 rss_kb = int(parts[1]) * page_size_kb
                 mem["rss_mb"] = float(rss_kb / 1024)
@@ -143,7 +219,7 @@ class ResourceProfiler:
                 for l in lines:
                     if ":" in l:
                         k, v = l.split(":", 1)
-                        mem_dict[k.strip()] = int(v.strip().split()[0])  # in kB
+                        mem_dict[k.strip()] = int(v.strip().split()[0])
                 if "MemTotal" in mem_dict and "MemAvailable" in mem_dict:
                     used_kb = mem_dict["MemTotal"] - mem_dict["MemAvailable"]
                     mem["system_ram_used_mb"] = float(used_kb / 1024)
@@ -159,3 +235,54 @@ class ResourceProfiler:
             mem["cuda_allocator_peak_mb"] = float(torch.cuda.max_memory_allocated() / (1024 * 1024))
 
         return mem
+
+    @staticmethod
+    def parse_tegrastats_line(line: str) -> dict[str, Any]:
+        """Parses a single line emitted by the tegrastats binary into structured telemetry metrics."""
+        parsed: dict[str, Any] = {
+            "raw_line": line.strip(),
+            "ram_used_mb": None,
+            "ram_total_mb": None,
+            "gr3d_percent": None,
+            "emc_percent": None,
+            "temperatures_c": {},
+        }
+        tokens = line.strip().split()
+        for i, token in enumerate(tokens):
+            if token.startswith("RAM") and i + 1 < len(tokens):
+                ram_part = tokens[i + 1]
+                if "/" in ram_part:
+                    cleaned = ram_part.replace("MB", "")
+                    parts = cleaned.split("/")
+                    if len(parts) == 2:
+                        try:
+                            parsed["ram_used_mb"] = float(parts[0])
+                            parsed["ram_total_mb"] = float(parts[1])
+                        except ValueError:
+                            pass
+            elif token.startswith("GR3D_FREQ") or token.startswith("GR3D"):
+                val_token = tokens[i + 1] if i + 1 < len(tokens) and "%" in tokens[i + 1] else token
+                if "%" in val_token:
+                    pct_str = val_token.split("@")[0].replace("GR3D_FREQ", "").replace("GR3D", "").replace("%", "")
+                    try:
+                        parsed["gr3d_percent"] = float(pct_str)
+                    except ValueError:
+                        pass
+            elif token.startswith("EMC_FREQ") or token.startswith("EMC"):
+                val_token = tokens[i + 1] if i + 1 < len(tokens) and "%" in tokens[i + 1] else token
+                if "%" in val_token:
+                    pct_str = val_token.split("@")[0].replace("EMC_FREQ", "").replace("EMC", "").replace("%", "")
+                    try:
+                        parsed["emc_percent"] = float(pct_str)
+                    except ValueError:
+                        pass
+            elif "@" in token and "C" in token:
+                split_parts = token.split("@")
+                if len(split_parts) == 2:
+                    name, val = split_parts
+                    val_c = val.replace("C", "")
+                    try:
+                        parsed["temperatures_c"][name] = float(val_c)
+                    except ValueError:
+                        pass
+        return parsed

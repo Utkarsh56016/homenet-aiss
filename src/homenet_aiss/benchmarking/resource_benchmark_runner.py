@@ -19,10 +19,13 @@ import torch
 from homenet_aiss.benchmarking.resource_profiler import HostType, JetsonTargetProbe, ResourceProfiler
 from homenet_aiss.benchmarking.workload_generator import RepresentativeWorkloadGenerator
 from homenet_aiss.core.config import ExecutionMode, ExperimentConfig, PartitionRole
+from homenet_aiss.core.contract_loader import GovernedContractLoader
 from homenet_aiss.core.errors import (
     ArtifactIntegrityError,
     FinalTestAccessBlockedError,
+    ManifestIntegrityError,
     ProvenanceIntegrityError,
+    SplitIntegrityError,
     WorkloadIntegrityError,
 )
 from homenet_aiss.data.dataset_resolver import DatasetResolver
@@ -68,6 +71,8 @@ class TrackAResourceBenchmarkRunner:
 
         self.output_root = Path(output_root or (self.repo_root / "experiments" / "track_a_resource")).resolve()
         self.recorder = EvidenceRecorder(output_root=self.output_root, repo_root=self.repo_root)
+        self.contract_loader = GovernedContractLoader(repo_root=self.repo_root)
+        self.resolver = DatasetResolver(repo_root=self.repo_root)
 
         self.target_probe = JetsonTargetProbe.probe_host()
         self.device = device or ("cuda" if torch.cuda.is_available() else "cpu")
@@ -93,26 +98,104 @@ class TrackAResourceBenchmarkRunner:
                 h.update(chunk)
         return h.hexdigest()
 
-    def verify_preflight_guards(self) -> dict[str, Any]:
-        """Verifies contracts, host classification, and clean working tree where required."""
+    def verify_preflight_guards(
+        self,
+        base_artifacts_dir: Path | str = "experiments/track_a/HN-AISS-P1B-20260816-001/attempt_001",
+    ) -> dict[str, Any]:
+        """Comprehensive fail-closed preflight verification for formal and development modes."""
+        # 1. Freeze manifest verification
         if not self.freeze_manifest_path.is_file():
             raise ArtifactIntegrityError(f"Freeze manifest not found: {self.freeze_manifest_path}")
 
-        # Guard: In formal Jetson mode, require physical Jetson target and clean tree
+        # 2. Host classification verification
         if self.mode == BenchmarkExecutionMode.FORMAL_JETSON_RESOURCE:
-            if self.target_probe["host_type"] != HostType.JETSON_TARGET.value:
+            if self.target_probe["host_type"] != HostType.JETSON_NANO_TARGET.value:
                 raise ProvenanceIntegrityError(
-                    f"FORMAL_JETSON_RESOURCE requires JETSON_TARGET host, detected {self.target_probe['host_type']} on {self.target_probe['machine']}"
+                    f"FORMAL_JETSON_RESOURCE requires JETSON_NANO_TARGET host, detected {self.target_probe['host_type']} on {self.target_probe['machine']}"
                 )
 
             status = self.recorder.provenance_tracker.get_git_status()
             if not status.get("git_working_tree_clean", False):
                 raise ProvenanceIntegrityError("FORMAL_JETSON_RESOURCE requires a clean Git working tree.")
 
+            # Verify 63 frozen artifacts
+            self.verify_frozen_artifacts(base_artifacts_dir)
+
+            # Verify workload manifest & fixtures
+            wl_gen = RepresentativeWorkloadGenerator(
+                resolver=self.resolver,
+                output_dir=self.workload_manifest_path.parent,
+                freeze_manifest_path=self.freeze_manifest_path,
+                repo_root=self.repo_root,
+            )
+            wl_gen.validate_workload()
+
+            # Verify dataset source archive
+            self.resolver.verify_source_archive_integrity()
+
         return {
             "preflight_passed": True,
             "host_type": self.target_probe["host_type"],
             "execution_mode": self.mode.value,
+        }
+
+    def verify_frozen_artifacts(self, base_artifacts_dir: Path | str) -> dict[str, bool]:
+        """Validates that all 63 frozen preprocessors, IF models, and AE checkpoints match freeze manifest digests."""
+        with open(self.freeze_manifest_path, "r", encoding="utf-8") as f:
+            freeze = json.load(f)
+
+        base_dir = Path(base_artifacts_dir).resolve()
+        devices = freeze.get("devices", {})
+        verified_count = 0
+
+        for dev_name, dev_info in devices.items():
+            # Preprocessor
+            preproc_rel = dev_info["preprocessor"]["relative_path"]
+            preproc_exp_sha = dev_info["preprocessor"]["sha256"]
+            preproc_p = base_dir / preproc_rel
+            if not preproc_p.is_file() or self._compute_sha256(preproc_p) != preproc_exp_sha:
+                raise ArtifactIntegrityError(f"Preprocessor checksum mismatch for {dev_name} at {preproc_p}")
+            verified_count += 1
+
+            # Isolation Forest
+            if_rel = dev_info["isolation_forest_primary"]["relative_path"]
+            if_exp_sha = dev_info["isolation_forest_primary"]["sha256"]
+            if_p = base_dir / if_rel
+            if not if_p.is_file() or self._compute_sha256(if_p) != if_exp_sha:
+                raise ArtifactIntegrityError(f"Primary IF checksum mismatch for {dev_name} at {if_p}")
+            verified_count += 1
+
+            # AE Checkpoints across 5 seeds
+            for seed_str, s_info in dev_info["autoencoder"]["retained_seed_models"].items():
+                ckpt_rel = s_info["checkpoint_relative_path"]
+                ckpt_exp_sha = s_info["checkpoint_sha256"]
+                ckpt_p = base_dir / ckpt_rel
+                if not ckpt_p.is_file() or self._compute_sha256(ckpt_p) != ckpt_exp_sha:
+                    raise ArtifactIntegrityError(f"AE checkpoint mismatch for {dev_name} seed {seed_str} at {ckpt_p}")
+                verified_count += 1
+
+        if verified_count != 63:
+            raise ArtifactIntegrityError(f"Expected 63 verified artifacts, got {verified_count}")
+
+        return {"verified": True, "total_artifacts_verified": verified_count}
+
+    def execute_workload_validation_mode(self) -> dict[str, Any]:
+        """Executes full WORKLOAD_VALIDATION mode without collecting timing observations."""
+        self.verify_preflight_guards()
+        generator = RepresentativeWorkloadGenerator(
+            resolver=self.resolver,
+            output_dir=self.workload_manifest_path.parent,
+            freeze_manifest_path=self.freeze_manifest_path,
+            repo_root=self.repo_root,
+        )
+        res = generator.validate_workload()
+        return {
+            "status": "COMPLETED",
+            "mode": BenchmarkExecutionMode.WORKLOAD_VALIDATION.value,
+            "workload_manifest_path": str(self.workload_manifest_path),
+            "total_fixtures_verified": res["total_fixtures_verified"],
+            "total_validation_rows_verified": res["total_validation_rows_verified"],
+            "final_test_rows_accessed": 0,
         }
 
     def load_frozen_preprocessor(self, device_name: str, base_artifacts_dir: Path | str) -> TrackAPreprocessor:
@@ -168,15 +251,21 @@ class TrackAResourceBenchmarkRunner:
         if batch_sizes is None:
             batch_sizes = [1, 16]
 
-        self.verify_preflight_guards()
+        self.verify_preflight_guards(base_artifacts_dir=base_artifacts_dir)
+
+        # Load freeze manifest for exact thresholds
+        with open(self.freeze_manifest_path, "r", encoding="utf-8") as f:
+            freeze = json.load(f)
+        dev_freeze = freeze["devices"][device_name]
+        tau_if_01 = dev_freeze["isolation_forest_primary"]["threshold_q01"]
+        tau_ae_01 = dev_freeze["autoencoder"]["retained_seed_models"]["42"]["threshold_q01"]
 
         # Load frozen preprocessor, IF, and AE
         preprocessor = self.load_frozen_preprocessor(device_name, base_artifacts_dir)
         if_model = self.load_frozen_isolation_forest(device_name, base_artifacts_dir)
         ae_model = self.load_frozen_autoencoder(device_name, 42, base_artifacts_dir)
 
-        resolver = DatasetResolver(repo_root=self.repo_root)
-        sm = SplitManager(resolver=resolver, execution_mode=ExecutionMode.DEVELOPMENT_VALIDATION)
+        sm = SplitManager(resolver=self.resolver, execution_mode=ExecutionMode.DEVELOPMENT_VALIDATION)
         val_df = sm.load_benign_partition(device_name, PartitionRole.BENIGN_VALIDATION)
 
         X_raw = val_df.to_numpy(dtype=np.float32)
@@ -193,7 +282,7 @@ class TrackAResourceBenchmarkRunner:
             b_scaled = preprocessor.transform(pd.DataFrame(b_raw, columns=val_df.columns))
             s_if = if_model.decision_function(b_scaled)
             s_ae = ae_model.decision_function(b_scaled)
-            _ = (s_if > 0.0) | (s_ae > 0.0)
+            _ = (s_if > tau_if_01) | (s_ae > tau_ae_01)
             self.profiler.synchronize()
 
         # 2. Measured pass
@@ -225,10 +314,12 @@ class TrackAResourceBenchmarkRunner:
                     t1 = time.perf_counter_ns()
                     dt_ae = (t1 - t0) / 1000.0
 
-                    # Timing: Decision reduction
+                    # Timing: Decision reduction with frozen thresholds
                     t0 = time.perf_counter_ns()
-                    pred_or = (scores_if > 0.0) | (scores_ae > 0.0)
-                    pred_and = (scores_if > 0.0) & (scores_ae > 0.0)
+                    pred_if = scores_if > tau_if_01
+                    pred_ae = scores_ae > tau_ae_01
+                    pred_or = pred_if | pred_ae
+                    pred_and = pred_if & pred_ae
                     t1 = time.perf_counter_ns()
                     dt_dec = (t1 - t0) / 1000.0
 
@@ -243,10 +334,15 @@ class TrackAResourceBenchmarkRunner:
 
                     mem_tel = self.profiler.get_current_memory_telemetry()
                     raw_telemetry.append({
+                        "experiment_id": "HN-AISS-DEV-SMOKE",
+                        "attempt": "smoke_001",
                         "device": device_name,
+                        "detector_variant": "PIPELINE_FULL",
+                        "ae_seed": 42,
                         "batch_size": B,
                         "replicate": rep,
                         "observation_idx": obs_i,
+                        "timestamp_iso": datetime.datetime.now(datetime.timezone.utc).isoformat(),
                         "dt_preproc_us": dt_prep,
                         "dt_if_us": dt_if,
                         "dt_ae_us": dt_ae,

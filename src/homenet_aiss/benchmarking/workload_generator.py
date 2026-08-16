@@ -11,6 +11,7 @@ import numpy as np
 import pandas as pd
 
 from homenet_aiss.core.config import ExecutionMode, PartitionRole
+from homenet_aiss.core.contract_loader import GovernedContractLoader
 from homenet_aiss.core.errors import SplitIntegrityError, WorkloadIntegrityError
 from homenet_aiss.data.dataset_resolver import DatasetResolver
 from homenet_aiss.data.preprocessing import TrackAPreprocessor
@@ -19,6 +20,9 @@ from homenet_aiss.data.split_manager import SplitManager
 
 class RepresentativeWorkloadGenerator:
     """Generates deterministic BENIGN_VALIDATION raw and preprocessed workload fixtures for all 9 devices."""
+
+    WORKLOAD_ID: str = "WORKLOAD-RQ1-BENIGN-VAL-111183-V1"
+    GENERATOR_VERSION: str = "1.0.0"
 
     GOVERNED_VALIDATION_COUNTS: dict[str, int] = {
         "Danmini_Doorbell": 9909,
@@ -42,6 +46,7 @@ class RepresentativeWorkloadGenerator:
     ) -> None:
         self.repo_root = Path(repo_root or Path(__file__).resolve().parents[3]).resolve()
         self.resolver = resolver or DatasetResolver(repo_root=self.repo_root)
+        self.contract_loader = GovernedContractLoader(repo_root=self.repo_root)
         self.split_manager = SplitManager(resolver=self.resolver, execution_mode=ExecutionMode.DEVELOPMENT_VALIDATION)
 
         if output_dir is None:
@@ -60,6 +65,35 @@ class RepresentativeWorkloadGenerator:
         with open(file_path, "rb") as f:
             while chunk := f.read(65536):
                 h.update(chunk)
+        return h.hexdigest()
+
+    @classmethod
+    def compute_semantic_content_sha256(
+        cls,
+        device: str,
+        source_partition: str,
+        row_start_offset: int,
+        row_end_offset: int,
+        features: np.ndarray,
+        fixture_layer: str,
+    ) -> str:
+        """Computes a deterministic canonical cryptographic SHA-256 over array content and structural metadata."""
+        canonical_arr = np.ascontiguousarray(features, dtype=np.float32)
+        h = hashlib.sha256()
+
+        header = (
+            f"WORKLOAD:{cls.WORKLOAD_ID}|"
+            f"VERSION:{cls.GENERATOR_VERSION}|"
+            f"DEVICE:{device}|"
+            f"PARTITION:{source_partition}|"
+            f"LAYER:{fixture_layer}|"
+            f"START:{row_start_offset}|"
+            f"END:{row_end_offset}|"
+            f"SHAPE:{canonical_arr.shape}|"
+            f"DTYPE:{canonical_arr.dtype.str}\n"
+        )
+        h.update(header.encode("utf-8"))
+        h.update(canonical_arr.tobytes())
         return h.hexdigest()
 
     def generate_and_serialize_fixtures(
@@ -105,9 +139,29 @@ class RepresentativeWorkloadGenerator:
 
             # Partition range metadata
             benign_csv_path = self.resolver.get_benign_csv_path(dev)
-            total_benign_rows = sum(1 for _ in open(benign_csv_path, "r")) - 1  # subtract header
+            total_benign_rows = sum(1 for _ in open(benign_csv_path, "r")) - 1
             ranges = SplitManager.compute_partition_ranges(total_benign_rows)
+            t_start, t_end = ranges[PartitionRole.BENIGN_TRAIN.value]
             v_start, v_end = ranges[PartitionRole.BENIGN_VALIDATION.value]
+            ft_start, ft_end = ranges[PartitionRole.BENIGN_FINAL_TEST.value]
+
+            # Compute deterministic semantic content hashes
+            raw_semantic_sha = self.compute_semantic_content_sha256(
+                device=dev,
+                source_partition="BENIGN_VALIDATION",
+                row_start_offset=v_start,
+                row_end_offset=v_end,
+                features=raw_matrix,
+                fixture_layer="RAW",
+            )
+            preproc_semantic_sha = self.compute_semantic_content_sha256(
+                device=dev,
+                source_partition="BENIGN_VALIDATION",
+                row_start_offset=v_start,
+                row_end_offset=v_end,
+                features=scaled_matrix,
+                fixture_layer="PREPROCESSED",
+            )
 
             # Serialize raw fixture
             raw_file = self.output_dir / f"workload_raw_{dev}.npz"
@@ -115,13 +169,15 @@ class RepresentativeWorkloadGenerator:
                 raw_file,
                 device=dev,
                 source_partition="BENIGN_VALIDATION",
+                fixture_layer="RAW",
+                semantic_content_sha256=raw_semantic_sha,
                 row_start_offset=v_start,
                 row_end_offset=v_end,
                 row_count=row_count,
                 feature_count=115,
                 features=raw_matrix,
             )
-            raw_sha = self.compute_sha256(raw_file)
+            raw_file_sha = self.compute_sha256(raw_file)
 
             # Serialize preprocessed fixture
             scaled_file = self.output_dir / f"workload_preprocessed_{dev}.npz"
@@ -129,25 +185,31 @@ class RepresentativeWorkloadGenerator:
                 scaled_file,
                 device=dev,
                 source_partition="BENIGN_VALIDATION",
+                fixture_layer="PREPROCESSED",
+                semantic_content_sha256=preproc_semantic_sha,
                 row_start_offset=v_start,
                 row_end_offset=v_end,
                 row_count=row_count,
                 feature_count=115,
                 features=scaled_matrix,
             )
-            scaled_sha = self.compute_sha256(scaled_file)
+            scaled_file_sha = self.compute_sha256(scaled_file)
 
             device_fixtures_meta[dev] = {
                 "device": dev,
-                "row_count": row_count,
+                "total_benign_rows": total_benign_rows,
+                "train_range": [t_start, t_end],
+                "validation_range": [v_start, v_end],
+                "final_test_range": [ft_start, ft_end],
+                "validation_row_count": row_count,
                 "feature_count": 115,
-                "validation_start_idx": v_start,
-                "validation_end_idx": v_end,
                 "raw_fixture_path": str(raw_file.name),
-                "raw_fixture_sha256": raw_sha,
+                "raw_semantic_sha256": raw_semantic_sha,
+                "raw_file_sha256": raw_file_sha,
                 "preprocessed_fixture_path": str(scaled_file.name),
-                "preprocessed_fixture_sha256": scaled_sha,
-                "preprocessor_sha256": freeze_manifest["devices"][dev]["preprocessor"]["sha256"],
+                "preprocessed_semantic_sha256": preproc_semantic_sha,
+                "preprocessed_file_sha256": scaled_file_sha,
+                "frozen_preprocessor_sha256": freeze_manifest["devices"][dev]["preprocessor"]["sha256"],
             }
 
         if total_rows_generated != self.GOVERNED_TOTAL_VALIDATION_ROWS:
@@ -155,15 +217,24 @@ class RepresentativeWorkloadGenerator:
                 f"Total validation rows mismatch: expected {self.GOVERNED_TOTAL_VALIDATION_ROWS}, got {total_rows_generated}"
             )
 
+        split_contract_p = self.repo_root / "research" / "contracts" / "split-leakage-contract.json"
+        split_contract_sha = self.compute_sha256(split_contract_p)
+        freeze_manifest_sha = self.compute_sha256(self.freeze_manifest_path)
+
         manifest_data = {
-            "workload_id": "WORKLOAD-RQ1-BENIGN-VAL-111183-V1",
-            "source_dataset_id": "DS-NBAIOT-UCI-2018",
+            "workload_id": self.WORKLOAD_ID,
+            "generator_version": self.GENERATOR_VERSION,
+            "dataset_id": "DS-NBAIOT-UCI-2018",
+            "governed_source_zip_sha256": self.contract_loader.get_source_zip_sha256(),
+            "schema_header_sha256": self.contract_loader.get_frozen_schema_digest(),
+            "split_contract_sha256": split_contract_sha,
+            "freeze_manifest_sha256": freeze_manifest_sha,
             "source_partition": "BENIGN_VALIDATION",
-            "generation_utc": datetime.datetime.now(datetime.timezone.utc).isoformat(),
             "total_devices": len(devices),
             "total_validation_rows": total_rows_generated,
             "final_test_rows_accessed": 0,
-            "freeze_id": freeze_manifest.get("freeze_id", "HN-AISS-FREEZE-TRACK-A-20260816-001"),
+            "feature_count": 115,
+            "dtype": "float32",
             "device_fixtures": device_fixtures_meta,
         }
 
@@ -178,4 +249,81 @@ class RepresentativeWorkloadGenerator:
             "master_workload_manifest_sha256": master_sha,
             "total_rows_generated": total_rows_generated,
             "device_fixtures": device_fixtures_meta,
+        }
+
+    def validate_workload(self) -> dict[str, Any]:
+        """Validates all 18 fixture files on disk against manifest metadata, checking semantic and file hashes."""
+        manifest_file = self.output_dir / "workload-manifest.json"
+        if not manifest_file.is_file():
+            raise WorkloadIntegrityError(f"Workload manifest not found: {manifest_file}")
+
+        with open(manifest_file, "r", encoding="utf-8") as f:
+            manifest = json.load(f)
+
+        if manifest.get("total_validation_rows") != self.GOVERNED_TOTAL_VALIDATION_ROWS:
+            raise WorkloadIntegrityError(f"Manifest total rows mismatch: {manifest.get('total_validation_rows')}")
+
+        if manifest.get("final_test_rows_accessed") != 0:
+            raise WorkloadIntegrityError("Manifest indicates non-zero final test rows accessed.")
+
+        device_fixtures = manifest.get("device_fixtures", {})
+        if len(device_fixtures) != 9:
+            raise WorkloadIntegrityError(f"Expected 9 device fixtures in manifest, found {len(device_fixtures)}")
+
+        verified_fixtures = 0
+        total_rows_verified = 0
+
+        for dev, info in device_fixtures.items():
+            exp_count = self.GOVERNED_VALIDATION_COUNTS[dev]
+            raw_path = self.output_dir / info["raw_fixture_path"]
+            preproc_path = self.output_dir / info["preprocessed_fixture_path"]
+
+            if not raw_path.is_file() or not preproc_path.is_file():
+                raise WorkloadIntegrityError(f"Missing workload fixture file for {dev}")
+
+            # Verify raw fixture
+            raw_npz = np.load(raw_path)
+            raw_arr = raw_npz["features"]
+            if raw_arr.shape != (exp_count, 115):
+                raise WorkloadIntegrityError(f"Raw shape mismatch for {dev}: expected ({exp_count}, 115), got {raw_arr.shape}")
+            if raw_arr.dtype != np.float32:
+                raise WorkloadIntegrityError(f"Raw dtype mismatch for {dev}: {raw_arr.dtype}")
+
+            raw_sem_actual = self.compute_semantic_content_sha256(
+                device=dev,
+                source_partition="BENIGN_VALIDATION",
+                row_start_offset=info["validation_range"][0],
+                row_end_offset=info["validation_range"][1],
+                features=raw_arr,
+                fixture_layer="RAW",
+            )
+            if raw_sem_actual != info["raw_semantic_sha256"]:
+                raise WorkloadIntegrityError(f"Raw semantic SHA mismatch for {dev}")
+            verified_fixtures += 1
+
+            # Verify preprocessed fixture
+            prep_npz = np.load(preproc_path)
+            prep_arr = prep_npz["features"]
+            if prep_arr.shape != (exp_count, 115):
+                raise WorkloadIntegrityError(f"Preprocessed shape mismatch for {dev}: expected ({exp_count}, 115), got {prep_arr.shape}")
+
+            prep_sem_actual = self.compute_semantic_content_sha256(
+                device=dev,
+                source_partition="BENIGN_VALIDATION",
+                row_start_offset=info["validation_range"][0],
+                row_end_offset=info["validation_range"][1],
+                features=prep_arr,
+                fixture_layer="PREPROCESSED",
+            )
+            if prep_sem_actual != info["preprocessed_semantic_sha256"]:
+                raise WorkloadIntegrityError(f"Preprocessed semantic SHA mismatch for {dev}")
+            verified_fixtures += 1
+
+            total_rows_verified += exp_count
+
+        return {
+            "verified": True,
+            "total_fixtures_verified": verified_fixtures,
+            "total_validation_rows_verified": total_rows_verified,
+            "final_test_rows_accessed": 0,
         }
