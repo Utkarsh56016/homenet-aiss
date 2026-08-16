@@ -307,6 +307,10 @@ test('validates resource benchmark contract fields and approved protocol status'
   assert.equal(amendment.rq1_wording_changed, false);
   assert.equal(amendment.primary_measurement_platform, 'DEVELOPMENT_HOST_X86_64');
   assert.equal(amendment.formal_resource_mode, 'FORMAL_DEVELOPMENT_HOST_RESOURCE');
+  assert.equal(amendment.primary_execution_backend, 'CPU_ONLY_SINGLE_THREAD');
+  assert.equal(amendment.if_execution_device, 'CPU');
+  assert.equal(amendment.ae_execution_device, 'CPU');
+  assert.equal(amendment.cuda_accelerated_x86_resource, 'NOT_PRIMARY');
   assert.equal(amendment.development_host_fingerprint_status, 'PENDING_FORMAL_HOST_PREFLIGHT');
   assert.equal(amendment.authorized_development_host_fingerprint_sha256, 'PENDING_HUMAN_AUTHORIZATION');
   assert.equal(amendment.deployment_target, 'NVIDIA Jetson Nano Developer Kit 4GB');
@@ -326,8 +330,13 @@ test('validates resource benchmark contract fields and approved protocol status'
   assert.equal(spec.rq1_wording_changed, false);
   assert.equal(spec.primary_measurement_platform, 'DEVELOPMENT_HOST_X86_64');
   assert.equal(spec.formal_resource_mode, 'FORMAL_DEVELOPMENT_HOST_RESOURCE');
+  assert.equal(spec.primary_execution_backend, 'CPU_ONLY_SINGLE_THREAD');
+  assert.equal(spec.if_execution_device, 'CPU');
+  assert.equal(spec.ae_execution_device, 'CPU');
+  assert.equal(spec.cuda_accelerated_x86_resource, 'NOT_PRIMARY');
   assert.equal(spec.authorized_development_host_fingerprint_sha256, 'PENDING_HUMAN_AUTHORIZATION');
   assert.equal(spec.workload_id, 'WORKLOAD-RQ1-BENIGN-VAL-111183-V1');
+
 
   assert.equal(spec.authorized_workload_manifest_sha256, '278d58d1eed7cbe94dd5d8ecf17210c15befe77ab8c946ac2438dfc1850e8742');
   assert.equal(spec.source_partition, 'BENIGN_VALIDATION');

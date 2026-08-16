@@ -34,7 +34,10 @@ class DevelopmentHostFingerprint:
         "kernel_release",
         "os_name",
         "python_full_version",
-        "python_executable",
+        "python_executable_invoked",
+        "python_binary_realpath",
+        "python_prefix",
+        "virtualenv_active",
         "numpy_version",
         "scipy_version",
         "pandas_version",
@@ -43,20 +46,21 @@ class DevelopmentHostFingerprint:
         "torch_version",
         "torch_cuda_available",
         "torch_intraop_threads",
+        "torch_interop_threads",
         "effective_thread_pool_limit",
+        "primary_execution_backend",
     )
     RECORDED_CONTEXT_FIELDS = (
         "hostname",
         "os_version",
+        "python_base_prefix",
         "total_ram_bytes",
         "swap_total_bytes",
         "cpu_scaling_governor",
         "blas_backend_info",
         "torch_cuda_version",
-        "torch_interop_threads",
         "thread_env_vars",
     )
-
 
     @classmethod
     def detect_cpu_topology(cls) -> tuple[int, int]:
@@ -117,10 +121,13 @@ class DevelopmentHostFingerprint:
         """Verifies that PyTorch and all BLAS/OpenMP thread pools are strictly operating in single-threaded mode."""
         violations = []
 
-        # 1. PyTorch intra-op threads
+        # 1. PyTorch intra-op and inter-op threads
         torch_intra = torch.get_num_threads()
+        torch_interop = torch.get_num_interop_threads()
         if torch_intra != 1:
             violations.append(f"torch intra-op thread count is {torch_intra}, expected 1")
+        if torch_interop != 1:
+            violations.append(f"torch inter-op thread count is {torch_interop}, expected 1")
 
         # 2. threadpoolctl inspection for OpenMP / BLAS runtimes
         pool_info = cls.get_effective_threadpool_info()
@@ -132,7 +139,6 @@ class DevelopmentHostFingerprint:
                 )
 
         return len(violations) == 0, violations
-
 
     @classmethod
     def capture_fingerprint(
@@ -181,7 +187,7 @@ class DevelopmentHostFingerprint:
         blas_pools = cls.get_effective_threadpool_info()
 
         fingerprint = {
-            "fingerprint_schema_version": "1.1.0",
+            "fingerprint_schema_version": "1.2.0",
             "fingerprint_status": status,
             "capture_timestamp": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
             "exact_required": {
@@ -192,7 +198,10 @@ class DevelopmentHostFingerprint:
                 "kernel_release": platform.release(),
                 "os_name": platform.system(),
                 "python_full_version": platform.python_version(),
-                "python_executable": os.path.realpath(sys.executable),
+                "python_executable_invoked": sys.executable,
+                "python_binary_realpath": os.path.realpath(sys.executable),
+                "python_prefix": sys.prefix,
+                "virtualenv_active": sys.prefix != sys.base_prefix,
                 "numpy_version": pkgs.get("numpy"),
                 "scipy_version": pkgs.get("scipy"),
                 "pandas_version": pkgs.get("pandas"),
@@ -201,21 +210,24 @@ class DevelopmentHostFingerprint:
                 "torch_version": pkgs.get("torch"),
                 "torch_cuda_available": torch.cuda.is_available(),
                 "torch_intraop_threads": torch.get_num_threads(),
+                "torch_interop_threads": torch.get_num_interop_threads(),
                 "effective_thread_pool_limit": 1,
+                "primary_execution_backend": "CPU_ONLY_SINGLE_THREAD",
             },
             "recorded_context": {
                 "hostname": platform.node(),
                 "os_version": platform.version(),
+                "python_base_prefix": sys.base_prefix,
                 "total_ram_bytes": total_ram,
                 "swap_total_bytes": swap_total,
                 "cpu_scaling_governor": None,
                 "blas_backend_info": blas_pools,
                 "torch_cuda_version": torch.version.cuda if torch.cuda.is_available() else None,
-                "torch_interop_threads": torch.get_num_interop_threads(),
                 "thread_env_vars": thread_vars,
             },
         }
         return fingerprint
+
 
 
     @classmethod
@@ -258,12 +270,24 @@ class DevelopmentHostFingerprint:
         exp_req = expected.get("exact_required", {})
 
         for field in cls.EXACT_REQUIRED_FIELDS:
-            if obs_req.get(field) != exp_req.get(field):
-                mismatches.append(
-                    f"EXACT_REQUIRED mismatch on '{field}': expected {exp_req.get(field)!r}, observed {obs_req.get(field)!r}"
-                )
+            obs_val = obs_req.get(field)
+            exp_val = exp_req.get(field)
+            if field == "python_executable_invoked":
+                if obs_val != exp_val and (
+                    os.path.dirname(str(obs_val)) != os.path.dirname(str(exp_val))
+                    or os.path.realpath(str(obs_val)) != os.path.realpath(str(exp_val))
+                ):
+                    mismatches.append(
+                        f"EXACT_REQUIRED mismatch on '{field}': expected {exp_val!r}, observed {obs_val!r}"
+                    )
+            else:
+                if obs_val != exp_val:
+                    mismatches.append(
+                        f"EXACT_REQUIRED mismatch on '{field}': expected {exp_val!r}, observed {obs_val!r}"
+                    )
 
         return len(mismatches) == 0, mismatches
+
 
 
 

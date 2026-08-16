@@ -268,7 +268,7 @@ def test_development_host_fingerprint_capture_and_verification():
     from homenet_aiss.benchmarking.resource_profiler import DevelopmentHostFingerprint
 
     fp = DevelopmentHostFingerprint.capture_fingerprint()
-    assert fp["fingerprint_schema_version"] == "1.1.0"
+    assert fp["fingerprint_schema_version"] == "1.2.0"
     assert "exact_required" in fp
     assert "recorded_context" in fp
 
@@ -277,6 +277,13 @@ def test_development_host_fingerprint_capture_and_verification():
     assert req["physical_cores"] == 6
     assert req["logical_threads"] == 12
     assert req["effective_thread_pool_limit"] == 1
+    assert req["primary_execution_backend"] == "CPU_ONLY_SINGLE_THREAD"
+    assert req["torch_intraop_threads"] == 1
+    assert req["torch_interop_threads"] == 1
+    assert req["virtualenv_active"] is True
+    assert "python_prefix" in req
+    assert "python_executable_invoked" in req
+    assert "python_binary_realpath" in req
 
     # Test verification matches itself
     matches, mismatches = DevelopmentHostFingerprint.verify_fingerprint_match(fp, fp)
@@ -290,6 +297,22 @@ def test_development_host_fingerprint_capture_and_verification():
     matches, mismatches = DevelopmentHostFingerprint.verify_fingerprint_match(tampered, fp)
     assert matches is False
     assert any("architecture" in m for m in mismatches)
+
+
+def test_formal_cpu_resource_mode_rejects_cuda_device():
+    with pytest.raises(ProvenanceIntegrityError) as exc_info:
+        TrackAResourceBenchmarkRunner(
+            mode=BenchmarkExecutionMode.FORMAL_DEVELOPMENT_HOST_RESOURCE,
+            device="cuda",
+        )
+    assert "requires device='cpu'" in str(exc_info.value)
+
+
+def test_formal_cpu_resource_mode_uses_cpu_even_when_cuda_available():
+    runner = TrackAResourceBenchmarkRunner(
+        mode=BenchmarkExecutionMode.FORMAL_DEVELOPMENT_HOST_RESOURCE
+    )
+    assert runner.device == "cpu"
 
 
 def test_candidate_fingerprint_generation_and_unauthorized_formal_rejection():
@@ -384,6 +407,29 @@ def test_formal_guards_fail_on_package_version_mismatch(monkeypatch):
     assert "numpy_version" in str(exc_info.value)
 
 
+def test_formal_guards_fail_on_venv_prefix_mismatch(monkeypatch):
+    from homenet_aiss.benchmarking.resource_profiler import DevelopmentHostFingerprint
+
+    runner = TrackAResourceBenchmarkRunner(
+        mode=BenchmarkExecutionMode.FORMAL_DEVELOPMENT_HOST_RESOURCE
+    )
+    runner.recorder.provenance_tracker.get_git_status_clean = lambda path: True
+    cand_p = runner.repo_root / "research" / "environments" / "rq1-development-host-fingerprint-candidate.json"
+    actual_sha = runner._compute_sha256(cand_p)
+    runner.contract_loader.get_authorized_host_fingerprint_sha256 = lambda: actual_sha
+
+    orig_capture = DevelopmentHostFingerprint.capture_fingerprint
+    def mock_capture_venv(*args, **kwargs):
+        fp = orig_capture(*args, **kwargs)
+        fp["exact_required"]["python_prefix"] = "/home/other/different_venv"
+        return fp
+
+    monkeypatch.setattr(DevelopmentHostFingerprint, "capture_fingerprint", mock_capture_venv)
+    with pytest.raises(ProvenanceIntegrityError) as exc_info:
+        runner.verify_preflight_guards()
+    assert "python_prefix" in str(exc_info.value)
+
+
 def test_formal_guards_fail_on_thread_pool_violation(monkeypatch):
     from homenet_aiss.benchmarking.resource_profiler import DevelopmentHostFingerprint
 
@@ -403,6 +449,26 @@ def test_formal_guards_fail_on_thread_pool_violation(monkeypatch):
     with pytest.raises(ProvenanceIntegrityError) as exc_info:
         runner.verify_preflight_guards()
     assert "single-thread enforcement failed" in str(exc_info.value)
+
+
+def test_formal_guards_fail_on_torch_intraop_threads_violation(monkeypatch):
+    import torch
+    from homenet_aiss.benchmarking.resource_profiler import DevelopmentHostFingerprint
+
+    monkeypatch.setattr(torch, "get_num_threads", lambda: 4)
+    valid, violations = DevelopmentHostFingerprint.verify_effective_single_threading()
+    assert valid is False
+    assert any("torch intra-op thread count" in v for v in violations)
+
+
+def test_formal_guards_fail_on_torch_interop_threads_violation(monkeypatch):
+    import torch
+    from homenet_aiss.benchmarking.resource_profiler import DevelopmentHostFingerprint
+
+    monkeypatch.setattr(torch, "get_num_interop_threads", lambda: 8)
+    valid, violations = DevelopmentHostFingerprint.verify_effective_single_threading()
+    assert valid is False
+    assert any("torch inter-op thread count" in v for v in violations)
 
 
 def test_formal_development_host_guards_reject_wrong_architecture():
@@ -448,6 +514,9 @@ def test_formal_development_host_benchmark_execution_retains_5_ae_seeds_and_outp
 
     assert res["execution_mode"] == "FORMAL_DEVELOPMENT_HOST_RESOURCE"
     assert res["primary_measurement_platform"] == "DEVELOPMENT_HOST_X86_64"
+    assert res["primary_execution_backend"] == "CPU_ONLY_SINGLE_THREAD"
+    assert res["if_execution_device"] == "CPU"
+    assert res["ae_execution_device"] == "CPU"
     assert res["retained_seeds"] == [42, 1337, 2026, 7, 99]
     assert res["final_test_rows_accessed"] == 0
     assert res["final_test_access_prohibited"] is True

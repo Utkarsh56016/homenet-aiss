@@ -78,8 +78,16 @@ class TrackAResourceBenchmarkRunner:
         self.contract_loader = GovernedContractLoader(repo_root=self.repo_root)
         self.resolver = DatasetResolver(repo_root=self.repo_root)
 
+        if self.mode == BenchmarkExecutionMode.FORMAL_DEVELOPMENT_HOST_RESOURCE:
+            if device is not None and device.lower() != "cpu":
+                raise ProvenanceIntegrityError(
+                    f"FORMAL_DEVELOPMENT_HOST_RESOURCE requires device='cpu', detected device='{device}'."
+                )
+            self.device = "cpu"
+        else:
+            self.device = device or ("cuda" if torch.cuda.is_available() else "cpu")
+
         self.target_probe = JetsonTargetProbe.probe_host()
-        self.device = device or ("cuda" if torch.cuda.is_available() else "cpu")
         self.profiler = ResourceProfiler(device=self.device)
 
         # Enforce single-thread numerical runtime for deterministic baseline
@@ -92,7 +100,12 @@ class TrackAResourceBenchmarkRunner:
         os.environ["MKL_NUM_THREADS"] = "1"
         os.environ["VECLIB_MAXIMUM_THREADS"] = "1"
         os.environ["NUMEXPR_NUM_THREADS"] = "1"
+        try:
+            torch.set_num_interop_threads(1)
+        except RuntimeError:
+            pass
         torch.set_num_threads(1)
+
 
     @staticmethod
     def _compute_sha256(file_path: Path) -> str:
@@ -195,12 +208,17 @@ class TrackAResourceBenchmarkRunner:
         git_clean = self.recorder.provenance_tracker.get_git_status_clean(self.repo_root)
 
         if self.mode == BenchmarkExecutionMode.FORMAL_DEVELOPMENT_HOST_RESOURCE:
+            if self.device != "cpu":
+                raise ProvenanceIntegrityError(
+                    f"FORMAL_DEVELOPMENT_HOST_RESOURCE requires CPU execution backend (device='cpu'), got '{self.device}'."
+                )
             if self.target_probe["machine"] not in ("x86_64", "AMD64"):
                 raise ProvenanceIntegrityError(
                     f"FORMAL_DEVELOPMENT_HOST_RESOURCE requires x86_64 development host, detected '{self.target_probe['machine']}'."
                 )
             if not git_clean:
                 raise ProvenanceIntegrityError("FORMAL_DEVELOPMENT_HOST_RESOURCE requires a clean Git working tree.")
+
 
             # Verify effective single-thread pool enforcement
             valid_threads, thread_violations = DevelopmentHostFingerprint.verify_effective_single_threading()
@@ -687,6 +705,10 @@ class TrackAResourceBenchmarkRunner:
             "attempt": attempt_id,
             "execution_mode": BenchmarkExecutionMode.FORMAL_DEVELOPMENT_HOST_RESOURCE.value,
             "primary_measurement_platform": "DEVELOPMENT_HOST_X86_64",
+            "primary_execution_backend": "CPU_ONLY_SINGLE_THREAD",
+            "if_execution_device": "CPU",
+            "ae_execution_device": "CPU",
+            "cuda_accelerated_x86_resource": "NOT_PRIMARY",
             "fingerprint_sha256": self._compute_sha256(derived_dir / "host_fingerprint.json"),
             "total_devices": len(devices),
             "retained_seeds": retained_seeds,
@@ -695,6 +717,7 @@ class TrackAResourceBenchmarkRunner:
             "total_observations": len(raw_telemetry),
             "device_summaries": device_summaries,
             "final_test_rows_accessed": 0,
+
             "final_test_access_prohibited": True,
         }
         with open(derived_dir / "resource_benchmark_summary.json", "w", encoding="utf-8") as f:
