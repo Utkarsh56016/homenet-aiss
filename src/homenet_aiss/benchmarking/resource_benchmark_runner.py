@@ -201,11 +201,41 @@ class TrackAResourceBenchmarkRunner:
                 )
             if not git_clean:
                 raise ProvenanceIntegrityError("FORMAL_DEVELOPMENT_HOST_RESOURCE requires a clean Git working tree.")
-            for pkg in ("sklearn_version", "numpy_version", "joblib_version"):
-                if not self.target_probe.get(pkg):
-                    raise ProvenanceIntegrityError(
-                        f"FORMAL_DEVELOPMENT_HOST_RESOURCE requires critical package '{pkg}' available."
-                    )
+
+            # Verify effective single-thread pool enforcement
+            valid_threads, thread_violations = DevelopmentHostFingerprint.verify_effective_single_threading()
+            if not valid_threads:
+                raise ProvenanceIntegrityError(
+                    f"FORMAL_DEVELOPMENT_HOST_RESOURCE single-thread enforcement failed: {', '.join(thread_violations)}"
+                )
+
+            # Check authorized fingerprint SHA in contract
+            authorized_sha = self.contract_loader.get_authorized_host_fingerprint_sha256()
+            if not authorized_sha:
+                raise ProvenanceIntegrityError(
+                    "FORMAL_DEVELOPMENT_HOST_RESOURCE blocked: host fingerprint is not yet authorized in governing contract (status is PENDING_HUMAN_AUTHORIZATION)."
+                )
+
+            candidate_p = self.repo_root / "research" / "environments" / "rq1-development-host-fingerprint-candidate.json"
+            if not candidate_p.is_file():
+                raise ProvenanceIntegrityError(f"Candidate host fingerprint artifact not found at {candidate_p}.")
+
+            actual_cand_sha = self._compute_sha256(candidate_p)
+            if actual_cand_sha != authorized_sha:
+                raise ProvenanceIntegrityError(
+                    f"Candidate host fingerprint SHA mismatch: authorized {authorized_sha}, actual {actual_cand_sha}"
+                )
+
+            with open(candidate_p, "r", encoding="utf-8") as f:
+                cand_fp = json.load(f)
+
+            live_fp = DevelopmentHostFingerprint.capture_fingerprint(repo_root=self.repo_root)
+            fp_match, fp_mismatches = DevelopmentHostFingerprint.verify_fingerprint_match(live_fp, cand_fp)
+            if not fp_match:
+                raise ProvenanceIntegrityError(
+                    f"Live host environment does not match authorized fingerprint: {'; '.join(fp_mismatches)}"
+                )
+
 
         if self.mode == BenchmarkExecutionMode.FORMAL_JETSON_RESOURCE:
             if self.target_probe["host_type"] != HostType.JETSON_NANO_TARGET.value:

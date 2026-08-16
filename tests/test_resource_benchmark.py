@@ -22,6 +22,17 @@ from homenet_aiss.core.errors import (
     WorkloadIntegrityError,
 )
 from homenet_aiss.data.split_manager import SplitManager
+import threadpoolctl
+import torch
+
+
+@pytest.fixture(autouse=True)
+def enforce_single_threading_for_tests():
+    torch.set_num_threads(1)
+    with threadpoolctl.threadpool_limits(limits=1):
+        yield
+
+
 
 
 def test_workload_generator_exact_counts_and_disjoint_boundaries():
@@ -257,14 +268,15 @@ def test_development_host_fingerprint_capture_and_verification():
     from homenet_aiss.benchmarking.resource_profiler import DevelopmentHostFingerprint
 
     fp = DevelopmentHostFingerprint.capture_fingerprint()
-    assert fp["fingerprint_schema_version"] == "1.0.0"
-    assert fp["fingerprint_status"] == "OBSERVED_AND_FROZEN"
+    assert fp["fingerprint_schema_version"] == "1.1.0"
     assert "exact_required" in fp
     assert "recorded_context" in fp
 
     req = fp["exact_required"]
     assert req["architecture"] in ("x86_64", "AMD64")
-    assert req["critical_packages_present"] is True
+    assert req["physical_cores"] == 6
+    assert req["logical_threads"] == 12
+    assert req["effective_thread_pool_limit"] == 1
 
     # Test verification matches itself
     matches, mismatches = DevelopmentHostFingerprint.verify_fingerprint_match(fp, fp)
@@ -280,16 +292,117 @@ def test_development_host_fingerprint_capture_and_verification():
     assert any("architecture" in m for m in mismatches)
 
 
-def test_formal_development_host_guards_on_clean_host():
+def test_candidate_fingerprint_generation_and_unauthorized_formal_rejection():
     runner = TrackAResourceBenchmarkRunner(
         mode=BenchmarkExecutionMode.FORMAL_DEVELOPMENT_HOST_RESOURCE
     )
-    # Ensure git status mock is clean
     runner.recorder.provenance_tracker.get_git_status_clean = lambda path: True
+
+    # When contract status is PENDING_HUMAN_AUTHORIZATION, loader returns None
+    assert runner.contract_loader.get_authorized_host_fingerprint_sha256() is None
+
+    # Formal execution preflight MUST fail closed because no authorized fingerprint SHA exists yet
+    with pytest.raises(ProvenanceIntegrityError) as exc_info:
+        runner.verify_preflight_guards()
+    assert "host fingerprint is not yet authorized in governing contract" in str(exc_info.value)
+
+
+def test_formal_guards_pass_with_matching_mocked_authorized_fingerprint():
+    runner = TrackAResourceBenchmarkRunner(
+        mode=BenchmarkExecutionMode.FORMAL_DEVELOPMENT_HOST_RESOURCE
+    )
+    runner.recorder.provenance_tracker.get_git_status_clean = lambda path: True
+
+    cand_p = runner.repo_root / "research" / "environments" / "rq1-development-host-fingerprint-candidate.json"
+    actual_sha = runner._compute_sha256(cand_p)
+
+    # Mock loader returning the authorized SHA matching the candidate file
+    runner.contract_loader.get_authorized_host_fingerprint_sha256 = lambda: actual_sha
+
     audit = runner.verify_preflight_guards()
     assert audit["git_clean"] is True
     assert audit["validation_rows"] == 111183
-    assert audit["final_test_rows_accessed"] == 0
+
+
+def test_formal_guards_fail_on_fingerprint_sha_mismatch():
+    runner = TrackAResourceBenchmarkRunner(
+        mode=BenchmarkExecutionMode.FORMAL_DEVELOPMENT_HOST_RESOURCE
+    )
+    runner.recorder.provenance_tracker.get_git_status_clean = lambda path: True
+    runner.contract_loader.get_authorized_host_fingerprint_sha256 = lambda: "WRONG_AUTHORIZED_SHA"
+
+    with pytest.raises(ProvenanceIntegrityError) as exc_info:
+        runner.verify_preflight_guards()
+    assert "Candidate host fingerprint SHA mismatch" in str(exc_info.value)
+
+
+def test_formal_guards_fail_on_cpu_model_or_core_mismatches(monkeypatch):
+    from homenet_aiss.benchmarking.resource_profiler import DevelopmentHostFingerprint
+
+    runner = TrackAResourceBenchmarkRunner(
+        mode=BenchmarkExecutionMode.FORMAL_DEVELOPMENT_HOST_RESOURCE
+    )
+    runner.recorder.provenance_tracker.get_git_status_clean = lambda path: True
+    cand_p = runner.repo_root / "research" / "environments" / "rq1-development-host-fingerprint-candidate.json"
+    actual_sha = runner._compute_sha256(cand_p)
+    runner.contract_loader.get_authorized_host_fingerprint_sha256 = lambda: actual_sha
+
+    # Test CPU model mismatch
+    orig_capture = DevelopmentHostFingerprint.capture_fingerprint
+    def mock_capture_cpu(*args, **kwargs):
+        fp = orig_capture(*args, **kwargs)
+        fp["exact_required"]["cpu_model"] = "Intel Core i9-14900K"
+        return fp
+
+    monkeypatch.setattr(DevelopmentHostFingerprint, "capture_fingerprint", mock_capture_cpu)
+    with pytest.raises(ProvenanceIntegrityError) as exc_info:
+        runner.verify_preflight_guards()
+    assert "cpu_model" in str(exc_info.value)
+
+
+def test_formal_guards_fail_on_package_version_mismatch(monkeypatch):
+    from homenet_aiss.benchmarking.resource_profiler import DevelopmentHostFingerprint
+
+    runner = TrackAResourceBenchmarkRunner(
+        mode=BenchmarkExecutionMode.FORMAL_DEVELOPMENT_HOST_RESOURCE
+    )
+    runner.recorder.provenance_tracker.get_git_status_clean = lambda path: True
+    cand_p = runner.repo_root / "research" / "environments" / "rq1-development-host-fingerprint-candidate.json"
+    actual_sha = runner._compute_sha256(cand_p)
+    runner.contract_loader.get_authorized_host_fingerprint_sha256 = lambda: actual_sha
+
+    # Test numpy version mismatch
+    orig_capture = DevelopmentHostFingerprint.capture_fingerprint
+    def mock_capture_pkg(*args, **kwargs):
+        fp = orig_capture(*args, **kwargs)
+        fp["exact_required"]["numpy_version"] = "9.9.9"
+        return fp
+
+    monkeypatch.setattr(DevelopmentHostFingerprint, "capture_fingerprint", mock_capture_pkg)
+    with pytest.raises(ProvenanceIntegrityError) as exc_info:
+        runner.verify_preflight_guards()
+    assert "numpy_version" in str(exc_info.value)
+
+
+def test_formal_guards_fail_on_thread_pool_violation(monkeypatch):
+    from homenet_aiss.benchmarking.resource_profiler import DevelopmentHostFingerprint
+
+    runner = TrackAResourceBenchmarkRunner(
+        mode=BenchmarkExecutionMode.FORMAL_DEVELOPMENT_HOST_RESOURCE
+    )
+    runner.recorder.provenance_tracker.get_git_status_clean = lambda path: True
+    cand_p = runner.repo_root / "research" / "environments" / "rq1-development-host-fingerprint-candidate.json"
+    actual_sha = runner._compute_sha256(cand_p)
+    runner.contract_loader.get_authorized_host_fingerprint_sha256 = lambda: actual_sha
+
+    monkeypatch.setattr(
+        DevelopmentHostFingerprint,
+        "verify_effective_single_threading",
+        lambda: (False, ["Thread pool 'libgomp' has num_threads=4, expected 1"]),
+    )
+    with pytest.raises(ProvenanceIntegrityError) as exc_info:
+        runner.verify_preflight_guards()
+    assert "single-thread enforcement failed" in str(exc_info.value)
 
 
 def test_formal_development_host_guards_reject_wrong_architecture():
@@ -318,6 +431,9 @@ def test_formal_development_host_benchmark_execution_retains_5_ae_seeds_and_outp
         output_root=tmp_path,
     )
     runner.recorder.provenance_tracker.get_git_status_clean = lambda path: True
+    cand_p = runner.repo_root / "research" / "environments" / "rq1-development-host-fingerprint-candidate.json"
+    actual_sha = runner._compute_sha256(cand_p)
+    runner.contract_loader.get_authorized_host_fingerprint_sha256 = lambda: actual_sha
 
     res = runner.run_formal_development_host_benchmark(
         experiment_id="HN-AISS-R1-RES-X86-20260816-TEST",

@@ -308,6 +308,7 @@ test('validates resource benchmark contract fields and approved protocol status'
   assert.equal(amendment.primary_measurement_platform, 'DEVELOPMENT_HOST_X86_64');
   assert.equal(amendment.formal_resource_mode, 'FORMAL_DEVELOPMENT_HOST_RESOURCE');
   assert.equal(amendment.development_host_fingerprint_status, 'PENDING_FORMAL_HOST_PREFLIGHT');
+  assert.equal(amendment.authorized_development_host_fingerprint_sha256, 'PENDING_HUMAN_AUTHORIZATION');
   assert.equal(amendment.deployment_target, 'NVIDIA Jetson Nano Developer Kit 4GB');
   assert.equal(amendment.portability_evidence_mode, 'ARM64_LINUX_USERSPACE_PORTABILITY');
   assert.equal(amendment.physical_jetson_resource_benchmark, 'DEFERRED_HARDWARE_UNAVAILABLE');
@@ -325,7 +326,9 @@ test('validates resource benchmark contract fields and approved protocol status'
   assert.equal(spec.rq1_wording_changed, false);
   assert.equal(spec.primary_measurement_platform, 'DEVELOPMENT_HOST_X86_64');
   assert.equal(spec.formal_resource_mode, 'FORMAL_DEVELOPMENT_HOST_RESOURCE');
+  assert.equal(spec.authorized_development_host_fingerprint_sha256, 'PENDING_HUMAN_AUTHORIZATION');
   assert.equal(spec.workload_id, 'WORKLOAD-RQ1-BENIGN-VAL-111183-V1');
+
   assert.equal(spec.authorized_workload_manifest_sha256, '278d58d1eed7cbe94dd5d8ecf17210c15befe77ab8c946ac2438dfc1850e8742');
   assert.equal(spec.source_partition, 'BENIGN_VALIDATION');
   assert.equal(spec.total_validation_rows, 111183);

@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import enum
+import hashlib
+import json
 import os
 import platform
 import subprocess
@@ -11,6 +13,7 @@ import time
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 import torch
+
 
 
 class HostType(str, enum.Enum):
@@ -23,27 +26,120 @@ class HostType(str, enum.Enum):
 class DevelopmentHostFingerprint:
     """Captures and verifies the execution host environment fingerprint for x86 formal resource benchmarks."""
 
-    EXACT_REQUIRED_FIELDS = ("architecture", "python_major_minor", "critical_packages_present")
-    RECORDED_CONTEXT_FIELDS = (
-        "hostname",
+    EXACT_REQUIRED_FIELDS = (
+        "architecture",
         "cpu_model",
         "physical_cores",
         "logical_threads",
+        "kernel_release",
+        "os_name",
+        "python_full_version",
+        "python_executable",
+        "numpy_version",
+        "scipy_version",
+        "pandas_version",
+        "sklearn_version",
+        "joblib_version",
+        "torch_version",
+        "torch_cuda_available",
+        "torch_intraop_threads",
+        "effective_thread_pool_limit",
+    )
+    RECORDED_CONTEXT_FIELDS = (
+        "hostname",
+        "os_version",
         "total_ram_bytes",
         "swap_total_bytes",
-        "kernel",
-        "os_name",
-        "os_version",
-        "python_version",
-        "python_executable",
-        "package_versions",
-        "torch_cuda_available",
+        "cpu_scaling_governor",
+        "blas_backend_info",
         "torch_cuda_version",
+        "torch_interop_threads",
         "thread_env_vars",
     )
 
+
     @classmethod
-    def capture_fingerprint(cls, repo_root: Path | str | None = None) -> dict[str, Any]:
+    def detect_cpu_topology(cls) -> tuple[int, int]:
+        """Accurately detects physical core count and logical thread count using lscpu or /proc/cpuinfo."""
+        physical_cores: Optional[int] = None
+        logical_threads: int = os.cpu_count() or 1
+
+        # Attempt 1: Parse lscpu output
+        try:
+            res = subprocess.run(["lscpu"], stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+            if res.returncode == 0:
+                cores_per_socket = None
+                sockets = None
+                for line in res.stdout.splitlines():
+                    if line.startswith("Core(s) per socket:"):
+                        cores_per_socket = int(line.split(":")[1].strip())
+                    elif line.startswith("Socket(s):"):
+                        sockets = int(line.split(":")[1].strip())
+                if cores_per_socket is not None and sockets is not None:
+                    physical_cores = cores_per_socket * sockets
+        except Exception:
+            pass
+
+        # Attempt 2: Parse /proc/cpuinfo for distinct (physical id, core id) pairs
+        if physical_cores is None:
+            try:
+                pairs = set()
+                current_phys = 0
+                current_core = 0
+                with open("/proc/cpuinfo", "r", encoding="utf-8") as f:
+                    for line in f:
+                        if line.startswith("physical id"):
+                            current_phys = int(line.split(":")[1].strip())
+                        elif line.startswith("core id"):
+                            current_core = int(line.split(":")[1].strip())
+                            pairs.add((current_phys, current_core))
+                if pairs:
+                    physical_cores = len(pairs)
+            except Exception:
+                pass
+
+        if physical_cores is None:
+            physical_cores = logical_threads // 2 if logical_threads > 1 else 1
+
+        return int(physical_cores), int(logical_threads)
+
+    @classmethod
+    def get_effective_threadpool_info(cls) -> list[dict[str, Any]]:
+        """Inspects loaded numerical runtime libraries and their active thread counts via threadpoolctl."""
+        try:
+            import threadpoolctl
+            return threadpoolctl.threadpool_info()
+        except ImportError:
+            return []
+
+    @classmethod
+    def verify_effective_single_threading(cls) -> tuple[bool, list[str]]:
+        """Verifies that PyTorch and all BLAS/OpenMP thread pools are strictly operating in single-threaded mode."""
+        violations = []
+
+        # 1. PyTorch intra-op threads
+        torch_intra = torch.get_num_threads()
+        if torch_intra != 1:
+            violations.append(f"torch intra-op thread count is {torch_intra}, expected 1")
+
+        # 2. threadpoolctl inspection for OpenMP / BLAS runtimes
+        pool_info = cls.get_effective_threadpool_info()
+        for entry in pool_info:
+            n_threads = entry.get("num_threads")
+            if n_threads is not None and n_threads > 1:
+                violations.append(
+                    f"Thread pool '{entry.get('prefix', 'unknown')}' ({entry.get('internal_api', 'unknown')}) has num_threads={n_threads}, expected 1"
+                )
+
+        return len(violations) == 0, violations
+
+
+    @classmethod
+    def capture_fingerprint(
+        cls,
+        status: str = "OBSERVED_AND_FROZEN",
+        repo_root: Path | str | None = None,
+    ) -> dict[str, Any]:
         """Captures structured host and runtime fingerprint for formal development-host benchmarks."""
         pkgs = {}
         for name in ("numpy", "scipy", "pandas", "sklearn", "joblib", "torch"):
@@ -53,7 +149,6 @@ class DevelopmentHostFingerprint:
             except Exception:
                 pkgs[name] = None
 
-        critical_present = all(pkgs.get(k) is not None for k in ("numpy", "scipy", "pandas", "sklearn", "joblib", "torch"))
         cpu_model = platform.processor() or "UNKNOWN"
         try:
             with open("/proc/cpuinfo", "r", encoding="utf-8") as f:
@@ -63,6 +158,8 @@ class DevelopmentHostFingerprint:
                         break
         except Exception:
             pass
+
+        physical_cores, logical_threads = cls.detect_cpu_topology()
 
         total_ram = None
         swap_total = None
@@ -81,34 +178,77 @@ class DevelopmentHostFingerprint:
             for k in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "VECLIB_MAXIMUM_THREADS", "NUMEXPR_NUM_THREADS")
         ]
 
+        blas_pools = cls.get_effective_threadpool_info()
+
         fingerprint = {
-            "fingerprint_schema_version": "1.0.0",
-            "fingerprint_status": "OBSERVED_AND_FROZEN",
+            "fingerprint_schema_version": "1.1.0",
+            "fingerprint_status": status,
             "capture_timestamp": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
             "exact_required": {
                 "architecture": platform.machine(),
-                "python_major_minor": f"{sys.version_info.major}.{sys.version_info.minor}",
-                "critical_packages_present": critical_present,
+                "cpu_model": cpu_model,
+                "physical_cores": physical_cores,
+                "logical_threads": logical_threads,
+                "kernel_release": platform.release(),
+                "os_name": platform.system(),
+                "python_full_version": platform.python_version(),
+                "python_executable": os.path.realpath(sys.executable),
+                "numpy_version": pkgs.get("numpy"),
+                "scipy_version": pkgs.get("scipy"),
+                "pandas_version": pkgs.get("pandas"),
+                "sklearn_version": pkgs.get("sklearn"),
+                "joblib_version": pkgs.get("joblib"),
+                "torch_version": pkgs.get("torch"),
+                "torch_cuda_available": torch.cuda.is_available(),
+                "torch_intraop_threads": torch.get_num_threads(),
+                "effective_thread_pool_limit": 1,
             },
             "recorded_context": {
                 "hostname": platform.node(),
-                "cpu_model": cpu_model,
-                "physical_cores": os.cpu_count(),
-                "logical_threads": os.cpu_count(),
+                "os_version": platform.version(),
                 "total_ram_bytes": total_ram,
                 "swap_total_bytes": swap_total,
-                "kernel": platform.release(),
-                "os_name": platform.system(),
-                "os_version": platform.version(),
-                "python_version": platform.python_version(),
-                "python_executable": sys.executable,
-                "package_versions": pkgs,
-                "torch_cuda_available": torch.cuda.is_available(),
+                "cpu_scaling_governor": None,
+                "blas_backend_info": blas_pools,
                 "torch_cuda_version": torch.version.cuda if torch.cuda.is_available() else None,
+                "torch_interop_threads": torch.get_num_interop_threads(),
                 "thread_env_vars": thread_vars,
             },
         }
         return fingerprint
+
+
+    @classmethod
+    def generate_candidate_fingerprint(
+        cls,
+        output_path: Path | str = "research/environments/rq1-development-host-fingerprint-candidate.json",
+        repo_root: Path | str | None = None,
+    ) -> tuple[dict[str, Any], str]:
+        """Captures and writes a candidate development host fingerprint artifact pending human review/authorization."""
+        # Ensure single-thread settings in current process
+        os.environ["OMP_NUM_THREADS"] = "1"
+        os.environ["OPENBLAS_NUM_THREADS"] = "1"
+        os.environ["MKL_NUM_THREADS"] = "1"
+        os.environ["VECLIB_MAXIMUM_THREADS"] = "1"
+        os.environ["NUMEXPR_NUM_THREADS"] = "1"
+        torch.set_num_threads(1)
+        torch.set_num_interop_threads(1)
+
+        fingerprint = cls.capture_fingerprint(
+            status="CANDIDATE_PENDING_HUMAN_AUTHORIZATION",
+            repo_root=repo_root,
+        )
+
+        out_p = Path(output_path).resolve()
+        out_p.parent.mkdir(parents=True, exist_ok=True)
+        with open(out_p, "w", encoding="utf-8") as f:
+            json.dump(fingerprint, f, indent=2)
+
+        h = hashlib.sha256()
+        with open(out_p, "rb") as f:
+            while chunk := f.read(65536):
+                h.update(chunk)
+        return fingerprint, h.hexdigest()
 
     @classmethod
     def verify_fingerprint_match(cls, observed: dict[str, Any], expected: dict[str, Any]) -> tuple[bool, list[str]]:
@@ -120,10 +260,11 @@ class DevelopmentHostFingerprint:
         for field in cls.EXACT_REQUIRED_FIELDS:
             if obs_req.get(field) != exp_req.get(field):
                 mismatches.append(
-                    f"EXACT_REQUIRED mismatch on '{field}': expected {exp_req.get(field)}, observed {obs_req.get(field)}"
+                    f"EXACT_REQUIRED mismatch on '{field}': expected {exp_req.get(field)!r}, observed {obs_req.get(field)!r}"
                 )
 
         return len(mismatches) == 0, mismatches
+
 
 
 

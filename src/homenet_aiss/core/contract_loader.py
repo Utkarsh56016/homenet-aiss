@@ -192,3 +192,14 @@ class GovernedContractLoader:
                 if sha:
                     return str(sha)
         raise ContractParityError("Authorized workload manifest SHA not found in rq1-resource-benchmark-contract.json.")
+
+    def get_authorized_host_fingerprint_sha256(self) -> Optional[str]:
+        """Returns the authorized host fingerprint SHA-256 from governed contract if approved, or None if pending."""
+        contract = self.load_resource_benchmark_contract()
+        for rec in contract.get("records", []):
+            if rec.get("record_id") == "CONTRACT-RQ1-RESOURCE-BENCHMARK-001":
+                sha = rec.get("authorized_development_host_fingerprint_sha256")
+                if sha and sha != "PENDING_HUMAN_AUTHORIZATION":
+                    return str(sha)
+                return None
+        return None
