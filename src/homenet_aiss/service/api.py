@@ -1,20 +1,25 @@
-"""FastAPI REST application for HomeNet-AiSS demonstration runtime."""
+"""FastAPI REST application and static web console for HomeNet-AiSS demonstration runtime."""
 
 from __future__ import annotations
 
 import logging
+from pathlib import Path
 from typing import Any, List, Optional
 
+import pandas as pd
 from fastapi import FastAPI, HTTPException, Query, Request, status
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import JSONResponse
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
 
+from homenet_aiss.data.schema_verifier import SchemaVerifier
 from homenet_aiss.demo.artifact_resolver import GOVERNED_DEVICES
 from homenet_aiss.service.config import ApplicationConfig
 from homenet_aiss.service.decision_service import DecisionService
 from homenet_aiss.service.schemas import (
     DecisionRequest,
     DecisionResponse,
+    DemoRunRequest,
     EventListResponse,
     HealthResponse,
     RuntimeCapabilities,
@@ -28,12 +33,16 @@ def create_app(service: DecisionService | None = None) -> FastAPI:
     app_service = service or DecisionService()
 
     app = FastAPI(
-        title="HomeNet-AiSS Offline Capstone Demonstration API",
+        title="HomeNet-AiSS Offline Capstone Demonstration API & Web Console",
         version="0.1.0",
-        description="Local REST API for inspecting offline IoT anomaly detection and response decisions. ACTION_MODE is strictly SIMULATED_OFFLINE.",
+        description="Local REST API and telemetry web console for inspecting offline IoT anomaly detection and response decisions. ACTION_MODE is strictly SIMULATED_OFFLINE.",
         docs_url="/docs",
         redoc_url="/redoc",
     )
+
+    static_dir = Path(__file__).resolve().parent / "static"
+    if static_dir.is_dir():
+        app.mount("/static", StaticFiles(directory=str(static_dir)), name="static")
 
     # --- Error Handlers (Sanitized, no path/traceback leakage) ---
 
@@ -83,7 +92,19 @@ def create_app(service: DecisionService | None = None) -> FastAPI:
             },
         )
 
-    # --- Routes ---
+    # --- Web Console Route ---
+
+    @app.get("/", response_class=HTMLResponse, include_in_schema=False)
+    def get_console():
+        """Serves the HomeNet-AiSS Capstone Web Operations Console."""
+        index_html = static_dir / "index.html"
+        if index_html.is_file():
+            return FileResponse(str(index_html), media_type="text/html")
+        return HTMLResponse(
+            "<!DOCTYPE html><html><body><h3>HomeNet-AiSS API Active</h3><p>Console assets not installed.</p></body></html>"
+        )
+
+    # --- API Routes ---
 
     @app.get(
         "/health",
@@ -132,6 +153,49 @@ def create_app(service: DecisionService | None = None) -> FastAPI:
             raise HTTPException(
                 status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
                 detail="Demonstration decision evaluation failed internally.",
+            ) from err
+
+    @app.post(
+        "/v1/demo/run",
+        response_model=DecisionResponse,
+        summary="Run Governed Demo Fixture Decision",
+        tags=["Decisions"],
+    )
+    def run_demo_fixture(req: DemoRunRequest) -> DecisionResponse:
+        """Runs a demonstration decision evaluation using the built-in bounded sample fixture."""
+        fixture_path = Path(__file__).resolve().parents[3] / "fixtures" / "demo" / "danmini_validation_sample_10.csv"
+        if not fixture_path.is_file():
+            raise HTTPException(
+                status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+                detail="Built-in demonstration fixture file not found.",
+            )
+
+        try:
+            df = pd.read_csv(fixture_path)
+            if req.row_index < 0 or req.row_index >= len(df):
+                raise ValueError(f"row_index {req.row_index} out of bounds (0-{len(df)-1})")
+            features_list = df.iloc[req.row_index].tolist()
+
+            decision_req = DecisionRequest(
+                device_name=req.device_name,
+                features=features_list,
+                schema_header_sha256=SchemaVerifier.FROZEN_SCHEMA_HEADER_SHA256,
+                ae_seed=req.ae_seed,
+                context_preset=req.context_preset,
+                vulnerability_context=req.vulnerability_context,
+                device_criticality=req.device_criticality,
+                policy=req.policy,
+                persist=req.persist,
+                source_identifier=f"demo_fixture_row_{req.row_index}",
+            )
+            return app_service.evaluate_and_record(decision_req)
+        except ValueError as err:
+            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(err)) from err
+        except Exception as err:
+            logger.exception("Demo fixture run failed")
+            raise HTTPException(
+                status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+                detail="Demonstration evaluation on built-in fixture failed.",
             ) from err
 
     @app.get(

@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HomeNet-AiSS — IoT Security Decision Console</title>
+  <link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+  <!-- Header -->
+  <header class="header">
+    <div class="header-left">
+      <div class="logo">HOMENET<span>AiSS</span><span class="logo-sub">IoT SECURITY DECISION CONSOLE</span></div>
+      <div class="status-pill" id="service-status-pill">
+        <div class="dot" id="status-dot"></div>
+        <span id="status-text">CONNECTING</span>
+      </div>
+    </div>
+    <div class="header-right">
+      <div class="hdr-stat">MODE: <span id="hdr-mode">OFFLINE_DEMO</span></div>
+      <div class="hdr-stat">ACTION: <span id="hdr-action-mode">SIMULATED_OFFLINE</span></div>
+      <div class="hdr-stat">EVENTS: <span id="hdr-event-count">0</span></div>
+      <div class="hdr-stat">DEVICES: <span id="hdr-device-count">9</span></div>
+      <button class="btn-sm btn-accent" id="btn-open-run-demo">+ RUN DEMO DECISION</button>
+      <button class="btn-sm" id="btn-refresh">REFRESH</button>
+    </div>
+  </header>
+
+  <!-- Shell Body -->
+  <div class="shell-body">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <!-- Overview Metrics -->
+      <section class="sidebar-section">
+        <div class="section-label">DEMO TELEMETRY OVERVIEW</div>
+        <div class="metric-grid">
+          <div class="metric">
+            <div class="metric-val" id="metric-total-events">0</div>
+            <div class="metric-lbl">TOTAL EVENTS</div>
+          </div>
+          <div class="metric">
+            <div class="metric-val green" id="metric-monitor-count">0</div>
+            <div class="metric-lbl">MONITOR</div>
+          </div>
+          <div class="metric">
+            <div class="metric-val accent" id="metric-ratelimit-count">0</div>
+            <div class="metric-lbl">RATE LIMIT</div>
+          </div>
+          <div class="metric">
+            <div class="metric-val red" id="metric-block-count">0</div>
+            <div class="metric-lbl">BLOCK CONTAIN</div>
+          </div>
+          <div class="metric">
+            <div class="metric-val green" id="metric-agree-count">0</div>
+            <div class="metric-lbl">AGREEMENT (C=1)</div>
+          </div>
+          <div class="metric">
+            <div class="metric-val accent" id="metric-disagree-count">0</div>
+            <div class="metric-lbl">DISAGREE (C=0)</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Event Filters -->
+      <section class="sidebar-section">
+        <div class="section-label">FILTER EVENTS</div>
+        <div class="filter-row">
+          <select class="select-sm" id="filter-device" aria-label="Filter by Device">
+            <option value="">ALL DEVICES</option>
+          </select>
+          <select class="select-sm" id="filter-action" aria-label="Filter by Action">
+            <option value="">ALL ACTIONS</option>
+            <option value="MONITOR">MONITOR</option>
+            <option value="RATE_LIMIT">RATE_LIMIT</option>
+            <option value="BLOCK_CONTAIN">BLOCK_CONTAIN</option>
+          </select>
+        </div>
+      </section>
+
+      <!-- Governed Device Profiles -->
+      <section class="sidebar-section" style="padding-bottom: 4px;">
+        <div class="section-label">
+          <span>GOVERNED DEVICES</span>
+          <span id="governed-device-count">9 PROFILES</span>
+        </div>
+      </section>
+      <div class="device-list" id="device-list">
+        <!-- Rendered by JS -->
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main class="main-workspace">
+      <!-- Workspace Header -->
+      <div class="workspace-header">
+        <div class="event-headline">
+          <span>DECISION INSPECTOR:</span>
+          <span class="ev-id" id="insp-event-id">NO EVENT SELECTED</span>
+          <span class="ev-device" id="insp-device-name"></span>
+        </div>
+        <div class="non-research-pill">DEMO EVENT — NOT RESEARCH EVIDENCE</div>
+      </div>
+
+      <!-- Decision Pipeline Telemetry Canvas -->
+      <div class="pipeline-canvas">
+        <div class="map-bg"></div>
+        <div class="canvas-content" id="pipeline-content">
+          <!-- Stage 1 & 2: Feature Vector & Detectors -->
+          <div class="stage-grid">
+            <!-- Feature Vector & Preprocessing -->
+            <div class="stage-card">
+              <div class="stage-title">STAGE 1: INPUT VECTOR</div>
+              <div class="stat-row"><span class="k">FEATURES:</span><span class="v">115 CANONICAL</span></div>
+              <div class="stat-row"><span class="k">PIPELINE:</span><span class="v">FROZEN PREPROCESS</span></div>
+              <div class="stat-row"><span class="k">INPUT HASH:</span><span class="v" id="insp-input-hash">--</span></div>
+            </div>
+
+            <!-- Isolation Forest -->
+            <div class="stage-card">
+              <div class="stage-title">STAGE 2A: ISOLATION FOREST</div>
+              <div class="stat-row"><span class="k">SCORE S_IF:</span><span class="v" id="insp-if-score">--</span></div>
+              <div class="stat-row"><span class="k">THRESHOLD:</span><span class="v" id="insp-if-thresh">--</span></div>
+              <div class="stat-row"><span class="k">DECISION A_IF:</span><span class="v" id="insp-if-dec">--</span></div>
+            </div>
+
+            <!-- Autoencoder -->
+            <div class="stage-card">
+              <div class="stage-title">STAGE 2B: AUTOENCODER</div>
+              <div class="stat-row"><span class="k">SEED / ARCH:</span><span class="v" id="insp-ae-seed">--</span></div>
+              <div class="stat-row"><span class="k">SCORE S_AE:</span><span class="v" id="insp-ae-score">--</span></div>
+              <div class="stat-row"><span class="k">THRESHOLD:</span><span class="v" id="insp-ae-thresh">--</span></div>
+              <div class="stat-row"><span class="k">DECISION A_AE:</span><span class="v" id="insp-ae-dec">--</span></div>
+            </div>
+
+            <!-- Model Agreement C -->
+            <div class="stage-card">
+              <div class="stage-title">STAGE 3: MODEL AGREEMENT</div>
+              <div class="stat-row"><span class="k">CONSENSUS C:</span><span class="v" id="insp-c-val">--</span></div>
+              <div class="agreement-pill" id="insp-c-badge">NO DATA</div>
+              <div style="font-size:8px; color:var(--text-muted); text-align:center; margin-top:2px;">
+                binary detector agreement proxy
+              </div>
+            </div>
+          </div>
+
+          <!-- Stage 4 & 5: Context & Policy Comparison -->
+          <div class="stage-grid">
+            <!-- Contextual Risk Variables -->
+            <div class="stage-card">
+              <div class="stage-title">STAGE 4: CONTEXTUAL RISK</div>
+              <div class="stat-row"><span class="k">VULNERABILITY V:</span><span class="v" id="insp-ctx-v">--</span></div>
+              <div class="stat-row"><span class="k">CRITICALITY D:</span><span class="v" id="insp-ctx-d">--</span></div>
+              <div class="stat-row"><span class="k">COMPOSITE RISK R:</span><span class="v accent" id="insp-ctx-r">--</span></div>
+              <div class="stat-row"><span class="k">PRESET:</span><span class="v" id="insp-ctx-preset">--</span></div>
+            </div>
+
+            <!-- Policy Comparison Matrix (3 Columns) -->
+            <div class="stage-card highlight" style="grid-column: span 3;">
+              <div class="stage-title">STAGE 5: POLICY EVALUATION & DEMOTION ANALYSIS</div>
+              <div class="policy-matrix">
+                <div class="policy-col" id="col-p0">
+                  <div class="p-name">P0: ANOMALY ONLY</div>
+                  <div class="p-sub">Detector A_IF Driven</div>
+                  <div class="policy-action-val" id="insp-p0-action">--</div>
+                  <div class="stat-row"><span class="k">SEVERITY:</span><span class="v" id="insp-p0-sev">--</span></div>
+                </div>
+                <div class="policy-col" id="col-p1">
+                  <div class="p-name">P1: CONTEXTUAL STATIC</div>
+                  <div class="p-sub">Anomaly + Context Risk R</div>
+                  <div class="policy-action-val" id="insp-p1-action">--</div>
+                  <div class="stat-row"><span class="k">SEVERITY:</span><span class="v" id="insp-p1-sev">--</span></div>
+                </div>
+                <div class="policy-col active" id="col-p2">
+                  <div class="p-name">P2: CONSENSUS-GATED</div>
+                  <div class="p-sub">Contextual Gated by C</div>
+                  <div class="policy-action-val" id="insp-p2-action">--</div>
+                  <div class="stat-row"><span class="k">SEVERITY:</span><span class="v" id="insp-p2-sev">--</span></div>
+                </div>
+              </div>
+              <div class="demotion-banner" id="insp-demotion-banner" style="display:none;">
+                <span>⚠️ CONSENSUS DEMOTION DETECTED: Disagreement (C=0) demoted P1 action to prevent false disruption.</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Stage 6: Final Simulated Action Banner -->
+          <div class="final-action-strip">
+            <div class="final-action-left">
+              <span class="final-action-title">FINAL SIMULATED ACTION:</span>
+              <span class="action-indicator" id="insp-final-action">NO ACTION</span>
+            </div>
+            <div class="simulated-note">SIMULATED_OFFLINE (Zero network enforcement, iptables, or live capture hooks)</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Lower Workspace: Provenance & History Table -->
+      <div class="workspace-lower">
+        <!-- Provenance & Technical Inspector -->
+        <div class="provenance-panel">
+          <div class="section-label">EVENT PROVENANCE</div>
+          <div class="stat-row"><span class="k">EVENT ID:</span><span class="v" id="prov-event-id" style="font-size:9px;">--</span></div>
+          <div class="stat-row"><span class="k">CREATED UTC:</span><span class="v" id="prov-created">--</span></div>
+          <div class="stat-row"><span class="k">SOURCE ID:</span><span class="v" id="prov-source">--</span></div>
+          <div class="stat-row"><span class="k">SCHEMA HASH:</span><span class="v" id="prov-schema-hash" style="font-size:9px;">5ca9a48b3198...</span></div>
+          <div class="stat-row"><span class="k">SERIALIZATION:</span><span class="v" id="prov-serial" style="font-size:8.5px;">FLOAT64_C_ORDER_V1</span></div>
+          <div class="stat-row"><span class="k">RECORD ROLE:</span><span class="v">APPLICATION_DEMO</span></div>
+          <div class="stat-row"><span class="k">EVIDENCE:</span><span class="v">NOT_EXPERIMENT</span></div>
+        </div>
+
+        <!-- Persisted Event Stream Table -->
+        <div class="history-panel">
+          <div class="section-label">PERSISTED DEMONSTRATION EVENT STREAM</div>
+          <div class="table-wrap">
+            <table class="event-table">
+              <thead>
+                <tr>
+                  <th>TIME (UTC)</th>
+                  <th>DEVICE</th>
+                  <th>C</th>
+                  <th>R</th>
+                  <th>P0</th>
+                  <th>P1</th>
+                  <th>P2</th>
+                  <th>ACTION</th>
+                  <th>EVENT ID</th>
+                </tr>
+              </thead>
+              <tbody id="event-table-body">
+                <!-- Rows rendered by JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Bottom Status Bar -->
+  <footer class="sse-bar">
+    <div class="sse-left">
+      <div class="sse-item">API: <span id="bar-api-status">CONNECTED (POLL 3s)</span></div>
+      <div class="sse-item">MODE: <span>OFFLINE_DEMO</span></div>
+      <div class="sse-item">ACTION: <span>SIMULATED_OFFLINE</span></div>
+      <div class="sse-item">STORE: <span id="bar-store-status">HEALTHY (SQLite)</span></div>
+      <div class="sse-item">SCHEMA: <span>115 FEATURES</span></div>
+    </div>
+    <div class="sse-right">
+      <div class="sse-item">SELECTED: <span id="bar-selected-event">NONE</span></div>
+    </div>
+  </footer>
+
+  <!-- Run Demo Decision Modal -->
+  <div class="modal-overlay" id="run-demo-modal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div class="modal-title">RUN DEMONSTRATION DECISION</div>
+        <button class="btn-sm" id="btn-close-modal">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label class="form-label" for="demo-device">Target Governed Device</label>
+          <select class="select-sm" id="demo-device"></select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="demo-seed">Autoencoder Seed</label>
+          <select class="select-sm" id="demo-seed">
+            <option value="42">Seed 42</option>
+            <option value="1337">Seed 1337</option>
+            <option value="2026">Seed 2026</option>
+            <option value="7">Seed 7</option>
+            <option value="99">Seed 99</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="demo-preset">Context Regime Preset</label>
+          <select class="select-sm" id="demo-preset">
+            <option value="CTX_LOW">CTX_LOW (V=0, D=0 -> R=0)</option>
+            <option value="CTX_HIGH">CTX_HIGH (V=1, D=1 -> R=2)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="demo-policy">Evaluated Policy</label>
+          <select class="select-sm" id="demo-policy">
+            <option value="all">Evaluate All (P0, P1, P2)</option>
+            <option value="P0">P0 (Anomaly Only)</option>
+            <option value="P1">P1 (Contextual Static)</option>
+            <option value="P2">P2 (Consensus-Gated)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="demo-row-idx">Sample Fixture Row Index (0-9)</label>
+          <select class="select-sm" id="demo-row-idx">
+            <option value="0">Row 0 (Danmini Validation Sample)</option>
+            <option value="1">Row 1 (Danmini Validation Sample)</option>
+            <option value="2">Row 2 (Danmini Validation Sample)</option>
+            <option value="3">Row 3 (Danmini Validation Sample)</option>
+            <option value="4">Row 4 (Danmini Validation Sample)</option>
+            <option value="5">Row 5 (Danmini Validation Sample)</option>
+            <option value="6">Row 6 (Danmini Validation Sample)</option>
+            <option value="7">Row 7 (Danmini Validation Sample)</option>
+            <option value="8">Row 8 (Danmini Validation Sample)</option>
+            <option value="9">Row 9 (Danmini Validation Sample)</option>
+          </select>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-sm" id="btn-cancel-modal">CANCEL</button>
+        <button class="btn-sm btn-accent" id="btn-execute-demo">RUN EVALUATION</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

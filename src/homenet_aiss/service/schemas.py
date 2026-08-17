@@ -173,6 +173,68 @@ class DecisionRequest(BaseModel):
         return self
 
 
+class DemoRunRequest(BaseModel):
+    """Request schema for running a decision on the built-in sample demonstration fixture."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    device_name: str = Field(
+        "Danmini_Doorbell",
+        description="Governed IoT device name.",
+    )
+    ae_seed: int = Field(
+        42,
+        description="Autoencoder model seed (42, 1337, 2026, 7, 99).",
+    )
+    context_preset: str | None = Field(
+        "CTX_HIGH",
+        description="Governed context regime preset ('CTX_LOW' or 'CTX_HIGH').",
+    )
+    vulnerability_context: int | None = Field(
+        None,
+        description="Binary vulnerability context indicator V in {0, 1}.",
+    )
+    device_criticality: int | None = Field(
+        None,
+        description="Binary device importance / criticality indicator D in {0, 1}.",
+    )
+    policy: str = Field(
+        "all",
+        description="Response policy to evaluate ('P0', 'P1', 'P2', or 'all').",
+    )
+    row_index: int = Field(
+        0,
+        ge=0,
+        le=9,
+        description="Row index (0-9) from the built-in 10-row demonstration fixture.",
+    )
+    persist: bool = Field(
+        True,
+        description="Whether to persist this demonstration decision event to durable storage.",
+    )
+
+    @field_validator("device_name")
+    @classmethod
+    def validate_device_name(cls, v: str) -> str:
+        if v not in GOVERNED_DEVICES:
+            raise ValueError(f"Unknown device '{v}'. Governed devices are: {GOVERNED_DEVICES}")
+        return v
+
+    @field_validator("ae_seed")
+    @classmethod
+    def validate_ae_seed(cls, v: int) -> int:
+        if v not in GOVERNED_AE_SEEDS:
+            raise ValueError(f"Unsupported AE seed {v}. Governed seeds are: {GOVERNED_AE_SEEDS}")
+        return v
+
+    @field_validator("policy")
+    @classmethod
+    def validate_policy(cls, v: str) -> str:
+        if v not in ("P0", "P1", "P2", "all"):
+            raise ValueError(f"Unsupported policy '{v}'. Supported: P0, P1, P2, all")
+        return v
+
+
 class DecisionResponse(BaseModel):
     """Response schema returned by the decision service."""
 

@@ -1,0 +1,524 @@
+/**
+ * HomeNet-AiSS Web Operations Console
+ * Client Logic and Real-time Telemetry Visualizer
+ */
+
+(function () {
+  'use strict';
+
+  // --- API Client ---
+  const api = {
+    async getHealth() {
+      const res = await fetch('/health');
+      if (!res.ok) throw new Error(`Health check failed: ${res.status}`);
+      return res.json();
+    },
+
+    async getCapabilities() {
+      const res = await fetch('/v1/runtime/capabilities');
+      if (!res.ok) throw new Error(`Capabilities check failed: ${res.status}`);
+      return res.json();
+    },
+
+    async getDevices() {
+      const res = await fetch('/v1/devices');
+      if (!res.ok) throw new Error(`Devices check failed: ${res.status}`);
+      return res.json();
+    },
+
+    async listEvents(device = '', finalAction = '', limit = 100) {
+      const params = new URLSearchParams({ limit: limit.toString(), offset: '0' });
+      if (device) params.append('device', device);
+      if (finalAction) params.append('final_action', finalAction);
+      const res = await fetch(`/v1/events?${params.toString()}`);
+      if (!res.ok) throw new Error(`List events failed: ${res.status}`);
+      return res.json();
+    },
+
+    async getEvent(eventId) {
+      const res = await fetch(`/v1/events/${encodeURIComponent(eventId)}`);
+      if (!res.ok) throw new Error(`Get event failed: ${res.status}`);
+      return res.json();
+    },
+
+    async runDemo(payload) {
+      const res = await fetch('/v1/demo/run', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      if (!res.ok) {
+        const errData = await res.json().catch(() => ({}));
+        throw new Error(errData.detail || errData.message || `Demo run failed: ${res.status}`);
+      }
+      return res.json();
+    },
+  };
+
+  // --- State ---
+  const state = {
+    devices: [],
+    events: [],
+    selectedEvent: null,
+    filterDevice: '',
+    filterAction: '',
+    pollIntervalMs: 3000,
+    pollTimer: null,
+  };
+
+  // --- DOM Elements ---
+  const dom = {
+    statusDot: document.getElementById('status-dot'),
+    statusText: document.getElementById('status-text'),
+    hdrEventCount: document.getElementById('hdr-event-count'),
+    hdrDeviceCount: document.getElementById('hdr-device-count'),
+
+    // Sidebar Overview
+    metricTotalEvents: document.getElementById('metric-total-events'),
+    metricMonitorCount: document.getElementById('metric-monitor-count'),
+    metricRateLimitCount: document.getElementById('metric-ratelimit-count'),
+    metricBlockCount: document.getElementById('metric-block-count'),
+    metricAgreeCount: document.getElementById('metric-agree-count'),
+    metricDisagreeCount: document.getElementById('metric-disagree-count'),
+
+    // Filters
+    filterDevice: document.getElementById('filter-device'),
+    filterAction: document.getElementById('filter-action'),
+    deviceList: document.getElementById('device-list'),
+
+    // Main Inspector
+    inspEventId: document.getElementById('insp-event-id'),
+    inspDeviceName: document.getElementById('insp-device-name'),
+    inspInputHash: document.getElementById('insp-input-hash'),
+    inspIfScore: document.getElementById('insp-if-score'),
+    inspIfThresh: document.getElementById('insp-if-thresh'),
+    inspIfDec: document.getElementById('insp-if-dec'),
+    inspAeSeed: document.getElementById('insp-ae-seed'),
+    inspAeScore: document.getElementById('insp-ae-score'),
+    inspAeThresh: document.getElementById('insp-ae-thresh'),
+    inspAeDec: document.getElementById('insp-ae-dec'),
+    inspCVal: document.getElementById('insp-c-val'),
+    inspCBadge: document.getElementById('insp-c-badge'),
+    inspCtxV: document.getElementById('insp-ctx-v'),
+    inspCtxD: document.getElementById('insp-ctx-d'),
+    inspCtxR: document.getElementById('insp-ctx-r'),
+    inspCtxPreset: document.getElementById('insp-ctx-preset'),
+    inspP0Action: document.getElementById('insp-p0-action'),
+    inspP0Sev: document.getElementById('insp-p0-sev'),
+    inspP1Action: document.getElementById('insp-p1-action'),
+    inspP1Sev: document.getElementById('insp-p1-sev'),
+    inspP2Action: document.getElementById('insp-p2-action'),
+    inspP2Sev: document.getElementById('insp-p2-sev'),
+    inspDemotionBanner: document.getElementById('insp-demotion-banner'),
+    inspFinalAction: document.getElementById('insp-final-action'),
+
+    // Provenance
+    provEventId: document.getElementById('prov-event-id'),
+    provCreated: document.getElementById('prov-created'),
+    provSource: document.getElementById('prov-source'),
+    provSchemaHash: document.getElementById('prov-schema-hash'),
+
+    // Event Table
+    eventTableBody: document.getElementById('event-table-body'),
+
+    // Bottom Bar
+    barApiStatus: document.getElementById('bar-api-status'),
+    barStoreStatus: document.getElementById('bar-store-status'),
+    barSelectedEvent: document.getElementById('bar-selected-event'),
+
+    // Modal
+    btnOpenRunDemo: document.getElementById('btn-open-run-demo'),
+    btnRefresh: document.getElementById('btn-refresh'),
+    runDemoModal: document.getElementById('run-demo-modal'),
+    btnCloseModal: document.getElementById('btn-close-modal'),
+    btnCancelModal: document.getElementById('btn-cancel-modal'),
+    btnExecuteDemo: document.getElementById('btn-execute-demo'),
+    demoDevice: document.getElementById('demo-device'),
+    demoSeed: document.getElementById('demo-seed'),
+    demoPreset: document.getElementById('demo-preset'),
+    demoPolicy: document.getElementById('demo-policy'),
+    demoRowIdx: document.getElementById('demo-row-idx'),
+  };
+
+  // --- Helpers ---
+  function formatActionClass(action) {
+    if (!action) return 'none';
+    const a = action.toLowerCase();
+    if (a.includes('monitor')) return 'monitor';
+    if (a.includes('rate_limit')) return 'rate_limit';
+    if (a.includes('block')) return 'block_contain';
+    return 'none';
+  }
+
+  function formatShortHash(h) {
+    if (!h || h.length < 12) return h || '--';
+    return `${h.substring(0, 8)}...${h.substring(h.length - 4)}`;
+  }
+
+  // --- Render Functions ---
+
+  function renderHealth(health) {
+    if (health.status === 'HEALTHY') {
+      dom.statusDot.className = 'dot';
+      dom.statusText.textContent = 'CONNECTED';
+      dom.barApiStatus.textContent = 'CONNECTED (POLL 3s)';
+      dom.barStoreStatus.textContent = `HEALTHY (SQLite, ${health.persistence?.event_count ?? 0} events)`;
+    } else {
+      dom.statusDot.className = 'dot degraded';
+      dom.statusText.textContent = 'DEGRADED';
+      dom.barApiStatus.textContent = 'DEGRADED';
+      dom.barStoreStatus.textContent = 'DEGRADED';
+    }
+  }
+
+  function renderOverviewMetrics(events) {
+    const total = events.length;
+    let monitor = 0;
+    let rateLimit = 0;
+    let block = 0;
+    let agree = 0;
+    let disagree = 0;
+
+    events.forEach((ev) => {
+      const act = ev.final_action || '';
+      if (act === 'MONITOR') monitor++;
+      else if (act === 'RATE_LIMIT') rateLimit++;
+      else if (act === 'BLOCK_CONTAIN') block++;
+
+      const c = ev.detector_results?.detector_consensus?.c;
+      if (c === 1) agree++;
+      else if (c === 0) disagree++;
+    });
+
+    dom.metricTotalEvents.textContent = total.toString();
+    dom.hdrEventCount.textContent = total.toString();
+    dom.metricMonitorCount.textContent = monitor.toString();
+    dom.metricRateLimitCount.textContent = rateLimit.toString();
+    dom.metricBlockCount.textContent = block.toString();
+    dom.metricAgreeCount.textContent = agree.toString();
+    dom.metricDisagreeCount.textContent = disagree.toString();
+  }
+
+  function renderDeviceList() {
+    dom.deviceList.innerHTML = '';
+    state.devices.forEach((dev) => {
+      // Find latest event for this device
+      const devEvents = state.events.filter((e) => e.device_name === dev);
+      const latest = devEvents[0] || null;
+      const act = latest ? latest.final_action : 'NO EVENTS';
+      const badgeCls = latest ? formatActionClass(act) : 'none';
+      const cVal = latest?.detector_results?.detector_consensus?.c ?? '--';
+      const rVal = latest?.context?.composite_risk_r ?? '--';
+
+      const item = document.createElement('div');
+      item.className = `device-item ${state.filterDevice === dev ? 'active' : ''}`;
+      item.innerHTML = `
+        <div class="device-top">
+          <span class="device-name">${dev}</span>
+          <span class="badge ${badgeCls}">${act}</span>
+        </div>
+        <div class="device-meta">
+          <span>C: <span class="val">${cVal}</span></span>
+          <span>R: <span class="val">${rVal}</span></span>
+          <span>EVENTS: <span class="val">${devEvents.length}</span></span>
+        </div>
+      `;
+
+      item.addEventListener('click', () => {
+        if (state.filterDevice === dev) {
+          state.filterDevice = '';
+          dom.filterDevice.value = '';
+        } else {
+          state.filterDevice = dev;
+          dom.filterDevice.value = dev;
+        }
+        refreshData();
+      });
+
+      dom.deviceList.appendChild(item);
+    });
+  }
+
+  function renderSelectedEvent(ev) {
+    if (!ev) {
+      dom.inspEventId.textContent = 'NO EVENT SELECTED';
+      dom.inspDeviceName.textContent = '';
+      dom.barSelectedEvent.textContent = 'NONE';
+      dom.inspInputHash.textContent = '--';
+      dom.inspIfScore.textContent = '--';
+      dom.inspIfThresh.textContent = '--';
+      dom.inspIfDec.textContent = '--';
+      dom.inspAeSeed.textContent = '--';
+      dom.inspAeScore.textContent = '--';
+      dom.inspAeThresh.textContent = '--';
+      dom.inspAeDec.textContent = '--';
+      dom.inspCVal.textContent = '--';
+      dom.inspCBadge.textContent = 'NO DATA';
+      dom.inspCBadge.className = 'agreement-pill';
+      dom.inspCtxV.textContent = '--';
+      dom.inspCtxD.textContent = '--';
+      dom.inspCtxR.textContent = '--';
+      dom.inspCtxPreset.textContent = '--';
+      dom.inspP0Action.textContent = '--';
+      dom.inspP0Sev.textContent = '--';
+      dom.inspP1Action.textContent = '--';
+      dom.inspP1Sev.textContent = '--';
+      dom.inspP2Action.textContent = '--';
+      dom.inspP2Sev.textContent = '--';
+      dom.inspDemotionBanner.style.display = 'none';
+      dom.inspFinalAction.textContent = 'NO ACTION';
+      dom.inspFinalAction.className = 'action-indicator';
+      dom.provEventId.textContent = '--';
+      dom.provCreated.textContent = '--';
+      dom.provSource.textContent = '--';
+      return;
+    }
+
+    state.selectedEvent = ev;
+    dom.inspEventId.textContent = ev.event_id || 'TRANSIENT_RUN';
+    dom.inspDeviceName.textContent = `(${ev.device_name})`;
+    dom.barSelectedEvent.textContent = ev.event_id || 'TRANSIENT_RUN';
+
+    // Stage 1
+    dom.inspInputHash.textContent = formatShortHash(ev.canonical_input_hash);
+
+    // Stage 2A: IF
+    const ifRes = ev.detector_results?.isolation_forest || {};
+    dom.inspIfScore.textContent = typeof ifRes.score === 'number' ? ifRes.score.toFixed(6) : '--';
+    dom.inspIfThresh.textContent = typeof ifRes.threshold === 'number' ? ifRes.threshold.toFixed(6) : '--';
+    dom.inspIfDec.textContent = ifRes.anomaly_decision === 1 ? 'ANOMALY (1)' : 'NORMAL (0)';
+    dom.inspIfDec.className = `v ${ifRes.anomaly_decision === 1 ? 'red' : 'done'}`;
+
+    // Stage 2B: AE
+    const aeRes = ev.detector_results?.autoencoder || {};
+    dom.inspAeSeed.textContent = `Seed ${aeRes.seed ?? 42}`;
+    dom.inspAeScore.textContent = typeof aeRes.score === 'number' ? aeRes.score.toFixed(6) : '--';
+    dom.inspAeThresh.textContent = typeof aeRes.threshold === 'number' ? aeRes.threshold.toFixed(6) : '--';
+    dom.inspAeDec.textContent = aeRes.anomaly_decision === 1 ? 'ANOMALY (1)' : 'NORMAL (0)';
+    dom.inspAeDec.className = `v ${aeRes.anomaly_decision === 1 ? 'red' : 'done'}`;
+
+    // Stage 3: Consensus C
+    const cVal = ev.detector_results?.detector_consensus?.c;
+    dom.inspCVal.textContent = cVal !== undefined ? `C = ${cVal}` : '--';
+    if (cVal === 1) {
+      dom.inspCBadge.textContent = 'C=1 : MODEL AGREEMENT';
+      dom.inspCBadge.className = 'agreement-pill agree';
+    } else if (cVal === 0) {
+      dom.inspCBadge.textContent = 'C=0 : MODEL DISAGREEMENT';
+      dom.inspCBadge.className = 'agreement-pill disagree';
+    } else {
+      dom.inspCBadge.textContent = 'NO CONSENSUS';
+      dom.inspCBadge.className = 'agreement-pill';
+    }
+
+    // Stage 4: Context
+    const ctx = ev.context || {};
+    dom.inspCtxV.textContent = ctx.vulnerability_score_v !== undefined ? `V = ${ctx.vulnerability_score_v}` : '--';
+    dom.inspCtxD.textContent = ctx.device_criticality_d !== undefined ? `D = ${ctx.device_criticality_d}` : '--';
+    dom.inspCtxR.textContent = ctx.composite_risk_r !== undefined ? `R = ${ctx.composite_risk_r}` : '--';
+    dom.inspCtxPreset.textContent = ctx.preset || 'EXPLICIT';
+
+    // Stage 5: Policies
+    const pDec = ev.policy_decisions || {};
+    const pSev = ev.policy_severities || {};
+    dom.inspP0Action.textContent = pDec.P0 || '--';
+    dom.inspP0Sev.textContent = pSev.P0 !== undefined ? pSev.P0 : '--';
+    dom.inspP1Action.textContent = pDec.P1 || '--';
+    dom.inspP1Sev.textContent = pSev.P1 !== undefined ? pSev.P1 : '--';
+    dom.inspP2Action.textContent = pDec.P2 || '--';
+    dom.inspP2Sev.textContent = pSev.P2 !== undefined ? pSev.P2 : '--';
+
+    // Demotion highlight
+    if (pDec.P1 && pDec.P2 && pDec.P1 !== pDec.P2) {
+      dom.inspDemotionBanner.style.display = 'flex';
+      dom.inspDemotionBanner.innerHTML = `<span>⚠️ CONSENSUS DEMOTION DETECTED: Disagreement (C=0) demoted Policy from <strong>${pDec.P1}</strong> (P1) to <strong>${pDec.P2}</strong> (P2).</span>`;
+    } else {
+      dom.inspDemotionBanner.style.display = 'none';
+    }
+
+    // Stage 6: Final Action
+    const finalAct = ev.final_action || 'NO ACTION';
+    dom.inspFinalAction.textContent = finalAct;
+    dom.inspFinalAction.className = `action-indicator ${formatActionClass(finalAct)}`;
+
+    // Provenance
+    dom.provEventId.textContent = ev.event_id || '--';
+    dom.provCreated.textContent = ev.created_at_utc || '--';
+    dom.provSource.textContent = ev.source_identifier || 'DEMO_CLIENT';
+  }
+
+  function renderEventTable(events) {
+    dom.eventTableBody.innerHTML = '';
+    if (events.length === 0) {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td colspan="9" style="text-align:center; padding:30px; color:var(--text-muted);">
+          <div class="empty-title">NO DEMO EVENTS RECORDED</div>
+          <div class="empty-desc" style="margin-top:4px;">Click "+ RUN DEMO DECISION" to evaluate the governed fixture.</div>
+        </td>
+      `;
+      dom.eventTableBody.appendChild(tr);
+      return;
+    }
+
+    events.forEach((ev) => {
+      const isSelected = state.selectedEvent && state.selectedEvent.event_id === ev.event_id;
+      const tr = document.createElement('tr');
+      tr.className = isSelected ? 'selected' : '';
+
+      const timeStr = ev.created_at_utc ? ev.created_at_utc.replace('T', ' ').substring(0, 19) : '--';
+      const cVal = ev.detector_results?.detector_consensus?.c ?? '-';
+      const rVal = ev.context?.composite_risk_r ?? '-';
+      const p0 = ev.policy_decisions?.P0 || '-';
+      const p1 = ev.policy_decisions?.P1 || '-';
+      const p2 = ev.policy_decisions?.P2 || '-';
+      const act = ev.final_action || '-';
+      const actCls = formatActionClass(act);
+
+      tr.innerHTML = `
+        <td>${timeStr}</td>
+        <td>${ev.device_name}</td>
+        <td>${cVal}</td>
+        <td>${rVal}</td>
+        <td>${p0}</td>
+        <td>${p1}</td>
+        <td>${p2}</td>
+        <td><span class="badge ${actCls}">${act}</span></td>
+        <td style="font-family:var(--mono); color:var(--accent);">${formatShortHash(ev.event_id)}</td>
+      `;
+
+      tr.addEventListener('click', () => {
+        renderSelectedEvent(ev);
+        renderEventTable(state.events);
+      });
+
+      dom.eventTableBody.appendChild(tr);
+    });
+  }
+
+  // --- Main Refresh Logic ---
+
+  async function refreshData() {
+    try {
+      const [health, eventsResp] = await Promise.all([
+        api.getHealth(),
+        api.listEvents(state.filterDevice, state.filterAction),
+      ]);
+
+      renderHealth(health);
+      state.events = eventsResp.items || [];
+
+      renderOverviewMetrics(state.events);
+      renderDeviceList();
+      renderEventTable(state.events);
+
+      if (!state.selectedEvent && state.events.length > 0) {
+        renderSelectedEvent(state.events[0]);
+      } else if (state.selectedEvent) {
+        // Re-find selected event to ensure freshest data
+        const updated = state.events.find((e) => e.event_id === state.selectedEvent.event_id);
+        if (updated) renderSelectedEvent(updated);
+      }
+    } catch (err) {
+      console.error('Error polling dashboard telemetry:', err);
+      dom.statusDot.className = 'dot offline';
+      dom.statusText.textContent = 'OFFLINE';
+      dom.barApiStatus.textContent = 'API OFFLINE';
+    }
+  }
+
+  // --- Initialization ---
+
+  async function init() {
+    try {
+      // 1. Load capabilities & devices
+      const [devices, caps] = await Promise.all([api.getDevices(), api.getCapabilities()]);
+      state.devices = devices;
+      dom.hdrDeviceCount.textContent = devices.length.toString();
+
+      // Populate filter and demo device select
+      dom.filterDevice.innerHTML = '<option value="">ALL DEVICES</option>';
+      dom.demoDevice.innerHTML = '';
+      devices.forEach((dev) => {
+        const optFilter = document.createElement('option');
+        optFilter.value = dev;
+        optFilter.textContent = dev;
+        dom.filterDevice.appendChild(optFilter);
+
+        const optDemo = document.createElement('option');
+        optDemo.value = dev;
+        optDemo.textContent = dev;
+        dom.demoDevice.appendChild(optDemo);
+      });
+
+      // 2. Initial Data Refresh
+      await refreshData();
+
+      // 3. Start Polling
+      state.pollTimer = setInterval(refreshData, state.pollIntervalMs);
+    } catch (err) {
+      console.error('Initialization error:', err);
+      dom.statusDot.className = 'dot offline';
+      dom.statusText.textContent = 'INITIALIZATION ERROR';
+    }
+  }
+
+  // --- Event Listeners ---
+
+  dom.btnRefresh.addEventListener('click', () => {
+    refreshData();
+  });
+
+  dom.filterDevice.addEventListener('change', (e) => {
+    state.filterDevice = e.target.value;
+    refreshData();
+  });
+
+  dom.filterAction.addEventListener('change', (e) => {
+    state.filterAction = e.target.value;
+    refreshData();
+  });
+
+  // Modal handlers
+  dom.btnOpenRunDemo.addEventListener('click', () => {
+    dom.runDemoModal.classList.add('open');
+  });
+
+  function closeModal() {
+    dom.runDemoModal.classList.remove('open');
+  }
+
+  dom.btnCloseModal.addEventListener('click', closeModal);
+  dom.btnCancelModal.addEventListener('click', closeModal);
+
+  dom.btnExecuteDemo.addEventListener('click', async () => {
+    const payload = {
+      device_name: dom.demoDevice.value,
+      ae_seed: parseInt(dom.demoSeed.value, 10),
+      context_preset: dom.demoPreset.value,
+      policy: dom.demoPolicy.value,
+      row_index: parseInt(dom.demoRowIdx.value, 10),
+      persist: true,
+    };
+
+    dom.btnExecuteDemo.disabled = true;
+    dom.btnExecuteDemo.textContent = 'RUNNING...';
+
+    try {
+      const resp = await api.runDemo(payload);
+      closeModal();
+      await refreshData();
+      if (resp.decision_record) {
+        renderSelectedEvent(resp.decision_record);
+      }
+    } catch (err) {
+      alert(`Demo Execution Error: ${err.message}`);
+    } finally {
+      dom.btnExecuteDemo.disabled = false;
+      dom.btnExecuteDemo.textContent = 'RUN EVALUATION';
+    }
+  });
+
+  // Start
+  init();
+})();
