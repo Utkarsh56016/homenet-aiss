@@ -35,8 +35,9 @@ def test_get_root_serves_html_console(api_client):
     html = resp.text
     assert "HOMENET<span>AiSS</span>" in html
     assert "IoT SECURITY DECISION CONSOLE" in html
-    assert "STAGE 5: POLICY EVALUATION &amp; DEMOTION ANALYSIS" in html or "STAGE 5: POLICY EVALUATION & DEMOTION ANALYSIS" in html
+    assert "DEVICE IMPORTANCE D" in html
     assert "SIMULATED_OFFLINE" in html
+    assert "Danmini_Doorbell" in html
 
 
 def test_static_assets_served(api_client):
@@ -53,7 +54,6 @@ def test_static_assets_served(api_client):
 
 def test_post_demo_run_valid(api_client):
     payload = {
-        "device_name": "Danmini_Doorbell",
         "ae_seed": 42,
         "context_preset": "CTX_HIGH",
         "policy": "all",
@@ -66,22 +66,23 @@ def test_post_demo_run_valid(api_client):
     assert data["persisted"] is True
     assert data["event_id"] is not None
     assert data["event_id"].startswith("HN-AISS-DEMO-")
+    assert data["decision_record"]["device_name"] == "Danmini_Doorbell"
+    assert data["decision_record"]["source_identifier"] == "FIXTURE-DEMO-DANMINI-10-20260818:row:0"
     assert data["decision_record"]["context"]["composite_risk_r"] == 2
     assert data["decision_record"]["final_action"] == "MONITOR"
 
 
 def test_post_demo_run_out_of_bounds_fails(api_client):
     payload = {
-        "device_name": "Danmini_Doorbell",
         "row_index": 100,  # Only 10 rows in sample
     }
     resp = api_client.post("/v1/demo/run", json=payload)
     assert resp.status_code == 422
 
 
-def test_post_demo_run_unknown_device_fails(api_client):
+def test_post_demo_run_mismatched_device_fails(api_client):
     payload = {
-        "device_name": "Invalid_Device",
+        "device_name": "Ecobee_Thermostat",
         "row_index": 0,
     }
     resp = api_client.post("/v1/demo/run", json=payload)
@@ -102,8 +103,11 @@ def test_web_console_content_safeguards():
     assert "fake_gps" not in combined
     assert "battery" not in combined
     assert "coordinates" not in combined
+    assert "⚠️" not in combined
 
     # Verify terminology safeguards
-    assert "confidence" not in combined.lower() or "confidence" in "model agreement reliability proxy"  # ensure no "confidence score"
+    assert "DEVICE IMPORTANCE D" in html_content
+    assert "prevented a false disruption" not in combined
+    assert "prevented a false positive" not in combined
     assert "vlan" not in combined.lower()
     assert "quarantine" not in combined.lower()

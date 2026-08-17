@@ -110,6 +110,7 @@
     inspP2Action: document.getElementById('insp-p2-action'),
     inspP2Sev: document.getElementById('insp-p2-sev'),
     inspDemotionBanner: document.getElementById('insp-demotion-banner'),
+    demotionText: document.getElementById('demotion-text'),
     inspFinalAction: document.getElementById('insp-final-action'),
 
     // Provenance
@@ -133,7 +134,6 @@
     btnCloseModal: document.getElementById('btn-close-modal'),
     btnCancelModal: document.getElementById('btn-cancel-modal'),
     btnExecuteDemo: document.getElementById('btn-execute-demo'),
-    demoDevice: document.getElementById('demo-device'),
     demoSeed: document.getElementById('demo-seed'),
     demoPreset: document.getElementById('demo-preset'),
     demoPolicy: document.getElementById('demo-policy'),
@@ -155,6 +155,40 @@
     return `${h.substring(0, 8)}...${h.substring(h.length - 4)}`;
   }
 
+  // --- Safe DOM Builders (XSS Prevention) ---
+
+  function createDeviceRow(dev, latestAction, cVal, rVal, eventCount, isActive) {
+    const item = document.createElement('div');
+    item.className = `device-item ${isActive ? 'active' : ''}`;
+
+    const top = document.createElement('div');
+    top.className = 'device-top';
+
+    const nameSpan = document.createElement('span');
+    nameSpan.className = 'device-name';
+    nameSpan.textContent = dev;
+
+    const badgeSpan = document.createElement('span');
+    badgeSpan.className = `badge ${formatActionClass(latestAction)}`;
+    badgeSpan.textContent = latestAction;
+
+    top.appendChild(nameSpan);
+    top.appendChild(badgeSpan);
+
+    const meta = document.createElement('div');
+    meta.className = 'device-meta';
+
+    meta.innerHTML = `
+      <span>C: <span class="val">${cVal}</span></span>
+      <span>R: <span class="val">${rVal}</span></span>
+      <span>EVENTS: <span class="val">${eventCount}</span></span>
+    `;
+
+    item.appendChild(top);
+    item.appendChild(meta);
+    return item;
+  }
+
   // --- Render Functions ---
 
   function renderHealth(health) {
@@ -171,8 +205,8 @@
     }
   }
 
-  function renderOverviewMetrics(events) {
-    const total = events.length;
+  function renderOverviewMetrics(events, totalCount) {
+    const total = totalCount !== undefined ? totalCount : events.length;
     let monitor = 0;
     let rateLimit = 0;
     let block = 0;
@@ -202,27 +236,20 @@
   function renderDeviceList() {
     dom.deviceList.innerHTML = '';
     state.devices.forEach((dev) => {
-      // Find latest event for this device
       const devEvents = state.events.filter((e) => e.device_name === dev);
       const latest = devEvents[0] || null;
       const act = latest ? latest.final_action : 'NO EVENTS';
-      const badgeCls = latest ? formatActionClass(act) : 'none';
       const cVal = latest?.detector_results?.detector_consensus?.c ?? '--';
       const rVal = latest?.context?.composite_risk_r ?? '--';
 
-      const item = document.createElement('div');
-      item.className = `device-item ${state.filterDevice === dev ? 'active' : ''}`;
-      item.innerHTML = `
-        <div class="device-top">
-          <span class="device-name">${dev}</span>
-          <span class="badge ${badgeCls}">${act}</span>
-        </div>
-        <div class="device-meta">
-          <span>C: <span class="val">${cVal}</span></span>
-          <span>R: <span class="val">${rVal}</span></span>
-          <span>EVENTS: <span class="val">${devEvents.length}</span></span>
-        </div>
-      `;
+      const item = createDeviceRow(
+        dev,
+        act,
+        cVal,
+        rVal,
+        devEvents.length,
+        state.filterDevice === dev
+      );
 
       item.addEventListener('click', () => {
         if (state.filterDevice === dev) {
@@ -331,7 +358,7 @@
     // Demotion highlight
     if (pDec.P1 && pDec.P2 && pDec.P1 !== pDec.P2) {
       dom.inspDemotionBanner.style.display = 'flex';
-      dom.inspDemotionBanner.innerHTML = `<span>⚠️ CONSENSUS DEMOTION DETECTED: Disagreement (C=0) demoted Policy from <strong>${pDec.P1}</strong> (P1) to <strong>${pDec.P2}</strong> (P2).</span>`;
+      dom.demotionText.textContent = `MODEL DISAGREEMENT (C=0) CAUSED P2 TO DEMOTE P1 ACTION FROM ${pDec.P1} TO ${pDec.P2}.`;
     } else {
       dom.inspDemotionBanner.style.display = 'none';
     }
@@ -351,12 +378,16 @@
     dom.eventTableBody.innerHTML = '';
     if (events.length === 0) {
       const tr = document.createElement('tr');
-      tr.innerHTML = `
-        <td colspan="9" style="text-align:center; padding:30px; color:var(--text-muted);">
-          <div class="empty-title">NO DEMO EVENTS RECORDED</div>
-          <div class="empty-desc" style="margin-top:4px;">Click "+ RUN DEMO DECISION" to evaluate the governed fixture.</div>
-        </td>
+      const td = document.createElement('td');
+      td.colSpan = 9;
+      td.style.textAlign = 'center';
+      td.style.padding = '30px';
+      td.style.color = 'var(--text-muted)';
+      td.innerHTML = `
+        <div class="empty-title">NO DEMO EVENTS RECORDED</div>
+        <div class="empty-desc" style="margin-top:4px;">Click "+ RUN DEMO DECISION" to evaluate the governed fixture.</div>
       `;
+      tr.appendChild(td);
       dom.eventTableBody.appendChild(tr);
       return;
     }
@@ -375,17 +406,37 @@
       const act = ev.final_action || '-';
       const actCls = formatActionClass(act);
 
-      tr.innerHTML = `
-        <td>${timeStr}</td>
-        <td>${ev.device_name}</td>
-        <td>${cVal}</td>
-        <td>${rVal}</td>
-        <td>${p0}</td>
-        <td>${p1}</td>
-        <td>${p2}</td>
-        <td><span class="badge ${actCls}">${act}</span></td>
-        <td style="font-family:var(--mono); color:var(--accent);">${formatShortHash(ev.event_id)}</td>
-      `;
+      // Safe cells
+      const cells = [
+        timeStr,
+        ev.device_name || '--',
+        cVal.toString(),
+        rVal.toString(),
+        p0,
+        p1,
+        p2,
+      ];
+
+      cells.forEach((text) => {
+        const td = document.createElement('td');
+        td.textContent = text;
+        tr.appendChild(td);
+      });
+
+      // Action badge cell
+      const tdAction = document.createElement('td');
+      const badge = document.createElement('span');
+      badge.className = `badge ${actCls}`;
+      badge.textContent = act;
+      tdAction.appendChild(badge);
+      tr.appendChild(tdAction);
+
+      // Short ID cell
+      const tdId = document.createElement('td');
+      tdId.style.fontFamily = 'var(--mono)';
+      tdId.style.color = 'var(--accent)';
+      tdId.textContent = formatShortHash(ev.event_id);
+      tr.appendChild(tdId);
 
       tr.addEventListener('click', () => {
         renderSelectedEvent(ev);
@@ -408,16 +459,24 @@
       renderHealth(health);
       state.events = eventsResp.items || [];
 
-      renderOverviewMetrics(state.events);
+      renderOverviewMetrics(state.events, eventsResp.total_count);
       renderDeviceList();
       renderEventTable(state.events);
 
-      if (!state.selectedEvent && state.events.length > 0) {
+      // Verify selected event is still visible under current filters
+      if (state.selectedEvent) {
+        const stillVisible = state.events.find((e) => e.event_id === state.selectedEvent.event_id);
+        if (stillVisible) {
+          renderSelectedEvent(stillVisible);
+        } else if (state.events.length > 0) {
+          renderSelectedEvent(state.events[0]);
+        } else {
+          renderSelectedEvent(null);
+        }
+      } else if (state.events.length > 0) {
         renderSelectedEvent(state.events[0]);
-      } else if (state.selectedEvent) {
-        // Re-find selected event to ensure freshest data
-        const updated = state.events.find((e) => e.event_id === state.selectedEvent.event_id);
-        if (updated) renderSelectedEvent(updated);
+      } else {
+        renderSelectedEvent(null);
       }
     } catch (err) {
       console.error('Error polling dashboard telemetry:', err);
@@ -436,19 +495,13 @@
       state.devices = devices;
       dom.hdrDeviceCount.textContent = devices.length.toString();
 
-      // Populate filter and demo device select
+      // Populate filter select
       dom.filterDevice.innerHTML = '<option value="">ALL DEVICES</option>';
-      dom.demoDevice.innerHTML = '';
       devices.forEach((dev) => {
         const optFilter = document.createElement('option');
         optFilter.value = dev;
         optFilter.textContent = dev;
         dom.filterDevice.appendChild(optFilter);
-
-        const optDemo = document.createElement('option');
-        optDemo.value = dev;
-        optDemo.textContent = dev;
-        dom.demoDevice.appendChild(optDemo);
       });
 
       // 2. Initial Data Refresh
@@ -493,7 +546,6 @@
 
   dom.btnExecuteDemo.addEventListener('click', async () => {
     const payload = {
-      device_name: dom.demoDevice.value,
       ae_seed: parseInt(dom.demoSeed.value, 10),
       context_preset: dom.demoPreset.value,
       policy: dom.demoPolicy.value,

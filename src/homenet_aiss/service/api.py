@@ -6,7 +6,6 @@ import logging
 from pathlib import Path
 from typing import Any, List, Optional
 
-import pandas as pd
 from fastapi import FastAPI, HTTPException, Query, Request, status
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
@@ -14,6 +13,7 @@ from fastapi.staticfiles import StaticFiles
 
 from homenet_aiss.data.schema_verifier import SchemaVerifier
 from homenet_aiss.demo.artifact_resolver import GOVERNED_DEVICES
+from homenet_aiss.demo.fixture_loader import DemoFixtureLoader
 from homenet_aiss.service.config import ApplicationConfig
 from homenet_aiss.service.decision_service import DecisionService
 from homenet_aiss.service.schemas import (
@@ -31,6 +31,7 @@ logger = logging.getLogger(__name__)
 def create_app(service: DecisionService | None = None) -> FastAPI:
     """Factory creating configured FastAPI application instance."""
     app_service = service or DecisionService()
+    fixture_loader = DemoFixtureLoader()
 
     app = FastAPI(
         title="HomeNet-AiSS Offline Capstone Demonstration API & Web Console",
@@ -136,6 +137,30 @@ def create_app(service: DecisionService | None = None) -> FastAPI:
         """Returns the list of 9 governed IoT device identifiers."""
         return list(GOVERNED_DEVICES)
 
+    @app.get(
+        "/v1/demo/fixtures",
+        response_model=list[dict[str, Any]],
+        summary="List Governed Demonstration Fixtures",
+        tags=["Demo Fixtures"],
+    )
+    def list_fixtures() -> list[dict[str, Any]]:
+        """Returns metadata for the available governed demonstration fixtures."""
+        try:
+            fixture = fixture_loader.load()
+            return [
+                {
+                    "fixture_id": fixture.fixture_id,
+                    "device": fixture.device,
+                    "row_count": fixture.row_count,
+                    "feature_count": fixture.feature_count,
+                    "role": fixture.role,
+                    "scientific_evidence_role": fixture.scientific_evidence_role,
+                }
+            ]
+        except Exception as err:
+            logger.error("Failed to load demo fixtures: %s", err)
+            raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="Failed to load demo fixtures.") from err
+
     @app.post(
         "/v1/decisions",
         response_model=DecisionResponse,
@@ -162,22 +187,18 @@ def create_app(service: DecisionService | None = None) -> FastAPI:
         tags=["Decisions"],
     )
     def run_demo_fixture(req: DemoRunRequest) -> DecisionResponse:
-        """Runs a demonstration decision evaluation using the built-in bounded sample fixture."""
-        fixture_path = Path(__file__).resolve().parents[3] / "fixtures" / "demo" / "danmini_validation_sample_10.csv"
-        if not fixture_path.is_file():
-            raise HTTPException(
-                status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-                detail="Built-in demonstration fixture file not found.",
-            )
-
+        """Runs a demonstration decision evaluation using the verified governed sample fixture."""
         try:
-            df = pd.read_csv(fixture_path)
-            if req.row_index < 0 or req.row_index >= len(df):
-                raise ValueError(f"row_index {req.row_index} out of bounds (0-{len(df)-1})")
-            features_list = df.iloc[req.row_index].tolist()
+            fixture = fixture_loader.load()
+            if req.device_name is not None and req.device_name != fixture.device:
+                raise ValueError(
+                    f"Mismatched device '{req.device_name}'. Built-in demo fixture '{fixture.fixture_id}' is bound to '{fixture.device}'."
+                )
+
+            features_list = fixture.get_row(req.row_index)
 
             decision_req = DecisionRequest(
-                device_name=req.device_name,
+                device_name=fixture.device,
                 features=features_list,
                 schema_header_sha256=SchemaVerifier.FROZEN_SCHEMA_HEADER_SHA256,
                 ae_seed=req.ae_seed,
@@ -186,7 +207,7 @@ def create_app(service: DecisionService | None = None) -> FastAPI:
                 device_criticality=req.device_criticality,
                 policy=req.policy,
                 persist=req.persist,
-                source_identifier=f"demo_fixture_row_{req.row_index}",
+                source_identifier=f"{fixture.fixture_id}:row:{req.row_index}",
             )
             return app_service.evaluate_and_record(decision_req)
         except ValueError as err:

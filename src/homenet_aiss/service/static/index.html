@@ -85,7 +85,7 @@
         </div>
       </section>
       <div class="device-list" id="device-list">
-        <!-- Rendered by JS -->
+        <!-- Rendered safely via DOM by JS -->
       </div>
     </aside>
 
@@ -149,7 +149,7 @@
             <div class="stage-card">
               <div class="stage-title">STAGE 4: CONTEXTUAL RISK</div>
               <div class="stat-row"><span class="k">VULNERABILITY V:</span><span class="v" id="insp-ctx-v">--</span></div>
-              <div class="stat-row"><span class="k">CRITICALITY D:</span><span class="v" id="insp-ctx-d">--</span></div>
+              <div class="stat-row"><span class="k">DEVICE IMPORTANCE D:</span><span class="v" id="insp-ctx-d">--</span></div>
               <div class="stat-row"><span class="k">COMPOSITE RISK R:</span><span class="v accent" id="insp-ctx-r">--</span></div>
               <div class="stat-row"><span class="k">PRESET:</span><span class="v" id="insp-ctx-preset">--</span></div>
             </div>
@@ -178,7 +178,8 @@
                 </div>
               </div>
               <div class="demotion-banner" id="insp-demotion-banner" style="display:none;">
-                <span>⚠️ CONSENSUS DEMOTION DETECTED: Disagreement (C=0) demoted P1 action to prevent false disruption.</span>
+                <span class="demotion-badge">DEMOTION</span>
+                <span id="demotion-text">MODEL DISAGREEMENT (C=0) CAUSED P2 TO DEMOTE P1 ACTION.</span>
               </div>
             </div>
           </div>
@@ -201,9 +202,9 @@
           <div class="section-label">EVENT PROVENANCE</div>
           <div class="stat-row"><span class="k">EVENT ID:</span><span class="v" id="prov-event-id" style="font-size:9px;">--</span></div>
           <div class="stat-row"><span class="k">CREATED UTC:</span><span class="v" id="prov-created">--</span></div>
-          <div class="stat-row"><span class="k">SOURCE ID:</span><span class="v" id="prov-source">--</span></div>
+          <div class="stat-row"><span class="k">SOURCE ID:</span><span class="v" id="prov-source" style="font-size:8.5px;">--</span></div>
           <div class="stat-row"><span class="k">SCHEMA HASH:</span><span class="v" id="prov-schema-hash" style="font-size:9px;">5ca9a48b3198...</span></div>
-          <div class="stat-row"><span class="k">SERIALIZATION:</span><span class="v" id="prov-serial" style="font-size:8.5px;">FLOAT64_C_ORDER_V1</span></div>
+          <div class="stat-row"><span class="k">SERIALIZATION:</span><span class="v" id="prov-serial" style="font-size:8px;">FLOAT64_C_ORDER_V1</span></div>
           <div class="stat-row"><span class="k">RECORD ROLE:</span><span class="v">APPLICATION_DEMO</span></div>
           <div class="stat-row"><span class="k">EVIDENCE:</span><span class="v">NOT_EXPERIMENT</span></div>
         </div>
@@ -227,7 +228,7 @@
                 </tr>
               </thead>
               <tbody id="event-table-body">
-                <!-- Rows rendered by JS -->
+                <!-- Rows rendered safely via DOM by JS -->
               </tbody>
             </table>
           </div>
@@ -254,13 +255,17 @@
   <div class="modal-overlay" id="run-demo-modal">
     <div class="modal-card">
       <div class="modal-header">
-        <div class="modal-title">RUN DEMONSTRATION DECISION</div>
+        <div class="modal-title">RUN GOVERNED DEMO FIXTURE DECISION</div>
         <button class="btn-sm" id="btn-close-modal">✕</button>
       </div>
       <div class="modal-body">
         <div class="form-group">
-          <label class="form-label" for="demo-device">Target Governed Device</label>
-          <select class="select-sm" id="demo-device"></select>
+          <label class="form-label" for="demo-device-display">Target Governed Device (Bound to Fixture)</label>
+          <input type="text" class="select-sm" id="demo-device-display" value="Danmini_Doorbell" readonly style="background:var(--bg-card2); color:var(--accent); cursor:default;">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="demo-fixture-info">Demonstration Fixture</label>
+          <input type="text" class="select-sm" id="demo-fixture-info" value="FIXTURE-DEMO-DANMINI-10-20260818 (10 rows, Danmini_Doorbell)" readonly style="background:var(--bg-card2); color:var(--text-secondary); cursor:default; font-size:8.5px;">
         </div>
         <div class="form-group">
           <label class="form-label" for="demo-seed">Autoencoder Seed</label>
@@ -289,7 +294,7 @@
           </select>
         </div>
         <div class="form-group">
-          <label class="form-label" for="demo-row-idx">Sample Fixture Row Index (0-9)</label>
+          <label class="form-label" for="demo-row-idx">Fixture Sample Row Index (0-9)</label>
           <select class="select-sm" id="demo-row-idx">
             <option value="0">Row 0 (Danmini Validation Sample)</option>
             <option value="1">Row 1 (Danmini Validation Sample)</option>

@@ -88,21 +88,23 @@ http://127.0.0.1:8000/
 
 ### 4.3 Central Telemetry Pipeline
 Visualizes the multi-stage decision pipeline for the selected event against a subtle dark grid canvas:
-1. **Stage 1 (Input Vector):** 115 Canonical NetFlow features, canonical float64 SHA-256 hash.
+1. **Stage 1 (Input Vector):** 115 frozen N-BaIoT traffic features, canonical float64 SHA-256 hash.
 2. **Stage 2 (Dual Detectors):**
    - Isolation Forest score $S_{\text{IF}}$, threshold $\tau_{\text{IF}}$, decision $A_{\text{IF}} \in \{0, 1\}$.
    - Autoencoder seed, score $S_{\text{AE}}$, threshold $\tau_{\text{AE}}$, decision $A_{\text{AE}} \in \{0, 1\}$.
 3. **Stage 3 (Model Agreement Proxy):** $C \in \{0, 1\}$ labeled as *binary detector agreement reliability proxy*.
-4. **Stage 4 (Contextual Risk):** Vulnerability context $V \in \{0, 1\}$, device criticality $D \in \{0, 1\}$, composite risk $R = V + D \in \{0, 1, 2\}$, and preset (`CTX_LOW` / `CTX_HIGH`).
-5. **Stage 5 (Policy Evaluation & Demotion Matrix):** 3-column comparative view of $P_0$, $P_1$, and $P_2$ actions and severity scores. If $P_1 \ne P_2$, displays an alert banner highlighting consensus-gated demotion.
+4. **Stage 4 (Contextual Risk):** Vulnerability context $V \in \{0, 1\}$, Device Importance $D \in \{0, 1\}$, composite risk $R = V + D \in \{0, 1, 2\}$, and preset (`CTX_LOW` / `CTX_HIGH`).
+5. **Stage 5 (Policy Evaluation & Demotion Matrix):** 3-column comparative view of $P_0$, $P_1$, and $P_2$ actions and severity scores. If $P_1 \ne P_2$, displays a technical alert banner: `[DEMOTION] MODEL DISAGREEMENT (C=0) CAUSED P2 TO DEMOTE P1 ACTION.`
 6. **Stage 6 (Final Simulated Action):** Prominent action banner with note: `SIMULATED_OFFLINE (Zero network enforcement, iptables, or live capture hooks)`.
 
 ### 4.4 Event Stream Table & Provenance Inspector
 * **Event Table:** Chronological list of stored demonstration decisions from SQLite. Clicking any row immediately updates the central pipeline visualizer.
-* **Provenance Inspector:** Shows event ID, created UTC timestamp, source ID, schema hash (`5ca9a48b...`), serialization format, and non-research role tags.
+* **Provenance Inspector:** Shows event ID, created UTC timestamp, source ID (`FIXTURE-DEMO-DANMINI-10-20260818:row:<idx>`), schema hash (`5ca9a48b...`), serialization format, and non-research role tags.
 
-### 4.5 Run Demo Modal
-Allows single-click evaluation using the governed sample fixture (`fixtures/demo/danmini_validation_sample_10.csv`) with selectable device, AE seed, context preset, policy, and row index (0–9).
+### 4.5 Governed Built-in Demo Fixture Modal
+* Built-in Demonstration Fixture: `FIXTURE-DEMO-DANMINI-10-20260818` (CSV: `danmini_validation_sample_10.csv`, 10 rows).
+* Device binding: Bound strictly to `Danmini_Doorbell` fail-closed.
+* Selectable parameters: AE seed (42, 1337, 2026, 7, 99), context preset (`CTX_LOW`, `CTX_HIGH`), policy (`all`, `P0`, `P1`, `P2`), and row index (0–9).
 
 ---
 

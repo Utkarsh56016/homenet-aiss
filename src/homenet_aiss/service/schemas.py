@@ -178,9 +178,9 @@ class DemoRunRequest(BaseModel):
 
     model_config = ConfigDict(extra="forbid")
 
-    device_name: str = Field(
-        "Danmini_Doorbell",
-        description="Governed IoT device name.",
+    device_name: str | None = Field(
+        None,
+        description="Optional target device name. If provided, must match fixture manifest device ('Danmini_Doorbell').",
     )
     ae_seed: int = Field(
         42,
@@ -215,9 +215,9 @@ class DemoRunRequest(BaseModel):
 
     @field_validator("device_name")
     @classmethod
-    def validate_device_name(cls, v: str) -> str:
-        if v not in GOVERNED_DEVICES:
-            raise ValueError(f"Unknown device '{v}'. Governed devices are: {GOVERNED_DEVICES}")
+    def validate_device_name(cls, v: str | None) -> str | None:
+        if v is not None and v != "Danmini_Doorbell":
+            raise ValueError(f"device_name '{v}' does not match fixture device. Built-in demo fixture is for 'Danmini_Doorbell' only.")
         return v
 
     @field_validator("ae_seed")
