@@ -39,6 +39,7 @@ def main() -> int:
     parser.add_argument("--x86-ref-path", type=str, default=None, help="Path to x86 reference JSON.")
     parser.add_argument("--models-dir", type=str, default=None, help="Path to Danmini_Doorbell frozen models dir.")
     parser.add_argument("--output-dir", type=str, default=None, help="Custom output directory root for formal attempt.")
+    parser.add_argument("--handoff-path", type=str, default=None, help="Path to host provenance handoff JSON.")
     parser.add_argument("--allow-non-arm", action="store_true", help="Allow non-ARM architecture (for testing only).")
     args = parser.parse_args()
 
@@ -68,6 +69,7 @@ def main() -> int:
     fixture_p = Path(args.fixture_path) if args.fixture_path else repo_root / "research" / "workloads" / "arm64-portability" / "portability_fixture_100.npz"
     ref_p = Path(args.x86_ref_path) if args.x86_ref_path else repo_root / "research" / "workloads" / "arm64-portability" / "x86_reference_outputs.json"
     models_dir = Path(args.models_dir) if args.models_dir else repo_root / "experiments" / "track_a" / "HN-AISS-P1B-20260816-001" / "attempt_001" / "raw" / "Danmini_Doorbell"
+    handoff_p = Path(args.handoff_path) if args.handoff_path else repo_root / "research" / "workloads" / "arm64-portability" / "host_provenance_handoff.json"
 
     # 1. Run Preflight Audit
     print("Running Preflight Audit...")
@@ -79,11 +81,13 @@ def main() -> int:
             fixture_path=fixture_p,
             reference_path=ref_p,
             models_dir=models_dir,
+            handoff_path=handoff_p if (is_formal or args.handoff_path) else None,
         )
         print("Preflight audit PASSED.")
     except (ArtifactIntegrityError, ProvenanceIntegrityError) as err:
         print(f"FAILED PREFLIGHT: {err}", file=sys.stderr)
         return 1
+
 
     # Load x86 reference
     with open(ref_p, "r", encoding="utf-8") as f:

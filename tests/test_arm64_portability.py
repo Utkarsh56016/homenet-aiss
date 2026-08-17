@@ -405,3 +405,109 @@ def test_formal_attempt_directory_and_manifest_schema_in_temp_dir(tmp_path):
             experiment_id="HN-AISS-PORT-ARM64-20260817-001",
             attempt_id="attempt_001",
         )
+
+
+def _load_host_launcher_class():
+    import importlib.util
+    repo_root = Path(__file__).resolve().parents[1]
+    launcher_path = repo_root / "scripts" / "portability" / "run_formal_arm64_pass_a.py"
+    spec = importlib.util.spec_from_file_location("run_formal_arm64_pass_a", launcher_path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod.HostFormalPortabilityLauncher
+
+
+def test_host_launcher_rejects_pending_authorization():
+    HostFormalPortabilityLauncher = _load_host_launcher_class()
+    from homenet_aiss.core.errors import ProvenanceIntegrityError
+
+    launcher = HostFormalPortabilityLauncher(authorized_commit_override=None)
+    with pytest.raises(ProvenanceIntegrityError) as exc_info:
+        launcher.verify_host_git_state("PENDING_HUMAN_AUTHORIZATION")
+    assert "FORMAL_ARM64_EXECUTION_COMMIT_PENDING_HUMAN_AUTHORIZATION" in str(exc_info.value)
+
+
+def test_host_launcher_rejects_commit_mismatch(monkeypatch):
+    HostFormalPortabilityLauncher = _load_host_launcher_class()
+    from homenet_aiss.core.errors import ProvenanceIntegrityError
+    import subprocess
+
+    launcher = HostFormalPortabilityLauncher()
+
+    def fake_check_output(cmd, **kwargs):
+        if "rev-parse" in cmd:
+            return "different_commit_sha_12345\n"
+        if "status" in cmd:
+            return ""
+        return ""
+
+    monkeypatch.setattr(subprocess, "check_output", fake_check_output)
+
+    with pytest.raises(ProvenanceIntegrityError) as exc_info:
+        launcher.verify_host_git_state("authorized_commit_abcde")
+    assert "does not match authorized formal execution commit" in str(exc_info.value)
+
+
+def test_host_launcher_docker_command_has_writable_mount():
+    HostFormalPortabilityLauncher = _load_host_launcher_class()
+
+    repo_root = Path(__file__).resolve().parents[1]
+    launcher = HostFormalPortabilityLauncher(repo_root=repo_root)
+    cmd = launcher.build_docker_run_command(repo_root / "research" / "workloads" / "arm64-portability" / "host_provenance_handoff.json")
+
+    cmd_str = " ".join(cmd)
+    assert "--platform linux/arm64" in cmd_str
+    assert ":ro" in cmd_str
+    assert "experiments/portability:/app/experiments/portability:rw" in cmd_str
+    assert "--mode FORMAL_ARM64_PASS_A" in cmd_str
+
+
+
+def test_container_validator_requires_valid_handoff_in_formal_mode(tmp_path):
+    repo_root = Path(__file__).resolve().parents[1]
+    validator = ARM64PortabilityValidator(repo_root=repo_root, is_formal_mode=False, allow_non_arm_for_testing=True)
+    validator.is_formal_mode = True  # force formal mode for test
+
+    contract_p = repo_root / "research" / "contracts" / "arm64-portability-contract.json"
+    freeze_manifest_p = repo_root / "research" / "contracts" / "track-a-freeze-manifest.json"
+    fixture_manifest_p = repo_root / "research" / "workloads" / "arm64-portability" / "fixture-manifest.json"
+    fixture_p = repo_root / "research" / "workloads" / "arm64-portability" / "portability_fixture_100.npz"
+    ref_p = repo_root / "research" / "workloads" / "arm64-portability" / "x86_reference_outputs.json"
+    models_dir = repo_root / "experiments" / "track_a" / "HN-AISS-P1B-20260816-001" / "attempt_001" / "raw" / "Danmini_Doorbell"
+
+    # Missing handoff fails
+    from homenet_aiss.core.errors import ProvenanceIntegrityError
+    with pytest.raises(ProvenanceIntegrityError) as exc_missing:
+        validator.run_preflight_audit(
+            contract_path=contract_p,
+            freeze_manifest_path=freeze_manifest_p,
+            fixture_manifest_path=fixture_manifest_p,
+            fixture_path=fixture_p,
+            reference_path=ref_p,
+            models_dir=models_dir,
+            handoff_path=None,
+        )
+    assert "requires a verified host provenance handoff" in str(exc_missing.value)
+
+    # Mismatched commit in handoff fails
+    bad_handoff = tmp_path / "bad_handoff.json"
+    with open(bad_handoff, "w") as f:
+        json.dump({
+            "source_provenance": {
+                "authorized_git_commit": "AUTH_123",
+                "observed_host_git_commit": "DIFFERENT_456",
+                "host_git_clean": True,
+            }
+        }, f)
+
+    with pytest.raises(ProvenanceIntegrityError) as exc_mismatch:
+        validator.run_preflight_audit(
+            contract_path=contract_p,
+            freeze_manifest_path=freeze_manifest_p,
+            fixture_manifest_path=fixture_manifest_p,
+            fixture_path=fixture_p,
+            reference_path=ref_p,
+            models_dir=models_dir,
+            handoff_path=bad_handoff,
+        )
+    assert "DIFFERENT_456" in str(exc_mismatch.value)

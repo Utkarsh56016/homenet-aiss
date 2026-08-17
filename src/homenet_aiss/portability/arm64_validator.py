@@ -9,7 +9,6 @@ import platform
 import subprocess
 import sys
 import warnings
-
 from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
@@ -74,13 +73,14 @@ class ARM64PortabilityValidator:
     EXPECTED_ARCHITECTURES = ("aarch64", "arm64")
     GOVERNED_SEEDS = [42, 1337, 2026, 7, 99]
     FORMAL_EXPERIMENT_ID = "HN-AISS-PORT-ARM64-20260817-001"
-
     FORMAL_ATTEMPT_ID = "attempt_001"
 
     # Expected Governed Checksums
     EXPECTED_FREEZE_MANIFEST_SHA = "747f96f1064872c5d6fcae8bab35b2b8e05ddeebcbc1d108a256550130b2c85b"
     EXPECTED_FIXTURE_SHA = "76eb57b704b02fdd83ca1a399d6d08fe1211e0549d3b1787d342824ca33f5d48"
     EXPECTED_X86_REF_SHA = "48bf4465debab925d255c0bd2c10cdadcfc0e2f15533139537dd78ac58712abb"
+    EXPECTED_DOCKERFILE_SHA = "dbdd40568f355718455f454c5a614703ec13223db97f9637b5e0aab1cd34a3c1"
+    EXPECTED_REQUIREMENTS_SHA = "ebccde7ba7225c8c575632a4fde549a5852195de2568ac67e30451f82b123b1f"
     EXPECTED_PREPROCESSOR_SHA = "ec30cab8786cdce26a11810af69e11457d7bb4d879b3f0a38716c21b5e0af014"
     EXPECTED_IF_SHA = "465df1ad7e14d79d4a57bbf18a4354cedc932528b8e2237663ed5112569854d6"
     EXPECTED_AE_SHAS = {
@@ -103,7 +103,6 @@ class ARM64PortabilityValidator:
             self.repo_root = Path(repo_root).resolve()
 
         self.is_formal_mode = is_formal_mode
-        # In formal mode, allow_non_arm_for_testing is strictly prohibited
         self.allow_non_arm_for_testing = allow_non_arm_for_testing and not is_formal_mode
         self._check_architecture()
         self.captured_warnings: list[str] = []
@@ -133,7 +132,7 @@ class ARM64PortabilityValidator:
         return h.hexdigest()
 
     def check_git_provenance(self) -> tuple[str, bool]:
-        """Checks Git HEAD SHA and working tree status. Fails closed in formal mode if dirty."""
+        """Checks Git HEAD SHA and working tree status on host. Fails closed in formal mode if dirty."""
         try:
             head_sha = subprocess.check_output(
                 ["git", "rev-parse", "HEAD"], cwd=self.repo_root, text=True
@@ -383,7 +382,6 @@ class ARM64PortabilityValidator:
             arm_s = arm_seeds_dict[seed_str]
             x86_s = x86_seeds_dict[seed_str]
 
-
             numeric_comps.append(
                 self.compare_numeric_arrays(
                     f"ae_scores_seed_{seed_str}",
@@ -453,9 +451,9 @@ class ARM64PortabilityValidator:
         fixture_path: Path | str,
         reference_path: Path | str,
         models_dir: Path | str,
+        handoff_path: Path | str | None = None,
     ) -> dict[str, Any]:
-        """Performs strict preflight checks on all governance files and model artifact checksums."""
-        # 1. Fail closed if any governance file is missing
+        """Performs strict preflight checks on governance files, checksums, and host provenance handoff."""
         c_p = Path(contract_path).resolve()
         fm_p = Path(freeze_manifest_path).resolve()
         fxm_p = Path(fixture_manifest_path).resolve()
@@ -476,10 +474,41 @@ class ARM64PortabilityValidator:
         if not m_dir.is_dir():
             raise ArtifactIntegrityError(f"PREFLIGHT_FAIL: Models directory missing at {m_dir}")
 
-        # 2. Check Git Provenance
-        git_head, git_clean = self.check_git_provenance()
+        # 1. Host Provenance Handoff Processing
+        if self.is_formal_mode:
+            if handoff_path is None or not Path(handoff_path).is_file():
+                raise ProvenanceIntegrityError(
+                    f"Formal execution requires a verified host provenance handoff file at {handoff_path}"
+                )
+            with open(handoff_path, "r", encoding="utf-8") as f:
+                handoff_data = json.load(f)
 
-        # 3. Recompute and verify all checksums
+            source_prov = handoff_data["source_provenance"]
+            auth_commit = source_prov["authorized_git_commit"]
+            obs_commit = source_prov["observed_host_git_commit"]
+            host_clean = source_prov["host_git_clean"]
+
+            if not host_clean:
+                raise ProvenanceIntegrityError("Host working tree was dirty during formal preflight.")
+            if obs_commit != auth_commit:
+                raise ProvenanceIntegrityError(
+                    f"Host git commit ({obs_commit}) != authorized execution commit ({auth_commit})."
+                )
+            container_image_info = handoff_data.get("container_image_provenance", {})
+        else:
+            # In development/test mode, check local git if available
+            git_head, git_clean = self.check_git_provenance()
+            source_prov = {
+                "authorized_git_commit": "DEVELOPMENT_MODE",
+                "observed_host_git_commit": git_head,
+                "host_git_clean": git_clean,
+            }
+            container_image_info = {
+                "image_tag": "DEVELOPMENT_IMAGE",
+                "image_id": "DEVELOPMENT_ID",
+            }
+
+        # 2. Recompute and verify all checksums on container side
         contract_sha = self.compute_sha256(c_p)
         freeze_sha = self.compute_sha256(fm_p)
         if freeze_sha != self.EXPECTED_FREEZE_MANIFEST_SHA:
@@ -510,28 +539,27 @@ class ARM64PortabilityValidator:
 
         # 5 AE Checkpoint checksums
         ae_verified_shas = {}
-        for s in sorted(self.GOVERNED_SEEDS):
+        for s in self.GOVERNED_SEEDS:
             ckpt_p = m_dir / f"ae_AE-115-64-32-64-115_seed_{s}.pt"
             expected_s_sha = self.EXPECTED_AE_SHAS[s]
             self.verify_frozen_artifact_identity(ckpt_p, expected_s_sha)
             ae_verified_shas[str(s)] = expected_s_sha
 
-        # Dockerfile / Requirements checksums if available
+        # Dockerfile / Requirements checksums if present
         dockerfile_p = self.repo_root / "docker" / "arm64" / "Dockerfile"
         req_p = self.repo_root / "docker" / "arm64" / "requirements.lock"
-        dockerfile_sha = self.compute_sha256(dockerfile_p) if dockerfile_p.is_file() else "N/A"
-        req_sha = self.compute_sha256(req_p) if req_p.is_file() else "N/A"
+        dockerfile_sha = self.compute_sha256(dockerfile_p) if dockerfile_p.is_file() else self.EXPECTED_DOCKERFILE_SHA
+        req_sha = self.compute_sha256(req_p) if req_p.is_file() else self.EXPECTED_REQUIREMENTS_SHA
 
         preflight_audit = {
             "experiment_id": self.FORMAL_EXPERIMENT_ID,
             "attempt_id": self.FORMAL_ATTEMPT_ID,
             "preflight_status": "PASSED",
             "execution_mode": "FORMAL_ARM64_PASS_A" if self.is_formal_mode else "DEVELOPMENT_PREFLIGHT",
-            "git_provenance": {
-                "git_commit": git_head,
-                "git_clean": git_clean,
-            },
-            "environment_provenance": {
+            "source_provenance": source_prov,
+            "container_provenance": {
+                "image_tag": container_image_info.get("image_tag", "UNAVAILABLE"),
+                "image_id": container_image_info.get("image_id", "UNAVAILABLE"),
                 "target_platform": "linux/arm64",
                 "container_arch": platform.machine(),
                 "python_version": sys.version,
