@@ -60,3 +60,25 @@ def test_evidence_recorder_fail_on_collision(tmp_path):
     with pytest.raises(EvidenceOverwriteBlockedError) as exc_info:
         recorder.create_attempt(experiment_id=exp_id, attempt_num=1)
     assert "Attempt directory already exists" in str(exc_info.value)
+
+
+def test_rq1_resource_attempt_001_audit_record():
+    repo_root = Path(__file__).resolve().parents[1]
+    audit_p = repo_root / "research" / "audits" / "rq1-resource-attempt-001-evidence-audit.json"
+    assert audit_p.is_file()
+
+    with open(audit_p, "r", encoding="utf-8") as f:
+        data = json.load(f)
+
+    assert data["record_id"] == "AUDIT-RQ1-RES-X86-ATTEMPT-001"
+    assert data["experiment_id"] == "HN-AISS-R1-RES-X86-20260817-001"
+    assert data["attempt_id"] == "attempt_001"
+    assert data["classification"] == "RQ1_X86_RESOURCE_ATTEMPT_001_VALID_PUBLICATION_GRADE_EVIDENCE"
+    assert data["verification_results"]["row_count"] == 1125000
+    assert data["verification_results"]["cartesian_coverage"] == "EXACT_1125000_KEYS"
+    assert data["verification_results"]["duplicate_keys"] == 0
+    assert data["verification_results"]["missing_keys"] == 0
+    assert data["verification_results"]["unexpected_keys"] == 0
+    assert data["verification_results"]["derived_summary_matches"] == 360
+    assert data["verification_results"]["derived_summary_mismatches"] == 0
+    assert data["verification_results"]["final_test_rows_accessed"] == 0
