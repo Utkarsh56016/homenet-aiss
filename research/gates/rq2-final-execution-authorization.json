@@ -1,0 +1,71 @@
+{
+  "record_id": "GATE-RQ2-FINAL-EXECUTION-AUTHORIZATION-20260817",
+  "record_kind": "research_final_execution_authorization_gate",
+  "schema_version": "1.0.0",
+  "date": "2026-08-17",
+  "activity_name": "RQ2_FINAL_EXECUTION_AUTHORIZATION",
+  "status": "AWAITING_HUMAN_APPROVAL",
+  "authorization": false,
+  "final_test_access": "BLOCKED",
+  "prerequisites": {
+    "rq2_contract_frozen": true,
+    "rq2_contract_sha256": "6a76ddfbc625d5815be3c7466b5052deb1436a48d6fa3177d4aa4cb78b283c09",
+    "rq2_freeze_id": "RQ2-CONTRACT-FREEZE-20260817-001",
+    "controlling_amendment_id": "AMEND-RQ2-STAT-20260817-002",
+    "rq2_implementation_verified": true,
+    "full_validation_integration_passed": true,
+    "final_test_rows_accessed": 0,
+    "repository_clean": true,
+    "human_approval_required": true
+  },
+  "formal_execution_template": {
+    "contract_path": "research/contracts/rq2-policy-evaluation-contract.json",
+    "contract_sha256": "6a76ddfbc625d5815be3c7466b5052deb1436a48d6fa3177d4aa4cb78b283c09",
+    "freeze_id": "RQ2-CONTRACT-FREEZE-20260817-001",
+    "amendment_id": "AMEND-RQ2-STAT-20260817-002",
+    "experiment_id_placeholder": "HN-AISS-R2-<YYYYMMDD>-<NNN>",
+    "target_devices": [
+      "Danmini_Doorbell",
+      "Ecobee_Thermostat",
+      "Ennio_Doorbell",
+      "Philips_B120N10_Baby_Monitor",
+      "Provision_PT_737E_Security_Camera",
+      "Provision_PT_838_Security_Camera",
+      "Samsung_SNH_1011_N_Webcam",
+      "SimpleHome_XCS7_1002_WHT_Security_Camera",
+      "SimpleHome_XCS7_1003_WHT_Security_Camera"
+    ],
+    "target_ae_seeds": [
+      42,
+      1337,
+      2026,
+      7,
+      99
+    ],
+    "mbb_block_length": 100,
+    "bootstrap_replicates": 2000,
+    "confidence_interval_level": 0.95,
+    "master_rng_seed": 20260817,
+    "chunk_size": 50000,
+    "governed_partitions": [
+      "BENIGN_FINAL_TEST",
+      "ATTACK_FINAL_TEST"
+    ]
+  },
+  "claim_boundaries": {
+    "authorization_state": "AWAITING_HUMAN_APPROVAL",
+    "automatic_authorization_prohibited": true,
+    "final_test_execution_prohibited_without_explicit_human_approval": true
+  },
+  "research_state": {
+    "rq1_status": "CLOSED",
+    "h1_outcome": "H1_NOT_SUPPORTED",
+    "arm64_portability_status": "COMPLETE",
+    "rq2_method_governance_status": "FROZEN",
+    "rq2_implementation_status": "VERIFIED_COMPLETE",
+    "rq2_final_execution_status": "AWAITING_HUMAN_APPROVAL",
+    "rq2_experiment_status": "NOT_STARTED",
+    "rq2_results": "UNKNOWN",
+    "rq3_status": "DEFERRED"
+  }
+}
