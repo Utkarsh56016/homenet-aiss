@@ -187,14 +187,19 @@ function validateRq4Governance(options = {}) {
   } else {
     try {
       const gate = JSON.parse(fs.readFileSync(gatePath, 'utf8'));
-      if (gate.gate_status !== 'READY_FOR_HUMAN_REVIEW') {
-        errors.push(`RQ4 gate_status must be 'READY_FOR_HUMAN_REVIEW', got '${gate.gate_status}'`);
+      const allowedStatuses = [
+        'READY_FOR_HUMAN_REVIEW',
+        'PILOT_BENCHMARK_AUTHORIZED',
+        'PILOT_COMPLETE_AWAITING_CONTRACT_FREEZE_REVIEW',
+      ];
+      if (!allowedStatuses.includes(gate.gate_status)) {
+        errors.push(`RQ4 gate_status must be one of ${JSON.stringify(allowedStatuses)}, got '${gate.gate_status}'`);
       }
       if (gate.authorization_state?.primary_benchmark_authorized !== false) {
-        errors.push("RQ4 primary benchmark must NOT be authorized in readiness gate");
+        errors.push("RQ4 primary benchmark must NOT be authorized in readiness gate during pilot phase");
       }
-      if (gate.authorization_state?.pilot_benchmark_authorized !== false) {
-        errors.push("RQ4 pilot benchmark must NOT be pre-authorized in readiness gate");
+      if (gate.authorization_state?.draft_contract_frozen !== false) {
+        errors.push("RQ4 draft contract must NOT be frozen in readiness gate during pilot phase");
       }
     } catch (err) {
       errors.push(`Failed to parse RQ4 gate JSON: ${err.message}`);

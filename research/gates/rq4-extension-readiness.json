@@ -2,32 +2,48 @@
   "gate_id": "GATE-RQ4-EXTENSION-READINESS-20260818",
   "gate_kind": "research_extension_readiness_gate",
   "schema_version": "1.0.0",
-  "gate_date": "2026-08-18",
-  "gate_status": "READY_FOR_HUMAN_REVIEW",
-  "governance_scope": "RQ4_ISOLATED_EXTENSION",
-  "precondition_checklist": {
-    "rq1_status": "CLOSED",
-    "rq1_evidence_frozen": true,
-    "rq2_status": "CLOSED",
-    "rq2_evidence_frozen": true,
-    "rq3_status": "DEFERRED",
-    "phase_b1_status": "ACCEPTED",
-    "phase_b2_status": "ACCEPTED",
-    "phase_b3_status": "ACCEPTED",
-    "platform_classified": true,
-    "platform_classification": "PLATFORM_C_X86_ONLY_AVAILABLE",
-    "physical_jetson_status": "DEFERRED_HARDWARE_UNAVAILABLE",
-    "draft_contract_created": true,
-    "draft_contract_ref": "rq4-systems-evaluation-contract-00",
-    "positioning_note_created": true,
-    "positioning_note_ref": "POS-RQ4-EXTENSION-20260818-001",
-    "prohibited_claims_registered": true
-  },
+  "record_version": 3,
+  "created_date": "2026-08-18",
+  "governing_extension": "RQ4_ISOLATED_EXTENSION",
+  "gate_status": "PILOT_COMPLETE_AWAITING_CONTRACT_FREEZE_REVIEW",
   "authorization_state": {
-    "draft_contract_frozen": false,
-    "pilot_benchmark_authorized": false,
+    "pilot_benchmark_authorized": true,
     "primary_benchmark_authorized": false,
+    "draft_contract_frozen": false,
     "manuscript_update_authorized": false
   },
-  "next_authorized_action": "AWAITING_HUMAN_REVIEW_AND_DECISION"
+  "human_governance_decision": {
+    "decision_id": "HUMAN-AUTHORIZE-RQ4-PILOT-CALIBRATION-20260818-001",
+    "status": "APPROVED_FOR_PILOT_CALIBRATION",
+    "primary_benchmark": "NOT_AUTHORIZED",
+    "contract_freeze": "NOT_AUTHORIZED",
+    "manuscript_update": "NOT_AUTHORIZED",
+    "pilot_device": "Danmini_Doorbell",
+    "intended_primary_device_scope": "ALL_9_GOVERNED_DEVICES"
+  },
+  "pilot_calibration_outcome": {
+    "pilot_experiment_id": "HN-AISS-R4-PILOT-20260818-001",
+    "attempt": "attempt_001",
+    "status": "CALIBRATION_SUCCESSFUL",
+    "observed_saturation_bracket_rec_per_sec": "50.0_TO_100.0",
+    "observed_service_median_ms": "16.89_TO_17.62",
+    "observed_whole_process_rss_mb": "650.0",
+    "run_level_variance_cv": "<2.0%",
+    "accounting_closures_verified": true
+  },
+  "isolation_verifications": {
+    "rq1_status": "CLOSED_AND_IMMUTABLE",
+    "rq2_status": "CLOSED_AND_IMMUTABLE",
+    "rq3_status": "DEFERRED",
+    "prior_evidence_immutable": true,
+    "manuscript_registries_untouched": true
+  },
+  "prerequisite_checklist": {
+    "rq4_positioning_document_created": true,
+    "rq4_draft_contract_created": true,
+    "rq4_experiment_plan_created": true,
+    "platform_reality_classified_honestly": true,
+    "governance_validator_active": true,
+    "pilot_calibration_executed_and_interpreted": true
+  }
 }
