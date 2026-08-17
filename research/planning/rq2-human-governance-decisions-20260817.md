@@ -2,7 +2,7 @@
 
 **Date**: 2026-08-17
 **Status**: `GOVERNANCE_DECISIONS_RECORDED`
-**Base Commit**: `27e5336489cff2b88a9f3c8f28af8973a80c578e`
+**Base Commit**: `e88b07dadd00c4dfdde2d55589d9a00b952162d6`
 **Governed Research State**:
 - RQ1: `CLOSED` (`APPROVED_INTEGRATED_EVIDENCE_COMPLETE`, `H1_NOT_SUPPORTED`)
 - ARM64 Portability: `COMPLETE` (`ARM64_PASS_A_BIT_EXACT_ON_TESTED_FIXTURE`)
@@ -59,8 +59,11 @@
 * **Scientific Rule**: `RQ2_POLICY_SUPERIORITY_NOT_INFERRED_FROM_DELTA_UCR_ALONE = TRUE`
 * **Interpretation**: Because P2 strictly demotes P1 actions when $C=0$, $\Delta\text{UCR} \le 0$ and $\Delta\text{ACR} \le 0$ are structurally enforced. The primary scientific result is the empirical trade-off between unnecessary containment reduction ($\Delta\text{UCR}$) and attack containment reduction ($\Delta\text{ACR}$).
 
-### Decision 8: Exact Dependence-Aware Resampling Protocol (APPROVED)
+### Decision 8: Exact Dependence-Aware Resampling Protocol (CORRECTED & FROZEN)
 * **Status**: `RQ2_DEPENDENCE_AWARE_RESAMPLING_AMENDMENT_RECORDED = TRUE`
-* **Benign Resampling**: Moving Block Bootstrap (MBB) with globally frozen block length $L = 100$ rows (derived from `BENIGN_VALIDATION` autocorrelation decay).
-* **Attack Resampling**: Device-stratified source-file cluster bootstrap over 80 attack CSV files with equal subtype weighting within family.
-* **CI & Fallback**: 95% BCa with deterministic fallback to 95% Percentile Block Bootstrap CI ($B = 2000$, RNG seed `20260817`).
+* **Amendment Reference**: `AMEND-RQ2-STAT-20260817-002` (superseding `001`)
+* **Audit Reference**: `AUDIT-RQ2-RESAMPLING-20260817-001`
+* **Benign Resampling**: Moving Block Bootstrap (MBB) with globally frozen block length $L = 100$ rows (derived from `BENIGN_VALIDATION` autocorrelation decay, persisted in `research/analysis/rq2-benign-validation-dependence-analysis-20260817.json`).
+* **Attack Resampling**: Stratified subtype-cluster bootstrap over available subtypes within device/family strata (persisted in `research/analysis/rq2-attack-cluster-inventory-20260817.json`).
+* **CI & Null Test**: 95% Percentile Block Bootstrap CI ($B = 2000$, RNG seed `20260817`); exact row-level null-centered MBB test.
+* **Decision Latency**: Scalar policy-rule invocation timing with null-timer baseline subtraction.

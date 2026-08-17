@@ -2,7 +2,7 @@
 
 **Date**: 2026-08-17
 **Status**: `RQ2_METHOD_SPEC_READY_FOR_CONTRACT_FREEZE`
-**Base Commit**: `27e5336489cff2b88a9f3c8f28af8973a80c578e`
+**Base Commit**: `e88b07dadd00c4dfdde2d55589d9a00b952162d6`
 **Governed Research State**:
 - RQ1: `CLOSED` (`APPROVED_INTEGRATED_EVIDENCE_COMPLETE`, `H1_NOT_SUPPORTED`)
 - ARM64 Portability: `COMPLETE` (`ARM64_PASS_A_BIT_EXACT_ON_TESTED_FIXTURE`)
@@ -14,18 +14,18 @@
 
 ## 1. Executive Summary & Complete Specification
 
-All methodological components of RQ2 have been resolved, derived, and frozen prior to experimental execution:
+All methodological components of RQ2 have been forensically audited, derived, and frozen prior to experimental execution:
 1. **AE Seed Policy**: `ALL_FIVE_RETAINED_SEEDS` (`[42, 1337, 2026, 7, 99]`) with stratified inference and sample $\text{Mean} \pm \text{SD}$ reporting across model realizations.
 2. **Scenario Unit**: `ROW_LEVEL` (each 115-feature vector evaluated individually under controlled context).
 3. **Controlled Context Protocol**: `CTX_LOW` ($V=0, D=0 \implies R=0$) and `CTX_HIGH` ($V=1, D=1 \implies R=2$) with equal $0.5/0.5$ within-unit weighting.
 4. **Structural Monotonicity**: $\Delta\text{UCR} \le 0$ and $\Delta\text{ACR} \le 0$ proven by truth-table construction. Negative $\Delta\text{UCR}$ alone is not inferred as policy superiority; primary estimand is the empirical joint trade-off.
 5. **ACR Safety Margin**: `ACR_NONINFERIORITY_MARGIN = NONE_JUSTIFIED` / `NO_POST_HOC_ACR_MARGIN_ALLOWED = TRUE` / `NO_NONINFERIORITY_CLAIM_AUTHORIZED = TRUE`.
 6. **Dependence-Aware Resampling Protocol**:
-   - Benign: **Moving Block Bootstrap (MBB)** with block length $L = 100$ rows derived from `BENIGN_VALIDATION` autocorrelation decay.
-   - Attack: **Device-Stratified Source-File Cluster Bootstrap** across 80 attack CSV files.
-   - 95% BCa with deterministic fallback to 95% Percentile Block Bootstrap ($B = 2000$, RNG seed `20260817`).
-   - Recorded formally in `research/amendments/rq2-dependence-aware-resampling-amendment-20260817.md`.
-7. **Decision Latency Boundary**: Pure CPU policy evaluation timing via `time.perf_counter_ns()` with 10,000 warmup iterations and 100,000 timed evaluations.
+   - Benign: **Moving Block Bootstrap (MBB)** with block length $L = 100$ rows derived from preserved `BENIGN_VALIDATION` autocorrelation decay (`research/analysis/rq2-benign-validation-dependence-analysis-20260817.json`).
+   - Attack: **Stratified Subtype-Cluster Bootstrap** across 80 attack CSV files (`research/analysis/rq2-attack-cluster-inventory-20260817.json`).
+   - 95% Percentile Block Bootstrap ($B = 2000$, RNG seed `20260817`).
+   - Recorded formally in `AMEND-RQ2-STAT-20260817-002` and audited in `AUDIT-RQ2-RESAMPLING-20260817-001`.
+7. **Decision Latency Boundary**: Scalar CPU policy evaluation timing via `time.perf_counter_ns()` with 10,000 warmup iterations, 100,000 timed evaluations, and baseline timer overhead subtraction.
 
 ---
 
@@ -67,50 +67,59 @@ With equal 50/50 context weighting across `CTX_LOW` and `CTX_HIGH`:
 ## 5. Frozen Dependence-Aware Bootstrap Resampling Protocol
 
 ### A. Benign Resampling (Moving Block Bootstrap)
-- **Method**: Moving Block Bootstrap (MBB).
+- **Method**: Non-circular Moving Block Bootstrap (MBB).
 - **Frozen Block Length**: **$L = 100$ rows**, derived from `BENIGN_VALIDATION` empirical autocorrelation analysis across 115 features.
 - **Algorithm**:
-  1. For device $d$ with length $n_d$ in `BENIGN_FINAL_TEST`, sample $K_d = \lceil n_d / L \rceil$ starting indices $j \in \{0, 1, \dots, n_d - L\}$ with replacement.
-  2. Concatenate the contiguous $L$-row blocks.
+  1. For device $d$ with length $n_d$ in `BENIGN_FINAL_TEST`, sample $K_d = \lceil n_d / 100 \rceil$ starting indices $j \in \{0, 1, \dots, n_d - 100\}$ uniformly with replacement.
+  2. Concatenate the contiguous 100-row blocks.
   3. Truncate sequence to exactly $n_d$ rows.
 
-### B. Attack Resampling (Device-Stratified Cluster Bootstrap)
-- **Method**: Cluster bootstrap over the 80 attack CSV files stratified by device.
+### B. Attack Resampling (Stratified Subtype-Cluster Bootstrap)
+- **Method**: Subtype-cluster bootstrap within device and family strata.
 - **Algorithm**:
-  1. For device $d$ with $M_d$ attack CSV files, draw $M_d$ files uniformly with replacement.
-  2. Each sampled file contributes all of its rows.
-  3. Apply frozen family weighting: 50% Gafgyt / 50% Mirai on 7 dual-family devices; 100% Gafgyt on Ennio and Samsung.
-  4. Within each family, apply equal weighting across available subtypes.
+  1. For device $d$ and family $f \in \{\text{Gafgyt}, \text{Mirai}\}$, let $M_{df}$ be the number of available subtypes ($M_{df} = 5$ where present).
+  2. Sample $M_{df}$ subtype files with replacement from that exact device/family stratum.
+  3. Each sampled subtype contributes all of its rows.
+  4. Compute equal unweighted average across resampled subtypes to obtain $\text{ACR}_{d, f, s}^{(b)}$.
+  5. Apply governed family weights:
+     - 7 dual-family devices: $\text{ACR}_{d, s}^{(b)} = 0.5 \cdot \text{ACR}_{d, \text{Gafgyt}, s}^{(b)} + 0.5 \cdot \text{ACR}_{d, \text{Mirai}, s}^{(b)}$
+     - 2 single-family devices: $\text{ACR}_{d, s}^{(b)} = \text{ACR}_{d, \text{Gafgyt}, s}^{(b)}$
 
 ### C. Macro Aggregation per Replicate
 For replicate $b \in \{1, \dots, 2000\}$ and AE seed $s \in \{42, 1337, 2026, 7, 99\}$:
 $$T_b^{\text{UCR}, s} = \frac{1}{9}\sum_{d=1}^9 \Delta\text{UCR}_{d, s}^{(b)}, \quad T_b^{\text{ACR}, s} = \frac{1}{9}\sum_{d=1}^9 \Delta\text{ACR}_{d, s}^{(b)}$$
 
-### D. BCa Jackknife Units & Fallback
-- **Benign Jackknife Unit**: Delete-one-device (9 jackknife leaves).
-- **Attack Jackknife Unit**: Delete-one-source-file within device stratum (80 jackknife leaves).
-- **Degeneracy Fallback**: If jackknife variance is zero, acceleration $a$ is undefined, or adjusted quantiles fall outside $[0, 1]$, deterministically compute the **95% Percentile Block Bootstrap CI** ($B = 2000$, RNG seed `20260817`).
+### D. Primary Confidence Intervals
+- **Method**: **95% Percentile Block Bootstrap CI** ($[\hat{q}_{0.025}, \hat{q}_{0.975}]$).
+- **Replicate Count**: $B = 2000$.
+- **Master RNG Seed**: `20260817`.
 
-### E. Retained Matched Null Test
-- Re-centered null test on benign data:
-  $$p = \frac{1 + \sum_{b=1}^B \mathbb{I}(T_b^{\text{UCR}, s} - \overline{T}^{\text{UCR}, s} \le T_{\text{obs}}^{\text{UCR}, s})}{B + 1}$$
+### E. Exact Matched Null Test
+- For device $d$ and seed $s$, compute row-level observed paired differences $d_{i, s} = \text{UCR}_{i, s}(P2) - \text{UCR}_{i, s}(P1) \in \{-0.5, 0\}$.
+- Define row-level null-centered series:
+  $$d_{i, s}^{\text{null}} = d_{i, s} - \bar{d}_{d, s}$$
+- Resample contiguous 100-row blocks from $d_{i, s}^{\text{null}}$ using the exact governed MBB algorithm to produce resampled device means $T_{b, d}^{\text{null}, s}$.
+- Compute macro-averaged null statistic $T_b^{\text{null}, s} = \frac{1}{9}\sum_{d=1}^9 T_{b, d}^{\text{null}, s}$.
+- Calculate exact one-sided empirical $p$-value:
+  $$p_s = \frac{1 + \sum_{b=1}^B \mathbb{I}(T_b^{\text{null}, s} \le T_{\text{obs}}^{\text{UCR}, s})}{B + 1}$$
 - Special cases: No usable units $\rightarrow p = \text{NA}$; all paired differences zero $\rightarrow p = 1.0$.
-- Meaning: `TEST_TARGET = EVIDENCE_OF_NONZERO_UCR_REDUCTION_UNDER_PREDECLARED_POLICY`.
 
 ---
 
 ## 6. Decision Latency Timing Boundary
 
-- **Scope**: CPU execution time for pure policy logic evaluation.
-- **Boundary**: Starts when inputs ($A, V, D, C$) are available; stops when action enum (`MONITOR`, `RATE_LIMIT`, `BLOCK_CONTAIN`) is returned.
-- **Protocol**: `time.perf_counter_ns()`, 10,000 warmup runs, 100,000 timed evaluations. Reporting Mean, Median, and 99th Percentile latency (in $\mu\text{s}$ or $\text{ns}$). Excludes detector inference and network firewall actuation.
+- **Scope**: Scalar policy-rule invocation `evaluate_policy(P, A, V, D, C)`.
+- **Timer API**: `time.perf_counter_ns()`.
+- **Measurement Protocol**: 10,000 warmup iterations, 100,000 timed evaluations.
+- **Baseline Calibration**: Null-function timer overhead measured over 100,000 iterations and subtracted from raw timings.
+- **Reported Statistics**: Mean, Median, and 99th Percentile latency (in $\mu\text{s}$ and $\text{ns}$). Excludes detector inference and network actuation.
 
 ---
 
 ## 7. Blocker Status & Classification
 
 ### Remaining Blocker Count
-* **`0`** (All methodological decisions, estimands, populations, algorithms, and governance amendments are fully specified and frozen).
+* **`0`** (All methodological decisions, estimands, populations, algorithms, audit evidence, and governance amendments are fully specified and frozen).
 
 ### Classification
 ### **`RQ2_METHOD_SPEC_READY_FOR_CONTRACT_FREEZE`**
