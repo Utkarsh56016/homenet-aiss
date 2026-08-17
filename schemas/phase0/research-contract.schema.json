@@ -80,9 +80,12 @@
         },
         {
           "path": "research/contracts/rq1-resource-benchmark-contract.json",
-          "fields": ["record_id", "record_kind", "schema_version", "record_version", "artifact_status", "decision_evidence", "gate_ref", "contract_status", "records"]
+          "fields": ["record_id", "record_kind", "schema_version", "record_version", "artifact_status", "decision_evidence", "gate_ref", "contract_status"]
         },
-
+        {
+          "path": "research/contracts/rq2-policy-evaluation-contract.json",
+          "fields": ["record_id", "record_kind", "schema_version", "record_version", "artifact_status", "decision_evidence", "gate_ref", "contract_status", "rq2_specification", "policy_definitions", "detector_signals", "scenario_and_context_protocol", "metrics_and_aggregation", "data_populations", "resampling_and_inference_protocol", "decision_latency_protocol"]
+        },
         {
           "path": "research/gates/experiment-contract-readiness.json",
           "fields": ["record_id", "record_kind", "schema_version", "record_version", "artifact_status", "decision_evidence", "gate_ref", "contract_status", "research_gate_status", "artifact_hashes", "freeze_criteria", "unresolved_blockers"]

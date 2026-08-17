@@ -376,6 +376,77 @@ function validateResourceBenchmarkContract(record, filename = 'research/contract
   return result(diagnostics);
 }
 
+function validatePolicyEvaluationContract(record, filename = 'research/contracts/rq2-policy-evaluation-contract.json') {
+  const diagnostics = [];
+  const prefix = filename ? `${filename}:` : '';
+
+  if (!record || typeof record !== 'object') {
+    return result([diagnostic(`${prefix}$`, 'Policy evaluation contract must be an object.')]);
+  }
+
+  if (record.record_id !== 'rq2-policy-evaluation-contract-00') {
+    diagnostics.push(diagnostic(`${prefix}$.record_id`, `Expected record_id rq2-policy-evaluation-contract-00, got ${record.record_id}`));
+  }
+  if (record.contract_status !== 'frozen') {
+    diagnostics.push(diagnostic(`${prefix}$.contract_status`, `Expected contract_status frozen, got ${record.contract_status}`));
+  }
+  if (record.protocol_status !== 'frozen') {
+    diagnostics.push(diagnostic(`${prefix}$.protocol_status`, `Expected protocol_status frozen, got ${record.protocol_status}`));
+  }
+  if (record.engineering_acceptance_status !== 'passed') {
+    diagnostics.push(diagnostic(`${prefix}$.engineering_acceptance_status`, `Expected engineering_acceptance_status passed, got ${record.engineering_acceptance_status}`));
+  }
+  if (record.research_gate_status !== 'pending') {
+    diagnostics.push(diagnostic(`${prefix}$.research_gate_status`, `Expected research_gate_status pending, got ${record.research_gate_status}`));
+  }
+  if (record.hypothesis_outcome !== 'not_evaluated') {
+    diagnostics.push(diagnostic(`${prefix}$.hypothesis_outcome`, `Expected hypothesis_outcome not_evaluated, got ${record.hypothesis_outcome}`));
+  }
+
+  const spec = record.rq2_specification || {};
+  if (spec.rq2_question_exact !== 'Under a reproducible constrained home-IoT setting, does adding an explicitly non-calibrated detector-reliability/model-agreement signal to a matched contextual response policy reduce unnecessary containment, and what effect does it have on attack containment and action severity?') {
+    diagnostics.push(diagnostic(`${prefix}$.rq2_specification.rq2_question_exact`, 'Exact RQ2 wording mismatch.'));
+  }
+  if (spec.hypothesis_h2_exact !== 'Consensus-gated response demotion will reduce unnecessary BLOCK_CONTAIN actions relative to the matched contextual policy; the magnitude of that reduction and the associated changes in attack containment and action severity will be quantified under the governed controlled-context evaluation.') {
+    diagnostics.push(diagnostic(`${prefix}$.rq2_specification.hypothesis_h2_exact`, 'Exact H2 wording mismatch.'));
+  }
+  if (spec.policy_superiority_from_delta_ucr_alone !== 'PROHIBITED') {
+    diagnostics.push(diagnostic(`${prefix}$.rq2_specification.policy_superiority_from_delta_ucr_alone`, 'Policy superiority from Delta_UCR alone must be PROHIBITED.'));
+  }
+  if (!spec.structural_monotonicity || spec.structural_monotonicity.truth_table_proven !== true) {
+    diagnostics.push(diagnostic(`${prefix}$.rq2_specification.structural_monotonicity`, 'Structural monotonicity truth table must be proven.'));
+  }
+
+  const seeds = record.detector_signals?.ae_seed_policy?.retained_seeds;
+  if (!Array.isArray(seeds) || seeds.length !== 5 || !seeds.includes(42) || !seeds.includes(1337) || !seeds.includes(2026) || !seeds.includes(7) || !seeds.includes(99)) {
+    diagnostics.push(diagnostic(`${prefix}$.detector_signals.ae_seed_policy.retained_seeds`, 'Must retain all 5 AE seeds [42, 1337, 2026, 7, 99].'));
+  }
+
+  const ctx = record.scenario_and_context_protocol?.context_regimes || {};
+  if (!ctx.CTX_LOW || !ctx.CTX_HIGH || ctx.CTX_LOW.within_unit_weight !== 0.5 || ctx.CTX_HIGH.within_unit_weight !== 0.5) {
+    diagnostics.push(diagnostic(`${prefix}$.scenario_and_context_protocol.context_regimes`, 'Controlled context must define CTX_LOW and CTX_HIGH with equal 0.5 weights.'));
+  }
+
+  const resampling = record.resampling_and_inference_protocol || {};
+  if (resampling.amendment_id !== 'AMEND-RQ2-STAT-20260817-002') {
+    diagnostics.push(diagnostic(`${prefix}$.resampling_and_inference_protocol.amendment_id`, 'Expected amendment AMEND-RQ2-STAT-20260817-002.'));
+  }
+  if (resampling.benign_resampling?.block_length_L !== 100) {
+    diagnostics.push(diagnostic(`${prefix}$.resampling_and_inference_protocol.benign_resampling.block_length_L`, 'Expected block length L=100.'));
+  }
+  if (resampling.confidence_interval?.replicates_B !== 2000) {
+    diagnostics.push(diagnostic(`${prefix}$.resampling_and_inference_protocol.confidence_interval.replicates_B`, 'Expected B=2000 replicates.'));
+  }
+  if (resampling.rng_policy?.master_seed !== 20260817) {
+    diagnostics.push(diagnostic(`${prefix}$.resampling_and_inference_protocol.rng_policy.master_seed`, 'Expected master RNG seed 20260817.'));
+  }
+  if (resampling.acr_safety_claim_boundary?.no_noninferiority_claim_authorized !== true) {
+    diagnostics.push(diagnostic(`${prefix}$.resampling_and_inference_protocol.acr_safety_claim_boundary.no_noninferiority_claim_authorized`, 'Non-inferiority claim must be unauthorized.'));
+  }
+
+  return result(diagnostics);
+}
+
 
 function validateDocument(area, options = {}) {
   const root = path.resolve(options.root || process.cwd());
@@ -412,6 +483,9 @@ function validateDocument(area, options = {}) {
         }
         if (fileSpec.path.includes('rq1-resource-benchmark-contract.json') || parsed.record_kind === 'resource_benchmark_contract') {
           diagnostics.push(...validateResourceBenchmarkContract(parsed, fileSpec.path).diagnostics);
+        }
+        if (fileSpec.path.includes('rq2-policy-evaluation-contract.json') || parsed.record_kind === 'policy_evaluation_contract') {
+          diagnostics.push(...validatePolicyEvaluationContract(parsed, fileSpec.path).diagnostics);
         }
       } else {
         for (const field of fileSpec.fields) {
@@ -503,6 +577,7 @@ if (require.main === module) runMain(main);
 module.exports = {
   validateStructuredRecord,
   validateResourceBenchmarkContract,
+  validatePolicyEvaluationContract,
   validateDocument,
   validateTerminology,
   validateStatusSeparation,

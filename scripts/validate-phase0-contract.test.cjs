@@ -11,6 +11,7 @@ const {
   validateExpectPending,
   validateStructuredRecord,
   validateResourceBenchmarkContract,
+  validatePolicyEvaluationContract,
   validateStatusSeparation,
   validateTerminology,
 } = require('./validate-phase0-contract.cjs');
@@ -577,3 +578,46 @@ function writePendingGateFixture(root) {
     ].join('\n'),
   );
 }
+
+test('validates RQ2 policy evaluation contract fields and frozen status', () => {
+  const contractPath = path.join(ROOT, 'research/contracts/rq2-policy-evaluation-contract.json');
+  const contract = JSON.parse(fs.readFileSync(contractPath, 'utf8'));
+  const valResult = validatePolicyEvaluationContract(contract);
+  assert.equal(valResult.ok, true, valResult.diagnostics.map((d) => `${d.path}: ${d.message}`).join('\n'));
+});
+
+test('detects altered exact RQ2 wording in policy contract as a negative validator test', () => {
+  const contractPath = path.join(ROOT, 'research/contracts/rq2-policy-evaluation-contract.json');
+  const contract = JSON.parse(fs.readFileSync(contractPath, 'utf8'));
+  contract.rq2_specification.rq2_question_exact = 'Altered RQ2 wording';
+  const valResult = validatePolicyEvaluationContract(contract, 'test-contract.json');
+  assert.equal(valResult.ok, false);
+  assert.equal(valResult.diagnostics.some((d) => d.message.includes('Exact RQ2 wording mismatch')), true);
+});
+
+test('detects altered H2 wording in policy contract as a negative validator test', () => {
+  const contractPath = path.join(ROOT, 'research/contracts/rq2-policy-evaluation-contract.json');
+  const contract = JSON.parse(fs.readFileSync(contractPath, 'utf8'));
+  contract.rq2_specification.hypothesis_h2_exact = 'Altered H2 wording';
+  const valResult = validatePolicyEvaluationContract(contract, 'test-contract.json');
+  assert.equal(valResult.ok, false);
+  assert.equal(valResult.diagnostics.some((d) => d.message.includes('Exact H2 wording mismatch')), true);
+});
+
+test('detects missing AE seeds in policy contract as a negative validator test', () => {
+  const contractPath = path.join(ROOT, 'research/contracts/rq2-policy-evaluation-contract.json');
+  const contract = JSON.parse(fs.readFileSync(contractPath, 'utf8'));
+  contract.detector_signals.ae_seed_policy.retained_seeds = [42];
+  const valResult = validatePolicyEvaluationContract(contract, 'test-contract.json');
+  assert.equal(valResult.ok, false);
+  assert.equal(valResult.diagnostics.some((d) => d.message.includes('Must retain all 5 AE seeds')), true);
+});
+
+test('detects altered controlled context weights as a negative validator test', () => {
+  const contractPath = path.join(ROOT, 'research/contracts/rq2-policy-evaluation-contract.json');
+  const contract = JSON.parse(fs.readFileSync(contractPath, 'utf8'));
+  contract.scenario_and_context_protocol.context_regimes.CTX_LOW.within_unit_weight = 0.8;
+  const valResult = validatePolicyEvaluationContract(contract, 'test-contract.json');
+  assert.equal(valResult.ok, false);
+  assert.equal(valResult.diagnostics.some((d) => d.message.includes('equal 0.5 weights')), true);
+});
