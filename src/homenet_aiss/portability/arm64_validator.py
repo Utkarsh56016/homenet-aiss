@@ -6,6 +6,7 @@ import hashlib
 import json
 import os
 import platform
+import warnings
 from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
@@ -15,7 +16,12 @@ import numpy as np
 import pandas as pd
 import torch
 
-from homenet_aiss.core.errors import EvidenceOverwriteBlockedError, FinalTestAccessForbiddenError
+from homenet_aiss.core.errors import (
+    ArtifactIntegrityError,
+    EvidenceOverwriteBlockedError,
+    FinalTestAccessBlockedError,
+    FinalTestAccessForbiddenError,
+)
 from homenet_aiss.models.autoencoder import PyTorchAutoencoderModule
 
 
@@ -55,12 +61,14 @@ class PassADescriptiveMetrics:
     decision_comparisons: list[BinaryDecisionComparison]
     is_bit_exact: bool
     final_test_rows_accessed: int = 0
+    captured_warnings: list[str] | None = None
 
 
 class ARM64PortabilityValidator:
     """Validates direct execution portability of frozen Track A artifacts on ARM64 userspace."""
 
     EXPECTED_ARCHITECTURES = ("aarch64", "arm64")
+    GOVERNED_SEEDS = {42, 1337, 2026, 7, 99}
 
     def __init__(self, repo_root: Path | str | None = None, allow_non_arm_for_testing: bool = False) -> None:
         if repo_root is None:
@@ -70,6 +78,7 @@ class ARM64PortabilityValidator:
 
         self.allow_non_arm_for_testing = allow_non_arm_for_testing
         self._check_architecture()
+        self.captured_warnings: list[str] = []
 
     def _check_architecture(self) -> None:
         current_arch = platform.machine().lower()
@@ -87,30 +96,58 @@ class ARM64PortabilityValidator:
                 f"Access to partition '{partition_name}' is strictly prohibited during portability validation."
             )
 
-    @classmethod
-    def load_preprocessor(cls, preprocessor_path: Path | str) -> Any:
+    @staticmethod
+    def compute_sha256(filepath: Path | str) -> str:
+        h = hashlib.sha256()
+        with open(Path(filepath), "rb") as f:
+            while chunk := f.read(65536):
+                h.update(chunk)
+        return h.hexdigest()
+
+    def verify_frozen_artifact_identity(self, artifact_path: Path | str, expected_sha256: str) -> None:
+        """Verifies exact artifact SHA-256 against authoritative freeze manifest, failing closed on mismatch."""
+        p = Path(artifact_path).resolve()
+        if not p.is_file():
+            raise ArtifactIntegrityError(f"FROZEN_ARTIFACT_IDENTITY_MISMATCH: Artifact file missing at {p}")
+        actual_sha = self.compute_sha256(p)
+        if actual_sha != expected_sha256:
+            raise ArtifactIntegrityError(
+                f"FROZEN_ARTIFACT_IDENTITY_MISMATCH: SHA-256 mismatch for {p}. "
+                f"Expected {expected_sha256}, got {actual_sha}."
+            )
+
+    def load_preprocessor(self, preprocessor_path: Path | str) -> Any:
         """Attempts direct deserialization of frozen preprocessor.joblib without retraining."""
         p = Path(preprocessor_path).resolve()
         if not p.is_file():
             raise FileNotFoundError(f"Preprocessor artifact not found at {p}")
 
         try:
-            preprocessor = joblib.load(p)
+            with warnings.catch_warnings(record=True) as w:
+                warnings.simplefilter("always")
+                preprocessor = joblib.load(p)
+                for warn in w:
+                    msg = f"PREPROCESSOR_LOAD_WARNING: {warn.category.__name__}: {warn.message}"
+                    self.captured_warnings.append(msg)
             return preprocessor
         except Exception as exc:
             raise FrozenArtifactIncompatibleError(
                 f"FROZEN_PREPROCESSOR_ARTIFACT_RUNTIME_INCOMPATIBLE: Failed to load preprocessor from {p}: {exc}"
             ) from exc
 
-    @classmethod
-    def load_isolation_forest(cls, if_path: Path | str) -> Any:
+    def load_isolation_forest(self, if_path: Path | str) -> Any:
         """Attempts direct deserialization of frozen isolation_forest_primary.joblib without retraining."""
         p = Path(if_path).resolve()
         if not p.is_file():
             raise FileNotFoundError(f"Isolation Forest artifact not found at {p}")
 
         try:
-            model = joblib.load(p)
+            with warnings.catch_warnings(record=True) as w:
+                warnings.simplefilter("always")
+                model = joblib.load(p)
+                for warn in w:
+                    msg = f"IF_LOAD_WARNING: {warn.category.__name__}: {warn.message}"
+                    self.captured_warnings.append(msg)
             return model
         except Exception as exc:
             raise FrozenArtifactIncompatibleError(
@@ -118,8 +155,20 @@ class ARM64PortabilityValidator:
             ) from exc
 
     @classmethod
+    def score_isolation_forest(cls, if_model: Any, X: np.ndarray) -> np.ndarray:
+        """Computes governed continuous anomaly score S_IF(x) = -score_samples(x)."""
+        if hasattr(if_model, "model") and hasattr(if_model.model, "score_samples"):
+            raw_estimator = if_model.model
+        elif hasattr(if_model, "score_samples"):
+            raw_estimator = if_model
+        else:
+            raise RuntimeError(f"IF model of type {type(if_model)} does not provide score_samples.")
+
+        # Governed Track A IF anomaly score is -score_samples(x)
+        return -raw_estimator.score_samples(X)
+
     def load_autoencoder_module(
-        cls,
+        self,
         checkpoint_path: Path | str,
         layer_dims: list[int] = [115, 64, 32, 64, 115],
         negative_slope: float = 0.1,
@@ -153,6 +202,12 @@ class ARM64PortabilityValidator:
         if arm_flat.shape != x86_flat.shape:
             raise ValueError(f"Array shape mismatch for {name}: ARM64 {arm_flat.shape} vs x86 {x86_flat.shape}")
 
+        # Numerical sanity check: reject NaN or +/- Inf
+        if not np.all(np.isfinite(arm_flat)):
+            raise ValueError(f"ARM64_INFERENCE_EXECUTION_FAILED: Non-finite values (NaN/Inf) detected in ARM64 output for {name}.")
+        if not np.all(np.isfinite(x86_flat)):
+            raise ValueError(f"Reference array {name} contains non-finite values.")
+
         count = len(arm_flat)
         exact_matches = int(np.sum(arm_flat == x86_flat))
         abs_diffs = np.abs(arm_flat - x86_flat)
@@ -163,7 +218,6 @@ class ARM64PortabilityValidator:
         p95_abs = float(np.percentile(abs_diffs, 95))
         p99_abs = float(np.percentile(abs_diffs, 99))
 
-        # Relative diff where denominator is non-zero
         nonzero_mask = np.abs(x86_flat) > 0.0
         if np.any(nonzero_mask):
             rel_diffs = abs_diffs[nonzero_mask] / np.abs(x86_flat[nonzero_mask])
@@ -213,82 +267,103 @@ class ARM64PortabilityValidator:
         x86_reference: dict[str, Any],
         epsilon: float | None = None,
     ) -> PassADescriptiveMetrics:
-        """Executes Pass A descriptive comparison. Reject any attempt to supply or accept an epsilon threshold."""
+        """Executes Pass A descriptive comparison. Fails closed if outputs are incomplete or epsilon is supplied."""
         if epsilon is not None:
             raise ValueError(
                 "Supplying an epsilon tolerance parameter is PROHIBITED during Pass A descriptive evaluation. "
                 "Pass A only measures exact numerical deltas descriptively."
             )
 
+        # Completeness check: required sections
+        if "preprocessed_features" not in arm64_outputs or "preprocessed_features" not in x86_reference:
+            raise ValueError("Pass A evaluation incomplete: missing 'preprocessed_features' section.")
+        if "isolation_forest" not in arm64_outputs or "isolation_forest" not in x86_reference:
+            raise ValueError("Pass A evaluation incomplete: missing 'isolation_forest' section.")
+        if "autoencoder_seeds" not in arm64_outputs or "autoencoder_seeds" not in x86_reference:
+            raise ValueError("Pass A evaluation incomplete: missing 'autoencoder_seeds' section.")
+
+        # Completeness check: all 5 governed seeds
+        arm_ae_seeds = set(int(s) for s in arm64_outputs["autoencoder_seeds"].keys())
+        ref_ae_seeds = set(int(s) for s in x86_reference["autoencoder_seeds"].keys())
+        if arm_ae_seeds != self.GOVERNED_SEEDS:
+            raise ValueError(
+                f"Pass A evaluation incomplete: ARM64 output missing required governed seeds. "
+                f"Expected {self.GOVERNED_SEEDS}, observed {arm_ae_seeds}."
+            )
+        if ref_ae_seeds != self.GOVERNED_SEEDS:
+            raise ValueError(
+                f"Pass A evaluation incomplete: x86 reference missing required governed seeds. "
+                f"Expected {self.GOVERNED_SEEDS}, observed {ref_ae_seeds}."
+            )
+
         numeric_comps: list[NumericArrayComparison] = []
         decision_comps: list[BinaryDecisionComparison] = []
 
         # 1. Compare preprocessed features
-        if "preprocessed_features" in arm64_outputs and "preprocessed_features" in x86_reference:
-            numeric_comps.append(
-                self.compare_numeric_arrays(
-                    "preprocessed_features",
-                    np.array(arm64_outputs["preprocessed_features"]),
-                    np.array(x86_reference["preprocessed_features"]),
-                )
+        numeric_comps.append(
+            self.compare_numeric_arrays(
+                "preprocessed_features",
+                np.array(arm64_outputs["preprocessed_features"]),
+                np.array(x86_reference["preprocessed_features"]),
             )
+        )
 
         # 2. Compare Isolation Forest scores and decisions
-        if "isolation_forest" in arm64_outputs and "isolation_forest" in x86_reference:
-            arm_if = arm64_outputs["isolation_forest"]
-            x86_if = x86_reference["isolation_forest"]
+        arm_if = arm64_outputs["isolation_forest"]
+        x86_if = x86_reference["isolation_forest"]
+        numeric_comps.append(
+            self.compare_numeric_arrays(
+                "if_scores",
+                np.array(arm_if["if_scores"]),
+                np.array(x86_if["if_scores"]),
+            )
+        )
+        decision_comps.append(
+            self.compare_binary_decisions(
+                "if_decisions",
+                np.array(arm_if["if_decisions"]),
+                np.array(x86_if["if_decisions"]),
+            )
+        )
+
+        # 3. Compare Autoencoder seeds
+        arm_seeds_dict = arm64_outputs["autoencoder_seeds"]
+        x86_seeds_dict = x86_reference["autoencoder_seeds"]
+
+        for s in sorted(self.GOVERNED_SEEDS):
+            seed_str = str(s)
+            arm_s = arm_seeds_dict[seed_str]
+            x86_s = x86_seeds_dict[seed_str]
+
             numeric_comps.append(
                 self.compare_numeric_arrays(
-                    "if_scores",
-                    np.array(arm_if["if_scores"]),
-                    np.array(x86_if["if_scores"]),
+                    f"ae_scores_seed_{seed_str}",
+                    np.array(arm_s["ae_scores"]),
+                    np.array(x86_s["ae_scores"]),
                 )
             )
             decision_comps.append(
                 self.compare_binary_decisions(
-                    "if_decisions",
-                    np.array(arm_if["if_decisions"]),
-                    np.array(x86_if["if_decisions"]),
+                    f"ae_decisions_seed_{seed_str}",
+                    np.array(arm_s["ae_decisions"]),
+                    np.array(x86_s["ae_decisions"]),
+                )
+            )
+            decision_comps.append(
+                self.compare_binary_decisions(
+                    f"or_decisions_seed_{seed_str}",
+                    np.array(arm_s["or_decisions"]),
+                    np.array(x86_s["or_decisions"]),
+                )
+            )
+            decision_comps.append(
+                self.compare_binary_decisions(
+                    f"and_decisions_seed_{seed_str}",
+                    np.array(arm_s["and_decisions"]),
+                    np.array(x86_s["and_decisions"]),
                 )
             )
 
-        # 3. Compare Autoencoder seeds
-        arm_ae_seeds = arm64_outputs.get("autoencoder_seeds", {})
-        x86_ae_seeds = x86_reference.get("autoencoder_seeds", {})
-
-        for seed_str, x86_seed_data in x86_ae_seeds.items():
-            if seed_str in arm_ae_seeds:
-                arm_seed_data = arm_ae_seeds[seed_str]
-                numeric_comps.append(
-                    self.compare_numeric_arrays(
-                        f"ae_scores_seed_{seed_str}",
-                        np.array(arm_seed_data["ae_scores"]),
-                        np.array(x86_seed_data["ae_scores"]),
-                    )
-                )
-                decision_comps.append(
-                    self.compare_binary_decisions(
-                        f"ae_decisions_seed_{seed_str}",
-                        np.array(arm_seed_data["ae_decisions"]),
-                        np.array(x86_seed_data["ae_decisions"]),
-                    )
-                )
-                decision_comps.append(
-                    self.compare_binary_decisions(
-                        f"or_decisions_seed_{seed_str}",
-                        np.array(arm_seed_data["or_decisions"]),
-                        np.array(x86_seed_data["or_decisions"]),
-                    )
-                )
-                decision_comps.append(
-                    self.compare_binary_decisions(
-                        f"and_decisions_seed_{seed_str}",
-                        np.array(arm_seed_data["and_decisions"]),
-                        np.array(x86_seed_data["and_decisions"]),
-                    )
-                )
-
-        # Determine bit-exactness
         all_numeric_exact = all(nc.max_abs_delta == 0.0 for nc in numeric_comps)
         all_decisions_exact = all(dc.mismatch_count == 0 for dc in decision_comps)
         is_bit_exact = all_numeric_exact and all_decisions_exact
@@ -305,6 +380,7 @@ class ARM64PortabilityValidator:
             decision_comparisons=decision_comps,
             is_bit_exact=is_bit_exact,
             final_test_rows_accessed=0,
+            captured_warnings=list(self.captured_warnings),
         )
 
     def create_attempt_dir(self, output_root: Path | str, experiment_id: str, attempt_id: str = "attempt_001") -> Path:

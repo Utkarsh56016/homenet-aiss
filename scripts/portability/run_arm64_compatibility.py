@@ -15,6 +15,7 @@ import numpy as np
 import pandas as pd
 import torch
 
+from homenet_aiss.core.errors import ArtifactIntegrityError
 from homenet_aiss.portability.arm64_validator import (
     ARM64ArchitectureMismatchError,
     ARM64PortabilityValidator,
@@ -32,7 +33,7 @@ def main() -> int:
     args = parser.parse_args()
 
     repo_root = Path(args.repo_root).resolve()
-    print(f"=== ARM64 Portability Validation ===")
+    print(f"=== ARM64 Portability Validation Runner ===")
     print(f"Host machine: {platform.machine()}")
     print(f"Python version: {sys.version}")
     print(f"PyTorch version: {torch.__version__}")
@@ -47,6 +48,7 @@ def main() -> int:
     fixture_p = Path(args.fixture_path) if args.fixture_path else repo_root / "research" / "workloads" / "arm64-portability" / "portability_fixture_100.npz"
     ref_p = Path(args.x86_ref_path) if args.x86_ref_path else repo_root / "research" / "workloads" / "arm64-portability" / "x86_reference_outputs.json"
     models_dir = Path(args.models_dir) if args.models_dir else repo_root / "experiments" / "track_a" / "HN-AISS-P1B-20260816-001" / "attempt_001" / "raw" / "Danmini_Doorbell"
+    freeze_manifest_p = repo_root / "research" / "contracts" / "track-a-freeze-manifest.json"
 
     if not fixture_p.is_file():
         print(f"ERROR: Fixture file missing: {fixture_p}", file=sys.stderr)
@@ -58,17 +60,32 @@ def main() -> int:
         print(f"ERROR: Models directory missing: {models_dir}", file=sys.stderr)
         return 1
 
+    # Load x86 reference
+    with open(ref_p, "r", encoding="utf-8") as f:
+        x86_ref = json.load(f)
+
+    # 1. Verify frozen artifact identities
+    if freeze_manifest_p.is_file():
+        with open(freeze_manifest_p, "r", encoding="utf-8") as f:
+            freeze_man = json.load(f)
+        dev_spec = freeze_man["devices"]["Danmini_Doorbell"]
+        try:
+            validator.verify_frozen_artifact_identity(models_dir / "preprocessor.joblib", dev_spec["preprocessor"]["sha256"])
+            validator.verify_frozen_artifact_identity(models_dir / "isolation_forest_primary.joblib", dev_spec["isolation_forest_primary"]["sha256"])
+            for s in [42, 1337, 2026, 7, 99]:
+                expected_ckpt_sha = dev_spec["autoencoder"]["retained_seed_models"][str(s)]["checkpoint_sha256"]
+                validator.verify_frozen_artifact_identity(models_dir / f"ae_AE-115-64-32-64-115_seed_{s}.pt", expected_ckpt_sha)
+        except ArtifactIntegrityError as err:
+            print(f"FAILED: {err}", file=sys.stderr)
+            return 6
+
     # Load fixture
     npz_data = np.load(fixture_p)
     raw_features = npz_data["features"]
     print(f"Loaded fixture: {raw_features.shape}, dtype: {raw_features.dtype}")
 
-    # Load x86 reference
-    with open(ref_p, "r", encoding="utf-8") as f:
-        x86_ref = json.load(f)
-
-    # 1. Load preprocessor & transform
-    print("Loading preprocessor...")
+    # 2. Load preprocessor & transform
+    print("Loading preprocessor directly...")
     try:
         preprocessor = validator.load_preprocessor(models_dir / "preprocessor.joblib")
         df_100 = pd.DataFrame(raw_features, columns=preprocessor.feature_names)
@@ -77,19 +94,19 @@ def main() -> int:
         print(f"FAILED: {err}", file=sys.stderr)
         return 3
 
-    # 2. Load IF & score
-    print("Loading Isolation Forest...")
+    # 3. Load IF & score using -score_samples
+    print("Loading Isolation Forest directly...")
     try:
         if_model = validator.load_isolation_forest(models_dir / "isolation_forest_primary.joblib")
-        if_scores = if_model.decision_function(X_scaled)
+        if_scores = validator.score_isolation_forest(if_model, X_scaled)
         if_tau = x86_ref["isolation_forest"]["if_threshold_q01"]
         if_decisions = (if_scores > if_tau).astype(int)
     except FrozenArtifactIncompatibleError as err:
         print(f"FAILED: {err}", file=sys.stderr)
         return 4
 
-    # 3. Load Autoencoders & score
-    print("Loading Autoencoders for all 5 seeds...")
+    # 4. Load Autoencoders & score
+    print("Loading Autoencoders for all 5 seeds directly...")
     ae_results = {}
     seeds = [42, 1337, 2026, 7, 99]
 
@@ -128,7 +145,7 @@ def main() -> int:
         "autoencoder_seeds": ae_results,
     }
 
-    # 4. Pass A Evaluation
+    # 5. Pass A Evaluation
     print("Evaluating Pass A descriptive deltas...")
     pass_a_metrics = validator.evaluate_pass_a(arm64_outputs, x86_ref)
     print(f"Overall Classification: {pass_a_metrics.overall_classification}")
@@ -138,6 +155,11 @@ def main() -> int:
         print(f"  Numeric {nc.name}: max_abs={nc.max_abs_delta:.2e}, exact={nc.exact_matches}/{nc.count}")
     for dc in pass_a_metrics.decision_comparisons:
         print(f"  Decision {dc.name}: mismatches={dc.mismatch_count}/{dc.count}")
+
+    if pass_a_metrics.captured_warnings:
+        print(f"Captured warnings during load ({len(pass_a_metrics.captured_warnings)}):")
+        for w in pass_a_metrics.captured_warnings:
+            print(f"  - {w}")
 
     return 0
 

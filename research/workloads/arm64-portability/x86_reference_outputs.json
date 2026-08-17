@@ -1,7 +1,27 @@
 {
-  "fixture_id": "FIXTURE-ARM64-PORTABILITY-DANMINI-100",
-  "fixture_sha256": "76eb57b704b02fdd83ca1a399d6d08fe1211e0549d3b1787d342824ca33f5d48",
-  "row_count": 100,
+  "reference_schema_version": "1.0.0",
+  "reference_generation_date": "2026-08-17",
+  "governed_environment": {
+    "host_os": "linux",
+    "host_arch": "x86_64",
+    "python_version": "3.14.7 (main, Aug 10 2026, 07:46:56) [GCC 16.1.1 20260728]",
+    "torch_version": "2.13.0+cu130"
+  },
+  "fixture_provenance": {
+    "fixture_id": "FIXTURE-ARM64-PORTABILITY-DANMINI-100",
+    "fixture_file": "research/workloads/arm64-portability/portability_fixture_100.npz",
+    "fixture_sha256": "76eb57b704b02fdd83ca1a399d6d08fe1211e0549d3b1787d342824ca33f5d48",
+    "device": "Danmini_Doorbell",
+    "source_partition": "BENIGN_VALIDATION",
+    "row_count": 100,
+    "feature_count": 115,
+    "final_test_rows_accessed": 0
+  },
+  "artifact_provenance": {
+    "preprocessor_sha256": "ec30cab8786cdce26a11810af69e11457d7bb4d879b3f0a38716c21b5e0af014",
+    "isolation_forest_sha256": "465df1ad7e14d79d4a57bbf18a4354cedc932528b8e2237663ed5112569854d6",
+    "freeze_manifest_sha256": "747f96f1064872c5d6fcae8bab35b2b8e05ddeebcbc1d108a256550130b2c85b"
+  },
   "preprocessed_features": [
     [
       1.1964420598797763,
@@ -11705,6 +11725,8 @@
     ]
   ],
   "isolation_forest": {
+    "score_semantics": "NEGATIVE_SCORE_SAMPLES",
+    "if_threshold_q01": 0.682871643119872,
     "if_scores": [
       0.33959266259557414,
       0.35331171689402147,
@@ -11807,7 +11829,6 @@
       0.4324868688689393,
       0.37913359656885004
     ],
-    "if_threshold_q01": 0.682871643119872,
     "if_decisions": [
       0,
       0,
@@ -11913,6 +11934,9 @@
   },
   "autoencoder_seeds": {
     "42": {
+      "score_semantics": "PER_SAMPLE_RECONSTRUCTION_MSE_115",
+      "checkpoint_sha256": "9af8cb5d13b44b6ebfe42316298e43f5a818c70aad6720a86636bceee022439d",
+      "ae_threshold_q01": 0.28589228868484523,
       "ae_scores": [
         0.0003931419341824949,
         0.00042934008524753153,
@@ -12015,7 +12039,6 @@
         0.007760961540043354,
         0.001280480995774269
       ],
-      "ae_threshold_q01": 0.28589228868484523,
       "ae_decisions": [
         0,
         0,
@@ -12324,6 +12347,9 @@
       ]
     },
     "1337": {
+      "score_semantics": "PER_SAMPLE_RECONSTRUCTION_MSE_115",
+      "checkpoint_sha256": "f8dc9107084e88d509e8867393d0395142f0bc7701e73a8d2b3ceec34b52dbcf",
+      "ae_threshold_q01": 0.23037120640277872,
       "ae_scores": [
         0.0006075958372093737,
         0.0009937752038240433,
@@ -12426,7 +12452,6 @@
         0.003185278968885541,
         0.0008269984973594546
       ],
-      "ae_threshold_q01": 0.23037120640277872,
       "ae_decisions": [
         0,
         0,
@@ -12735,6 +12760,9 @@
       ]
     },
     "2026": {
+      "score_semantics": "PER_SAMPLE_RECONSTRUCTION_MSE_115",
+      "checkpoint_sha256": "805eff9b52373b895835e336da87a8cc1bd9ee8bf3c1ff69962b83a8509eb2cc",
+      "ae_threshold_q01": 0.23438200235366843,
       "ae_scores": [
         0.00040111629641614854,
         0.00040974299190565944,
@@ -12837,7 +12865,6 @@
         0.007425541989505291,
         0.0010839879978448153
       ],
-      "ae_threshold_q01": 0.23438200235366843,
       "ae_decisions": [
         0,
         0,
@@ -13146,6 +13173,9 @@
       ]
     },
     "7": {
+      "score_semantics": "PER_SAMPLE_RECONSTRUCTION_MSE_115",
+      "checkpoint_sha256": "2941ae2844fd980527c746d0d49c5be95791b785cc0f0f325a06370b0833d088",
+      "ae_threshold_q01": 0.22399404346942903,
       "ae_scores": [
         0.00037182917003519833,
         0.0004685925377998501,
@@ -13248,7 +13278,6 @@
         0.0048163351602852345,
         0.0011365755926817656
       ],
-      "ae_threshold_q01": 0.22399404346942903,
       "ae_decisions": [
         0,
         0,
@@ -13557,6 +13586,9 @@
       ]
     },
     "99": {
+      "score_semantics": "PER_SAMPLE_RECONSTRUCTION_MSE_115",
+      "checkpoint_sha256": "9bea48bbbb1705a2f9305ecb19ffde26812ae56e48d346c3b9dabaaff7aa8e31",
+      "ae_threshold_q01": 0.29517060518264787,
       "ae_scores": [
         0.0005824922118335962,
         0.0008072946220636368,
@@ -13659,7 +13691,6 @@
         0.007964112795889378,
         0.0015663300873711705
       ],
-      "ae_threshold_q01": 0.29517060518264787,
       "ae_decisions": [
         0,
         0,

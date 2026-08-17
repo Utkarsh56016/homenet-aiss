@@ -109,16 +109,18 @@ def test_pass_a_prohibits_epsilon_parameter():
 def test_pass_a_bit_exact_vs_drift_classification():
     validator = ARM64PortabilityValidator(allow_non_arm_for_testing=True)
 
+    seeds = [42, 1337, 2026, 7, 99]
     x86_ref = {
         "preprocessed_features": [[1.0, 2.0], [3.0, 4.0]],
         "isolation_forest": {"if_scores": [0.5, 0.6], "if_decisions": [0, 1]},
         "autoencoder_seeds": {
-            "42": {
+            str(s): {
                 "ae_scores": [0.1, 0.2],
                 "ae_decisions": [0, 0],
                 "or_decisions": [0, 1],
                 "and_decisions": [0, 0],
             }
+            for s in seeds
         },
     }
 
@@ -132,17 +134,19 @@ def test_pass_a_bit_exact_vs_drift_classification():
         "preprocessed_features": [[1.0, 2.0], [3.0, 4.00001]],
         "isolation_forest": {"if_scores": [0.5, 0.6], "if_decisions": [0, 1]},
         "autoencoder_seeds": {
-            "42": {
+            str(s): {
                 "ae_scores": [0.1, 0.2],
                 "ae_decisions": [0, 0],
                 "or_decisions": [0, 1],
                 "and_decisions": [0, 0],
             }
+            for s in seeds
         },
     }
     metrics_drift = validator.evaluate_pass_a(drift_output, x86_ref)
     assert metrics_drift.is_bit_exact is False
     assert metrics_drift.overall_classification == "NUMERICAL_DRIFT_OBSERVED_REQUIRES_TOLERANCE_GOVERNANCE"
+
 
 
 def test_attempt_directory_overwrite_blocked(tmp_path):
@@ -181,3 +185,86 @@ def test_arm64_portability_contract_governance():
     assert contract["source_partition"] == "BENIGN_VALIDATION"
     assert contract["arm64_formal_execution_status"] == "IMPLEMENTED_NOT_EXECUTED"
     assert contract["five_seed_policy"]["retained_seeds"] == [42, 1337, 2026, 7, 99]
+    assert contract["x86_reference_specification"]["if_score_semantics"] == "S_IF(x) = -score_samples(x)"
+    assert contract["x86_reference_specification"]["old_reference_status"] == "SUPERSEDED_PRE_EXECUTION_REFERENCE_SEMANTICS_ERROR"
+
+
+def test_if_score_semantics_matches_negative_score_samples():
+    validator = ARM64PortabilityValidator(allow_non_arm_for_testing=True)
+    from sklearn.ensemble import IsolationForest
+
+    # Dummy fitted IF
+    X_dummy = np.array([[1.0, 2.0], [3.0, 4.0], [5.0, 6.0]])
+    model = IsolationForest(n_estimators=10, random_state=42).fit(X_dummy)
+
+    expected_scores = -model.score_samples(X_dummy)
+    actual_scores = validator.score_isolation_forest(model, X_dummy)
+
+    np.testing.assert_allclose(actual_scores, expected_scores)
+
+
+def test_pass_a_fails_closed_on_missing_seeds_or_sections():
+    validator = ARM64PortabilityValidator(allow_non_arm_for_testing=True)
+
+    # Reference with all 5 seeds
+    x86_ref = {
+        "preprocessed_features": [[1.0, 2.0]],
+        "isolation_forest": {"if_scores": [0.5], "if_decisions": [0]},
+        "autoencoder_seeds": {
+            str(s): {"ae_scores": [0.1], "ae_decisions": [0], "or_decisions": [0], "and_decisions": [0]}
+            for s in [42, 1337, 2026, 7, 99]
+        },
+    }
+
+    # Case 1: Incomplete seeds in ARM64 output (only seed 42)
+    arm64_incomplete_seeds = {
+        "preprocessed_features": [[1.0, 2.0]],
+        "isolation_forest": {"if_scores": [0.5], "if_decisions": [0]},
+        "autoencoder_seeds": {
+            "42": {"ae_scores": [0.1], "ae_decisions": [0], "or_decisions": [0], "and_decisions": [0]}
+        },
+    }
+    with pytest.raises(ValueError) as exc_info:
+        validator.evaluate_pass_a(arm64_incomplete_seeds, x86_ref)
+    assert "missing required governed seeds" in str(exc_info.value)
+
+    # Case 2: Missing preprocessed section
+    arm64_missing_prep = {
+        "isolation_forest": {"if_scores": [0.5], "if_decisions": [0]},
+        "autoencoder_seeds": x86_ref["autoencoder_seeds"],
+    }
+    with pytest.raises(ValueError) as exc_info:
+        validator.evaluate_pass_a(arm64_missing_prep, x86_ref)
+    assert "missing 'preprocessed_features' section" in str(exc_info.value)
+
+
+def test_pass_a_rejects_nan_and_inf_numeric_outputs():
+    validator = ARM64PortabilityValidator(allow_non_arm_for_testing=True)
+
+    valid_arr = np.array([1.0, 2.0, 3.0])
+    nan_arr = np.array([1.0, np.nan, 3.0])
+    inf_arr = np.array([1.0, np.inf, 3.0])
+
+    with pytest.raises(ValueError) as exc_nan:
+        validator.compare_numeric_arrays("test_nan", nan_arr, valid_arr)
+    assert "Non-finite values" in str(exc_nan.value)
+
+    with pytest.raises(ValueError) as exc_inf:
+        validator.compare_numeric_arrays("test_inf", inf_arr, valid_arr)
+    assert "Non-finite values" in str(exc_inf.value)
+
+
+def test_artifact_identity_sha_verification(tmp_path):
+    validator = ARM64PortabilityValidator(allow_non_arm_for_testing=True)
+    test_file = tmp_path / "model.bin"
+    test_file.write_bytes(b"VALID_BYTES")
+    valid_sha = validator.compute_sha256(test_file)
+
+    # Matching SHA succeeds
+    validator.verify_frozen_artifact_identity(test_file, valid_sha)
+
+    # Mismatched SHA raises ArtifactIntegrityError
+    from homenet_aiss.core.errors import ArtifactIntegrityError
+    with pytest.raises(ArtifactIntegrityError) as exc_info:
+        validator.verify_frozen_artifact_identity(test_file, "0" * 64)
+    assert "FROZEN_ARTIFACT_IDENTITY_MISMATCH" in str(exc_info.value)
