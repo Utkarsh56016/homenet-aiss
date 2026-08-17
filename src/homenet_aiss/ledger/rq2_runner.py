@@ -493,6 +493,12 @@ class RQ2Runner:
         benign_device_d_ucr: dict[int, dict[str, list[float]]] = {
             s: {d: [] for d in target_devices} for s in target_seeds
         }
+        benign_shard_counters: dict[tuple[str, int], int] = {
+            (d, s): 0 for d in target_devices for s in target_seeds
+        }
+        attack_shard_counters: dict[tuple[str, int], int] = {
+            (d, s): 0 for d in target_devices for s in target_seeds
+        }
 
         try:
             # -------------------------------------------------------------------
@@ -563,7 +569,8 @@ class RQ2Runner:
                         matched_benign_evals += len(chunk_evaluations)
                         total_policy_evals += len(chunk_evaluations) * 6  # 2 contexts * 3 policies
 
-                        chunk_idx = chunk_start // self.chunk_size
+                        chunk_idx = benign_shard_counters[(dev_name, seed)]
+                        benign_shard_counters[(dev_name, seed)] += 1
                         self.ledger.write_raw_shard(
                             attempt_dir=attempt_dir,
                             partition=PartitionRole.BENIGN_FINAL_TEST.value,
@@ -648,7 +655,8 @@ class RQ2Runner:
                             matched_attack_evals += len(chunk_evaluations)
                             total_policy_evals += len(chunk_evaluations) * 6  # 2 contexts * 3 policies
 
-                            chunk_idx = chunk_start // self.chunk_size
+                            chunk_idx = attack_shard_counters[(dev_name, seed)]
+                            attack_shard_counters[(dev_name, seed)] += 1
                             self.ledger.write_raw_shard(
                                 attempt_dir=attempt_dir,
                                 partition=PartitionRole.ATTACK_FINAL_TEST.value,
@@ -658,6 +666,7 @@ class RQ2Runner:
                                 evaluations=chunk_evaluations,
                             )
                             shards_written += 1
+
 
 
             if attack_source_rows != EXPECTED_ATTACK_FINAL_TEST_ROWS:
