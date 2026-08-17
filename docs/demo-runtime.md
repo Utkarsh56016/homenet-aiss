@@ -4,7 +4,7 @@
 
 The HomeNet-AiSS Demonstration Runtime (`homenet_aiss.demo`) provides an offline, end-to-end orchestration CLI to demonstrate the flow of traffic features through the integrated HomeNet-AiSS architecture:
 
-$$\text{Raw 115-Feature Vector} \longrightarrow \text{Fail-Safe Preprocessing} \longrightarrow \begin{cases} \text{Isolation Forest } (S_{\text{IF}} > \tau_{\text{IF}} \implies A_{\text{IF}}) \\ \text{Autoencoder } (S_{\text{AE}} > \tau_{\text{AE}} \implies A_{\text{AE}}) \end{cases} \longrightarrow \text{Consensus } C \longrightarrow \text{Context } (V, D, R) \longrightarrow \text{Policy } (P_0, P_1, P_2)$$
+$$\text{Raw 115-Feature Vector} \longrightarrow \text{Fail-Safe Preprocessing} \longrightarrow \begin{cases} \text{Isolation Forest } (S_{\text{IF}} > \tau_{\text{IF}} \implies A_{\text{IF}}) \\ \text{Autoencoder } (S_{\text{AE}} > \tau_{\text{AE}} \implies A_{\text{AE}}) \end{cases} \longrightarrow \text{Consensus } C \longrightarrow \text{Context } (V \in \{0,1\}, D \in \{0,1\}, R = V+D) \longrightarrow \text{Policy } (P_0, P_1, P_2)$$
 
 ### Distinction: Demo Runtime vs. Scientific Experiment Runners
 * **Demonstration Runtime (`homenet_aiss.demo`):** An illustrative orchestration layer over frozen artifacts for capstone evaluation, offline replay, and decision inspection. It does not run new experiments, does not alter contracts, and does not compute aggregate benchmark metrics (Macro-F1, UCR, ACR, ACS).
@@ -44,20 +44,34 @@ $$\text{Raw 115-Feature Vector} \longrightarrow \text{Fail-Safe Preprocessing} \
 
 ---
 
-## 4. Input Data Contract
+## 4. Governed Context Domain
+
+Under the frozen RQ2 contract, contextual variables are strictly binary:
+* **Vulnerability Context Indicator $V \in \{0, 1\}$**
+* **Device Criticality / Importance Indicator $D \in \{0, 1\}$**
+* **Composite Risk $R = V + D \in \{0, 1, 2\}$**
+
+### Governed Context Presets
+* `CTX_LOW`: $V = 0, D = 0 \implies R = 0$
+* `CTX_HIGH`: $V = 1, D = 1 \implies R = 2$
+* *Intermediate combinations ($V=1, D=0 \implies R=1$; $V=0, D=1 \implies R=1$) are also supported via explicit CLI flags.*
+
+---
+
+## 5. Fail-Closed Input Data Contract
 
 Inputs must provide the canonical 115-feature N-BaIoT representation in either:
-* **CSV Format:** 115 named columns matching `GovernedContractLoader.FROZEN_115_FEATURE_NAMES`.
-* **NPZ Format:** NumPy archive containing a 2D array of shape `(N, 115)` under key `features` or `X_raw`.
+* **CSV Format:** Must contain exactly 115 named columns matching `GovernedContractLoader.FROZEN_115_FEATURE_NAMES` in exact canonical order. Rejects missing, unexpected, or reordered columns.
+* **NPZ Format:** NumPy archive containing an explicit `features` or `X_raw` 2D (or 1D) numeric array with shape `(N, 115)`. Direct ndarrays follow canonical feature order by explicit caller contract.
 
 A sample demonstration fixture is available at:
 `fixtures/demo/danmini_validation_sample_10.csv`
 
 ---
 
-## 5. Usage & CLI Options
+## 6. Usage & CLI Options
 
-Run via Python module invocation:
+Run via Python module invocation or installed executable:
 
 ```bash
 # 1. Evaluate sample rows from Danmini Doorbell with default CTX_LOW context
@@ -69,7 +83,7 @@ python -m homenet_aiss.demo --device Danmini_Doorbell --input fixtures/demo/danm
 # 3. Export structured JSON records to file
 python -m homenet_aiss.demo --device Danmini_Doorbell --input fixtures/demo/danmini_validation_sample_10.csv --context-preset CTX_HIGH --output-json output.json
 
-# 4. Perform preflight dry run (verifies artifacts and input schema without scoring)
+# 4. Perform preflight dry run (strictly validates artifacts and input schema without scoring)
 python -m homenet_aiss.demo --device Danmini_Doorbell --input fixtures/demo/danmini_validation_sample_10.csv --dry-run
 ```
 
@@ -80,17 +94,17 @@ python -m homenet_aiss.demo --device Danmini_Doorbell --input fixtures/demo/danm
 | `--input`, `-i` | Path to CSV or NPZ feature file | *(Required)* |
 | `--ae-seed` | Autoencoder seed (42, 1337, 2026, 7, 99) | `42` |
 | `--context-preset` | Preset context regime (`CTX_LOW` or `CTX_HIGH`) | `None` |
-| `-v`, `--vulnerability-context` | Explicit vulnerability score (0..3) | `0` |
-| `-d`, `--device-criticality` | Explicit device criticality score (0..3) | `0` |
+| `-v`, `--vulnerability-context` | Binary vulnerability indicator $V \in \{0, 1\}$ | `0` |
+| `-d`, `--device-criticality` | Binary device importance indicator $D \in \{0, 1\}$ | `0` |
 | `--policy`, `-p` | Policy to evaluate (`P0`, `P1`, `P2`, `all`) | `all` |
-| `--row-index` | Specific single row index to evaluate | `None` |
-| `--limit` | Maximum rows to evaluate in batch replay | `10` |
+| `--row-index` | Specific single row index to evaluate ($\ge 0$) | `None` |
+| `--limit` | Maximum rows to evaluate in batch replay ($\ge 1$) | `10` |
 | `--output-json`, `-o` | Destination path for structured JSON records | `None` |
-| `--dry-run` | Validate artifacts and inputs without evaluation | `False` |
+| `--dry-run` | Strictly validate artifacts and inputs without scoring | `False` |
 
 ---
 
-## 6. Structured Output Format
+## 7. Structured Output Format
 
 When exported with `--output-json`, each record contains:
 

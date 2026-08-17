@@ -2,16 +2,15 @@
 
 from __future__ import annotations
 
-import hashlib
-from typing import Any, Dict, List, Optional, Union
+from typing import Any, Dict, List
 
 import numpy as np
 import pandas as pd
 
 from homenet_aiss.core.contract_loader import GovernedContractLoader
+from homenet_aiss.data.schema_verifier import SchemaVerifier
 from homenet_aiss.demo.artifact_resolver import DeviceRuntimeArtifacts
-from homenet_aiss.policies.actions import PolicyAction
-from homenet_aiss.policies.evaluator import evaluate_p0, evaluate_p1, evaluate_p2, evaluate_policy
+from homenet_aiss.policies.evaluator import evaluate_p0, evaluate_p1, evaluate_p2
 
 
 class OfflineDecisionEngine:
@@ -22,24 +21,51 @@ class OfflineDecisionEngine:
         self.feature_names = GovernedContractLoader.FROZEN_115_FEATURE_NAMES
 
     def _prepare_dataframe(self, raw_input: np.ndarray | pd.DataFrame) -> pd.DataFrame:
-        """Validates and formats raw input into a DataFrame matching the canonical 115 features."""
-        if isinstance(raw_input, np.ndarray):
+        """Validates raw input into a DataFrame matching the canonical 115 features.
+
+        For DataFrame input:
+          Enforces exact ordered feature names matching SchemaVerifier.FROZEN_115_FEATURE_NAMES.
+          Fails closed with detailed missing/unexpected/order mismatch error if columns do not match.
+
+        For ndarray input:
+          Interprets raw array as having canonical feature order by explicit caller contract.
+          Validates that the array is numeric, 1D or 2D, with exactly 115 columns.
+        """
+        if isinstance(raw_input, pd.DataFrame):
+            cols = list(raw_input.columns)
+            valid, err = SchemaVerifier.validate_columns(cols)
+            if not valid:
+                missing = [c for c in self.feature_names if c not in cols]
+                unexpected = [c for c in cols if c not in self.feature_names]
+                details: list[str] = []
+                if missing:
+                    details.append(f"missing {len(missing)} features (e.g. {missing[:3]})")
+                if unexpected:
+                    details.append(f"unexpected {len(unexpected)} features (e.g. {unexpected[:3]})")
+                if not missing and not unexpected and cols != self.feature_names:
+                    details.append("column ordering does not match canonical 115-feature order")
+                detail_msg = f" ({'; '.join(details)})" if details else ""
+                raise ValueError(f"Input DataFrame schema mismatch: {err}{detail_msg}")
+            df = raw_input.copy()
+        elif isinstance(raw_input, np.ndarray):
+            if not np.issubdtype(raw_input.dtype, np.number):
+                raise ValueError(f"Input ndarray must have numeric dtype, got {raw_input.dtype}")
             if raw_input.ndim == 1:
                 raw_input = raw_input.reshape(1, -1)
+            elif raw_input.ndim != 2:
+                raise ValueError(f"Input ndarray must be 1D or 2D, got {raw_input.ndim}D array")
             if raw_input.shape[1] != 115:
-                raise ValueError(f"Expected 115 features, got array of shape {raw_input.shape}")
+                raise ValueError(f"Expected exactly 115 features, got array of shape {raw_input.shape}")
+            # Caller contract guarantees canonical feature order for direct ndarrays
             df = pd.DataFrame(raw_input, columns=self.feature_names)
-        elif isinstance(raw_input, pd.DataFrame):
-            if list(raw_input.columns) != self.feature_names:
-                # If columns do not match, check if length is 115 and re-assign if unnamed
-                if raw_input.shape[1] != 115:
-                    raise ValueError(f"Expected 115 columns, got DataFrame with {raw_input.shape[1]} columns")
-                df = raw_input.copy()
-                df.columns = self.feature_names
-            else:
-                df = raw_input.copy()
         else:
-            raise TypeError(f"Unsupported input type: {type(raw_input).__name__}. Expected numpy array or DataFrame.")
+            raise TypeError(
+                f"Unsupported input type: {type(raw_input).__name__}. Expected numpy ndarray or pandas DataFrame."
+            )
+
+        if len(df) == 0:
+            raise ValueError("Input contains 0 rows. Evaluation requires at least 1 row.")
+
         return df
 
     def evaluate(
@@ -55,15 +81,23 @@ class OfflineDecisionEngine:
 
         Args:
             raw_input: Raw 115-feature array or DataFrame.
-            v: Vulnerability context score (0..3).
-            d: Device criticality score (0..3).
+            v: Binary vulnerability context indicator V in {0, 1}.
+            d: Binary device importance / criticality context indicator D in {0, 1}.
             policy: Policy to evaluate ("P0", "P1", "P2", or "all").
-            context_preset: Context preset name (e.g. "CTX_LOW", "CTX_HIGH") if used.
+            context_preset: Governed context preset name ("CTX_LOW", "CTX_HIGH") if used.
             row_offset: Row index offset for reporting.
 
         Returns:
             List of structured dictionary records containing all decision stages.
         """
+        if v not in (0, 1):
+            raise ValueError(f"Vulnerability context V must be binary {{0, 1}}, got {v!r}")
+        if d not in (0, 1):
+            raise ValueError(f"Device context D must be binary {{0, 1}}, got {d!r}")
+
+        r = v + d
+        assert 0 <= r <= 2, f"Composite risk R must be in {{0, 1, 2}}, got {r}"
+
         df_raw = self._prepare_dataframe(raw_input)
         num_rows = len(df_raw)
 
@@ -81,7 +115,6 @@ class OfflineDecisionEngine:
         # 4. Detector agreement consensus
         consensus_array = (if_decisions == ae_decisions).astype(int)
 
-        r = v + d
         records: list[dict[str, Any]] = []
 
         for i in range(num_rows):

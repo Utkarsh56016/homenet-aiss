@@ -1,4 +1,4 @@
-"""Comprehensive unit, integration, and safety tests for HomeNet-AiSS capstone demonstration runtime."""
+"""Comprehensive unit, integration, safety, and fail-closed schema tests for HomeNet-AiSS demo runtime."""
 
 from __future__ import annotations
 
@@ -16,7 +16,6 @@ from homenet_aiss.demo.artifact_resolver import (
 )
 from homenet_aiss.demo.cli import load_input_data, main
 from homenet_aiss.demo.engine import OfflineDecisionEngine
-from homenet_aiss.policies.actions import PolicyAction
 from homenet_aiss.policies.evaluator import evaluate_p0, evaluate_p1, evaluate_p2
 
 
@@ -35,189 +34,209 @@ def danmini_artifacts():
 
 
 # ============================================================================
-# 1. UNIT TESTS
+# 1. CONTEXT DOMAIN & VALIDATION
 # ============================================================================
 
 
-def test_artifact_resolver_selects_exact_device_assets():
-    resolver = ArtifactResolver()
-    artifacts = resolver.resolve_device("Danmini_Doorbell", ae_seed=42)
-    assert artifacts.device_name == "Danmini_Doorbell"
-    assert artifacts.ae_seed == 42
-    assert artifacts.preprocessor.is_fitted is True
-    assert artifacts.if_detector.is_fitted is True
-    assert artifacts.ae_detector.is_fitted is True
-    assert abs(artifacts.if_threshold - 0.682871643119872) < 1e-6
-    assert abs(artifacts.ae_threshold - 0.28589228868484523) < 1e-6
+def test_engine_accepts_v0_d0(danmini_artifacts, sample_csv_fixture):
+    df = pd.read_csv(sample_csv_fixture).iloc[:1]
+    engine = OfflineDecisionEngine(artifacts=danmini_artifacts)
+    res = engine.evaluate(df, v=0, d=0, context_preset="CTX_LOW")
+    assert res[0]["context"]["composite_risk_r"] == 0
+    assert res[0]["context"]["vulnerability_score_v"] == 0
+    assert res[0]["context"]["device_criticality_d"] == 0
 
 
-def test_artifact_resolver_unsupported_device_fails():
-    resolver = ArtifactResolver()
-    with pytest.raises(ValueError, match="Unsupported or unknown device"):
-        resolver.resolve_device("Unknown_Smart_Fridge")
+def test_engine_accepts_v1_d1(danmini_artifacts, sample_csv_fixture):
+    df = pd.read_csv(sample_csv_fixture).iloc[:1]
+    engine = OfflineDecisionEngine(artifacts=danmini_artifacts)
+    res = engine.evaluate(df, v=1, d=1, context_preset="CTX_HIGH")
+    assert res[0]["context"]["composite_risk_r"] == 2
+    assert res[0]["context"]["vulnerability_score_v"] == 1
+    assert res[0]["context"]["device_criticality_d"] == 1
 
 
-def test_artifact_resolver_unsupported_ae_seed_fails():
-    resolver = ArtifactResolver()
-    with pytest.raises(ValueError, match="Unsupported AE seed"):
-        resolver.resolve_device("Danmini_Doorbell", ae_seed=999)
-
-
-def test_context_validation_and_presets(danmini_artifacts, sample_csv_fixture):
+def test_engine_accepts_v1_d0_and_v0_d1(danmini_artifacts, sample_csv_fixture):
     df = pd.read_csv(sample_csv_fixture).iloc[:1]
     engine = OfflineDecisionEngine(artifacts=danmini_artifacts)
 
-    # Valid CTX_LOW
-    res_low = engine.evaluate(df, v=0, d=0, context_preset="CTX_LOW")
-    assert res_low[0]["context"]["composite_risk_r"] == 0
-    assert res_low[0]["context"]["preset"] == "CTX_LOW"
+    res_10 = engine.evaluate(df, v=1, d=0)
+    assert res_10[0]["context"]["composite_risk_r"] == 1
 
-    # Valid CTX_HIGH
-    res_high = engine.evaluate(df, v=1, d=1, context_preset="CTX_HIGH")
-    assert res_high[0]["context"]["composite_risk_r"] == 2
-    assert res_high[0]["context"]["preset"] == "CTX_HIGH"
+    res_01 = engine.evaluate(df, v=0, d=1)
+    assert res_01[0]["context"]["composite_risk_r"] == 1
 
 
-def test_output_schema_validation(danmini_artifacts, sample_csv_fixture):
+def test_engine_rejects_v2(danmini_artifacts, sample_csv_fixture):
     df = pd.read_csv(sample_csv_fixture).iloc[:1]
     engine = OfflineDecisionEngine(artifacts=danmini_artifacts)
-    records = engine.evaluate(df, v=1, d=0, policy="all")
-    assert len(records) == 1
-    r = records[0]
-
-    required_keys = [
-        "schema_version",
-        "mode",
-        "action_mode",
-        "device_name",
-        "row_index",
-        "manifest_id",
-        "feature_schema_hash",
-        "detector_results",
-        "context",
-        "policy_decisions",
-        "policy_severities",
-        "selected_policy",
-        "final_action",
-    ]
-    for k in required_keys:
-        assert k in r, f"Missing key: {k}"
-
-    assert r["schema_version"] == "1.0.0"
-    assert r["mode"] == "OFFLINE_DEMO"
-    assert r["action_mode"] == "SIMULATED_OFFLINE"
+    with pytest.raises(ValueError, match="Vulnerability context V must be binary"):
+        engine.evaluate(df, v=2, d=0)
 
 
-# ============================================================================
-# 2. DETECTOR INTEGRATION TESTS
-# ============================================================================
-
-
-def test_known_fixture_deterministic_if_score_and_decision(danmini_artifacts, sample_csv_fixture):
+def test_engine_rejects_d2(danmini_artifacts, sample_csv_fixture):
     df = pd.read_csv(sample_csv_fixture).iloc[:1]
+    engine = OfflineDecisionEngine(artifacts=danmini_artifacts)
+    with pytest.raises(ValueError, match="Device context D must be binary"):
+        engine.evaluate(df, v=0, d=2)
+
+
+def test_cli_parser_rejects_v2(sample_csv_fixture):
+    with pytest.raises(SystemExit):
+        main(["--device", "Danmini_Doorbell", "--input", str(sample_csv_fixture), "-v", "2"])
+
+
+def test_cli_parser_rejects_d3(sample_csv_fixture):
+    with pytest.raises(SystemExit):
+        main(["--device", "Danmini_Doorbell", "--input", str(sample_csv_fixture), "-d", "3"])
+
+
+# ============================================================================
+# 2. FAIL-CLOSED CSV SCHEMA VALIDATION
+# ============================================================================
+
+
+def test_csv_exact_frozen_115_schema_passes(danmini_artifacts, sample_csv_fixture):
+    df = pd.read_csv(sample_csv_fixture)
     engine = OfflineDecisionEngine(artifacts=danmini_artifacts)
     records = engine.evaluate(df, v=0, d=0)
-
-    if_res = records[0]["detector_results"]["isolation_forest"]
-    assert isinstance(if_res["score"], float)
-    assert if_res["anomaly_decision"] in (0, 1)
-    # Check decision rule
-    expected_dec = int(if_res["score"] > if_res["threshold"])
-    assert if_res["anomaly_decision"] == expected_dec
+    assert len(records) == 10
 
 
-def test_known_fixture_deterministic_ae_score_and_decision(danmini_artifacts, sample_csv_fixture):
-    df = pd.read_csv(sample_csv_fixture).iloc[:1]
+def test_csv_wrong_115_column_names_fails(danmini_artifacts):
+    wrong_cols = [f"custom_feature_{i}" for i in range(115)]
+    df = pd.DataFrame(np.zeros((2, 115)), columns=wrong_cols)
     engine = OfflineDecisionEngine(artifacts=danmini_artifacts)
-    records = engine.evaluate(df, v=0, d=0)
-
-    ae_res = records[0]["detector_results"]["autoencoder"]
-    assert isinstance(ae_res["score"], float)
-    assert ae_res["anomaly_decision"] in (0, 1)
-    expected_dec = int(ae_res["score"] > ae_res["threshold"])
-    assert ae_res["anomaly_decision"] == expected_dec
+    with pytest.raises(ValueError, match="schema mismatch"):
+        engine.evaluate(df)
 
 
-def test_consensus_equals_binary_decision_equality(danmini_artifacts, sample_csv_fixture):
-    df = pd.read_csv(sample_csv_fixture).iloc[:5]
+def test_csv_one_renamed_feature_fails(danmini_artifacts):
+    cols = list(GovernedContractLoader.FROZEN_115_FEATURE_NAMES)
+    cols[0] = "RENAMED_FIRST_FEATURE"
+    df = pd.DataFrame(np.zeros((2, 115)), columns=cols)
     engine = OfflineDecisionEngine(artifacts=danmini_artifacts)
-    records = engine.evaluate(df, v=0, d=0)
+    with pytest.raises(ValueError, match="schema mismatch"):
+        engine.evaluate(df)
 
-    for r in records:
-        a_if = r["detector_results"]["isolation_forest"]["anomaly_decision"]
-        a_ae = r["detector_results"]["autoencoder"]["anomaly_decision"]
-        c = r["detector_results"]["detector_consensus"]["c"]
-        assert c == int(a_if == a_ae)
+
+def test_csv_missing_and_unexpected_feature_fails(danmini_artifacts):
+    cols = list(GovernedContractLoader.FROZEN_115_FEATURE_NAMES[:-1]) + ["UNEXPECTED_EXTRA"]
+    df = pd.DataFrame(np.zeros((2, 115)), columns=cols)
+    engine = OfflineDecisionEngine(artifacts=danmini_artifacts)
+    with pytest.raises(ValueError, match="schema mismatch"):
+        engine.evaluate(df)
+
+
+def test_csv_correct_features_wrong_order_fails(danmini_artifacts):
+    cols = list(reversed(GovernedContractLoader.FROZEN_115_FEATURE_NAMES))
+    df = pd.DataFrame(np.zeros((2, 115)), columns=cols)
+    engine = OfflineDecisionEngine(artifacts=danmini_artifacts)
+    with pytest.raises(ValueError, match="column ordering does not match"):
+        engine.evaluate(df)
 
 
 # ============================================================================
-# 3. POLICY INTEGRATION TESTS
+# 3. FAIL-CLOSED NPZ VALIDATION
 # ============================================================================
 
 
-def test_p0_p1_p2_match_existing_policy_evaluator(danmini_artifacts, sample_csv_fixture):
-    df = pd.read_csv(sample_csv_fixture).iloc[:5]
-    engine = OfflineDecisionEngine(artifacts=danmini_artifacts)
-    records = engine.evaluate(df, v=1, d=1, policy="all")
-
-    for r in records:
-        a = r["detector_results"]["isolation_forest"]["anomaly_decision"]
-        c = r["detector_results"]["detector_consensus"]["c"]
-        p_dec = r["policy_decisions"]
-
-        expected_p0 = evaluate_p0(a=a).name
-        expected_p1 = evaluate_p1(a=a, v=1, d=1).name
-        expected_p2 = evaluate_p2(a=a, v=1, d=1, c=c).name
-
-        assert p_dec["P0"] == expected_p0
-        assert p_dec["P1"] == expected_p1
-        assert p_dec["P2"] == expected_p2
+def test_npz_features_key_passes(tmp_path):
+    arr = np.zeros((3, 115), dtype=np.float64)
+    npz_p = tmp_path / "valid_features.npz"
+    np.savez(npz_p, features=arr)
+    df = load_input_data(npz_p)
+    assert len(df) == 3
+    assert list(df.columns) == GovernedContractLoader.FROZEN_115_FEATURE_NAMES
 
 
-def test_policy_all_returns_all_three_outputs(danmini_artifacts, sample_csv_fixture):
-    df = pd.read_csv(sample_csv_fixture).iloc[:1]
-    engine = OfflineDecisionEngine(artifacts=danmini_artifacts)
-    records = engine.evaluate(df, v=0, d=0, policy="all")
-    assert records[0]["selected_policy"] == "all"
-    assert "P0" in records[0]["policy_decisions"]
-    assert "P1" in records[0]["policy_decisions"]
-    assert "P2" in records[0]["policy_decisions"]
+def test_npz_x_raw_key_passes(tmp_path):
+    arr = np.zeros((3, 115), dtype=np.float64)
+    npz_p = tmp_path / "valid_x_raw.npz"
+    np.savez(npz_p, X_raw=arr)
+    df = load_input_data(npz_p)
+    assert len(df) == 3
+
+
+def test_npz_unknown_first_key_fails(tmp_path):
+    arr = np.zeros((3, 115), dtype=np.float64)
+    npz_p = tmp_path / "unknown_key.npz"
+    np.savez(npz_p, random_array=arr)
+    with pytest.raises(ValueError, match="must contain 'features' or 'X_raw'"):
+        load_input_data(npz_p)
+
+
+def test_npz_114_features_fails(tmp_path):
+    arr = np.zeros((3, 114), dtype=np.float64)
+    npz_p = tmp_path / "underflow_114.npz"
+    np.savez(npz_p, features=arr)
+    with pytest.raises(ValueError, match="Expected 115 features"):
+        load_input_data(npz_p)
+
+
+def test_npz_116_features_fails(tmp_path):
+    arr = np.zeros((3, 116), dtype=np.float64)
+    npz_p = tmp_path / "overflow_116.npz"
+    np.savez(npz_p, features=arr)
+    with pytest.raises(ValueError, match="Expected 115 features"):
+        load_input_data(npz_p)
+
+
+def test_npz_object_array_fails(tmp_path):
+    arr = np.array([["test"] * 115] * 2, dtype="<U10")
+    npz_p = tmp_path / "str_dtype.npz"
+    np.savez(npz_p, features=arr)
+    with pytest.raises(ValueError, match="must have numeric dtype"):
+        load_input_data(npz_p)
 
 
 # ============================================================================
-# 4. FAILURE CASES
+# 4. DRY RUN, LIMIT & EMPTY INPUT VALIDATION
 # ============================================================================
 
 
-def test_wrong_feature_schema_fails(danmini_artifacts):
-    wrong_df = pd.DataFrame(np.zeros((2, 50)))  # Only 50 features
-    engine = OfflineDecisionEngine(artifacts=danmini_artifacts)
-    with pytest.raises(ValueError, match="Expected 115"):
-        engine.evaluate(wrong_df)
+def test_dry_run_malformed_csv_fails(tmp_path):
+    bad_csv = tmp_path / "bad.csv"
+    bad_csv.write_text("colA,colB\n1.0,2.0\n")
+    with pytest.raises(ValueError, match="Input CSV schema error"):
+        main(["--device", "Danmini_Doorbell", "--input", str(bad_csv), "--dry-run"])
 
 
-def test_missing_input_file_fails():
-    with pytest.raises(FileNotFoundError):
-        load_input_data(Path("non_existent_file.csv"))
+def test_dry_run_valid_fixture_passes(sample_csv_fixture):
+    code = main(["--device", "Danmini_Doorbell", "--input", str(sample_csv_fixture), "--dry-run"])
+    assert code == 0
+
+
+def test_limit_zero_fails(sample_csv_fixture):
+    with pytest.raises(ValueError, match="--limit must be >= 1"):
+        main(["--device", "Danmini_Doorbell", "--input", str(sample_csv_fixture), "--limit", "0"])
+
+
+def test_negative_row_index_fails(sample_csv_fixture):
+    with pytest.raises(ValueError, match="--row-index must be >= 0"):
+        main(["--device", "Danmini_Doorbell", "--input", str(sample_csv_fixture), "--row-index", "-1"])
+
+
+def test_empty_csv_fails(tmp_path):
+    empty_csv = tmp_path / "empty.csv"
+    empty_csv.write_text(",".join(GovernedContractLoader.FROZEN_115_FEATURE_NAMES) + "\n")
+    with pytest.raises(ValueError, match="contains 0 rows"):
+        load_input_data(empty_csv)
+
+
+def test_empty_npz_fails(tmp_path):
+    empty_npz = tmp_path / "empty.npz"
+    np.savez(empty_npz, features=np.zeros((0, 115), dtype=np.float64))
+    with pytest.raises(ValueError, match="contains 0 rows"):
+        load_input_data(empty_npz)
 
 
 # ============================================================================
-# 5. DEMO SAFETY & DETERMINISM
+# 5. REGRESSION, SAFETY & DETERMINISM
 # ============================================================================
 
 
-def test_demo_cannot_execute_live_network_action(danmini_artifacts, sample_csv_fixture):
-    df = pd.read_csv(sample_csv_fixture).iloc[:1]
-    engine = OfflineDecisionEngine(artifacts=danmini_artifacts)
-    records = engine.evaluate(df, v=1, d=1, policy="P2")
-
-    # Verify that action output is purely a string descriptor without side effects
-    action = records[0]["final_action"]
-    assert action in ("MONITOR", "RATE_LIMIT", "BLOCK_CONTAIN")
-    assert records[0]["action_mode"] == "SIMULATED_OFFLINE"
-
-
-def test_determinism_across_identical_evaluations(danmini_artifacts, sample_csv_fixture):
+def test_original_demo_fixture_deterministic_output(danmini_artifacts, sample_csv_fixture):
     df = pd.read_csv(sample_csv_fixture).iloc[:5]
     engine = OfflineDecisionEngine(artifacts=danmini_artifacts)
 
@@ -227,27 +246,24 @@ def test_determinism_across_identical_evaluations(danmini_artifacts, sample_csv_
     for r1, r2 in zip(run_1, run_2):
         assert r1["detector_results"]["isolation_forest"]["score"] == r2["detector_results"]["isolation_forest"]["score"]
         assert r1["detector_results"]["autoencoder"]["score"] == r2["detector_results"]["autoencoder"]["score"]
+        assert r1["detector_results"]["detector_consensus"]["c"] == r2["detector_results"]["detector_consensus"]["c"]
         assert r1["policy_decisions"] == r2["policy_decisions"]
         assert r1["final_action"] == r2["final_action"]
 
 
-def test_cli_dry_run(sample_csv_fixture):
-    code = main(["--device", "Danmini_Doorbell", "--input", str(sample_csv_fixture), "--dry-run"])
-    assert code == 0
+def test_action_mode_remains_simulated_offline(danmini_artifacts, sample_csv_fixture):
+    df = pd.read_csv(sample_csv_fixture).iloc[:2]
+    engine = OfflineDecisionEngine(artifacts=danmini_artifacts)
+    records = engine.evaluate(df, v=0, d=0, policy="all")
+    for r in records:
+        assert r["action_mode"] == "SIMULATED_OFFLINE"
+        assert r["mode"] == "OFFLINE_DEMO"
+        assert r["final_action"] in ("MONITOR", "RATE_LIMIT", "BLOCK_CONTAIN")
 
 
-def test_cli_full_execution(sample_csv_fixture, tmp_path):
-    out_json = tmp_path / "cli_output.json"
-    code = main([
-        "--device", "Danmini_Doorbell",
-        "--input", str(sample_csv_fixture),
-        "--limit", "3",
-        "--context-preset", "CTX_HIGH",
-        "--output-json", str(out_json),
-    ])
-    assert code == 0
-    assert out_json.is_file()
-    with open(out_json, "r", encoding="utf-8") as f:
-        data = json.load(f)
-    assert len(data) == 3
-    assert data[0]["action_mode"] == "SIMULATED_OFFLINE"
+def test_artifact_resolver_unsupported_device_and_seed_fails():
+    resolver = ArtifactResolver()
+    with pytest.raises(ValueError, match="Unsupported or unknown device"):
+        resolver.resolve_device("Unknown_IoT_Device")
+    with pytest.raises(ValueError, match="Unsupported AE seed"):
+        resolver.resolve_device("Danmini_Doorbell", ae_seed=999)

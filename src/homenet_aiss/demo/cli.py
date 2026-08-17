@@ -6,12 +6,13 @@ import argparse
 import json
 import sys
 from pathlib import Path
-from typing import Any, List
+from typing import Any
 
 import numpy as np
 import pandas as pd
 
 from homenet_aiss.core.contract_loader import GovernedContractLoader
+from homenet_aiss.data.schema_verifier import SchemaVerifier
 from homenet_aiss.demo.artifact_resolver import (
     ArtifactResolver,
     GOVERNED_AE_SEEDS,
@@ -21,21 +22,58 @@ from homenet_aiss.demo.engine import OfflineDecisionEngine
 
 
 def load_input_data(input_path: Path) -> pd.DataFrame:
-    """Loads raw input data from CSV or NPZ fixture."""
+    """Loads and validates raw input data from CSV or NPZ fixture fail-closed."""
     if not input_path.is_file():
         raise FileNotFoundError(f"Input file not found: {input_path}")
 
     suffix = input_path.suffix.lower()
     if suffix == ".csv":
         df = pd.read_csv(input_path)
+        if len(df) == 0:
+            raise ValueError(f"Input CSV '{input_path.name}' contains 0 rows.")
+        cols = list(df.columns)
+        valid, err = SchemaVerifier.validate_columns(cols)
+        if not valid:
+            missing = [c for c in GovernedContractLoader.FROZEN_115_FEATURE_NAMES if c not in cols]
+            unexpected = [c for c in cols if c not in GovernedContractLoader.FROZEN_115_FEATURE_NAMES]
+            details: list[str] = []
+            if missing:
+                details.append(f"missing {len(missing)} features (e.g. {missing[:3]})")
+            if unexpected:
+                details.append(f"unexpected {len(unexpected)} features (e.g. {unexpected[:3]})")
+            if not missing and not unexpected and cols != GovernedContractLoader.FROZEN_115_FEATURE_NAMES:
+                details.append("column ordering does not match canonical 115-feature order")
+            detail_msg = f" ({'; '.join(details)})" if details else ""
+            raise ValueError(f"Input CSV schema error: {err}{detail_msg}")
     elif suffix == ".npz":
         data = np.load(input_path)
-        if "features" in data:
+        keys = list(data.keys())
+        if "features" in data and "X_raw" in data:
+            arr = data["features"]
+        elif "features" in data:
             arr = data["features"]
         elif "X_raw" in data:
             arr = data["X_raw"]
         else:
-            arr = data[list(data.keys())[0]]
+            raise ValueError(
+                f"NPZ archive '{input_path.name}' must contain 'features' or 'X_raw' array. Found keys: {keys}"
+            )
+
+        if not np.issubdtype(arr.dtype, np.number):
+            raise ValueError(f"Input NPZ array must have numeric dtype, got non-numeric dtype '{arr.dtype}'")
+
+        if arr.ndim == 1:
+            arr = arr.reshape(1, -1)
+        elif arr.ndim != 2:
+            raise ValueError(f"Input NPZ array must be 1D or 2D, got {arr.ndim}D array")
+
+        if arr.shape[1] != 115:
+            raise ValueError(f"Expected 115 features in NPZ array, got shape {arr.shape}")
+
+        if arr.shape[0] == 0:
+            raise ValueError(f"Input NPZ '{input_path.name}' contains 0 rows.")
+
+        # Note: raw ndarray input follows the canonical feature order by explicit caller contract.
         df = pd.DataFrame(arr, columns=GovernedContractLoader.FROZEN_115_FEATURE_NAMES)
     else:
         raise ValueError(f"Unsupported file format '{suffix}'. Expected .csv or .npz")
@@ -97,8 +135,8 @@ Examples:
   # Evaluate with CTX_HIGH context preset and save JSON:
   python -m homenet_aiss.demo --device Danmini_Doorbell --input fixtures/demo/danmini_validation_sample_10.csv --context-preset CTX_HIGH --output-json output.json
 
-  # Evaluate specific policy P2 with custom V and D scores:
-  python -m homenet_aiss.demo --device Danmini_Doorbell --input fixtures/demo/danmini_validation_sample_10.csv -v 1 -d 1 --policy P2
+  # Evaluate specific policy P2 with custom binary V and D indicators:
+  python -m homenet_aiss.demo --device Danmini_Doorbell --input fixtures/demo/danmini_validation_sample_10.csv -v 1 -d 0 --policy P2
         """,
     )
 
@@ -135,16 +173,16 @@ Examples:
         "-v",
         type=int,
         default=0,
-        choices=[0, 1, 2, 3],
-        help="Vulnerability context score (0..3, default: 0).",
+        choices=[0, 1],
+        help="Binary vulnerability context indicator V (0 or 1, default: 0).",
     )
     parser.add_argument(
         "--device-criticality",
         "-d",
         type=int,
         default=0,
-        choices=[0, 1, 2, 3],
-        help="Device criticality score (0..3, default: 0).",
+        choices=[0, 1],
+        help="Binary device importance / criticality indicator D (0 or 1, default: 0).",
     )
     parser.add_argument(
         "--policy",
@@ -181,7 +219,13 @@ Examples:
 
     args = parser.parse_args(argv)
 
-    # 1. Resolve context scores
+    # 1. Validate numerical limits
+    if args.limit < 1:
+        raise ValueError(f"--limit must be >= 1, got {args.limit}")
+    if args.row_index is not None and args.row_index < 0:
+        raise ValueError(f"--row-index must be >= 0, got {args.row_index}")
+
+    # 2. Resolve context scores
     if args.context_preset == "CTX_LOW":
         v_score, d_score = 0, 0
     elif args.context_preset == "CTX_HIGH":
@@ -190,11 +234,11 @@ Examples:
         v_score = args.vulnerability_context
         d_score = args.device_criticality
 
-    # 2. Resolve artifacts
+    # 3. Resolve artifacts
     resolver = ArtifactResolver()
     artifacts = resolver.resolve_device(device_name=args.device, ae_seed=args.ae_seed)
 
-    # 3. Load input
+    # 4. Load & validate input data
     input_path = Path(args.input)
     df_raw = load_input_data(input_path)
 
@@ -202,14 +246,16 @@ Examples:
         print("=== HomeNet-AiSS Demo Preflight (Dry Run) ===")
         print(f"Device: {args.device}")
         print(f"AE Seed: {args.ae_seed}")
-        print(f"Artifacts verified: Preprocessor, IF (tau={artifacts.if_threshold:.4f}), AE (tau={artifacts.ae_threshold:.4f})")
-        print(f"Input file verified: {input_path} ({len(df_raw)} rows, 115 features)")
+        print(
+            f"Artifacts verified: Preprocessor, IF (tau={artifacts.if_threshold:.4f}), AE (tau={artifacts.ae_threshold:.4f})"
+        )
+        print(f"Input file verified: {input_path} ({len(df_raw)} rows, 115 features matching canonical schema)")
         print("Preflight Dry Run PASSED.")
         return 0
 
-    # 4. Filter rows
+    # 5. Filter rows
     if args.row_index is not None:
-        if args.row_index < 0 or args.row_index >= len(df_raw):
+        if args.row_index >= len(df_raw):
             raise IndexError(f"row-index {args.row_index} out of bounds for input with {len(df_raw)} rows")
         eval_df = df_raw.iloc[[args.row_index]].copy()
         row_offset = args.row_index
@@ -217,7 +263,7 @@ Examples:
         eval_df = df_raw.iloc[: args.limit].copy()
         row_offset = 0
 
-    # 5. Execute engine
+    # 6. Execute engine
     engine = OfflineDecisionEngine(artifacts=artifacts)
     records = engine.evaluate(
         raw_input=eval_df,
@@ -228,7 +274,7 @@ Examples:
         row_offset=row_offset,
     )
 
-    # 6. Display human-readable output
+    # 7. Display human-readable output
     print("=" * 60)
     print("HomeNet-AiSS Offline Decision Demonstration Runtime")
     print("Mode: OFFLINE_DEMO | Action Mode: SIMULATED_OFFLINE")
@@ -254,7 +300,7 @@ Examples:
             print(f"    - {act:<13}: {count}")
         print("=" * 60)
 
-    # 7. Write output JSON if requested
+    # 8. Write output JSON if requested
     if args.output_json:
         out_p = Path(args.output_json)
         out_p.parent.mkdir(parents=True, exist_ok=True)
