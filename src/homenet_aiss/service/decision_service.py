@@ -28,6 +28,7 @@ from homenet_aiss.service.schemas import (
     DecisionResponse,
     EventListResponse,
     HealthResponse,
+    PersistenceHealth,
     RuntimeCapabilities,
 )
 
@@ -67,7 +68,7 @@ class DecisionService:
             return self._artifact_cache[cache_key]
 
     def evaluate_and_record(self, request: DecisionRequest) -> DecisionResponse:
-        """Evaluates a decision request through the frozen engine and optionally persists the event."""
+        """Evaluates a decision request through the frozen engine and conditionally persists the event."""
         artifacts = self.get_artifacts(request.device_name, request.ae_seed)
 
         # 1. Resolve context scores
@@ -79,20 +80,20 @@ class DecisionService:
             v_score = request.vulnerability_context if request.vulnerability_context is not None else 0
             d_score = request.device_criticality if request.device_criticality is not None else 0
 
-        # 2. Format features as DataFrame
+        # 2. Format features as DataFrame in exact canonical order
         canonical_names = GovernedContractLoader.FROZEN_115_FEATURE_NAMES
         if isinstance(request.features, list):
             raw_array = np.array(request.features, dtype=np.float64).reshape(1, 115)
-            df_input = pd.DataFrame(raw_array, columns=canonical_names)
         elif isinstance(request.features, dict):
+            # Reconstruct list strictly in frozen canonical feature order
             raw_array = np.array([request.features[c] for c in canonical_names], dtype=np.float64).reshape(1, 115)
-            df_input = pd.DataFrame([request.features], columns=canonical_names)
         else:
             raise TypeError(f"Unsupported features type: {type(request.features).__name__}")
 
+        df_input = pd.DataFrame(raw_array, columns=canonical_names)
         input_hash = compute_canonical_feature_hash(raw_array)
 
-        # 3. Evaluate decision
+        # 3. Evaluate decision via frozen B1 engine
         engine = OfflineDecisionEngine(artifacts=artifacts)
         records = engine.evaluate(
             raw_input=df_input,
@@ -105,41 +106,62 @@ class DecisionService:
         base_record = records[0]
 
         now_utc = datetime.now(timezone.utc).isoformat()
-        event_id = f"HN-AISS-DEMO-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8]}"
+        decision_run_id = f"HN-AISS-RUN-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8]}"
 
-        # 4. Attach application/demonstration metadata
-        event_record: dict[str, Any] = {
-            "event_id": event_id,
-            "created_at_utc": now_utc,
-            "record_role": "APPLICATION_DEMO_EVENT",
-            "scientific_evidence_role": "NOT_PUBLICATION_EXPERIMENT_EVIDENCE",
-            "source_identifier": request.source_identifier,
-            "canonical_input_hash": input_hash,
-            "canonical_input_hash_algo": "SHA256_FLOAT64_CONTIGUOUS_BYTES",
-            **base_record,
-        }
-
-        # 5. Persist if requested
-        persisted = False
+        # 4. Handle persistence semantics
         if request.persist:
+            event_id = f"HN-AISS-DEMO-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8]}"
+            event_record: dict[str, Any] = {
+                "event_id": event_id,
+                "created_at_utc": now_utc,
+                "record_role": "APPLICATION_DEMO_EVENT",
+                "scientific_evidence_role": "NOT_PUBLICATION_EXPERIMENT_EVIDENCE",
+                "source_identifier": request.source_identifier,
+                "canonical_input_hash": input_hash,
+                "canonical_input_hash_algo": "SHA256",
+                "canonical_input_serialization": "FLOAT64_C_ORDER_FROZEN_115_SCHEMA_V1",
+                **base_record,
+            }
             try:
                 self.event_store.append_event(event_record)
-                persisted = True
                 logger.info("Persisted demo event '%s' (action=%s)", event_id, base_record["final_action"])
             except Exception as err:
                 logger.error("Failed to persist event '%s': %s", event_id, err)
                 raise RuntimeError(f"Event persistence failed: {err}") from err
 
-        return DecisionResponse(
-            event_id=event_id if persisted else None,
-            persisted=persisted,
-            decision_record=event_record,
-            service_metadata={
-                "mode": "OFFLINE_DEMO",
-                "action_mode": "SIMULATED_OFFLINE",
-                "service": "HomeNet-AiSS Decision Service",
-            },
-        )
+            return DecisionResponse(
+                event_id=event_id,
+                persisted=True,
+                decision_record=event_record,
+                service_metadata={
+                    "mode": "OFFLINE_DEMO",
+                    "action_mode": "SIMULATED_OFFLINE",
+                    "service": "HomeNet-AiSS Decision Service",
+                    "decision_run_id": decision_run_id,
+                    "evaluated_at_utc": now_utc,
+                },
+            )
+        else:
+            # Transient non-persisted decision: do NOT mint or store an event_id in decision_record
+            transient_record: dict[str, Any] = {
+                "source_identifier": request.source_identifier,
+                "canonical_input_hash": input_hash,
+                "canonical_input_hash_algo": "SHA256",
+                "canonical_input_serialization": "FLOAT64_C_ORDER_FROZEN_115_SCHEMA_V1",
+                **base_record,
+            }
+            return DecisionResponse(
+                event_id=None,
+                persisted=False,
+                decision_record=transient_record,
+                service_metadata={
+                    "mode": "OFFLINE_DEMO",
+                    "action_mode": "SIMULATED_OFFLINE",
+                    "service": "HomeNet-AiSS Decision Service",
+                    "decision_run_id": decision_run_id,
+                    "evaluated_at_utc": now_utc,
+                },
+            )
 
     def get_event(self, event_id: str) -> dict[str, Any] | None:
         """Retrieves a persisted demonstration event by identifier."""
@@ -163,9 +185,14 @@ class DecisionService:
         return RuntimeCapabilities()
 
     def health(self) -> HealthResponse:
-        """Returns service and persistence health status."""
+        """Returns sanitized service and persistence health status."""
         p_health = self.event_store.health()
         return HealthResponse(
             status="HEALTHY" if p_health.get("status") == "HEALTHY" else "DEGRADED",
-            persistence=p_health,
+            persistence=PersistenceHealth(
+                status=p_health.get("status", "UNHEALTHY"),
+                backend=p_health.get("backend", "sqlite"),
+                event_count=p_health.get("event_count", 0),
+                writable=p_health.get("writable", False),
+            ),
         )

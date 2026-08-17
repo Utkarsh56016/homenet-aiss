@@ -92,7 +92,7 @@ def create_app(service: DecisionService | None = None) -> FastAPI:
         tags=["System"],
     )
     def get_health() -> HealthResponse:
-        """Returns the health status of the demonstration service and persistence backend."""
+        """Returns sanitized health status of demonstration service and persistence backend."""
         return app_service.health()
 
     @app.get(
@@ -102,7 +102,7 @@ def create_app(service: DecisionService | None = None) -> FastAPI:
         tags=["System"],
     )
     def get_capabilities() -> RuntimeCapabilities:
-        """Returns the immutable specification of supported devices, seeds, policies, and context domain."""
+        """Returns immutable specification of supported devices, seeds, policies, and context domain."""
         return app_service.get_capabilities()
 
     @app.get(
@@ -127,6 +127,12 @@ def create_app(service: DecisionService | None = None) -> FastAPI:
             return app_service.evaluate_and_record(req)
         except ValueError as err:
             raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(err)) from err
+        except Exception as err:
+            logger.exception("Decision evaluation failed")
+            raise HTTPException(
+                status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+                detail="Demonstration decision evaluation failed internally.",
+            ) from err
 
     @app.get(
         "/v1/events",
@@ -141,6 +147,16 @@ def create_app(service: DecisionService | None = None) -> FastAPI:
         final_action: str | None = Query(None, description="Filter by simulated final action"),
     ) -> EventListResponse:
         """Retrieves paginated demonstration decision events with optional filtering."""
+        if device is not None and device not in GOVERNED_DEVICES:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail=f"Unknown filter device '{device}'. Must be one of {GOVERNED_DEVICES}",
+            )
+        if final_action is not None and final_action not in ("MONITOR", "RATE_LIMIT", "BLOCK_CONTAIN"):
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail=f"Unknown filter final_action '{final_action}'. Must be in ('MONITOR', 'RATE_LIMIT', 'BLOCK_CONTAIN')",
+            )
         return app_service.list_events(limit=limit, offset=offset, device=device, final_action=final_action)
 
     @app.get(

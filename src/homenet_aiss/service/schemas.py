@@ -2,12 +2,15 @@
 
 from __future__ import annotations
 
+import math
 from typing import Any, Dict, List, Literal, Optional, Union
-from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
+from pydantic import BaseModel, ConfigDict, Field, StrictFloat, StrictInt, field_validator, model_validator
 
 from homenet_aiss.core.contract_loader import GovernedContractLoader
 from homenet_aiss.data.schema_verifier import SchemaVerifier
 from homenet_aiss.demo.artifact_resolver import GOVERNED_AE_SEEDS, GOVERNED_DEVICES
+
+NumericValue = Union[StrictFloat, StrictInt]
 
 
 class DecisionRequest(BaseModel):
@@ -20,9 +23,13 @@ class DecisionRequest(BaseModel):
         description="Governed IoT device name.",
         examples=["Danmini_Doorbell"],
     )
-    features: list[float] | dict[str, float] = Field(
+    features: list[NumericValue] | dict[str, NumericValue] = Field(
         ...,
-        description="Canonical 115-feature representation as an ordered list of floats or keyed dict.",
+        description="Canonical 115-feature representation as an ordered list of finite floats or keyed dict.",
+    )
+    schema_header_sha256: str | None = Field(
+        None,
+        description="Authoritative SHA-256 digest of canonical 115-feature schema header. Required when features is a list.",
     )
     ae_seed: int = Field(
         42,
@@ -97,29 +104,51 @@ class DecisionRequest(BaseModel):
 
     @model_validator(mode="after")
     def validate_features_and_context(self) -> DecisionRequest:
-        # 1. Validate features
         canonical = GovernedContractLoader.FROZEN_115_FEATURE_NAMES
+        expected_hash = SchemaVerifier.FROZEN_SCHEMA_HEADER_SHA256
+
+        # 1. Validate features schema & numeric values
         if isinstance(self.features, list):
+            if not self.schema_header_sha256:
+                raise ValueError(
+                    "schema_header_sha256 is required when submitting features as an ordered list. "
+                    f"Expected frozen hash: '{expected_hash}'"
+                )
+            if self.schema_header_sha256 != expected_hash:
+                raise ValueError(
+                    f"schema_header_sha256 mismatch: expected '{expected_hash}', got '{self.schema_header_sha256}'"
+                )
+
             if len(self.features) != 115:
-                raise ValueError(f"features list must have exactly 115 elements, got {len(self.features)}")
+                raise ValueError(f"features list must contain exactly 115 elements, got {len(self.features)}")
+
             for idx, val in enumerate(self.features):
-                if not isinstance(val, (int, float)):
-                    raise ValueError(f"feature element at index {idx} must be numeric, got {type(val).__name__}")
+                if not math.isfinite(val):
+                    raise ValueError(f"feature element at index {idx} must be a finite number, got {val}")
+
         elif isinstance(self.features, dict):
-            cols = list(self.features.keys())
-            valid, err = SchemaVerifier.validate_columns(cols)
-            if not valid:
-                missing = [c for c in canonical if c not in cols]
-                unexpected = [c for c in cols if c not in canonical]
-                details = []
+            if self.schema_header_sha256 is not None and self.schema_header_sha256 != expected_hash:
+                raise ValueError(
+                    f"schema_header_sha256 mismatch: expected '{expected_hash}', got '{self.schema_header_sha256}'"
+                )
+
+            dict_keys_set = set(self.features.keys())
+            canonical_set = set(canonical)
+
+            missing = [c for c in canonical if c not in dict_keys_set]
+            unexpected = [c for c in dict_keys_set if c not in canonical_set]
+
+            if missing or unexpected:
+                details: list[str] = []
                 if missing:
-                    details.append(f"missing {len(missing)} features")
+                    details.append(f"missing {len(missing)} features (e.g. {missing[:3]})")
                 if unexpected:
-                    details.append(f"unexpected {len(unexpected)} features")
-                raise ValueError(f"features dict schema mismatch: {err} ({'; '.join(details)})")
+                    details.append(f"unexpected {len(unexpected)} features (e.g. {unexpected[:3]})")
+                raise ValueError(f"features dict schema mismatch: {'; '.join(details)}")
+
             for k, val in self.features.items():
-                if not isinstance(val, (int, float)):
-                    raise ValueError(f"feature '{k}' must be numeric, got {type(val).__name__}")
+                if not math.isfinite(val):
+                    raise ValueError(f"feature '{k}' must be a finite number, got {val}")
 
         # 2. Validate context mutual exclusivity
         has_preset = self.context_preset is not None
@@ -127,7 +156,6 @@ class DecisionRequest(BaseModel):
         has_explicit_d = self.device_criticality is not None
 
         if has_preset and (has_explicit_v or has_explicit_d):
-            # Check agreement or fail
             exp_v = 0 if self.context_preset == "CTX_LOW" else 1
             exp_d = 0 if self.context_preset == "CTX_LOW" else 1
             if (has_explicit_v and self.vulnerability_context != exp_v) or (
@@ -163,6 +191,15 @@ class EventListResponse(BaseModel):
     offset: int
 
 
+class PersistenceHealth(BaseModel):
+    """Sanitized persistence status."""
+
+    status: str
+    backend: str = "sqlite"
+    event_count: int
+    writable: bool = True
+
+
 class HealthResponse(BaseModel):
     """Application health status response."""
 
@@ -171,7 +208,7 @@ class HealthResponse(BaseModel):
     version: str = "0.1.0"
     mode: str = "OFFLINE_DEMO"
     action_mode: str = "SIMULATED_OFFLINE"
-    persistence: dict[str, Any]
+    persistence: PersistenceHealth
 
 
 class RuntimeCapabilities(BaseModel):

@@ -3,10 +3,15 @@
 from __future__ import annotations
 
 import json
+import logging
 import sqlite3
 from abc import ABC, abstractmethod
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
+
+from homenet_aiss.demo.artifact_resolver import GOVERNED_AE_SEEDS, GOVERNED_DEVICES
+
+logger = logging.getLogger(__name__)
 
 
 class EventStore(ABC):
@@ -40,7 +45,7 @@ class EventStore(ABC):
 
     @abstractmethod
     def health(self) -> dict[str, Any]:
-        """Returns persistence backend health status."""
+        """Returns sanitized persistence backend health status."""
         pass
 
 
@@ -87,16 +92,52 @@ class SQLiteEventStore(EventStore):
             )
 
     def append_event(self, event_record: dict[str, Any]) -> str:
-        """Appends one demonstration decision event atomically."""
+        """Appends one demonstration decision event atomically, enforcing strict non-research invariants."""
+        # 1. Enforce required event fields without silent defaulting
         event_id = event_record.get("event_id")
-        if not event_id:
-            raise ValueError("Event record must contain a non-empty 'event_id'")
+        if not event_id or not isinstance(event_id, str) or not event_id.startswith("HN-AISS-DEMO-"):
+            raise ValueError("Event record must contain a valid 'event_id' starting with 'HN-AISS-DEMO-'")
 
-        created_at = event_record.get("created_at_utc", "")
-        device_name = event_record.get("device_name", "")
-        ae_seed = int(event_record.get("detector_results", {}).get("autoencoder", {}).get("seed", 42))
-        final_action = event_record.get("final_action", "")
-        schema_version = event_record.get("schema_version", "1.0.0")
+        created_at = event_record.get("created_at_utc")
+        if not created_at or not isinstance(created_at, str):
+            raise ValueError("Event record is missing required 'created_at_utc' timestamp string")
+
+        if event_record.get("record_role") != "APPLICATION_DEMO_EVENT":
+            raise ValueError(
+                f"Event record_role must be 'APPLICATION_DEMO_EVENT', got {event_record.get('record_role')!r}"
+            )
+
+        if event_record.get("scientific_evidence_role") != "NOT_PUBLICATION_EXPERIMENT_EVIDENCE":
+            raise ValueError(
+                "Event scientific_evidence_role must be 'NOT_PUBLICATION_EXPERIMENT_EVIDENCE'"
+            )
+
+        if event_record.get("mode") != "OFFLINE_DEMO":
+            raise ValueError(f"Event mode must be 'OFFLINE_DEMO', got {event_record.get('mode')!r}")
+
+        if event_record.get("action_mode") != "SIMULATED_OFFLINE":
+            raise ValueError(f"Event action_mode must be 'SIMULATED_OFFLINE', got {event_record.get('action_mode')!r}")
+
+        device_name = event_record.get("device_name")
+        if device_name not in GOVERNED_DEVICES:
+            raise ValueError(f"Event device_name '{device_name}' must be one of {GOVERNED_DEVICES}")
+
+        # Explicitly check AE seed without defaulting
+        ae_results = event_record.get("detector_results", {}).get("autoencoder")
+        if not ae_results or "seed" not in ae_results:
+            raise ValueError("Event record is missing required detector_results.autoencoder.seed")
+        ae_seed = ae_results["seed"]
+        if ae_seed not in GOVERNED_AE_SEEDS:
+            raise ValueError(f"Event AE seed {ae_seed} must be one of {GOVERNED_AE_SEEDS}")
+
+        final_action = event_record.get("final_action")
+        if final_action not in ("MONITOR", "RATE_LIMIT", "BLOCK_CONTAIN"):
+            raise ValueError(f"Event final_action '{final_action}' must be in ('MONITOR', 'RATE_LIMIT', 'BLOCK_CONTAIN')")
+
+        schema_version = event_record.get("schema_version")
+        if schema_version != "1.0.0":
+            raise ValueError(f"Event schema_version must be '1.0.0', got {schema_version!r}")
+
         record_json = json.dumps(event_record, sort_keys=True)
 
         with self._get_connection() as conn:
@@ -148,6 +189,14 @@ class SQLiteEventStore(EventStore):
         if offset < 0:
             raise ValueError(f"offset must be >= 0, got {offset}")
 
+        if device is not None and device not in GOVERNED_DEVICES:
+            raise ValueError(f"Unknown filter device '{device}'. Must be one of {GOVERNED_DEVICES}")
+
+        if final_action is not None and final_action not in ("MONITOR", "RATE_LIMIT", "BLOCK_CONTAIN"):
+            raise ValueError(
+                f"Unknown filter final_action '{final_action}'. Must be in ('MONITOR', 'RATE_LIMIT', 'BLOCK_CONTAIN')"
+            )
+
         where_clauses: list[str] = []
         params: list[Any] = []
 
@@ -197,7 +246,7 @@ class SQLiteEventStore(EventStore):
             return int(cursor.fetchone()["total"])
 
     def health(self) -> dict[str, Any]:
-        """Returns persistence backend health status."""
+        """Returns sanitized persistence backend health status without exposing filesystem paths or raw exceptions."""
         try:
             with self._get_connection() as conn:
                 cursor = conn.execute("SELECT COUNT(*) AS total FROM demo_events;")
@@ -206,12 +255,13 @@ class SQLiteEventStore(EventStore):
                 "status": "HEALTHY",
                 "backend": "sqlite",
                 "event_count": count,
-                "db_path": str(self.db_path),
+                "writable": True,
             }
         except Exception as err:
+            logger.error("SQLite persistence health check failed on path %s: %s", self.db_path, err)
             return {
                 "status": "UNHEALTHY",
                 "backend": "sqlite",
-                "error": str(err),
-                "db_path": str(self.db_path),
+                "event_count": 0,
+                "writable": False,
             }
