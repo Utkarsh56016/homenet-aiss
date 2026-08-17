@@ -1,8 +1,10 @@
 """Test contract parity between runtime configuration and governed Phase 0 contracts."""
 
 import pytest
+from pathlib import Path
 from homenet_aiss.core.contract_loader import GovernedContractLoader
 from homenet_aiss.core.config import ExperimentConfig
+
 
 
 def test_contract_loader_extracts_frozen_values():
@@ -91,3 +93,32 @@ def test_experiment_config_factory_matches_contract():
     h2 = config.compute_config_hash()
     assert len(h1) == 64
     assert h1 == h2
+
+
+def test_rq1_integrated_results_artifacts_exist_and_match():
+    repo_root = Path(__file__).resolve().parents[1]
+    res_dir = repo_root / "research" / "results"
+
+    char_p = res_dir / "rq1-resource-characterization.md"
+
+    int_p = res_dir / "rq1-integrated-finding.md"
+    sum_p = res_dir / "rq1-resource-summary.csv"
+    pareto_p = res_dir / "rq1-detection-resource-pareto.csv"
+
+    assert char_p.is_file()
+    assert int_p.is_file()
+    assert sum_p.is_file()
+    assert pareto_p.is_file()
+
+    import pandas as pd
+    pareto_df = pd.read_csv(pareto_p)
+    assert len(pareto_df) == 20  # 4 policies * 5 batch sizes
+    assert set(pareto_df["policy"]) == {"IF", "AE", "OR", "AND"}
+    assert set(pareto_df["batch_size"]) == {1, 16, 64, 256, 1024}
+
+    # At B=1, AE latency < OR latency and AE F1 >= OR F1
+    ae_b1 = pareto_df[(pareto_df["policy"] == "AE") & (pareto_df["batch_size"] == 1)].iloc[0]
+    or_b1 = pareto_df[(pareto_df["policy"] == "OR") & (pareto_df["batch_size"] == 1)].iloc[0]
+    assert ae_b1["pipeline_latency_us"] < or_b1["pipeline_latency_us"]
+    assert ae_b1["macro_fpr_q01"] < or_b1["macro_fpr_q01"]
+    assert ae_b1["macro_f1_q01"] >= or_b1["macro_f1_q01"]
