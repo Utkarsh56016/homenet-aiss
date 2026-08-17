@@ -511,3 +511,21 @@ def test_container_validator_requires_valid_handoff_in_formal_mode(tmp_path):
             handoff_path=bad_handoff,
         )
     assert "DIFFERENT_456" in str(exc_mismatch.value)
+
+
+def test_forensic_evidence_audit_record_integrity():
+    repo_root = Path(__file__).resolve().parents[1]
+    audit_file = repo_root / "research" / "audits" / "arm64-pass-a-attempt-001-evidence-audit.json"
+    assert audit_file.is_file()
+
+    with open(audit_file, "r", encoding="utf-8") as f:
+        audit = json.load(f)
+
+    assert audit["audit_id"] == "AUDIT-ARM64-PASS-A-ATTEMPT-001-20260817"
+    assert audit["target_experiment"] == "HN-AISS-PORT-ARM64-20260817-001"
+    assert audit["target_attempt"] == "attempt_001"
+    assert audit["formal_execution_commit"] == "46d11276501a4a113e33543f66b4866d614f7b62"
+    assert audit["audit_classification"] == "ARM64_PASS_A_ATTEMPT_001_VALID_WITH_DOCUMENTED_POST_RUN_DERIVED_SUPPLEMENT"
+    assert audit["scientific_result"] == "ARM64_PASS_A_BIT_EXACT_ON_TESTED_FIXTURE"
+    assert audit["independent_recomputation"]["is_bit_exact"] is True
+    assert audit["final_test_audit"]["final_test_rows_accessed"] == 0
