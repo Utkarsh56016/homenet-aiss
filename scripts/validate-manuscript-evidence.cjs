@@ -149,13 +149,53 @@ function validateManuscriptEvidence() {
     }
   });
 
-  // 8. Validate Policy Latency Numbers & Differences
-  const p1Mean = master.frozen_evidence_summary.rq2.p1_mean_latency_ns;
-  const p2Mean = master.frozen_evidence_summary.rq2.p2_mean_latency_ns;
-  const p1Median = master.frozen_evidence_summary.rq2.p1_median_latency_ns;
-  const p2Median = master.frozen_evidence_summary.rq2.p2_median_latency_ns;
-  const meanDiff = master.frozen_evidence_summary.rq2.p2_minus_p1_mean_latency_diff_ns;
-  const medianDiff = master.frozen_evidence_summary.rq2.p2_minus_p1_median_latency_diff_ns;
+  // 8. Validate Required Frozen RQ2 Summary Schema & Values
+  const rq2Summary = master.frozen_evidence_summary.rq2;
+  const requiredRq2Fields = [
+    'policy_experiment',
+    'closure_gate',
+    'h2_status',
+    'delta_ucr_mean',
+    'delta_ucr_sample_sd',
+    'delta_ucr_matched_null_p',
+    'delta_acr_mean',
+    'delta_acr_sample_sd',
+    'benign_delta_acs_mean',
+    'benign_delta_acs_sample_sd',
+    'attack_delta_acs_mean',
+    'attack_delta_acs_sample_sd',
+    'p0_mean_latency_ns',
+    'p0_median_latency_ns',
+    'p1_mean_latency_ns',
+    'p1_median_latency_ns',
+    'p2_mean_latency_ns',
+    'p2_median_latency_ns',
+    'p2_minus_p1_mean_latency_diff_ns',
+    'p2_minus_p1_median_latency_diff_ns'
+  ];
+
+  requiredRq2Fields.forEach(field => {
+    if (rq2Summary[field] === undefined || rq2Summary[field] === null) {
+      errors.push(`evidence-registry.json: frozen_evidence_summary.rq2 is missing required field '${field}'`);
+    }
+  });
+
+  if (rq2Summary.attack_delta_acs_mean !== 0.0) {
+    errors.push(`evidence-registry.json: attack_delta_acs_mean must be 0.0 (found ${rq2Summary.attack_delta_acs_mean})`);
+  }
+  if (rq2Summary.attack_delta_acs_sample_sd !== 0.0) {
+    errors.push(`evidence-registry.json: attack_delta_acs_sample_sd must be 0.0 (found ${rq2Summary.attack_delta_acs_sample_sd})`);
+  }
+  if (rq2Summary.delta_acr_mean !== 0.0 || rq2Summary.delta_acr_sample_sd !== 0.0) {
+    errors.push('evidence-registry.json: delta_acr_mean and delta_acr_sample_sd must be 0.0');
+  }
+
+  const p1Mean = rq2Summary.p1_mean_latency_ns;
+  const p2Mean = rq2Summary.p2_mean_latency_ns;
+  const p1Median = rq2Summary.p1_median_latency_ns;
+  const p2Median = rq2Summary.p2_median_latency_ns;
+  const meanDiff = rq2Summary.p2_minus_p1_mean_latency_diff_ns;
+  const medianDiff = rq2Summary.p2_minus_p1_median_latency_diff_ns;
 
   if (Math.abs(p1Mean - 641.51076) > 1e-4 || Math.abs(p2Mean - 721.60112) > 1e-4) {
     errors.push(`evidence-registry.json: P1/P2 mean latencies mismatch frozen benchmarks (${p1Mean}, ${p2Mean})`);

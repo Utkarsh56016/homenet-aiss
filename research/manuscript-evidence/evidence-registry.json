@@ -89,6 +89,7 @@
       "benign_delta_acs_mean": -0.006433873047555163,
       "benign_delta_acs_sample_sd": 7.643259881855632e-05,
       "attack_delta_acs_mean": 0.0,
+      "attack_delta_acs_sample_sd": 0.0,
       "p2_mean_latency_ns": 721.60112,
       "p2_median_latency_ns": 731.0,
       "p1_mean_latency_ns": 641.51076,
