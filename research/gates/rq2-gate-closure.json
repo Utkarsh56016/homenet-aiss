@@ -9,7 +9,7 @@
   "governed_h2": "Consensus-gated response demotion will reduce unnecessary BLOCK_CONTAIN actions relative to the matched contextual policy; the magnitude of that reduction and the associated changes in attack containment and action severity will be quantified under the governed controlled-context evaluation.",
   "h2_outcome": "H2_SUPPORTED",
   "h2_resolution_scope": "SUPPORTED_UNDER_GOVERNED_CONTROLLED_OFFLINE_EVALUATION",
-  "h2_resolution_summary": "Under the governed controlled offline evaluation across 6,617,867 final test rows (111,193 benign, 6,506,674 attack) across 9 IoT devices and 5 autoencoder seeds under the pre-declared policy rules, consensus-gated response demotion (P2) reduced macro unnecessary containment relative to the matched contextual policy (P1) by Delta_UCR = -0.00322 +/- 0.00004 (cross-seed mean +/- sample SD), with matched-null p = 0.00050 (p < 0.001) for every seed. Governed attack containment rate difference was Delta_ACR = 0.00000 +/- 0.00000 across all 80 attack source-file strata (per-seed cluster bootstrap CIs [0,0]), and benign action severity was reduced by Delta_ACS = -0.00643 +/- 0.00008, while attack action severity was unchanged.",
+  "h2_resolution_summary": "Under the governed controlled offline evaluation across 6,617,867 final test rows (111,193 benign, 6,506,674 attack) across 9 IoT devices and 5 autoencoder seeds under the pre-declared policy rules, consensus-gated response demotion (P2) reduced macro unnecessary containment relative to the matched contextual policy (P1) by Delta_UCR = -0.00322 +/- 0.00004 (cross-seed mean +/- sample SD). Each of the five governed AE realizations yielded the pre-declared matched-null p-value of 1/2001 (approximately 0.00050), with its per-seed MBB interval lying wholly below zero. Governed attack containment rate difference was Delta_ACR = 0.00000 +/- 0.00000 across all 80 attack source-file strata (per-seed cluster bootstrap CIs [0,0]), and benign action severity was reduced by Delta_ACS = -0.00643 +/- 0.00008, while attack action severity was unchanged in this evaluation.",
   "evidence_sources": {
     "experiment_id": "HN-AISS-R2-20260817-001",
     "accepted_attempt_id": "attempt_005",
@@ -140,14 +140,14 @@
     "no_calibrated_confidence_claim": true,
     "no_jetson_nano_performance_claim": true,
     "no_pooled_cross_seed_ci": true,
-    "structural_monotonicity_interpretation": "Delta_UCR reduction is structurally enabled by the consensus-gated demotion rule. The empirical result establishes that disagreement-triggered demotion occurred on benign IF-positive traffic under the governed final population, producing a measurable reduction in unnecessary BLOCK_CONTAIN actions relative to P1.",
+    "structural_monotonicity_interpretation": "Delta_UCR reduction is structurally enabled by the consensus-gated demotion rule. The empirical result establishes that consensus-gated demotion occurred on benign IF-positive/model-disagreement traffic under the governed final population, producing a measurable reduction in unnecessary BLOCK_CONTAIN actions relative to P1. No difference in the governed attack BLOCK_CONTAIN-rate metric was observed between P2 and P1 in this controlled evaluation (this observation is not a non-inferiority or equivalence conclusion).",
     "attack_bootstrap_limitation": "The attack bootstrap quantifies uncertainty induced by governed subtype/source-file composition across 80 governed attack strata. It does not estimate within-subtype between-capture variability."
   },
   "paper_supported_claims": [
-    "Under the governed controlled offline evaluation, adding the non-calibrated IF/AE model-agreement gate to the matched contextual policy (P2 vs. P1) reduced benign unnecessary BLOCK_CONTAIN actions across all five autoencoder realizations.",
-    "The cross-seed mean Delta_UCR was -0.00322 +/- 0.00004, and each realization's pre-declared 95% moving-block bootstrap interval lay wholly below zero with matched-null p = 0.00050 (p < 0.001).",
+    "Under the governed controlled offline evaluation, adding the non-calibrated IF/AE model-agreement gate to the matched contextual policy (P2 vs. P1) reduced benign unnecessary BLOCK_CONTAIN actions relative to P1 across all five autoencoder realizations.",
+    "The cross-seed mean Delta_UCR was -0.00322 +/- 0.00004 (mean +/- sample SD), and each realization's pre-declared moving-block bootstrap interval lay wholly below zero with matched-null p = 0.00050.",
     "Over the 80 governed attack strata, the attack containment rate difference was measured at Delta_ACR = 0.00000 +/- 0.00000 across all five autoencoder realizations, with per-seed subtype-cluster bootstrap 95% CIs of [0.00000, 0.00000].",
-    "Benign action severity decreased under P2 (Delta_ACS = -0.00643 +/- 0.00008), while attack action severity was unchanged.",
+    "Benign action severity decreased under P2 (Delta_ACS = -0.00643 +/- 0.00008), while attack action severity was unchanged in this evaluation.",
     "On the evaluated x86_64 CPU-only host, scalar policy-rule evaluation latency for P2 was measured at median 731 ns (p99 1533 ns), representing an ~80 ns incremental rule overhead over P1.",
     "These findings characterize the pre-declared controlled-context trade-off and do not establish unconstrained real-world operational superiority, non-inferiority/equivalence of attack containment, or general IoT network safety."
   ]

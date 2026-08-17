@@ -42,12 +42,12 @@ Primary comparison: $\Delta = P_2 - P_1$ (Consensus-gated policy $P_2$ vs. match
   - Seed 2026: $-0.00317657$ (95% CI: $[-0.004326, -0.002244]$, matched null $p = 0.00050$)
   - Seed 7: $-0.00323908$ (95% CI: $[-0.004426, -0.002281]$, matched null $p = 0.00050$)
   - Seed 99: $-0.00324824$ (95% CI: $[-0.004350, -0.002295]$, matched null $p = 0.00050$)
-- **Matched-Null Test:** $p = 1/2001 \approx 0.00050$ ($p < 0.001$) across all 5 seeds.
+- **Matched-Null Test:** Each of the five governed AE realizations yielded the pre-declared matched-null $p$-value of $1/2001 \approx 0.00050$ ($p < 0.001$), with its per-seed MBB interval lying wholly below zero.
 
 ### B. Attack Containment Rate ($\Delta\text{ACR}$)
 - **Cross-Seed Mean $\pm$ Sample SD:** $0.00000000 \pm 0.00000000$
 - **Per-Seed Stratified Subtype-Cluster Bootstrap 95% CI ($B=2000$):** $[0.000000, 0.000000]$ for all 5 seeds.
-- **Claim Boundary:** No difference was observed in this evaluation. No non-inferiority or equivalence claims are authorized.
+- **Claim Boundary:** No difference in the governed attack BLOCK_CONTAIN-rate metric was observed between $P_2$ and $P_1$ in this controlled evaluation. This observation is not a non-inferiority or equivalence conclusion.
 
 ### C. Action Severity Score ($\Delta\text{ACS}$)
 - **Benign $\Delta\text{ACS}$ (Mean $\pm$ SD):** $-0.00643387 \pm 0.00007643$ ($-0.00643 \pm 0.00008$)
@@ -70,11 +70,11 @@ Primary comparison: $\Delta = P_2 - P_1$ (Consensus-gated policy $P_2$ vs. match
 ## 5. Governed Scientific Claim & Limitation Boundaries
 
 ### Exact Frozen RQ2 Finding Statement
-> *"In a controlled offline evaluation across 6,617,867 final-test traffic units (111,193 benign, 6,506,674 attack) across 9 IoT devices, adding an uncalibrated detector-agreement consensus gate to the matched contextual policy ($P_2$ vs. $P_1$) reduced the macro-averaged unnecessary containment rate by $\Delta\text{UCR} = -0.00322 \pm 0.00004$ across five autoencoder training realizations. For each individual realization, the pre-declared 95% moving-block bootstrap confidence interval lay entirely below zero (Seed 42: $[-0.00445, -0.00227]$; Seed 1337: $[-0.00435, -0.00221]$; Seed 2026: $[-0.00433, -0.00224]$; Seed 7: $[-0.00443, -0.00228]$; Seed 99: $[-0.00435, -0.00230]$) with matched-null test $p = 0.00050$ ($p < 0.001$). Over the 80 governed attack strata, the attack containment rate difference was measured at $\Delta\text{ACR} = 0.00000 \pm 0.00000$ (with per-seed stratified subtype-cluster bootstrap 95% CIs of $[0.00000, 0.00000]$), while benign action severity was reduced by $\Delta\text{ACS} = -0.00643 \pm 0.00008$. These results characterize the offline empirical trade-off under the pre-declared policy rules and do not constitute claims of non-inferiority, equivalence, or unconstrained operational superiority."*
+> *"Under the governed controlled offline evaluation, adding the non-calibrated IF/AE model-agreement gate to the matched contextual policy ($P_2$ vs. $P_1$) reduced benign unnecessary BLOCK_CONTAIN actions relative to $P_1$ across all five autoencoder realizations. The cross-seed mean $\Delta\text{UCR}$ was $-0.00322 \pm 0.00004$ (mean $\pm$ sample SD), and each realization's pre-declared moving-block-bootstrap interval lay wholly below zero with matched-null $p = 0.00050$. No difference in the governed attack BLOCK_CONTAIN rate was observed between $P_2$ and $P_1$ ($\Delta\text{ACR} = 0$ across all five realizations, with per-seed subtype-cluster bootstrap intervals $[0,0]$). Benign action severity also decreased ($\Delta\text{ACS} = -0.00643 \pm 0.00008$), while attack action severity was unchanged in this evaluation. These findings characterize the pre-declared controlled-context trade-off and do not establish unconstrained real-world operational superiority, non-inferiority/equivalence of attack containment, or general IoT network safety."*
 
 ### Explicit Claim Boundaries
-1. **Structural Monotonicity:** Negative $\Delta\text{UCR}$ is structurally enabled by the consensus rule; empirical evidence proves disagreement occurred on false-alarm traffic without degradation on attack traffic under the evaluated strata.
-2. **No Non-Inferiority / Equivalence:** Zero observed difference in ACR does not prove non-inferiority in general.
+1. **Structural Monotonicity:** Negative $\Delta\text{UCR}$ is structurally enabled by the consensus rule. The empirical results establish that consensus-gated demotion occurred on benign IF-positive/model-disagreement traffic under the governed final population, producing a measurable reduction in unnecessary BLOCK_CONTAIN actions relative to $P_1$. No difference in the governed attack BLOCK_CONTAIN-rate metric was observed between $P_2$ and $P_1$ in this controlled evaluation (this observation is not a non-inferiority or equivalence conclusion).
+2. **No Non-Inferiority / Equivalence:** Zero observed difference in ACR does not establish non-inferiority or equivalence in general.
 3. **Attack Bootstrap Limitation:** The cluster bootstrap quantifies variability across the 80 subtype strata; it does not estimate within-subtype between-capture variability.
 4. **No Uncalibrated Confidence Claims:** $C$ is a model-agreement discrete proxy, not calibrated probability.
 5. **No Jetson Nano Hardware Claims:** Latency measurements reflect x86 CPU scalar rule execution only.
