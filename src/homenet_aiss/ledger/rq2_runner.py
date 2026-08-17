@@ -656,10 +656,9 @@ class RQ2Runner:
                                 ae_seed=seed,
                                 chunk_index=chunk_idx,
                                 evaluations=chunk_evaluations,
-                                attack_family=family,
-                                attack_subtype=subtype,
                             )
                             shards_written += 1
+
 
             if attack_source_rows != EXPECTED_ATTACK_FINAL_TEST_ROWS:
                 raise SplitIntegrityError(
