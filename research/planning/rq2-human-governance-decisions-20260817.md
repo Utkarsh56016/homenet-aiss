@@ -2,7 +2,7 @@
 
 **Date**: 2026-08-17
 **Status**: `GOVERNANCE_DECISIONS_RECORDED`
-**Base Commit**: `def83210bf84d242ada1ca81f76e6028f3b81960`
+**Base Commit**: `27e5336489cff2b88a9f3c8f28af8973a80c578e`
 **Governed Research State**:
 - RQ1: `CLOSED` (`APPROVED_INTEGRATED_EVIDENCE_COMPLETE`, `H1_NOT_SUPPORTED`)
 - ARM64 Portability: `COMPLETE` (`ARM64_PASS_A_BIT_EXACT_ON_TESTED_FIXTURE`)
@@ -58,3 +58,9 @@
 * **Status**: `RQ2_UCR_REDUCTION_STRUCTURALLY_MONOTONE_UNDER_P2 = TRUE`
 * **Scientific Rule**: `RQ2_POLICY_SUPERIORITY_NOT_INFERRED_FROM_DELTA_UCR_ALONE = TRUE`
 * **Interpretation**: Because P2 strictly demotes P1 actions when $C=0$, $\Delta\text{UCR} \le 0$ and $\Delta\text{ACR} \le 0$ are structurally enforced. The primary scientific result is the empirical trade-off between unnecessary containment reduction ($\Delta\text{UCR}$) and attack containment reduction ($\Delta\text{ACR}$).
+
+### Decision 8: Exact Dependence-Aware Resampling Protocol (APPROVED)
+* **Status**: `RQ2_DEPENDENCE_AWARE_RESAMPLING_AMENDMENT_RECORDED = TRUE`
+* **Benign Resampling**: Moving Block Bootstrap (MBB) with globally frozen block length $L = 100$ rows (derived from `BENIGN_VALIDATION` autocorrelation decay).
+* **Attack Resampling**: Device-stratified source-file cluster bootstrap over 80 attack CSV files with equal subtype weighting within family.
+* **CI & Fallback**: 95% BCa with deterministic fallback to 95% Percentile Block Bootstrap CI ($B = 2000$, RNG seed `20260817`).

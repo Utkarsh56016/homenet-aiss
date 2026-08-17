@@ -1,9 +1,9 @@
 {
   "record_id": "RQ2-GOVERNANCE-PROPOSAL-20260817",
   "record_kind": "governance_resolution_proposal",
-  "schema_version": "1.3.0",
+  "schema_version": "1.4.0",
   "proposal_date": "2026-08-17",
-  "status": "RQ2_METHOD_SPEC_READY_FOR_FINAL_HUMAN_FREEZE",
+  "status": "RQ2_METHOD_SPEC_READY_FOR_CONTRACT_FREEZE",
   "governed_program_state": {
     "rq1_status": "CLOSED",
     "h1_outcome": "H1_NOT_SUPPORTED",
@@ -12,6 +12,7 @@
     "rq2_status": "NOT_STARTED",
     "rq3_status": "DEFERRED"
   },
+  "governance_amendment_ref": "AMEND-RQ2-STAT-20260817-001",
   "structural_monotonicity": {
     "truth_table_proven": true,
     "delta_ucr_monotone": "d_UCR <= 0 everywhere (-0.5 if A=1 and C=0, else 0)",
@@ -27,15 +28,28 @@
     "benign_validation_rows": 111183,
     "benign_final_test_rows": 111193,
     "attack_final_test_rows": 6506674,
-    "attack_final_test_files": 80,
-    "discrepancy_note": "111173 was a typographical error; exact sum of device validation rows is 111183"
+    "attack_final_test_files": 80
   },
-  "resampling_protocol": {
-    "method": "Stratified Cluster & Block Bootstrap",
-    "attack_resampling": "Cluster bootstrap over 80 attack source files by device",
-    "benign_resampling": "Moving/stationary block bootstrap of contiguous rows within each device benign sequence",
-    "bca_fallback": "Deterministic 95% Percentile Block Bootstrap CI (B=2000, RNG seed 20260817)",
-    "governance_amendment": "RQ2_STATISTICAL_GOVERNANCE_AMENDMENT_REQUIRED"
+  "exact_resampling_protocol": {
+    "benign_method": "Moving Block Bootstrap (MBB)",
+    "benign_block_length_L": 100,
+    "benign_derivation_source": "BENIGN_VALIDATION empirical autocorrelation decay (med lag 2-126, p90 5-300 across 115 features)",
+    "attack_method": "Device-Stratified Source-File Cluster Bootstrap",
+    "attack_clusters": 80,
+    "family_weighting": "50/50 Gafgyt/Mirai for 7 dual-family devices; 100% Gafgyt for Ennio and Samsung",
+    "subtype_weighting": "equal weighting across available subtypes within family",
+    "replicate_count_B": 2000,
+    "master_rng_seed": 20260817,
+    "benign_jackknife_unit": "delete-one-device (9 leaves)",
+    "attack_jackknife_unit": "delete-one-source-file (80 leaves)",
+    "bca_fallback": "deterministic 95% percentile block bootstrap CI"
   },
-  "remaining_blockers": 1
+  "decision_latency_specification": {
+    "scope": "pure CPU policy evaluation logic",
+    "timer": "time.perf_counter_ns()",
+    "warmup_runs": 10000,
+    "timed_evaluations": 100000,
+    "reported_statistics": ["mean", "median", "p99"]
+  },
+  "remaining_blockers": 0
 }
