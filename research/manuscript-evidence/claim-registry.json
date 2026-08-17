@@ -12,7 +12,7 @@
       "experiment_if_any": "HN-AISS-R1-20260816-001/attempt_002",
       "statistical_status": "DESCRIPTIVE_SAMPLE_MEAN_SD_ACROSS_5_SEEDS",
       "allowed_scope": "Controlled N-BaIoT benchmark evaluation.",
-      "required_qualification": "Descriptive empirical comparison; no inferential superiority claim beyond evaluated dataset.",
+      "required_qualification": "Descriptive empirical comparison; no inferential superiority test was pre-registered.",
       "prohibited_strengthening": "Do not claim AE is universally superior or SOTA.",
       "paper_sections_where_allowed": ["Abstract", "Introduction", "Results — RQ1", "Discussion", "Conclusion"]
     },
@@ -23,21 +23,21 @@
       "supporting_source": "research/results/rq1-detection-resource-pareto.csv",
       "experiment_if_any": "HN-AISS-R1-RES-X86-20260817-001/attempt_001",
       "statistical_status": "PARETO_DOMINANCE_ANALYSIS",
-      "allowed_scope": "Evaluated x86_64 single-threaded CPU runtime environment.",
+      "allowed_scope": "Evaluated x86_64 single-threaded CPU runtime environment (AMD Ryzen 5 5600H).",
       "required_qualification": "Applies to the four-coordinate comparison (Macro-F1, FPR, latency, throughput) on tested host.",
       "prohibited_strengthening": "Do not extrapolate x86 execution timings to NVIDIA Jetson Nano.",
       "paper_sections_where_allowed": ["Results — RQ1 Resource", "Discussion"]
     },
     {
       "claim_id": "CLM-ARM64-01",
-      "claim_text": "HomeNet-AiSS inference and scoring pipeline demonstrated deterministic bit-exact portability across x86_64 and aarch64 Linux userspace execution on a verified test fixture.",
+      "claim_text": "HomeNet-AiSS inference and scoring pipeline demonstrated deterministic bit-exact agreement on the tested 100x115 Danmini benign-validation fixture across x86_64 and aarch64 Linux userspace execution.",
       "claim_type": "OBSERVED",
       "supporting_source": "research/gates/arm64-portability-gate-closure.json",
       "experiment_if_any": "HN-AISS-PORT-ARM64-20260817-001/attempt_001",
       "statistical_status": "DETERMINISTIC_BIT_EXACT_FIXTURE_MATCH",
       "allowed_scope": "Linux userspace test fixture portability.",
-      "required_qualification": "Confirms cross-architecture software portability; does not constitute physical Jetson Nano performance benchmarking.",
-      "prohibited_strengthening": "Do not claim Jetson hardware validation or CUDA acceleration.",
+      "required_qualification": "Confirms cross-architecture software portability on tested fixture; does not constitute physical Jetson Nano performance benchmarking or CUDA acceleration.",
+      "prohibited_strengthening": "Do not claim Jetson hardware validation or universal portability proof.",
       "paper_sections_where_allowed": ["Methodology", "Results — ARM64 Portability", "Discussion"]
     },
     {
@@ -49,7 +49,7 @@
       "statistical_status": "PER_SEED_95_PERCENT_MBB_CI_AND_MATCHED_NULL_TEST",
       "allowed_scope": "Governed controlled offline evaluation on N-BaIoT.",
       "required_qualification": "Every seed's 95% MBB interval excluded zero with matched-null p = 0.00050; reduction is structurally enabled by consensus demotion on false alarms.",
-      "prohibited_strengthening": "Do not claim general policy superiority or optimal control.",
+      "prohibited_strengthening": "Do not claim general policy superiority, optimal control, or pooled cross-seed confidence intervals.",
       "paper_sections_where_allowed": ["Abstract", "Introduction", "Results — RQ2", "Discussion", "Conclusion"]
     },
     {
@@ -60,7 +60,7 @@
       "experiment_if_any": "HN-AISS-R2-20260817-001/attempt_005",
       "statistical_status": "STRATIFIED_SUBTYPE_CLUSTER_BOOTSTRAP_B2000",
       "allowed_scope": "80 governed attack strata in N-BaIoT.",
-      "required_qualification": "Neutral empirical observation under evaluated strata; does not constitute a statistical non-inferiority or equivalence proof.",
+      "required_qualification": "Neutral empirical observation under evaluated strata; does not constitute a statistical non-inferiority or equivalence conclusion.",
       "prohibited_strengthening": "Do not state attack containment was preserved in general or that degradation is impossible.",
       "paper_sections_where_allowed": ["Results — RQ2", "Discussion"]
     },
@@ -78,7 +78,7 @@
     },
     {
       "claim_id": "CLM-LATENCY-01",
-      "claim_text": "On an x86_64 CPU host, scalar policy-rule decision latency for P2 was measured at median 731 ns (mean 721.60 ns, p99 1533 ns), representing an ~80 ns median rule overhead compared to P1 (median 612 ns).",
+      "claim_text": "On an x86_64 CPU host, scalar policy-rule decision latency for P2 was measured at median 731 ns (mean 721.60 ns, p99 1533 ns), representing an approximately 80 ns higher median scalar policy-rule latency over P1 (median 612 ns).",
       "claim_type": "OBSERVED",
       "supporting_source": "experiments/rq2/HN-AISS-R2-20260817-001/attempt_005/derived/policy_latency.json",
       "experiment_if_any": "HN-AISS-R2-20260817-001/attempt_005",

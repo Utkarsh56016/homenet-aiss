@@ -33,12 +33,12 @@
     {
       "figure_id": "F3",
       "intended_section": "Results — RQ1 Resource Profiling",
-      "caption": "Throughput vs. pipeline latency trade-off across batch sizes (1, 10, 100) on single-threaded x86_64 CPU.",
+      "caption": "Throughput vs. pipeline latency trade-off across batch sizes (1, 16, 64, 256, 1024) on single-threaded x86_64 CPU.",
       "source_evidence": [
         "research/results/rq1-resource-summary.csv"
       ],
-      "axes_or_encoding": "X-axis: Pipeline latency (us per flow); Y-axis: Throughput (flows/sec); Series for AE, IF, Combined pipeline.",
-      "scientific_interpretation": "Demonstrates the computational efficiency advantage of AE over IF and the ~11x latency overhead of the combined pipeline on CPU.",
+      "axes_or_encoding": "X-axis: Pipeline latency (us per flow); Y-axis: Throughput (flows/sec); Series for AE, IF, Combined pipeline across batch sizes 1, 16, 64, 256, 1024.",
+      "scientific_interpretation": "Demonstrates the computational efficiency advantage of AE over IF and the ~11x latency overhead of the combined pipeline on single-threaded CPU host.",
       "prohibited_interpretation": "Must not represent x86 CPU timings as NVIDIA Jetson Nano edge performance.",
       "status": "EVIDENCE_READY"
     },
@@ -50,7 +50,7 @@
         "experiments/rq2/HN-AISS-R2-20260817-001/attempt_005/derived/statistical_summary.json"
       ],
       "axes_or_encoding": "Y-axis: Autoencoder training seeds (42, 1337, 2026, 7, 99) and Cross-Seed Mean; X-axis: Delta_UCR (negative indicates reduction in unnecessary containment); Error bars: 95% percentile MBB CI (L=100, B=2000).",
-      "scientific_interpretation": "Demonstrates consistent, statistically significant negative Delta_UCR across all five AE realizations, with all 95% CIs entirely below zero.",
+      "scientific_interpretation": "Each per-seed 95% MBB interval lay below zero and the governed matched-null test produced p=1/2001 for each seed.",
       "prohibited_interpretation": "Must not combine per-seed intervals into a single pooled cross-seed CI.",
       "status": "EVIDENCE_READY"
     },
@@ -62,8 +62,8 @@
         "experiments/rq2/HN-AISS-R2-20260817-001/attempt_005/derived/statistical_summary.json"
       ],
       "axes_or_encoding": "Bar chart with paired error bars showing Benign Delta_ACS (-0.00643) vs. Attack Delta_ACS (0.00000).",
-      "scientific_interpretation": "Shows that consensus demotion reduces action severity on benign false alarms while maintaining identical block actions on attack traffic.",
-      "prohibited_interpretation": "Must not pool benign and attack ACS into a single combined composite metric.",
+      "scientific_interpretation": "Shows that consensus demotion reduces action severity on benign false alarms, while attack Delta_ACS and Delta_ACR differences were observed as zero under the governed evaluated strata.",
+      "prohibited_interpretation": "Must not pool benign and attack ACS into a single combined composite metric, and zero difference does not constitute an equivalence or non-inferiority proof.",
       "status": "EVIDENCE_READY"
     },
     {
@@ -75,7 +75,7 @@
         "research/audits/research-completion-readiness-audit.json"
       ],
       "axes_or_encoding": "Flow diagram linking Research Gap -> RQ -> Hypotheses -> Code Commits -> Raw Shards -> Derived JSON Metrics -> Closure Gates -> Manuscript Claims.",
-      "scientific_interpretation": "Demonstrates rigorous, fail-closed provenance tracking supporting all paper conclusions.",
+      "scientific_interpretation": "Provides descriptive evidence traceability supporting all paper conclusions.",
       "prohibited_interpretation": "Must not imply live deployment validation.",
       "status": "EVIDENCE_READY"
     }

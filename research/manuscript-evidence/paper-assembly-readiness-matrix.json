@@ -2,7 +2,7 @@
   "matrix_id": "PAPER-ASSEMBLY-READINESS-20260818",
   "record_kind": "manuscript_assembly_readiness_matrix",
   "schema_version": "1.0.0",
-  "global_status": "READY_FOR_MANUSCRIPT_DRAFTING_AFTER_HUMAN_APPROVAL",
+  "global_status": "MANUSCRIPT_EVIDENCE_CORRECTED_AND_READY_FOR_EXTERNAL_REVIEW",
   "sections": [
     {
       "section_name": "Abstract",
@@ -12,7 +12,7 @@
       "figure_table_status": "NOT_APPLICABLE",
       "claim_registry_status": "TRACEABLE_READY",
       "ready_for_drafting": false,
-      "blocking_issue": "Standard academic convention: Abstract is drafted last after all body sections are assembled."
+      "blocking_issue": "Academic standard: Abstract drafting occurs after all body sections are assembled."
     },
     {
       "section_name": "Introduction",
@@ -27,12 +27,12 @@
     {
       "section_name": "Related Work",
       "evidence_status": "EVIDENCE_READY",
-      "literature_status": "PARTIAL",
+      "literature_status": "EVIDENCE_REQUIRED",
       "numerical_evidence_status": "NOT_APPLICABLE",
       "figure_table_status": "NOT_APPLICABLE",
       "claim_registry_status": "TRACEABLE_READY",
-      "ready_for_drafting": true,
-      "blocking_issue": "NONE (BibTeX formatting to be completed during LaTeX assembly from literature-matrix.md)"
+      "ready_for_drafting": false,
+      "blocking_issue": "External BibTeX and primary DOI verification required for candidate records P-0012 through P-0033 before LaTeX compilation."
     },
     {
       "section_name": "Datasets and Traffic Sources",

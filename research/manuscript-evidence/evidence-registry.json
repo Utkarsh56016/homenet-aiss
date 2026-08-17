@@ -6,7 +6,7 @@
   "audited_head_commit": "39b053dee16dbfa0b3aa3dcec74813afe5636a4f",
   "governing_decision_id": "DECISION-RESEARCH-SCOPE-COMPLETION-20260818",
   "governance_status": "RESEARCH_SCOPE_COMPLETE_WITH_DECLARED_DEFERRALS",
-  "manuscript_readiness_status": "EVIDENCE_READY_FOR_DRAFTING",
+  "manuscript_readiness_status": "MANUSCRIPT_EVIDENCE_CORRECTED_AND_READY_FOR_EXTERNAL_REVIEW",
   "linked_registries": {
     "section_evidence_packs": "research/manuscript-evidence/section-evidence-packs.md",
     "table_registry": "research/manuscript-evidence/table-registry.json",
@@ -17,20 +17,64 @@
     "paper_assembly_readiness_matrix": "research/manuscript-evidence/paper-assembly-readiness-matrix.json"
   },
   "frozen_evidence_summary": {
+    "dataset": {
+      "identifier": "DS-NBAIOT-UCI-2018",
+      "doi": "10.24432/C5RC8J",
+      "devices_count": 9,
+      "features_count": 115,
+      "benign_train_rows": 333556,
+      "benign_validation_rows": 111183,
+      "benign_final_test_rows": 111193,
+      "attack_final_test_rows": 6506674,
+      "total_final_evaluation_rows": 6617867,
+      "attack_source_files_count": 80
+    },
     "rq1": {
       "detection_experiment": "HN-AISS-R1-20260816-001/attempt_002",
       "resource_experiment": "HN-AISS-R1-RES-X86-20260817-001/attempt_001",
       "closure_gate": "research/gates/rq1-gate-closure.json",
       "h1_status": "NOT_SUPPORTED",
-      "ae_macro_f1": "0.816423 +/- 0.010233",
-      "or_macro_f1": "0.816374 +/- 0.010233",
-      "if_macro_f1": "0.283235 +/- 0.000000",
-      "and_macro_f1": "0.283247 +/- 0.000000"
+      "primary_q01": {
+        "ae_macro_f1": "0.816423 +/- 0.010233",
+        "ae_macro_tpr": 0.7207,
+        "ae_macro_fpr": 0.0097,
+        "or_macro_f1": "0.816374 +/- 0.010233",
+        "or_macro_tpr": 0.7207,
+        "or_macro_fpr": 0.0162,
+        "if_macro_f1": "0.283235 +/- 0.000000",
+        "if_macro_tpr": 0.2028,
+        "if_macro_fpr": 0.0088,
+        "and_macro_f1": "0.283247 +/- 0.000000",
+        "and_macro_tpr": 0.2028,
+        "and_macro_fpr": 0.0023
+      },
+      "secondary_q05": {
+        "if_macro_f1": 0.731297,
+        "if_macro_tpr": 0.6015,
+        "if_macro_fpr": 0.0465,
+        "ae_macro_f1": "0.928534 +/- 0.006637",
+        "ae_macro_tpr": 0.8877,
+        "ae_macro_fpr": 0.0487,
+        "or_macro_f1": "0.931417 +/- 0.010655",
+        "or_macro_tpr": 0.8990,
+        "or_macro_fpr": 0.0841,
+        "and_macro_f1": "0.728392 +/- 0.006860",
+        "and_macro_tpr": 0.5902,
+        "and_macro_fpr": 0.0111
+      },
+      "resource_benchmarks": {
+        "batch_sizes": [1, 16, 64, 256, 1024],
+        "batch_1_throughput_rows_per_sec": {"IF": 65.3127, "AE": 703.6431, "Combined": 63.3378},
+        "batch_1024_throughput_rows_per_sec": {"IF": 48554.3894, "AE": 267547.7323, "Combined": 44746.6467},
+        "whole_process_rss_mean_mb": "1222.4 +/- 10.2",
+        "host_cpu": "AMD Ryzen 5 5600H single-threaded"
+      }
     },
     "arm64_portability": {
       "portability_experiment": "HN-AISS-PORT-ARM64-20260817-001/attempt_001",
       "closure_gate": "research/gates/arm64-portability-gate-closure.json",
       "status": "PASS_A_BIT_EXACT_ON_TESTED_FIXTURE",
+      "fixture_shape": "100 x 115",
       "match_rate": "100.0%"
     },
     "rq2": {
