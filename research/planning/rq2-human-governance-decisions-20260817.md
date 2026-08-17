@@ -1,8 +1,8 @@
 # RQ2 Human Governance Decisions & Methodological Lineage Record
 
-**Date**: 2026-08-17  
-**Status**: `GOVERNANCE_DECISIONS_RECORDED`  
-**Base Commit**: `7c23ce687e32f9390dbdfd1d2159777a457cd84b`  
+**Date**: 2026-08-17
+**Status**: `GOVERNANCE_DECISIONS_RECORDED`
+**Base Commit**: `9f7463543c797bf25fe6314eb611212fd2d16a0f`
 **Governed Research State**:
 - RQ1: `CLOSED` (`APPROVED_INTEGRATED_EVIDENCE_COMPLETE`, `H1_NOT_SUPPORTED`)
 - ARM64 Portability: `COMPLETE` (`ARM64_PASS_A_BIT_EXACT_ON_TESTED_FIXTURE`)
@@ -41,8 +41,8 @@
 ### Decision 4: ACR Safety Criterion (PARTIALLY APPROVED / CLAIM RULE REJECTED)
 * **Approved**: $\Delta\text{ACR} = \text{ACR}(P2) - \text{ACR}(P1)$ is a mandatory safety co-outcome reported with 95% BCa CI.
 * **Rejected Claim Rule**: Reject the assumption that "CI includes zero $\implies$ no material degradation / full H2 supported" (absence of evidence is not evidence of non-inferiority).
-* **Status**: `ACR_NONINFERIORITY_MARGIN = UNRESOLVED`, `NO_POST_HOC_ACR_MARGIN_ALLOWED`.
-* **Resolution**: Specify a targeted literature-search question for external research tools. If no defensible margin is justified, claims must remain descriptive without formal "non-inferior / comparable" terminology.
+* **Status**: `ACR_NONINFERIORITY_MARGIN = NONE_JUSTIFIED`, `NO_POST_HOC_ACR_MARGIN_ALLOWED = TRUE`, `NO_NONINFERIORITY_CLAIM_AUTHORIZED = TRUE`.
+* **Resolution**: Targeted academic literature search confirmed no transferable standardized non-inferiority margin for attack containment exists in intrusion-response literature. Therefore, claims must remain descriptive without formal "non-inferior / comparable" terminology.
 
 ### Decision 5: Hypothesis Lineage (APPROVED)
 * **Status**: `HYPOTHESIS_LINEAGE_CONFIRMED`
@@ -56,3 +56,10 @@
 * **Policy Scope**: Primary evaluation consists of $P0, P1, P2$ with primary contrast $P1 \text{ vs } P2$. P3 is not in primary RQ2.
 * **Proposed Narrowed Wording for Final Freeze**:
   > *"Under a reproducible constrained home-IoT setting, does adding an explicitly non-calibrated detector-reliability/model-agreement signal to a matched contextual response policy reduce unnecessary containment, and what effect does it have on attack containment and action severity?"*
+
+### Decision 7: Primary Controlled Context Protocol (APPROVED)
+* **Primary Regimes**:
+  - `CTX_LOW`: $V = 0, D = 0 \implies R = 0$
+  - `CTX_HIGH`: $V = 1, D = 1 \implies R = 2$
+* **Within-Traffic-Unit Weighting**: $0.5 \text{ (LOW)} + 0.5 \text{ (HIGH)}$
+* **Claim Boundary**: `REAL_WORLD_CONTEXT_PREVALENCE_NOT_CLAIMED` (50/50 is an experimental coverage protocol, not a real-world prevalence estimate).

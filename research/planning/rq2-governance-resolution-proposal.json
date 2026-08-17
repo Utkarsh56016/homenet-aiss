@@ -1,9 +1,9 @@
 {
   "record_id": "RQ2-GOVERNANCE-PROPOSAL-20260817",
   "record_kind": "governance_resolution_proposal",
-  "schema_version": "1.1.0",
+  "schema_version": "1.2.0",
   "proposal_date": "2026-08-17",
-  "status": "RQ2_GOVERNANCE_PROPOSAL_READY_FOR_HUMAN_DECISION",
+  "status": "RQ2_METHOD_SPEC_READY_FOR_FINAL_HUMAN_FREEZE",
   "governed_program_state": {
     "rq1_status": "CLOSED",
     "h1_outcome": "H1_NOT_SUPPORTED",
@@ -12,81 +12,53 @@
     "rq2_status": "NOT_STARTED",
     "rq3_status": "DEFERRED"
   },
-  "human_governance_decisions": {
-    "decision_1_ae_seeds": {
-      "status": "APPROVED_WITH_CLARIFICATION",
-      "policy": "ALL_FIVE_RETAINED_SEEDS",
-      "seeds": [42, 1337, 2026, 7, 99],
-      "rules": [
-        "SEED_CHERRY_PICKING_PROHIBITED",
-        "SEED_REALIZATIONS_NOT_INDEPENDENT_TRAFFIC_EPISODES"
-      ]
+  "governance_decisions": {
+    "ae_seed_policy": "ALL_FIVE_RETAINED_SEEDS",
+    "seeds": [42, 1337, 2026, 7, 99],
+    "controlled_context_design": {
+      "CTX_LOW": {"V": 0, "D": 0, "R": 0},
+      "CTX_HIGH": {"V": 1, "D": 1, "R": 2},
+      "within_unit_weights": {"CTX_LOW": 0.5, "CTX_HIGH": 0.5},
+      "claim_boundary": "REAL_WORLD_CONTEXT_PREVALENCE_NOT_CLAIMED"
     },
-    "decision_2_900_episodes": {
-      "status": "REJECTED_BY_HUMAN_GOVERNANCE",
-      "reason": "Round counts lacked scientific/data-structural justification"
+    "acr_safety_margin": {
+      "status": "NONE_JUSTIFIED",
+      "no_post_hoc_margin_allowed": true,
+      "no_noninferiority_claim_authorized": true
     },
-    "decision_3_static_vd_mapping": {
-      "status": "REJECTED_BY_HUMAN_GOVERNANCE",
-      "reason": "Unsupported heuristics collapsed R >= 3, eliminating the R <= 1 low-risk policy branch"
+    "window_independence": {
+      "non_overlapping_windows": "NO_SHARED_ROWS",
+      "statistical_independence": "NOT_ASSUMED"
     },
-    "decision_4_acr_safety_claim_rule": {
-      "status": "PARTIALLY_APPROVED_CLAIM_RULE_REJECTED",
-      "approved": "Delta_ACR is mandatory safety co-outcome reported with 95% BCa CI",
-      "rejected": "CI includes zero implies no material degradation",
-      "margin_status": "UNRESOLVED_NO_POST_HOC_MARGIN_ALLOWED"
-    },
-    "decision_5_hypothesis_lineage": {
-      "status": "APPROVED",
-      "roadmap_working_H2": "SUPERSEDED_BY_PHASE0_NARROWING",
-      "roadmap_working_H3": "INCORPORATED_IN_FINAL_RQ2_POLICY_HYPOTHESIS",
-      "controlling_hypothesis": "Phase-0 repository H2 wording"
-    },
-    "decision_6_cost_aware_baseline": {
-      "status": "RESOLVE_BY_WORDING_NARROWING",
-      "resolution": "Narrow candidate RQ2 wording to remove P3 from primary scope"
-    }
+    "hypothesis_lineage": "CONFIRMED_MERGED_AND_NARROWED"
   },
-  "proposed_narrowed_rq2_wording": "Under a reproducible constrained home-IoT setting, does adding an explicitly non-calibrated detector-reliability/model-agreement signal to a matched contextual response policy reduce unnecessary containment, and what effect does it have on attack containment and action severity?",
-  "controlled_context_design": {
-    "status": "PROPOSED_FOR_HUMAN_APPROVAL",
-    "factors": {
-      "V": [0, 1, 2, 3],
-      "D": [0, 1, 2, 3]
-    },
-    "operating_regions": {
-      "LOW_CONTEXT": "R = V + D <= 1 (exercises RATE_LIMIT branch)",
-      "HIGH_CONTEXT": "R = V + D >= 2 (exercises BLOCK_CONTAIN branch)"
-    },
-    "role": "within-episode controlled factor protocol (not independent traffic samples)"
+  "proposed_final_rq2_wording": "Under a reproducible constrained home-IoT setting, does adding an explicitly non-calibrated detector-reliability/model-agreement signal to a matched contextual response policy reduce unnecessary containment, and what effect does it have on attack containment and action severity?",
+  "proposed_final_h2_wording": "Adding an explicitly non-calibrated detector-reliability/model-agreement signal to a matched contextual response policy reduces unnecessary containment (Delta_UCR < 0) under controlled evaluation, while its empirical effect on attack containment (Delta_ACR) and action severity (Delta_ACS) is descriptively characterized with 95% confidence intervals.",
+  "recommended_scenario_unit": "ROW_LEVEL",
+  "cluster_identifiers": [
+    "device_id",
+    "source_file_id",
+    "ground_truth",
+    "attack_family",
+    "attack_subtype",
+    "source_order_index",
+    "partition"
+  ],
+  "traffic_unit_estimand": {
+    "benign_row_ucr": "UCR_{i,s}(P) = 0.5 * I(Action_LOW == BLOCK_CONTAIN) + 0.5 * I(Action_HIGH == BLOCK_CONTAIN)",
+    "attack_row_acr": "ACR_{i,s}(P) = 0.5 * I(Action_LOW == BLOCK_CONTAIN) + 0.5 * I(Action_HIGH == BLOCK_CONTAIN)",
+    "paired_delta_ucr": "d_UCR_{i,s} = UCR_{i,s}(P2) - UCR_{i,s}(P1)",
+    "paired_delta_acr": "d_ACR_{i,s} = ACR_{i,s}(P2) - ACR_{i,s}(P1)"
   },
-  "episode_construction": {
-    "status": "SCENARIO_DESIGN_PROPOSED_FOR_HUMAN_APPROVAL",
-    "semantic_finding": "N-BaIoT rows are continuous rolling-window feature vectors; accurate terminology is SOURCE_ORDER_WINDOW or FEATURE_VECTOR_WINDOW",
-    "window_length_W": "deterministic non-overlapping window",
-    "stride_S": "S = W",
-    "boundary_handling": "trailing rows < W dropped deterministically"
+  "aggregation_and_resampling": {
+    "device_macro_aggregation": "Equal-device unweighted arithmetic mean (Macro_UCR = (1/9) * sum UCR_d)",
+    "attack_family_weighting": "50/50 Gafgyt/Mirai for 7 dual-family devices; 100% Gafgyt for Ennio and Samsung",
+    "resampling_protocol": "Cluster / block bootstrap resampling at device/source-file level",
+    "governance_amendment_required": "RQ2_STATISTICAL_GOVERNANCE_AMENDMENT_REQUIRED"
   },
-  "attack_availability_and_balancing": {
-    "all_9_devices": ["Gafgyt/BASHLITE (combo, junk, scan, tcp, udp)"],
-    "7_devices_with_mirai": ["Danmini_Doorbell", "Ecobee_Thermostat", "Philips_B120N10_Baby_Monitor", "Provision_PT_737E_Security_Camera", "Provision_PT_838_Security_Camera", "SimpleHome_XCS7_1002_WHT_Security_Camera", "SimpleHome_XCS7_1003_WHT_Security_Camera"],
-    "2_devices_without_mirai": ["Ennio_Doorbell", "Samsung_SNH_1011_N_Webcam"],
-    "balancing_rule": "Do not synthesize missing Mirai data for Ennio or Samsung; sample according to actual availability"
-  },
-  "per_episode_metric_definitions": {
-    "benign_episode_UCR_i": "UCR_i(P) = (1/W) * sum(Action == BLOCK_CONTAIN), ACR_i is undefined",
-    "attack_episode_ACR_i": "ACR_i(P) = (1/W) * sum(Action == BLOCK_CONTAIN), UCR_i is undefined",
-    "paired_difference_benign": "d_i = UCR_i(P2) - UCR_i(P1)",
-    "paired_difference_attack": "delta_i = ACR_i(P2) - ACR_i(P1)"
-  },
-  "dependence_structure": {
-    "independent_sampling_unit": "Traffic Episode i",
-    "within_episode_factor": "Controlled Context Condition k = (V, D)",
-    "repeated_model_realization": "AE Seed s in [42, 1337, 2026, 7, 99]",
-    "matched_treatment": "Policy P in [P0, P1, P2]"
-  },
-  "acr_safety_search_specification": {
-    "literature_question": "Is there a defensible published non-inferiority or clinically/operationally meaningful margin for degradation in attack-containment rate / true-positive containment effectiveness when evaluating adaptive or context-aware intrusion-response policies?",
-    "fallback_claim_logic": "Descriptive interval reporting only; terms such as non-inferior or comparable prohibited without justified margin"
+  "data_volume_feasibility": {
+    "total_validation_rows": 111173,
+    "total_evaluations": 3335190,
+    "sampling_required": false
   }
 }
