@@ -193,7 +193,7 @@ class GovernedContractLoader:
                     return str(sha)
         raise ContractParityError("Authorized workload manifest SHA not found in rq1-resource-benchmark-contract.json.")
 
-    def get_authorized_host_fingerprint_sha256(self) -> Optional[str]:
+    def get_authorized_host_fingerprint_sha256(self) -> str | None:
         """Returns the authorized host fingerprint SHA-256 from governed contract if approved, or None if pending."""
         contract = self.load_resource_benchmark_contract()
         for rec in contract.get("records", []):
@@ -203,3 +203,39 @@ class GovernedContractLoader:
                     return str(sha)
                 return None
         return None
+
+    def load_rq2_contract(self) -> dict[str, Any]:
+        """Loads the governed RQ2 policy evaluation contract."""
+        return self._load_json(self.contracts_dir / "rq2-policy-evaluation-contract.json")
+
+    def verify_rq2_contract_sha(self, expected_sha: str = "6a76ddfbc625d5815be3c7466b5052deb1436a48d6fa3177d4aa4cb78b283c09") -> str:
+        """Computes and verifies SHA-256 of rq2-policy-evaluation-contract.json."""
+        import hashlib
+        contract_path = self.contracts_dir / "rq2-policy-evaluation-contract.json"
+        if not contract_path.is_file():
+            raise ContractParityError(f"RQ2 contract not found at {contract_path}")
+        with open(contract_path, "rb") as f:
+            actual_sha = hashlib.sha256(f.read()).hexdigest()
+        if actual_sha != expected_sha:
+            raise ContractParityError(
+                f"RQ2 contract SHA-256 mismatch: expected {expected_sha}, got {actual_sha}"
+            )
+        return actual_sha
+
+    def load_track_a_freeze_manifest(self) -> dict[str, Any]:
+        """Loads the governed Track A freeze manifest."""
+        return self._load_json(self.contracts_dir / "track-a-freeze-manifest.json")
+
+    def verify_track_a_freeze_manifest_sha(self, expected_sha: str = "747f96f1064872c5d6fcae8bab35b2b8e05ddeebcbc1d108a256550130b2c85b") -> str:
+        """Computes and verifies SHA-256 of track-a-freeze-manifest.json."""
+        import hashlib
+        manifest_path = self.contracts_dir / "track-a-freeze-manifest.json"
+        if not manifest_path.is_file():
+            raise ContractParityError(f"Track A freeze manifest not found at {manifest_path}")
+        with open(manifest_path, "rb") as f:
+            actual_sha = hashlib.sha256(f.read()).hexdigest()
+        if actual_sha != expected_sha:
+            raise ContractParityError(
+                f"Track A freeze manifest SHA-256 mismatch: expected {expected_sha}, got {actual_sha}"
+            )
+        return actual_sha
