@@ -13,38 +13,38 @@
 **RQ4:**
 > *What throughput, latency, CPU, whole-process memory, queueing, and input-record loss envelope does the integrated HomeNet-AiSS decision pipeline exhibit under reproducible increasing workload on the verified deployment platform?*
 
-This experiment plan establishes the step-by-step benchmarking methodology for evaluating the runtime performance and operating envelope of the integrated decision pipeline.
+This plan establishes the multi-phase experimental methodology for evaluating the runtime systems performance of the integrated pipeline on the verified host platform (`PLATFORM_C: X86_ONLY_AVAILABLE`).
 
 ---
 
 ## 2. Experimental Configurations
 
-| Config ID | System Configuration | Primary Metrics Targeted |
+| Config ID | System Configuration | Role |
 |---|---|---|
-| **S1** | Preprocessing + Isolation Forest | Standalone IF latency & saturation point |
-| **S2** | Preprocessing + Autoencoder (Seed 42) | Standalone AE latency & saturation point |
-| **S3** | Preprocessing + IF + AE + Consensus $C$ | Dual detector consensus overhead |
-| **S4** | **Full Integrated Pipeline** (Preprocessing + IF + AE + $C$ + Context $V,D,R$ + Policies $P_0,P_1,P_2$) | **Primary RQ4 Decision Pipeline Operating Envelope** |
-| **S5** | Application Service ($S4$ + SQLite Persistence) | Optional systems boundary overhead comparison |
+| **S1** | Preprocessing (train median + StandardScaler) + Isolation Forest | Component Baseline (Bottleneck Attribution) |
+| **S2** | Preprocessing (train median + StandardScaler) + Autoencoder (Seed 42) | Component Baseline (Bottleneck Attribution) |
+| **S3** | Preprocessing + IF + AE + Consensus $C$ | Dual Detector Ensemble Overhead |
+| **S4** | **Full Integrated Core Pipeline** (Preprocessing + IF + AE + $C$ + Context $V,D,R$ + Policies $P_0,P_1,P_2$) | **Primary Target (Operating Envelope)** |
+| **S5A** | Application Service ($S4$ + SQLite Persistence) | Secondary Systems Boundary Comparison |
 
 ---
 
-## 3. Workload & Load Points
+## 3. Workload & Load Calibration Strategy
 
-- **Source Ingestion:** 115-feature records from `BENIGN_VALIDATION` partition (`Danmini_Doorbell` profile, verified schema SHA-256 `5ca9a48b...`).
+- **Source Ingestion:** 115-feature canonical float64 records from `BENIGN_VALIDATION` partition (`Danmini_Doorbell` profile, verified schema SHA-256 `5ca9a48b...`).
+- **Primary Execution Mode:** `PER_RECORD_SINGLE_WORKER`.
 - **Load Generation Process:**
-  - Independent generator thread pushes records to bounded queue ($Q = 1000$).
-  - Single-threaded worker process pulls from queue, computes pipeline decision, and records timestamps ($t_{\text{enqueue}}, t_{\text{start}}, t_{\text{end}}$).
-- **Candidate Load Points:**
-  - $L_0$ (1 rec/s): Baseline / Idle
-  - $L_1$ (100 rec/s): Nominal Low Load
-  - $L_2$ (500 rec/s): Nominal Medium Load
-  - $L_3$ (1000 rec/s): Nominal High Load
-  - $L_4$ (1500 rec/s): Near-Saturation
-  - $L_5$ (2500 rec/s): Overload / Queue Saturation Stress
-- **Repetitions & Warmup:**
-  - 100 warmup decisions before measurement.
-  - Duration: 10 seconds per load point $\times \ge 5$ independent replications.
+  - Independent producer thread pushes records to bounded queue ($Q = 1000$).
+  - Single-threaded worker process pulls from queue, computes pipeline decision, and records monotonic timestamps ($t_{\text{enqueue}}, t_{\text{start}}, t_{\text{end}}$ via `time.perf_counter_ns()`).
+  - Overflow policy: `DROP_NEW` with explicit count of dropped records.
+- **Pilot Calibration Candidates:**
+  - $C_0$: $1\text{ rec/s}$ (Baseline Idle)
+  - $C_1$: $50\text{ rec/s}$
+  - $C_2$: $100\text{ rec/s}$
+  - $C_3$: $200\text{ rec/s}$
+  - $C_4$: $500\text{ rec/s}$
+  - $C_5$: $1000\text{ rec/s}$
+  *(Neutral candidate values reflecting single-record combined inference throughput bounds ~63.3 rec/s from prior evidence).*
 
 ---
 
@@ -60,43 +60,43 @@ This experiment plan establishes the step-by-step benchmarking methodology for e
    - Mean & Peak Queue Depth.
    - Input-record drop count & drop rate: $\frac{\text{dropped}}{\text{submitted}}$.
 4. **Host Resources:**
-   - Process CPU Utilization ($\%$).
-   - Whole-process Resident Set Size ($\text{RSS}$ in MiB) and Peak RSS.
-5. **Statistical Reporting:**
-   - Report point estimates (median, $p99$, mean) with $95\%$ bootstrap confidence intervals across repetitions.
+   - Process CPU Utilization ($\%$, where $100\% = 1\text{ logical core}$) and effective active cores.
+   - Whole-process Resident Set Size ($\text{RSS}$ in MB) and Peak RSS.
+5. **Statistical Analysis Structure:**
+   - Hierarchical summary: Compute descriptive summaries per repetition run, then analyze distribution across independent runs to prevent pseudo-replication.
 
 ---
 
 ## 5. Phased Execution Roadmap
 
 ```
-  +------------------------------------+
-  | Phase 1: Governance & Contract     | <--- CURRENT STEP (DRAFT)
-  | (Isolation, Scope, Platform Class) |
-  +-----------------+------------------+
-                    | (Requires Human Review)
-                    v
-  +------------------------------------+
-  | Phase 2: Pilot Calibration         |
-  | (Verify queue, calibrate L0-L5)    |
-  +-----------------+------------------+
-                    | (Pilot Audit)
-                    v
-  +------------------------------------+
-  | Phase 3: Contract Freeze & Runner  |
-  | (Lock formal parameters)           |
-  +-----------------+------------------+
-                    | (Authorized Run)
-                    v
-  +------------------------------------+
-  | Phase 4: Primary RQ4 Execution     |
-  | (HN-AISS-R4-20260818-001)          |
-  +-----------------+------------------+
-                    |
-                    v
-  +------------------------------------+
-  | Phase 5: Audit, Closure & Registry |
-  +------------------------------------+
+  +-------------------------------------------------------+
+  | Phase 1: Governance Reconciliation & Draft Alignment  | <--- CURRENT STEP
+  | (Reconciled with frozen evidence; draft contracts)    |
+  +---------------------------+---------------------------+
+                              | (Requires Human Review)
+                              v
+  +-------------------------------------------------------+
+  | Phase 2: Pilot Instrumentation & Capacity Calibration |
+  | (Verify queue, calibrate C0-C5, check variance)       |
+  +---------------------------+---------------------------+
+                              | (Pilot Audit)
+                              v
+  +-------------------------------------------------------+
+  | Phase 3: Human Review & Formal Contract Freeze        |
+  | (Freeze load points, repetitions, duration)           |
+  +---------------------------+---------------------------+
+                              | (Authorized Execution)
+                              v
+  +-------------------------------------------------------+
+  | Phase 4: Primary RQ4 Benchmark Execution              |
+  | (HN-AISS-R4-<YYYYMMDD>-<NNN>)                         |
+  +---------------------------+---------------------------+
+                              |
+                              v
+  +-------------------------------------------------------+
+  | Phase 5: Scientific Audit, Closure & Registry Update  |
+  +-------------------------------------------------------+
 ```
 
 ---

@@ -2,7 +2,7 @@
 /**
  * scripts/validate-rq4-governance.cjs
  * Validates RQ4 isolated research extension invariants, contract structure,
- * and immutability of prior frozen RQ1/RQ2 states.
+ * reconciliation with authoritative frozen evidence registry, and terminology safeguards.
  */
 
 'use strict';
@@ -14,7 +14,20 @@ function validateRq4Governance(options = {}) {
   const rootDir = options.rootDir || path.resolve(__dirname, '..');
   const errors = [];
 
-  // 1. Verify Scope Completion Decision & Prior Research Invariants
+  // 1. Load Authoritative Manuscript Evidence Registry
+  const evidencePath = path.join(rootDir, 'research/manuscript-evidence/evidence-registry.json');
+  let evidence = null;
+  if (!fs.existsSync(evidencePath)) {
+    errors.push(`Missing master evidence registry: ${evidencePath}`);
+  } else {
+    try {
+      evidence = JSON.parse(fs.readFileSync(evidencePath, 'utf8'));
+    } catch (err) {
+      errors.push(`Failed to parse evidence registry: ${err.message}`);
+    }
+  }
+
+  // 2. Verify Scope Completion Decision & Prior Research Invariants
   const decisionPath = path.join(rootDir, 'research/gates/research-scope-completion-decision.json');
   if (!fs.existsSync(decisionPath)) {
     errors.push(`Missing research scope completion decision: ${decisionPath}`);
@@ -35,24 +48,59 @@ function validateRq4Governance(options = {}) {
     }
   }
 
-  // 2. Verify RQ4 Positioning Document
+  // 3. Verify RQ4 Positioning Document Content & Frozen Evidence Consistency
   const posPath = path.join(rootDir, 'research/position/rq4-extension-position.md');
   if (!fs.existsSync(posPath)) {
     errors.push(`Missing RQ4 positioning document: ${posPath}`);
   } else {
     const posContent = fs.readFileSync(posPath, 'utf8');
+
     if (!posContent.includes('RQ4_ISOLATED_EXTENSION')) {
       errors.push("RQ4 positioning document missing 'RQ4_ISOLATED_EXTENSION' governance declaration");
     }
     if (!posContent.includes('PLATFORM_C: X86_ONLY_AVAILABLE')) {
-      errors.push("RQ4 positioning document must accurately declare 'PLATFORM_C: X86_ONLY_AVAILABLE'");
+      errors.push("RQ4 positioning document must declare 'PLATFORM_C: X86_ONLY_AVAILABLE'");
     }
-    if (posContent.includes('claim calibrated confidence')) {
-      errors.push("Prohibited claim found in positioning note");
+
+    // Reconcile frozen resource numbers
+    if (!posContent.includes('65.3127') || !posContent.includes('703.6431') || !posContent.includes('63.3378')) {
+      errors.push("RQ4 positioning document must accurately reference batch-1 throughputs (65.3127, 703.6431, 63.3378)");
     }
+    if (!posContent.includes('1222.4') || !posContent.includes('MB')) {
+      errors.push("RQ4 positioning document must accurately reference whole-process RSS (1222.4 ± 10.2 MB)");
+    }
+    if (!posContent.includes('80.09036')) {
+      errors.push("RQ4 positioning document must accurately reference P2-P1 mean latency difference (80.09036 ns)");
+    }
+
+    // Check prohibited words outside the prohibited-claims table
+    const lines = posContent.split('\n');
+    let insideProhibitedTable = false;
+    lines.forEach((line, idx) => {
+      if (line.includes('Permitted vs. Prohibited Claims')) insideProhibitedTable = true;
+      if (insideProhibitedTable && line.startsWith('## ')) insideProhibitedTable = false;
+
+      if (!insideProhibitedTable) {
+        if (line.toLowerCase().includes('robust scaling') || line.includes('RobustScaler')) {
+          errors.push(`Line ${idx + 1}: Prohibited term 'robust scaling' found in positioning note`);
+        }
+        if (line.toLowerCase().includes('maintaining attack containment')) {
+          errors.push(`Line ${idx + 1}: Prohibited term 'maintaining attack containment' found in positioning note`);
+        }
+        if (line.toLowerCase().includes('preserved attack containment')) {
+          errors.push(`Line ${idx + 1}: Prohibited term 'preserved attack containment' found in positioning note`);
+        }
+        if (line.includes('proved effective')) {
+          errors.push(`Line ${idx + 1}: Prohibited term 'proved effective' found in positioning note`);
+        }
+        if (line.toLowerCase().includes('statistically non-inferior') && line.includes('RQ1')) {
+          errors.push(`Line ${idx + 1}: Inaccurate framing 'statistically non-inferior' found for RQ1`);
+        }
+      }
+    });
   }
 
-  // 3. Verify RQ4 Contract
+  // 4. Verify RQ4 Contract Content & Invariants
   const contractPath = path.join(rootDir, 'research/contracts/rq4-systems-evaluation-contract.json');
   if (!fs.existsSync(contractPath)) {
     errors.push(`Missing RQ4 contract: ${contractPath}`);
@@ -82,6 +130,34 @@ function validateRq4Governance(options = {}) {
         errors.push("RQ4 contract physical_jetson_status must be 'DEFERRED_HARDWARE_UNAVAILABLE'");
       }
 
+      // Check preprocessing is train-fitted median + StandardScaler
+      const coreStages = contract.system_boundaries?.CORE_PIPELINE?.stages || [];
+      const prepStage = coreStages.find((s) => s.toLowerCase().includes('preprocessing')) || '';
+      if (prepStage.toLowerCase().includes('robust scaling') || prepStage.includes('RobustScaler')) {
+        errors.push("RQ4 contract preprocessing must not contain 'robust scaling'; must be StandardScaler");
+      }
+      if (!prepStage.includes('StandardScaler')) {
+        errors.push("RQ4 contract preprocessing must explicitly specify 'StandardScaler'");
+      }
+
+      // Check hypothesis status and ensure no ungrounded numeric bounds exist
+      if (contract.hypothesis?.status !== 'H4_DRAFT_AWAITING_BOUND_JUSTIFICATION') {
+        errors.push(`RQ4 contract hypothesis.status must be 'H4_DRAFT_AWAITING_BOUND_JUSTIFICATION', got '${contract.hypothesis?.status}'`);
+      }
+      if (contract.hypothesis?.median_latency_limit !== undefined || contract.hypothesis?.p99_latency_limit !== undefined) {
+        errors.push("RQ4 contract must not contain ungrounded hard latency limits without requirement provenance");
+      }
+
+      // Check load points status is PILOT_CALIBRATION_CANDIDATES
+      if (contract.workload_contract?.load_points_records_per_sec?.status !== 'PILOT_CALIBRATION_CANDIDATES') {
+        errors.push("RQ4 contract load_points status must be 'PILOT_CALIBRATION_CANDIDATES'");
+      }
+
+      // Check primary execution mode is declared
+      if (contract.workload_contract?.primary_execution_mode !== 'PER_RECORD_SINGLE_WORKER') {
+        errors.push("RQ4 contract primary_execution_mode must be 'PER_RECORD_SINGLE_WORKER'");
+      }
+
       // Check required configurations S1-S4
       const configIds = (contract.configurations || []).map((c) => c.config_id);
       ['S1', 'S2', 'S3', 'S4'].forEach((reqId) => {
@@ -94,9 +170,6 @@ function validateRq4Governance(options = {}) {
       if (!contract.workload_contract?.feature_count || contract.workload_contract.feature_count !== 115) {
         errors.push("RQ4 contract workload must specify feature_count: 115");
       }
-      if (contract.workload_contract?.min_repetitions < 5) {
-        errors.push("RQ4 contract workload min_repetitions must be >= 5");
-      }
 
       // Check prohibited claims registered
       if (!contract.prohibited_claims || !contract.prohibited_claims.includes('jetson_nano_specific_claim')) {
@@ -107,7 +180,7 @@ function validateRq4Governance(options = {}) {
     }
   }
 
-  // 4. Verify RQ4 Readiness Gate
+  // 5. Verify RQ4 Readiness Gate
   const gatePath = path.join(rootDir, 'research/gates/rq4-extension-readiness.json');
   if (!fs.existsSync(gatePath)) {
     errors.push(`Missing RQ4 readiness gate: ${gatePath}`);
@@ -120,21 +193,18 @@ function validateRq4Governance(options = {}) {
       if (gate.authorization_state?.primary_benchmark_authorized !== false) {
         errors.push("RQ4 primary benchmark must NOT be authorized in readiness gate");
       }
+      if (gate.authorization_state?.pilot_benchmark_authorized !== false) {
+        errors.push("RQ4 pilot benchmark must NOT be pre-authorized in readiness gate");
+      }
     } catch (err) {
       errors.push(`Failed to parse RQ4 gate JSON: ${err.message}`);
     }
   }
 
-  // 5. Verify Manuscript Registries have not been modified
-  const evidencePath = path.join(rootDir, 'research/manuscript-evidence/evidence-registry.json');
-  if (fs.existsSync(evidencePath)) {
-    try {
-      const evidence = JSON.parse(fs.readFileSync(evidencePath, 'utf8'));
-      if (evidence.frozen_evidence_summary?.rq4 !== undefined) {
-        errors.push("Manuscript evidence registry must not contain 'rq4' before primary benchmark execution");
-      }
-    } catch (err) {
-      errors.push(`Failed to parse evidence registry: ${err.message}`);
+  // 6. Verify Manuscript Registries have not been modified
+  if (evidence) {
+    if (evidence.frozen_evidence_summary?.rq4 !== undefined) {
+      errors.push("Manuscript evidence registry must not contain 'rq4' before primary benchmark execution");
     }
   }
 
@@ -151,7 +221,7 @@ if (require.main === module) {
     result.errors.forEach((e) => console.error(` - ${e}`));
     process.exit(1);
   } else {
-    console.log('RQ4 Governance Validation PASSED: Isolated extension, immutability, and draft contract verified.');
+    console.log('RQ4 Governance Validation PASSED: Isolated extension, immutability, reconciled frozen evidence, and draft states verified.');
   }
 }
 
