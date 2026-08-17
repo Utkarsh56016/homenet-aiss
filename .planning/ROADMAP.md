@@ -149,13 +149,13 @@ Phase 0 is a hard gate. Execute in numeric order: 0 → 1 → 2 → 3 → 4 → 
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 0. Research Lock and Experiment Contract | 5/6 | In Progress|  |
-| 1. Reproducibility Foundations and Versioned Contracts | 0/TBD | Not started | - |
-| 2. Observation and Data-Quality Vertical Slice | 0/TBD | Not started | - |
-| 3. Frozen Baseline Decision and Evaluation Harness | 0/TBD | Not started | - |
-| 4. Safe Controlled Actuation and Re-evaluation | 0/TBD | Not started | - |
-| 5. Deception, Optional Models, and Controlled Adaptation | 0/TBD | Not started | - |
-| 6. Edge Validation, Reproduction, and Reporting | 0/TBD | Not started | - |
+| 0. Research Lock and Experiment Contract | 6/6 | Complete | 2026-08-15 |
+| 1. Reproducibility Foundations and Versioned Contracts | Complete | Complete | 2026-08-16 |
+| 2. Observation and Data-Quality Vertical Slice | Complete | Complete | 2026-08-16 |
+| 3. Frozen Baseline Decision and Evaluation Harness | Complete | Complete (RQ1 & RQ2 Closed) | 2026-08-18 |
+| 4. Safe Controlled Actuation and Re-evaluation | 0/TBD | Deferred (Live network testbed) | - |
+| 5. Deception, Optional Models, and Controlled Adaptation | 0/TBD | Deferred (RQ3 adaptation) | 2026-08-15 |
+| 6. Edge Validation, Reproduction, and Reporting | In Progress | ARM64 Portability Complete / Jetson HW Deferred | 2026-08-17 |
 
 ---
-*Roadmap created: 2026-08-14*
+*Roadmap updated: 2026-08-18*
