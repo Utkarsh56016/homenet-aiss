@@ -846,7 +846,7 @@ class RQ2Runner:
             self.ledger.save_derived_latency_evidence(
                 attempt_dir,
                 summary_data=latency_summary_dict,
-                timing_arrays=latency_result.timing_arrays_dict(),
+                timing_arrays=latency_result.get_timing_arrays(),
             )
 
             # -------------------------------------------------------------------
