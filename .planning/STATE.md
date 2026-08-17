@@ -83,11 +83,12 @@ Decisions are logged in PROJECT.md Key Decisions table. Current decisions affect
 - [Phase 00]: Plan 00-05 proposed RQ3 deferral for Plan 00-06 review; safety gate, RQ3 gate, H3, live action, deception, adaptation, and publication claims remain unapproved.
 - [RQ1]: RQ1 is CLOSED with APPROVED_INTEGRATED_EVIDENCE_COMPLETE (Detection HN-AISS-R1-20260816-001/attempt_002 + Resource HN-AISS-R1-RES-X86-20260817-001/attempt_001). Governed H1 is NOT_SUPPORTED.
 - [Portability]: ARM64 Linux Userspace Portability (HN-AISS-PORT-ARM64-20260817-001/attempt_001) is COMPLETE with APPROVED_VALID_WITH_DOCUMENTED_POST_RUN_DERIVED_SUPPLEMENT. Pass A is bit-exact (ARM64_PASS_A_BIT_EXACT_ON_TESTED_FIXTURE); Pass B is NOT_REQUIRED (NO_PORTABILITY_EPSILON_FROZEN). Physical Jetson resource benchmark is DEFERRED_HARDWARE_UNAVAILABLE.
-- [RQ2]: RQ2 is NEXT / NOT_STARTED.
+- [RQ2]: RQ2 Method Governance is FROZEN. RQ2 Formal Research Contract is FROZEN (rq2-policy-evaluation-contract.json, SHA 6a76ddfbc625d5815be3c7466b5052deb1436a48d6fa3177d4aa4cb78b283c09, Gate RQ2-CONTRACT-FREEZE-20260817-001). GSD Implementation Plan is COMPLETE (RQ2-IMPLEMENTATION-PLAN.md). RQ2 Implementation is AUTHORIZED_NOT_STARTED. RQ2 Experiment is NOT_STARTED.
+- [RQ3]: RQ3 remains DEFERRED.
 
 ### Pending Todos
 
-- [RQ2] Formulate, plan, and execute RQ2 response policy evaluation program.
+- [RQ2] Await human authorization of RQ2 implementation plan (RQ2-IMPL-01 through RQ2-IMPL-08).
 
 ### Blockers/Concerns
 
