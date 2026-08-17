@@ -4,9 +4,18 @@
   "schema_version": "1.0.0",
   "date": "2026-08-17",
   "activity_name": "RQ2_FINAL_EXECUTION_AUTHORIZATION",
-  "status": "AWAITING_HUMAN_APPROVAL",
-  "authorization": false,
-  "final_test_access": "BLOCKED",
+  "status": "HUMAN_APPROVED",
+  "authorization": true,
+  "final_test_access": "AUTHORIZED_FOR_SINGLE_GOVERNED_ATTEMPT",
+  "human_decision": "AUTHORIZE_RQ2_FINAL_EXECUTION",
+  "human_decision_date": "2026-08-17",
+  "authorized_experiment": "HN-AISS-R2-20260817-001",
+  "authorized_attempt": "attempt_001",
+  "authorized_contract_sha": "6a76ddfbc625d5815be3c7466b5052deb1436a48d6fa3177d4aa4cb78b283c09",
+  "authorized_execution_code_commit": "b69df6a9a1b461faa26286ff8442d7d94e5cf1e7",
+  "authorized_config_path": "research/configs/rq2-final-execution-config.json",
+  "authorized_config_sha256": "029831abb8453ba571696f187707eb01c81be06c992a9dd172e4a04ad782de3a",
+  "authorization_scope": "ONE_GOVERNED_FINAL_EXECUTION_ATTEMPT",
   "prerequisites": {
     "rq2_contract_frozen": true,
     "rq2_contract_sha256": "6a76ddfbc625d5815be3c7466b5052deb1436a48d6fa3177d4aa4cb78b283c09",
@@ -23,7 +32,7 @@
     "contract_sha256": "6a76ddfbc625d5815be3c7466b5052deb1436a48d6fa3177d4aa4cb78b283c09",
     "freeze_id": "RQ2-CONTRACT-FREEZE-20260817-001",
     "amendment_id": "AMEND-RQ2-STAT-20260817-002",
-    "experiment_id_placeholder": "HN-AISS-R2-<YYYYMMDD>-<NNN>",
+    "experiment_id": "HN-AISS-R2-20260817-001",
     "target_devices": [
       "Danmini_Doorbell",
       "Ecobee_Thermostat",
@@ -53,9 +62,9 @@
     ]
   },
   "claim_boundaries": {
-    "authorization_state": "AWAITING_HUMAN_APPROVAL",
+    "authorization_state": "HUMAN_APPROVED",
     "automatic_authorization_prohibited": true,
-    "final_test_execution_prohibited_without_explicit_human_approval": true
+    "final_test_execution_authorized": true
   },
   "research_state": {
     "rq1_status": "CLOSED",
@@ -63,7 +72,7 @@
     "arm64_portability_status": "COMPLETE",
     "rq2_method_governance_status": "FROZEN",
     "rq2_implementation_status": "VERIFIED_COMPLETE",
-    "rq2_final_execution_status": "AWAITING_HUMAN_APPROVAL",
+    "rq2_final_execution_status": "HUMAN_APPROVED_READY_FOR_EXECUTION",
     "rq2_experiment_status": "NOT_STARTED",
     "rq2_results": "UNKNOWN",
     "rq3_status": "DEFERRED"
