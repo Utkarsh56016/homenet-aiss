@@ -1,7 +1,7 @@
 {
   "record_id": "RQ2-GOVERNANCE-PROPOSAL-20260817",
   "record_kind": "governance_resolution_proposal",
-  "schema_version": "1.2.0",
+  "schema_version": "1.3.0",
   "proposal_date": "2026-08-17",
   "status": "RQ2_METHOD_SPEC_READY_FOR_FINAL_HUMAN_FREEZE",
   "governed_program_state": {
@@ -12,53 +12,30 @@
     "rq2_status": "NOT_STARTED",
     "rq3_status": "DEFERRED"
   },
-  "governance_decisions": {
-    "ae_seed_policy": "ALL_FIVE_RETAINED_SEEDS",
-    "seeds": [42, 1337, 2026, 7, 99],
-    "controlled_context_design": {
-      "CTX_LOW": {"V": 0, "D": 0, "R": 0},
-      "CTX_HIGH": {"V": 1, "D": 1, "R": 2},
-      "within_unit_weights": {"CTX_LOW": 0.5, "CTX_HIGH": 0.5},
-      "claim_boundary": "REAL_WORLD_CONTEXT_PREVALENCE_NOT_CLAIMED"
-    },
-    "acr_safety_margin": {
-      "status": "NONE_JUSTIFIED",
-      "no_post_hoc_margin_allowed": true,
-      "no_noninferiority_claim_authorized": true
-    },
-    "window_independence": {
-      "non_overlapping_windows": "NO_SHARED_ROWS",
-      "statistical_independence": "NOT_ASSUMED"
-    },
-    "hypothesis_lineage": "CONFIRMED_MERGED_AND_NARROWED"
+  "structural_monotonicity": {
+    "truth_table_proven": true,
+    "delta_ucr_monotone": "d_UCR <= 0 everywhere (-0.5 if A=1 and C=0, else 0)",
+    "delta_acr_monotone": "d_ACR <= 0 everywhere (-0.5 if A=1 and C=0, else 0)",
+    "delta_acs_monotone": "d_ACS <= 0 everywhere (-1.0 if A=1 and C=0, else 0)",
+    "scientific_rule": "RQ2_POLICY_SUPERIORITY_NOT_INFERRED_FROM_DELTA_UCR_ALONE"
   },
-  "proposed_final_rq2_wording": "Under a reproducible constrained home-IoT setting, does adding an explicitly non-calibrated detector-reliability/model-agreement signal to a matched contextual response policy reduce unnecessary containment, and what effect does it have on attack containment and action severity?",
-  "proposed_final_h2_wording": "Adding an explicitly non-calibrated detector-reliability/model-agreement signal to a matched contextual response policy reduces unnecessary containment (Delta_UCR < 0) under controlled evaluation, while its empirical effect on attack containment (Delta_ACR) and action severity (Delta_ACS) is descriptively characterized with 95% confidence intervals.",
-  "recommended_scenario_unit": "ROW_LEVEL",
-  "cluster_identifiers": [
-    "device_id",
-    "source_file_id",
-    "ground_truth",
-    "attack_family",
-    "attack_subtype",
-    "source_order_index",
-    "partition"
-  ],
-  "traffic_unit_estimand": {
-    "benign_row_ucr": "UCR_{i,s}(P) = 0.5 * I(Action_LOW == BLOCK_CONTAIN) + 0.5 * I(Action_HIGH == BLOCK_CONTAIN)",
-    "attack_row_acr": "ACR_{i,s}(P) = 0.5 * I(Action_LOW == BLOCK_CONTAIN) + 0.5 * I(Action_HIGH == BLOCK_CONTAIN)",
-    "paired_delta_ucr": "d_UCR_{i,s} = UCR_{i,s}(P2) - UCR_{i,s}(P1)",
-    "paired_delta_acr": "d_ACR_{i,s} = ACR_{i,s}(P2) - ACR_{i,s}(P1)"
+  "candidate_wordings": {
+    "rq2": "Under a reproducible constrained home-IoT setting, does adding an explicitly non-calibrated detector-reliability/model-agreement signal to a matched contextual response policy reduce unnecessary containment, and what effect does it have on attack containment and action severity?",
+    "h2": "Consensus-gated response demotion will reduce unnecessary BLOCK_CONTAIN actions relative to the matched contextual policy; the magnitude of that reduction and the associated changes in attack containment and action severity will be quantified under the governed controlled-context evaluation."
   },
-  "aggregation_and_resampling": {
-    "device_macro_aggregation": "Equal-device unweighted arithmetic mean (Macro_UCR = (1/9) * sum UCR_d)",
-    "attack_family_weighting": "50/50 Gafgyt/Mirai for 7 dual-family devices; 100% Gafgyt for Ennio and Samsung",
-    "resampling_protocol": "Cluster / block bootstrap resampling at device/source-file level",
-    "governance_amendment_required": "RQ2_STATISTICAL_GOVERNANCE_AMENDMENT_REQUIRED"
+  "reconciled_populations": {
+    "benign_validation_rows": 111183,
+    "benign_final_test_rows": 111193,
+    "attack_final_test_rows": 6506674,
+    "attack_final_test_files": 80,
+    "discrepancy_note": "111173 was a typographical error; exact sum of device validation rows is 111183"
   },
-  "data_volume_feasibility": {
-    "total_validation_rows": 111173,
-    "total_evaluations": 3335190,
-    "sampling_required": false
-  }
+  "resampling_protocol": {
+    "method": "Stratified Cluster & Block Bootstrap",
+    "attack_resampling": "Cluster bootstrap over 80 attack source files by device",
+    "benign_resampling": "Moving/stationary block bootstrap of contiguous rows within each device benign sequence",
+    "bca_fallback": "Deterministic 95% Percentile Block Bootstrap CI (B=2000, RNG seed 20260817)",
+    "governance_amendment": "RQ2_STATISTICAL_GOVERNANCE_AMENDMENT_REQUIRED"
+  },
+  "remaining_blockers": 1
 }

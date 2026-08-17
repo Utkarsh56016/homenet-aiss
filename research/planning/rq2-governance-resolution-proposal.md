@@ -2,7 +2,7 @@
 
 **Date**: 2026-08-17
 **Status**: `RQ2_METHOD_SPEC_READY_FOR_FINAL_HUMAN_FREEZE`
-**Base Commit**: `9f7463543c797bf25fe6314eb611212fd2d16a0f`
+**Base Commit**: `def83210bf84d242ada1ca81f76e6028f3b81960`
 **Governed Research State**:
 - RQ1: `CLOSED` (`APPROVED_INTEGRATED_EVIDENCE_COMPLETE`, `H1_NOT_SUPPORTED`)
 - ARM64 Portability: `COMPLETE` (`ARM64_PASS_A_BIT_EXACT_ON_TESTED_FIXTURE`)
@@ -12,150 +12,98 @@
 
 ---
 
-## 1. Executive Summary & Governance Freeze
+## 1. Structural Monotonicity Derivation & Truth-Table Proof
 
-Following human review of the initial re-entry packet and scenario-design correction:
-1. **AE Seed Policy**: `ALL_FIVE_RETAINED_SEEDS` (`[42, 1337, 2026, 7, 99]`) approved with stratified bootstrap inference and sample $\text{Mean} \pm \text{SD}$ reporting across model realizations.
-2. **Controlled Context Protocol**: `CTX_LOW` ($V=0, D=0 \implies R=0$) and `CTX_HIGH` ($V=1, D=1 \implies R=2$) with equal $0.5/0.5$ within-unit weighting approved for full policy-branch coverage.
-3. **ACR Non-Inferiority Margin**: `ACR_NONINFERIORITY_MARGIN = NONE_JUSTIFIED` / `NO_POST_HOC_ACR_MARGIN_ALLOWED = TRUE` / `NO_NONINFERIORITY_CLAIM_AUTHORIZED = TRUE`.
-4. **Window Independence Correction**: `NON_OVERLAPPING_DOES_NOT_IMPLY_INDEPENDENCE` recorded. Non-overlapping windows share no rows, but statistical independence is not assumed.
-5. **Natural Scenario Unit**: **`ROW_LEVEL`** scenario unit recommended and formalized with cluster/block-aware dependence handling.
-6. **Data Volume Feasibility**: Full population row-level evaluation is computationally trivial ($< 2$ seconds in vectorized NumPy). No downsampling required (`SAMPLING_REQUIRED = FALSE`).
+Under the frozen policy definitions (`POLICY-RQ2-P1-001`, `POLICY-RQ2-P2-001`), P2 differs from P1 strictly by demoting the action severity by one level when consensus $C = 0$.
+
+### Truth Table (Single Evaluation Vector $x_i$, Seed $s$)
+| Case | $A$ | $C$ | Context | $R$ | P1 Action | P2 Action | $\text{Contain}(P1)$ | $\text{Contain}(P2)$ | $\Delta\text{Contain}$ | $\text{ACS}(P1)$ | $\text{ACS}(P2)$ | $\Delta\text{ACS}$ |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | 0 | 0 | LOW | 0 | `MONITOR` | `MONITOR` | 0 | 0 | 0 | 0 | 0 | 0 |
+| 2 | 0 | 0 | HIGH | 2 | `MONITOR` | `MONITOR` | 0 | 0 | 0 | 0 | 0 | 0 |
+| 3 | 0 | 1 | LOW | 0 | `MONITOR` | `MONITOR` | 0 | 0 | 0 | 0 | 0 | 0 |
+| 4 | 0 | 1 | HIGH | 2 | `MONITOR` | `MONITOR` | 0 | 0 | 0 | 0 | 0 | 0 |
+| 5 | 1 | 1 | LOW | 0 | `RATE_LIMIT` | `RATE_LIMIT` | 0 | 0 | 0 | 1 | 1 | 0 |
+| 6 | 1 | 1 | HIGH | 2 | `BLOCK_CONTAIN` | `BLOCK_CONTAIN` | 1 | 1 | 0 | 2 | 2 | 0 |
+| 7 | 1 | 0 | LOW | 0 | `RATE_LIMIT` | `MONITOR` | 0 | 0 | 0 | 1 | 0 | -1 |
+| 8 | 1 | 0 | HIGH | 2 | `BLOCK_CONTAIN` | `RATE_LIMIT` | 1 | 0 | -1 | 2 | 1 | -1 |
+
+### Mathematical Proof of Context-Averaged Differences
+With equal 50/50 context weighting across `CTX_LOW` and `CTX_HIGH`:
+1. **For Benign Rows ($y_i = \text{Benign}$)**:
+   $$d^{\text{UCR}}_{i, s} = \text{UCR}_{i, s}(P2) - \text{UCR}_{i, s}(P1) = \begin{cases} -0.5 & \text{if } A_i = 1 \land C_{i, s} = 0 \\ 0.0 & \text{otherwise} \end{cases}$$
+2. **For Attack Rows ($y_i = \text{Attack}$)**:
+   $$d^{\text{ACR}}_{i, s} = \text{ACR}_{i, s}(P2) - \text{ACR}_{i, s}(P1) = \begin{cases} -0.5 & \text{if } A_i = 1 \land C_{i, s} = 0 \\ 0.0 & \text{otherwise} \end{cases}$$
+3. **For Action Severity**:
+   $$d^{\text{ACS}}_{i, s} = \text{ACS}_{i, s}(P2) - \text{ACS}_{i, s}(P1) = \begin{cases} -1.0 & \text{if } A_i = 1 \land C_{i, s} = 0 \\ 0.0 & \text{otherwise} \end{cases}$$
+
+### Scientific Implication
+- **`RQ2_UCR_REDUCTION_STRUCTURALLY_MONOTONE_UNDER_P2 = TRUE`**: Because $d^{\text{UCR}}_{i, s} \le 0$ everywhere, $\Delta\text{UCR} \le 0$ is guaranteed by policy construction whenever any benign IF-positive disagreements occur.
+- **`RQ2_POLICY_SUPERIORITY_NOT_INFERRED_FROM_DELTA_UCR_ALONE = TRUE`**: Observing $\Delta\text{UCR} < 0$ is NOT evidence of unconstrained policy superiority; it is the mechanistic consequence of demotion.
+- **Empirical Estimand**: The true empirical question is the **JOINT TRADE-OFF** between the reduction in false containment ($\Delta\text{UCR} < 0$) and the corresponding reduction in attack containment ($\Delta\text{ACR} \le 0$).
 
 ---
 
-## 2. Proposed Final RQ2 & H2 Wording
+## 2. Revised Candidate RQ2 & H2 Wording
 
-### Proposed Final RQ2 Wording
+### Revised Candidate RQ2 Wording
 > *"Under a reproducible constrained home-IoT setting, does adding an explicitly non-calibrated detector-reliability/model-agreement signal to a matched contextual response policy reduce unnecessary containment, and what effect does it have on attack containment and action severity?"*
 
-### Proposed Final H2 Wording
-> *"Adding an explicitly non-calibrated detector-reliability/model-agreement signal to a matched contextual response policy reduces unnecessary containment ($\Delta\text{UCR} < 0$) under controlled evaluation, while its empirical effect on attack containment ($\Delta\text{ACR}$) and action severity ($\Delta\text{ACS}$) is descriptively characterized with 95% confidence intervals."*
+### Revised Candidate H2 Wording
+> *"Consensus-gated response demotion will reduce unnecessary BLOCK_CONTAIN actions relative to the matched contextual policy; the magnitude of that reduction and the associated changes in attack containment and action severity will be quantified under the governed controlled-context evaluation."*
 
-- **Primary Inferential Comparison**: $P1 \text{ vs } P2$
-- **Primary Hypothesis Endpoint**: $\Delta\text{UCR} = \text{UCR}_{P2} - \text{UCR}_{P1}$ tested at $\alpha = 0.05$ (one-sided left-tail directional test: $H_0: \mathbb{E}[\Delta\text{UCR}] = 0 \text{ vs } H_1: \mathbb{E}[\Delta\text{UCR}] < 0$).
-- **Mandatory Safety Co-Outcome**: $\Delta\text{ACR} = \text{ACR}_{P2} - \text{ACR}_{P1}$ reported with 95% BCa CI.
-- **Secondary Outcomes**: $\Delta\text{ACS}$, Decision Latency (ms), and secondary comparisons ($P0 \text{ vs } P1$, $P0 \text{ vs } P2$) corrected via Holm-Bonferroni.
-
----
-
-## 3. Natural Scenario Unit Assessment (Row-Level vs Window)
-
-### Option A: ROW_LEVEL Scenario Unit (Recommended)
-- **Concept**: Each governed N-BaIoT 115-feature vector $x_i$ constitutes one evaluation event/unit.
-- **Scientific Strengths**:
-  1. *Exact Match to Detector Decision Semantics*: Anomaly input $A(x_i) = \text{Decision}_{\text{IF}}(x_i)$ and consensus $C_s(x_i) = \mathbb{I}(\text{Decision}_{\text{IF}}(x_i) == \text{Decision}_{\text{AE}, s}(x_i))$ are inherently vector-level predictions.
-  2. *Exact Metric Semantics*: Per-row $\text{UCR}_i$ and $\text{ACR}_i$ definitions are exact binary indicator evaluations without arbitrary averaging over arbitrary window lengths.
-  3. *Eliminates Arbitrary Hyperparameters*: No artificial window length $W$ or stride $S$ must be invented.
-  4. *Preserves Exact Cluster Metadata*: Row sequence index and source-file identity are preserved for cluster/block-aware dependence handling.
-- **Dependence Handling**: Temporal correlation among adjacent rows within the same capture file is handled via **cluster / block bootstrap resampling** (resampling at the device / source-file level) rather than pretending rows are independent and identically distributed (IID).
-
-### Option B: SOURCE_ORDER_WINDOW ($W > 1$)
-- **Assessment**: Non-overlapping blocks of size $W$ contiguous rows.
-- **Scientific Weaknesses**:
-  1. $W$ is inherently arbitrary (no natural session or packet boundaries exist in N-BaIoT).
-  2. Results vary with the choice of $W$.
-  3. Grouping rows does not make non-overlapping windows independent due to the rolling decay features (100ms to 1min) and continuous attack execution.
-
-### Recommendation
-**`RECOMMENDED_SCENARIO_UNIT = ROW_LEVEL`** with device / source-file cluster resampling.
+### Phase-0 Predeclared Statistical Test Role
+- **Status**: Retained for historical continuity.
+- **Meaning**: `TEST_TARGET = EVIDENCE_OF_NONZERO_UCR_REDUCTION_UNDER_PREDECLARED_POLICY` (confirms whether empirical IF-positive disagreements occur on benign traffic; not an unconstrained test of policy superiority).
 
 ---
 
-## 4. Authoritative N-BaIoT Dataset Semantics
+## 3. Authoritative Population Reconciliation
 
-From governed contracts (`mapping-contract.json`, `split-leakage-contract.json`, `feature-public-live-contract.json`):
-- **Feature Vector Structure**: 115 continuous summary statistics across rolling time decay windows (100ms, 500ms, 1.5s, 10s, 1min).
-- **Temporal Sequence**: CSV rows preserve the chronological flow-arrival order of capture.
-- **Absence of Session Columns**: CSV files contain **no session IDs, no flow IDs, and no packet-level timestamps**.
-- **Correlation Structure**: Rows within a source file exhibit temporal autocorrelation due to overlapping decay time windows.
+### Validation Row Count Reconciliation
+- **Reported in earlier draft**: 111,173 rows
+- **Authoritative count in `split-leakage-contract.json` (Line 398)**: **`111,183 rows`**
+- **Discrepancy Cause**: A typographical error in the summary table (off by 10 rows); exact sum of per-device validation rows:
+  $$9909 + 2622 + 7820 + 35048 + 12430 + 19702 + 10430 + 9317 + 3905 = 111,183 \text{ rows}$$
 
----
-
-## 5. Cluster Identifiers for Dependence-Aware Tracking
-
-Every evaluation record preserves the following immutable metadata fields:
-- `device_id`: Canonical device identity (1 of 9 N-BaIoT devices).
-- `source_file_id`: Canonical source capture file identity.
-- `ground_truth`: $y \in \{\text{Benign}, \text{Attack}\}$.
-- `attack_family`: `BASHLITE`, `Mirai`, or `Benign`.
-- `attack_subtype`: `combo, junk, scan, tcp, udp` (BASHLITE); `ack, scan, syn, udp, udpplain` (Mirai); `benign`.
-- `source_order_index`: Exact zero-based row index within the source file.
-- `partition`: `validation` or `final_test`.
+### Final Evaluation Populations (Metadata Only)
+- **`BENIGN_VALIDATION`**: 111,183 rows (used strictly for preflight, mock verification, and unit tests; zero final-test access).
+- **`BENIGN_FINAL_TEST`**: 111,193 rows across 9 devices.
+- **`ATTACK_FINAL_TEST`**: 6,506,674 rows across 80 CSV files and 9 devices.
+- **Strict Rule**: No policy weights, thresholds, or statistical parameters may be tuned or selected using `BENIGN_FINAL_TEST` or `ATTACK_FINAL_TEST`.
 
 ---
 
-## 6. Primary Controlled Context Design & Estimand
+## 4. Exact Resampling Protocol & Statistical Governance
 
-### Regimes
-- **`CTX_LOW`**: $V = 0, D = 0 \implies R = 0$ (exercises low-risk branch: $A=1 \land R \le 1 \rightarrow \text{RATE\_LIMIT}$ under P1).
-- **`CTX_HIGH`**: $V = 1, D = 1 \implies R = 2$ (exercises high-risk branch: $A=1 \land R \ge 2 \rightarrow \text{BLOCK\_CONTAIN}$ under P1).
+### Cluster Structure from Metadata
+1. **Benign Final Data**: 9 devices with exactly 1 contiguous capture partition per device (size 2,624 to 35,048 rows).
+2. **Attack Final Data**: 80 attack CSV files across 9 devices (averaging $\approx 9$ files per device across Gafgyt and Mirai subtypes).
 
-### Weighting & Claim Boundary
-- Within each underlying traffic row $i$, context weight is **50% LOW + 50% HIGH**.
-- **`REAL_WORLD_CONTEXT_PREVALENCE_NOT_CLAIMED`**: Equal weighting is a controlled experimental coverage protocol across policy branches, NOT an empirical estimate of home-IoT context distribution.
-
-### Traffic-Unit Metric Definitions
-For underlying traffic row $i$ and AE seed $s$:
-
-1. **For Benign Row $i$ ($y_i = \text{Benign}$)**:
-   $$\text{UCR}_{i, s, k}(P) = \mathbb{I}(\text{Action}_{i, s, k}(P) == \text{BLOCK\_CONTAIN})$$
-   $$\text{UCR}_{i, s}(P) = 0.5 \cdot \text{UCR}_{i, s, \text{LOW}}(P) + 0.5 \cdot \text{UCR}_{i, s, \text{HIGH}}(P)$$
-   $$\text{ACR}_{i, s}(P) = \text{undefined / NA}$$
-
-2. **For Attack Row $i$ ($y_i = \text{Attack}$)**:
-   $$\text{ACR}_{i, s, k}(P) = \mathbb{I}(\text{Action}_{i, s, k}(P) == \text{BLOCK\_CONTAIN})$$
-   $$\text{ACR}_{i, s}(P) = 0.5 \cdot \text{ACR}_{i, s, \text{LOW}}(P) + 0.5 \cdot \text{ACR}_{i, s, \text{HIGH}}(P)$$
-   $$\text{UCR}_{i, s}(P) = \text{undefined / NA}$$
-
-3. **Primary Paired Differences**:
-   $$d^{\text{UCR}}_{i, s} = \text{UCR}_{i, s}(P2) - \text{UCR}_{i, s}(P1)$$
-   $$d^{\text{ACR}}_{i, s} = \text{ACR}_{i, s}(P2) - \text{ACR}_{i, s}(P1)$$
-   $$d^{\text{ACS}}_{i, s} = \text{ACS}_{i, s}(P2) - \text{ACS}_{i, s}(P1)$$
+### Proposed Resampling Protocol: Stratified Cluster & Block Bootstrap
+- **Attack Uncertainty**: Stratified cluster bootstrap by device, resampling the 80 attack source files / subtype runs with replacement.
+- **Benign Uncertainty**: Moving block bootstrap (or stationary block bootstrap) of contiguous row blocks within each device's benign sequence, preserving chronological correlation.
+- **Governance Status**: **`RQ2_STATISTICAL_GOVERNANCE_AMENDMENT_REQUIRED`** to formally specify the block/cluster bootstrap algorithm and parameters prior to execution.
+- **BCa / Fallback**: If BCa acceleration ($a$) is unstable under cluster/block jackknife, deterministically fallback to **95% Percentile Block Bootstrap CI** with $B = 2000$ replicates and fixed RNG seed `20260817`.
 
 ---
 
-## 7. Hierarchical Aggregation & Statistical Dependence Structure
+## 5. Aggregation & Weighting Specification
 
-### Aggregation Hierarchy
-$$\text{Row } i \longrightarrow \text{Context Condition } k \in \{\text{LOW}, \text{HIGH}\} \longrightarrow \text{Source File / Subtype} \longrightarrow \text{Device } d \longrightarrow \text{Seed } s \longrightarrow \text{Macro Mean across Devices/Seeds}$$
-
-1. **Device Macro Aggregation**:
-   To prevent high-volume capture files from dominating the results, metrics are computed within each device $d$ and summarized as unweighted macro means:
+1. **Equal-Device Macro Aggregation**:
    $$\text{Macro\_UCR}_s(P) = \frac{1}{9}\sum_{d=1}^9 \text{UCR}_{d, s}(P), \quad \text{Macro\_ACR}_s(P) = \frac{1}{9}\sum_{d=1}^9 \text{ACR}_{d, s}(P)$$
 2. **Attack-Family Weighting**:
-   - For the 7 devices with both Gafgyt and Mirai: $\text{ACR}_{d, s} = 0.5 \cdot \text{ACR}_{d, s, \text{Gafgyt}} + 0.5 \cdot \text{ACR}_{d, s, \text{Mirai}}$.
-   - For the 2 devices with Gafgyt only (`Ennio_Doorbell`, `Samsung_SNH_1011_N_Webcam`): $\text{ACR}_{d, s} = \text{ACR}_{d, s, \text{Gafgyt}}$.
-3. **Resampling Protocol**:
-   - **Cluster Resampling**: Bootstrap resamples at the device / source-file cluster level (or stationary block bootstrap within source file) to respect temporal autocorrelation.
-   - Status: **`RQ2_STATISTICAL_GOVERNANCE_AMENDMENT_REQUIRED`** recorded to formally specify cluster/block bootstrap resampling in the RQ2 contract before final evaluation.
+   - For the 7 dual-family devices: $\text{ACR}_{d, s} = 0.5 \cdot \text{ACR}_{d, s, \text{Gafgyt}} + 0.5 \cdot \text{ACR}_{d, s, \text{Mirai}}$.
+   - For the 2 Gafgyt-only devices (`Ennio_Doorbell`, `Samsung_SNH_1011_N_Webcam`): $\text{ACR}_{d, s} = \text{ACR}_{d, s, \text{Gafgyt}}$.
+3. **Decision Latency Boundary**:
+   - Measures pure CPU evaluation time for policy decision logic. Excludes detector inference, feature extraction, and network actuation overhead.
 
 ---
 
-## 8. Data Volume & Feasibility
+## 6. Remaining Blockers & Final Classification
 
-- **Validation Partition Scale**: $\approx 111,173$ rows across the 9 devices.
-- **Evaluation Scale**: $111,173 \text{ rows} \times 2 \text{ contexts} \times 5 \text{ AE seeds} \times 3 \text{ policies} \approx 3.3 \times 10^6 \text{ decision evaluations}$.
-- **Computational Benchmark**: Vectorized NumPy lookup evaluates 3.3M decisions in $< 1.5$ seconds on the development host.
-- **Conclusion**: **`SAMPLING_REQUIRED = FALSE`**. Full-population row-level evaluation is computationally practical and eliminates sampling bias.
+### Remaining Blocker Count
+* **`1`**: Formal authoring of `RQ2_STATISTICAL_GOVERNANCE_AMENDMENT_REQUIRED` into the formal execution contract (`research/contracts/rq2-policy-evaluation-contract.json`).
 
----
-
-## 9. ACR Safety Evidence Disposition & Fallback Claim Logic
-
-- **Literature Search Disposition**: Targeted academic search across intrusion-response literature identified **no standardized transferable non-inferiority percentage margin** for attack-containment rate (`ACR_MARGIN_TARGETED_SEARCH_RESULT = NO_DEFENSIBLE_STANDARD_MARGIN_IDENTIFIED`).
-- **Governed Dispositions**:
-  - `ACR_NONINFERIORITY_MARGIN = NONE_JUSTIFIED`
-  - `NO_POST_HOC_ACR_MARGIN_ALLOWED = TRUE`
-  - `NO_NONINFERIORITY_CLAIM_AUTHORIZED = TRUE`
-- **Fallback Claim Logic**:
-  - $\Delta\text{ACR}$ point estimate and 95% BCa CI are reported descriptively alongside $\Delta\text{UCR}$.
-  - Without an approved margin, terms such as *"non-inferior"*, *"comparable"*, or *"no material degradation"* are strictly prohibited.
-
----
-
-## 10. Classification
-
+### Final Classification
 ### **`RQ2_METHOD_SPEC_READY_FOR_FINAL_HUMAN_FREEZE`**
-- All methodological questions (AE seeds, controlled context, row-level unit, attack weighting, device macro aggregation, cluster resampling, ACR safety claim boundaries) are resolved and specified.
-- Awaiting human confirmation to freeze the formal RQ2 Research Contract (`research/contracts/rq2-policy-evaluation-contract.json`).
