@@ -1,146 +1,195 @@
-# RQ2 Governance Resolution Proposal (Three Core Blockers & Methodology Reconciliation)
+# RQ2 Governance Resolution & Scenario Design Proposal
 
 **Date**: 2026-08-17  
 **Status**: `RQ2_GOVERNANCE_PROPOSAL_READY_FOR_HUMAN_DECISION`  
-**Base Commit**: `9b9758a4953b54f323f166749eb28fbe1dac18c1`  
+**Base Commit**: `7c23ce687e32f9390dbdfd1d2159777a457cd84b`
 **Governed Research State**:
 - RQ1: `CLOSED` (`APPROVED_INTEGRATED_EVIDENCE_COMPLETE`, `H1_NOT_SUPPORTED`)
 - ARM64 Portability: `COMPLETE` (`ARM64_PASS_A_BIT_EXACT_ON_TESTED_FIXTURE`)
 - Physical Jetson Benchmark: `DEFERRED_HARDWARE_UNAVAILABLE`
-- RQ2: `NOT_STARTED` (Implementation not authorized; proposal for review only)
+- RQ2: `NOT_STARTED` (No implementation or experiments authorized; proposal for review only)
 - RQ3: `DEFERRED`
 
 ---
 
-## 1. Executive Summary
+## 1. Governance Context & Prior Proposal Status
 
-Following human confirmation of the core RQ2 design (`P0/P1/P2`, $A = \text{Decision}_{\text{IF}}$, $C = \text{IF/AE agreement}$, offline matched evaluation), this proposal presents concrete, reproducible solutions for the three remaining implementation-blocking governance items (`UNK-RQ2-01`, `UNK-RQ2-02`, `UNK-RQ2-03`) and reconciles project-source baseline and terminology mismatches.
-
-This document is a **governance proposal for human approval**. No RQ2 policy code, scenario generators, or experimental runs have been initiated.
-
----
-
-## 2. UNK-RQ2-01 — Autoencoder Seed Policy Analysis & Recommendation
-
-### Evaluation of Options
-1. **Option A: Single Predeclared Seed (e.g., Seed 42)**
-   - *Scientific Validity*: Simple, deterministic.
-   - *Risk*: Risk of perceived seed selection bias / cherry-picking if not justified pre-outcome.
-   - *Complexity*: Low.
-2. **Option B: All Five Retained Seeds Evaluated Independently (`[42, 1337, 2026, 7, 99]`)**
-   - *Scientific Validity*: High; preserves full Track A model lineage and eliminates seed selection bias.
-   - *Pseudoreplication Protection*: Multiple AE seed evaluations of the *same* scenario are model variations, not independent traffic samples. Therefore, paired differences and bootstrap inference are performed *within each seed* over the scenario set, and the 5 resulting point estimates and CIs are summarized via $\text{Mean} \pm \text{SD}$ (matching the Phase 0 Macro-F1 protocol).
-   - *Complexity*: Moderate; standard 5-fold evaluation pipeline.
-3. **Option C: Deterministic Aggregate Consensus Across Seeds (Majority Vote)**
-   - *Scientific Validity*: Produces a single ensemble consensus $C(x) = \mathbb{I}(\sum_{s=1}^5 \text{Decision}_{\text{AE}, s}(x) \ge 3 == \text{Decision}_{\text{IF}}(x))$.
-   - *Risk*: Introduces an untracked secondary ensemble layer for $C$ that was not frozen in Track A.
-   - *Complexity*: Moderate.
-
-### Proposed Recommendation: Option B (Full 5-Seed Stratified Evaluation)
-- **Status**: `PROPOSED_FOR_HUMAN_APPROVAL`
-- **Protocol**:
-  1. For each seed $s \in \{42, 1337, 2026, 7, 99\}$, generate the consensus signal $C_s(x) = \mathbb{I}(\text{Decision}_{\text{IF}}(x) == \text{Decision}_{\text{AE}, s}(x))$.
-  2. Evaluate policies P0, P1, and P2 across the matched scenario set under seed $s$.
-  3. Compute $\Delta\text{UCR}_s$, $\Delta\text{ACR}_s$, $\Delta\text{ACS}_s$, and 95% BCa CIs independently per seed.
-  4. Report individual per-seed results and the overall $\text{Mean} \pm \text{SD}$ across the 5 seeds.
+Following human review of the initial re-entry packet:
+- **Decision 1 (AE Seed Policy)**: `ALL_FIVE_RETAINED_SEEDS` (`[42, 1337, 2026, 7, 99]`) is **APPROVED WITH CLARIFICATION**.
+- **Decision 2 (900-Episode Round Count)**: `REJECTED_BY_HUMAN_GOVERNANCE` (Round counts lacked scientific/data-structural justification).
+- **Decision 3 (Static Device V/D Mapping)**: `REJECTED_BY_HUMAN_GOVERNANCE` (Heuristic values collapsed the low-risk policy branch $R \le 1$).
+- **Decision 4 (ACR Safety Claim Rule)**: `PARTIALLY_APPROVED_CLAIM_RULE_REJECTED` (CI including zero does not prove non-inferiority; `ACR_NONINFERIORITY_MARGIN = UNRESOLVED`).
+- **Decision 5 (Hypothesis Lineage)**: `APPROVED` (Working H2/H3 superseded/incorporated into Phase-0 H2).
+- **Decision 6 (Cost-Aware Baseline)**: `RESOLVE_BY_WORDING_NARROWING` (Narrow candidate RQ2 wording to remove P3 from primary scope).
 
 ---
 
-## 3. UNK-RQ2-02 — Scenario & Episode Design Proposal
+## 2. Proposed Narrowed RQ2 Research Question
 
-### Design Principles (Selection-Allowed Information Only)
-- Primary evaluation consumes Track B matched replay fixtures generated from validation/test feature streams without inspecting final outcome labels.
-- Symmetrical balance across devices and ground-truth traffic classes.
+To eliminate the `RQ2_WORDING_COST_AWARE_BASELINE_MISMATCH` without altering frozen policy scopes, the following narrowed wording is prepared for final freeze:
 
-### Proposed Structure
-- **Scenario Unit**: A discrete evaluation episode consisting of a windowed sequence of flow records from a specific device session.
-- **Scenario ID Convention**: `SCEN-RQ2-<device_id>-<partition>-<seq_num:04d>`.
-- **Target Episode Volume**:
-  - 100 scenario episodes per device $\times$ 9 N-BaIoT devices = **900 scenario episodes**.
-  - **Class Balance**: 50 Benign episodes and 50 Attack episodes per device (balanced across representative attack families: Bashlite and Mirai variants where supported).
-- **Contextual Attachment**:
-  - Each scenario carries immutable metadata: `device_id`, `ground_truth` ($y \in \{\text{Benign}, \text{Attack}\}$), `device_importance` ($D$), and `vulnerability_level` ($V$).
-- **Matched Pairing Key**: `PAIR-RQ2-POLICY-MATCHED-001`.
-  - Every scenario episode $i$ is evaluated under P0, P1, and P2 identically.
+> *"Under a reproducible constrained home-IoT setting, does adding an explicitly non-calibrated detector-reliability/model-agreement signal to a matched contextual response policy reduce unnecessary containment, and what effect does it have on attack containment and action severity?"*
+
+- **Primary Contrast**: $P1 \text{ vs } P2$
+- **Primary Endpoint**: $\Delta\text{UCR} = \text{UCR}_{P2} - \text{UCR}_{P1}$
+- **Mandatory Safety Co-Outcome**: $\Delta\text{ACR} = \text{ACR}_{P2} - \text{ACR}_{P1}$
+- **Secondary Endpoints**: $\Delta\text{ACS}$, Decision Latency (ms)
+
+---
+
+## 3. Controlled Context Design ($V, D$)
+
+### Rationale
+Static device-level heuristic assignments collapsed $R \ge 3$ across all 9 devices, entirely eliminating the $R \le 1 \rightarrow \text{RATE\_LIMIT}$ policy branch. To rigorously test the response logic, contextual factors $V$ and $D$ must be evaluated as an **experimentally controlled factor protocol**.
+
+### Design Specification
+- Context factors: $V \in \{0, 1, 2, 3\}$ and $D \in \{0, 1, 2, 3\}$.
+- Composite risk: $R(V, D) = V + D \in [0, 6]$.
+- Policy operating regions:
+  - **`LOW_CONTEXT` ($R \le 1$)**:
+    - Condition $C_0: (V=0, D=0) \implies R=0$
+    - Condition $C_1: (V=0, D=1) \implies R=1$
+    - Condition $C_2: (V=1, D=0) \implies R=1$
+    - *Policy Branch Exercised*: $A=1 \land R \le 1 \rightarrow \text{RATE\_LIMIT}$ (under P1) vs $\text{RATE\_LIMIT}$ if $C=1$ / $\text{MONITOR}$ if $C=0$ (under P2).
+  - **`HIGH_CONTEXT` ($R \ge 2$)**:
+    - Condition $C_3: (V=1, D=1) \implies R=2$
+    - Condition $C_4: (V=2, D=2) \implies R=4$
+    - Condition $C_5: (V=3, D=3) \implies R=6$
+    - *Policy Branch Exercised*: $A=1 \land R \ge 2 \rightarrow \text{BLOCK\_CONTAIN}$ (under P1) vs $\text{BLOCK\_CONTAIN}$ if $C=1$ / $\text{RATE\_LIMIT}$ if $C=0$ (under P2).
+
+### Protocol Options
+- **Option 1 (Factorial 2-Region Design - Recommended)**: Evaluate each traffic episode under representative low-risk ($R \le 1$) and high-risk ($R \ge 2$) controlled conditions.
+- **Option 2 (Full 16-Cell Factorial Grid)**: Evaluate all $4 \times 4$ combinations of $(V, D)$ for complete response-surface mapping.
+- **Status**: `PROPOSED_FOR_HUMAN_APPROVAL`.
+
+---
+
+## 4. Episode Construction & Semantic Finding from Selection-Allowed Data
+
+### N-BaIoT Semantic Finding
+- Inspection of `research/contracts/mapping-contract.json` (Line 445) confirms:
+  - CSV files contain **no session IDs, no flow IDs, and no packet-level timestamps**.
+  - Rows are 115 continuous summary statistics computed over rolling time windows (100ms to 1min).
+  - Rows preserve the chronological capture sequence of that device's run.
+- **Scientific Finding**: Calling contiguous rows a "device session" is an invented construct. The authoritative terminology is **`FEATURE_VECTOR_WINDOW`** or **`SOURCE_ORDER_WINDOW`**.
+
+### Deterministic Windowing Rule
+- **Window Length ($W$)**: A window of $W$ contiguous feature vectors from the same source file.
+  - *Candidate Sizes*: $W = 1$ (vector-level episode, exact rate equivalence), $W = 20$, or $W = 50$.
+- **Stride ($S$)**: $S = W$ (non-overlapping windows to maintain sample independence).
+- **Boundary Handling**: Trailing rows $< W$ at the end of a source file are deterministically dropped without padding.
+- **Class / File Segmentation**: Windows never span across files, devices, or traffic classes.
 - **Status**: `SCENARIO_DESIGN_PROPOSED_FOR_HUMAN_APPROVAL`.
 
 ---
 
-## 4. Context Mapping Specification ($V, D$)
+## 5. Actual N-BaIoT Attack-Family Availability & Balancing
 
-### Governance Separation
-- Exact device-specific CVE/CVSS mappings are separated from heuristic device-class priors (`CVE_HEURISTIC_SEMANTIC_CONFLICT = false`).
-- All $V$ values below are explicitly categorized as `HEURISTIC_VENDOR_OR_DEVICE_CLASS_RISK`.
+From authoritative metadata in `research/contracts/mapping-contract.json` (Lines 402–441):
 
-### Proposed 9-Device Mapping Table
-| Device Name | Device Class | Asset Importance ($D$) | Rationale for $D$ | Vulnerability Level ($V$) | Rationale for $V$ | $V$ Mode | Composite Risk $R = V+D$ |
-|---|---|---|---|---|---|---|---|
-| `Danmini_Doorbell` | Smart Doorbell | 2 (High) | Perimeter physical access | 2 (High) | Known IoT auth bypass prior | `HEURISTIC_PRIOR` | 4 (High) |
-| `Ecobee_Thermostat` | HVAC Thermostat | 2 (High) | Climate/facility control | 1 (Medium) | Enterprise IoT vendor prior | `HEURISTIC_PRIOR` | 3 (High) |
-| `Ennio_Doorbell` | Smart Doorbell | 2 (High) | Perimeter physical access | 3 (Critical) | Unauthenticated RTSP/door relay prior | `HEURISTIC_PRIOR` | 5 (High) |
-| `Philips_B120N10_Baby_Monitor` | Living Space Monitor | 3 (Critical) | Sensitive privacy/AV monitoring | 2 (High) | Known wireless streaming vulnerability | `HEURISTIC_PRIOR` | 5 (High) |
-| `Provision_PT_737E_Security_Camera` | IP Camera | 2 (High) | Video surveillance | 2 (High) | Embedded web server vulnerability | `HEURISTIC_PRIOR` | 4 (High) |
-| `Provision_PT_838_Security_Camera` | IP Camera | 2 (High) | Video surveillance | 2 (High) | Embedded web server vulnerability | `HEURISTIC_PRIOR` | 4 (High) |
-| `Samsung_SNH_1011_N_Webcam` | Smart Webcam | 2 (High) | Video monitoring | 2 (High) | Default credential / RTSP prior | `HEURISTIC_PRIOR` | 4 (High) |
-| `SimpleHome_XCS7_1002_WHT_Security_Camera` | IP Camera | 2 (High) | Video surveillance | 2 (High) | Generic consumer camera prior | `HEURISTIC_PRIOR` | 4 (High) |
-| `SimpleHome_XCS7_1003_WHT_Security_Camera` | IP Camera | 2 (High) | Video surveillance | 2 (High) | Generic consumer camera prior | `HEURISTIC_PRIOR` | 4 (High) |
+| Device Name | Gafgyt (BASHLITE) Subtypes Present | Mirai Subtypes Present | Missing Mirai Data in N-BaIoT |
+|---|---|---|---|
+| `Danmini_Doorbell` | `combo, junk, scan, tcp, udp` (5/5) | `ack, scan, syn, udp, udpplain` (5/5) | None |
+| `Ecobee_Thermostat` | `combo, junk, scan, tcp, udp` (5/5) | `ack, scan, syn, udp, udpplain` (5/5) | None |
+| `Ennio_Doorbell` | `combo, junk, scan, tcp, udp` (5/5) | *None* (0/5) | **NO MIRAI DATA** |
+| `Philips_B120N10_Baby_Monitor` | `combo, junk, scan, tcp, udp` (5/5) | `ack, scan, syn, udp, udpplain` (5/5) | None |
+| `Provision_PT_737E_Security_Camera` | `combo, junk, scan, tcp, udp` (5/5) | `ack, scan, syn, udp, udpplain` (5/5) | None |
+| `Provision_PT_838_Security_Camera` | `combo, junk, scan, tcp, udp` (5/5) | `ack, scan, syn, udp, udpplain` (5/5) | None |
+| `Samsung_SNH_1011_N_Webcam` | `combo, junk, scan, tcp, udp` (5/5) | *None* (0/5) | **NO MIRAI DATA** |
+| `SimpleHome_XCS7_1002_WHT_Security_Camera` | `combo, junk, scan, tcp, udp` (5/5) | `ack, scan, syn, udp, udpplain` (5/5) | None |
+| `SimpleHome_XCS7_1003_WHT_Security_Camera` | `combo, junk, scan, tcp, udp` (5/5) | `ack, scan, syn, udp, udpplain` (5/5) | None |
 
-- **Status**: `PROPOSED_FOR_HUMAN_APPROVAL`.
-
----
-
-## 5. UNK-RQ2-03 — ACR Safety Criterion & Material-Degradation Treatment
-
-### Repository Evidence Search
-- Search of `research/position/`, `research/evaluation/`, `research/contracts/`, and `research/literature/` yields no pre-existing numeric margin for attack containment degradation: `NO_JUSTIFIED_NUMERIC_ACR_MARGIN_FOUND`.
-- Inventing an ad-hoc numeric non-inferiority margin (e.g. $-\delta = -0.01$) without empirical calibration would violate governance integrity.
-
-### Proposed Resolution
-- **Approach**: Retain $\Delta\text{ACR} = \text{ACR}_{P2} - \text{ACR}_{P1}$ as a **mandatory descriptive safety co-outcome** reported with full 95% BCa Bootstrap CIs alongside $\Delta\text{UCR}$.
-- **Claim Rule**:
-  - If the 95% CI for $\Delta\text{ACR}$ includes zero or is positive, and $\Delta\text{UCR} < 0$, H2 is supported.
-  - If $\Delta\text{ACR}$ shows a statistically significant decrease ($\text{Upper bound of 95\% CI} < 0$), no claim of unqualified policy superiority may be made, and the trade-off must be reported descriptively.
-- **Status**: `PROPOSED_FOR_HUMAN_APPROVAL`.
+### Governed Balancing Rule
+- **Strict Rule**: Do NOT synthesize or infer missing Mirai data for `Ennio_Doorbell` or `Samsung_SNH_1011_N_Webcam`.
+- **Attack Stratification**:
+  - For the 7 devices with both attack families: Sample equally from Gafgyt and Mirai subtypes.
+  - For the 2 devices with Gafgyt only: Sample across all 5 Gafgyt subtypes.
 
 ---
 
-## 6. Cost-Aware Baseline Consistency
+## 6. Exact Per-Episode Metric Definitions & Bootstrap Compatibility
 
-### Observation
-- The candidate RQ2 wording references *"matched anomaly-only, contextual, and cost-aware baselines"*.
-- However, P3 (cost-aware policy) was categorized as `OPTIONAL_SECONDARY_NOT_FROZEN` in Phase 0 contracts.
-- Flag: **`RQ2_WORDING_COST_AWARE_BASELINE_MISMATCH`**.
+### Mathematical Compatibility with $d_i = \text{UCR}_i(P2) - \text{UCR}_i(P1)$
 
-### Recommendation
-- In the final formal RQ2 contract, clarify that the primary inferential evaluation tests the progression $P0 \rightarrow P1 \rightarrow P2$, while $P3$ remains an optional secondary sensitivity exploration.
+Let episode $i$ consist of $W$ feature vectors from a single source partition.
 
----
+1. **For Benign Episodes ($y_i = \text{Benign}$)**:
+   $$\text{UCR}_i(P) = \frac{1}{W} \sum_{j=1}^W \mathbb{I}(\text{Action}_{i, j}(P) == \text{BLOCK\_CONTAIN}) \in [0, 1]$$
+   $$\text{ACR}_i(P) = \text{undefined / NA}$$
+   $$\text{Paired Difference for Benign Episode } i: \quad d_i = \text{UCR}_i(P2) - \text{UCR}_i(P1)$$
 
-## 7. Architecture & PRD Override Register
+2. **For Attack Episodes ($y_i = \text{Attack}$)**:
+   $$\text{ACR}_i(P) = \frac{1}{W} \sum_{j=1}^W \mathbb{I}(\text{Action}_{i, j}(P) == \text{BLOCK\_CONTAIN}) \in [0, 1]$$
+   $$\text{UCR}_i(P) = \text{undefined / NA}$$
+   $$\text{Paired Difference for Attack Episode } i: \quad \delta_i = \text{ACR}_i(P2) - \text{ACR}_i(P1)$$
 
-The following historical engineering and product concepts from external project sources are explicitly **overridden by Phase 0 scientific governance** and do **NOT** control RQ2 experiments:
+3. **Hierarchical Aggregation Structure**:
+   $$\text{Flow Vector } j \longrightarrow \text{Episode } i \longrightarrow \text{Context Condition } k \longrightarrow \text{Seed } s \longrightarrow \text{Macro Mean across Devices/Seeds}$$
 
-1. **Continuous Anomaly Combination ($S = w_1 S_{\text{IF}} + w_2 S_{\text{AE}}$)**: Overridden by discrete binary anomaly input $A = \text{Decision}_{\text{IF}}$ and discrete agreement term $C$.
-2. **Continuous Confidence Heuristic**: Overridden by binary model agreement reliability proxy $C \in \{0, 1\}$.
-3. **Linear Risk Formula ($R = \alpha A + \beta V + \gamma D$)**: Overridden by gated structural logic ($A$ as threshold trigger, $R(V, D) = V + D$ as severity regulator, $C$ as demotion gate).
-4. **Ad-Hoc Vendor Score Multipliers**: Overridden by governed ordinal domain $V \in \{0, 1, 2, 3\}$.
-5. **VLAN "ISOLATE" Terminology**: Overridden by `BLOCK_CONTAIN` (host firewall filtering).
-6. **Continuous Adaptation / Honeypot Feedback**: Overridden by the strict deferral of RQ3.
-
----
-
-## 8. Exact Human Decisions Required
-
-Before implementation planning and contract freezing can begin, the human scientific reviewer must decide:
-
-1. [ ] **Approve 5-Seed Stratified Evaluation** (Option B) for `UNK-RQ2-01`.
-2. [ ] **Approve 900-Episode Scenario Structure** (100 per device, 50/50 balance) for `UNK-RQ2-02`.
-3. [ ] **Approve Heuristic Device Mapping Table** ($V$ and $D$ values) for the 9 N-BaIoT devices.
-4. [ ] **Approve Descriptive CI Treatment for $\Delta\text{ACR}$** (Option B) for `UNK-RQ2-03`.
-5. [ ] **Confirm Hypothesis Lineage Reconciliation** (Working H2/H3 $\rightarrow$ Phase-0 H2).
+4. **Bootstrap Resampling Unit**:
+   - The Paired Bootstrap Difference Test for $\Delta\text{UCR}$ resamples over the set of $N_{\text{benign}}$ benign episodes.
+   - The Bootstrap Confidence Interval for $\Delta\text{ACR}$ resamples over the set of $N_{\text{attack}}$ attack episodes.
 
 ---
 
-## 9. Proposal Classification
+## 7. Five-Seed + Context Dependence Structure (Pseudoreplication Protection)
+
+```mermaid
+graph TD
+    A["Traffic Episode i (Independent Sampling Unit)"] --> B1["Controlled Context Low (R <= 1)"]
+    A --> B2["Controlled Context High (R >= 2)"]
+    B1 --> S1["AE Seed 42"]
+    B1 --> S2["AE Seed 1337"]
+    B1 --> S3["AE Seed 2026"]
+    B1 --> S4["AE Seed 7"]
+    B1 --> S5["AE Seed 99"]
+    S1 --> P0["Policy P0 (A)"]
+    S1 --> P1["Policy P1 (A + V + D)"]
+    S1 --> P2["Policy P2 (A + V + D + C)"]
+```
+
+- **Independent Sampling Unit**: Traffic Episode $i$ (cluster level).
+- **Within-Episode Controlled Factor**: Context Condition $k = (V, D)$.
+- **Repeated Model Realization**: AE Seed $s \in \{42, 1337, 2026, 7, 99\}$.
+- **Matched Policy Treatment**: $P \in \{P0, P1, P2\}$.
+- **Statistical Guarantee**: Paired bootstrap resampling is performed at the *traffic episode* level, preventing pseudoreplication.
+
+---
+
+## 8. ACR Safety Evidence Task Specification & Fallback Claim Logic
+
+### Targeted Research-Search Question for External Tools
+> *"Is there a defensible published non-inferiority or clinically/operationally meaningful margin for degradation in attack-containment rate / true-positive containment effectiveness when evaluating adaptive or context-aware intrusion-response policies?"*
+
+### Evidence Qualification Criteria
+- **Qualifying Evidence**: Peer-reviewed empirical intrusion-response publications, formal network security standards, or pre-registered security trade-off criteria.
+- **Disqualifying Evidence**: Arbitrary post-hoc numeric thresholds, general ML classifier conventions unrelated to security containment, or thresholds chosen after inspecting results.
+
+### Fallback Claim Logic (If No Numeric Margin is Justified)
+- **Status**: `ACR_NONINFERIORITY_MARGIN = UNRESOLVED`
+- **Permitted Claims**:
+  - *"Under the governed paired test, P2 reduced UCR by $\Delta\text{UCR}$ ($p < 0.05$)."*
+  - *"Observed $\Delta\text{ACR}$ was $X$ with 95% BCa CI $[L, U]$."*
+  - *"Attack containment was descriptively characterized across evaluation episodes."*
+- **Prohibited Claims** (without an approved margin):
+  - Prohibited: *"P2 demonstrated non-inferior attack containment."*
+  - Prohibited: *"P2 maintained comparable attack containment without material degradation."*
+  - (Merely observing that a 95% CI includes zero does not prove non-inferiority).
+
+---
+
+## 9. Historical Proposals Override Register
+
+The following earlier proposal elements are formally **rejected and superseded**:
+1. `900_EPISODE_ROUND_COUNT_PROPOSAL`: Overridden by selection-allowed population windowing.
+2. `STATIC_DEVICE_VD_HEURISTIC_MAPPING`: Overridden by controlled context factor protocol ($R \le 1$ vs $R \ge 2$).
+3. `CI_CONTAINS_ZERO_PROVES_NON_INFERIORITY`: Overridden by descriptive CI reporting without ad-hoc non-inferiority claims.
+
+---
+
+## 10. Summary of Proposal Status & Next Steps
 
 ### **`RQ2_GOVERNANCE_PROPOSAL_READY_FOR_HUMAN_DECISION`**
+- All 6 human decisions have been recorded and incorporated.
+- RQ2 remains `NOT_STARTED`.
+- Implementation remains blocked until human authorization of the controlled context design and windowing parameters.
