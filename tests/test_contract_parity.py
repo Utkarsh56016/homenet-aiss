@@ -100,7 +100,6 @@ def test_rq1_integrated_results_artifacts_exist_and_match():
     res_dir = repo_root / "research" / "results"
 
     char_p = res_dir / "rq1-resource-characterization.md"
-
     int_p = res_dir / "rq1-integrated-finding.md"
     sum_p = res_dir / "rq1-resource-summary.csv"
     pareto_p = res_dir / "rq1-detection-resource-pareto.csv"
@@ -116,9 +115,42 @@ def test_rq1_integrated_results_artifacts_exist_and_match():
     assert set(pareto_df["policy"]) == {"IF", "AE", "OR", "AND"}
     assert set(pareto_df["batch_size"]) == {1, 16, 64, 256, 1024}
 
-    # At B=1, AE latency < OR latency and AE F1 >= OR F1
-    ae_b1 = pareto_df[(pareto_df["policy"] == "AE") & (pareto_df["batch_size"] == 1)].iloc[0]
-    or_b1 = pareto_df[(pareto_df["policy"] == "OR") & (pareto_df["batch_size"] == 1)].iloc[0]
-    assert ae_b1["pipeline_latency_us"] < or_b1["pipeline_latency_us"]
-    assert ae_b1["macro_fpr_q01"] < or_b1["macro_fpr_q01"]
-    assert ae_b1["macro_f1_q01"] >= or_b1["macro_f1_q01"]
+    # Verify Pareto frontier logic across all batch sizes
+    for b in [1, 16, 64, 256, 1024]:
+        sub = pareto_df[pareto_df["batch_size"] == b]
+        ae = sub[sub["policy"] == "AE"].iloc[0]
+        o_r = sub[sub["policy"] == "OR"].iloc[0]
+        i_f = sub[sub["policy"] == "IF"].iloc[0]
+        and_p = sub[sub["policy"] == "AND"].iloc[0]
+
+        # AE strictly dominates OR
+        assert ae["is_pareto_optimal"] is True or ae["is_pareto_optimal"] == 1
+        assert o_r["is_pareto_optimal"] is False or o_r["is_pareto_optimal"] == 0
+        assert o_r["dominated_by"] == "AE"
+        assert ae["dominates"] == "OR"
+
+        # AND and IF are Pareto-optimal (non-dominated due to lower FPR)
+        assert and_p["is_pareto_optimal"] is True or and_p["is_pareto_optimal"] == 1
+        assert i_f["is_pareto_optimal"] is True or i_f["is_pareto_optimal"] == 1
+        assert and_p["dominated_by"] == "NONE"
+        assert i_f["dominated_by"] == "NONE"
+
+    # Verify integrated finding text integrity
+    with open(int_p, "r", encoding="utf-8") as f:
+        text = f.read()
+
+    # Exact governed H1 wording
+    assert "The combined anomaly ensemble will produce a better detection / false-positive trade-off than either Isolation Forest or Autoencoder alone." in text
+    assert "H1 = NOT_SUPPORTED" in text
+
+    # Provenance
+    assert "e2657131ff97b7c16a4055fdd36f7d328b0173be" in text
+    assert "3ea42d2eeb145f184f78de976a7e5b4038907671" in text
+    assert "47ff3b16230496f5defbe038c6c490143e7057a0" in text
+
+    # No forbidden overclaims
+    assert "statistical parity" not in text
+    assert "statistical equivalence" not in text
+    assert "no significant difference" not in text
+    assert "zero loss in detection accuracy" not in text
+    assert "optimal anomaly detection architecture" not in text
