@@ -29,7 +29,7 @@ It serves as the evaluator-facing capstone UI for visualizing:
        +--------------------------------------------------------------+
        |             DecisionService & SQLiteEventStore               |
        |        (runtime_data/demo_events.sqlite3, OFFLINE_DEMO)      |
-       +--------------------------------------------------------------+
+       +------------------------------+-------------------------------+
 ```
 
 ---
@@ -82,8 +82,8 @@ http://127.0.0.1:8000/
 * **Controls:** `+ RUN DEMO DECISION` modal trigger and `REFRESH` button.
 
 ### 4.2 Sidebar
-* **Telemetry Overview:** Real-time summary tiles of total events, `MONITOR`, `RATE LIMIT`, `BLOCK CONTAIN`, `AGREEMENT (C=1)`, and `DISAGREEMENT (C=0)`.
-* **Event Filters:** Filter event stream by Device and Action.
+* **Telemetry Overview:** 3-second-polled summary tiles of total events, `MONITOR`, `RATE LIMIT`, `BLOCK CONTAIN`, `AGREEMENT (C=1)`, and `DISAGREEMENT (C=0)`.
+* **Event Filters:** Filter persisted demonstration events by Device and Action.
 * **Governed Device Profiles:** List of all 9 governed devices showing latest simulated action, $C$ consensus state, $R$ risk score, and event count.
 
 ### 4.3 Central Telemetry Pipeline
@@ -97,7 +97,7 @@ Visualizes the multi-stage decision pipeline for the selected event against a su
 5. **Stage 5 (Policy Evaluation & Demotion Matrix):** 3-column comparative view of $P_0$, $P_1$, and $P_2$ actions and severity scores. If $P_1 \ne P_2$, displays a technical alert banner: `[DEMOTION] MODEL DISAGREEMENT (C=0) CAUSED P2 TO DEMOTE P1 ACTION.`
 6. **Stage 6 (Final Simulated Action):** Prominent action banner with note: `SIMULATED_OFFLINE (Zero network enforcement, iptables, or live capture hooks)`.
 
-### 4.4 Event Stream Table & Provenance Inspector
+### 4.4 Persisted Event History Table & Provenance Inspector
 * **Event Table:** Chronological list of stored demonstration decisions from SQLite. Clicking any row immediately updates the central pipeline visualizer.
 * **Provenance Inspector:** Shows event ID, created UTC timestamp, source ID (`FIXTURE-DEMO-DANMINI-10-20260818:row:<idx>`), schema hash (`5ca9a48b...`), serialization format, and non-research role tags.
 

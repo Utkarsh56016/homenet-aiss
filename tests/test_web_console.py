@@ -94,6 +94,7 @@ def test_web_console_content_safeguards():
     html_content = (static_dir / "index.html").read_text()
     js_content = (static_dir / "app.js").read_text()
     css_content = (static_dir / "app.css").read_text()
+    doc_content = Path("docs/web-console.md").read_text()
 
     combined = f"{html_content}\n{js_content}\n{css_content}"
 
@@ -105,9 +106,18 @@ def test_web_console_content_safeguards():
     assert "coordinates" not in combined
     assert "⚠️" not in combined
 
+    # Verify zero innerHTML in app.js
+    assert "innerHTML" not in js_content
+
     # Verify terminology safeguards
     assert "DEVICE IMPORTANCE D" in html_content
     assert "prevented a false disruption" not in combined
     assert "prevented a false positive" not in combined
     assert "vlan" not in combined.lower()
     assert "quarantine" not in combined.lower()
+
+    # Verify docs polling terminology
+    assert "Real-time summary" not in doc_content
+    assert "WebSocket" not in doc_content
+    assert "SSE" not in doc_content or "not mislabeled as SSE" in doc_content or "not sse" in doc_content.lower() or "not imply sse" in doc_content.lower()
+    assert "POLL 3s" in html_content or "POLL 3s" in js_content

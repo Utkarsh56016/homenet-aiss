@@ -1,6 +1,6 @@
 /**
  * HomeNet-AiSS Web Operations Console
- * Client Logic and Real-time Telemetry Visualizer
+ * Client Logic and Polled Telemetry Visualizer (3-Second Polling)
  */
 
 (function () {
@@ -178,11 +178,33 @@
     const meta = document.createElement('div');
     meta.className = 'device-meta';
 
-    meta.innerHTML = `
-      <span>C: <span class="val">${cVal}</span></span>
-      <span>R: <span class="val">${rVal}</span></span>
-      <span>EVENTS: <span class="val">${eventCount}</span></span>
-    `;
+    // Span C
+    const spanC = document.createElement('span');
+    spanC.appendChild(document.createTextNode('C: '));
+    const valC = document.createElement('span');
+    valC.className = 'val';
+    valC.textContent = String(cVal);
+    spanC.appendChild(valC);
+
+    // Span R
+    const spanR = document.createElement('span');
+    spanR.appendChild(document.createTextNode('R: '));
+    const valR = document.createElement('span');
+    valR.className = 'val';
+    valR.textContent = String(rVal);
+    spanR.appendChild(valR);
+
+    // Span Events
+    const spanEvents = document.createElement('span');
+    spanEvents.appendChild(document.createTextNode('EVENTS: '));
+    const valEvents = document.createElement('span');
+    valEvents.className = 'val';
+    valEvents.textContent = String(eventCount);
+    spanEvents.appendChild(valEvents);
+
+    meta.appendChild(spanC);
+    meta.appendChild(spanR);
+    meta.appendChild(spanEvents);
 
     item.appendChild(top);
     item.appendChild(meta);
@@ -234,7 +256,7 @@
   }
 
   function renderDeviceList() {
-    dom.deviceList.innerHTML = '';
+    dom.deviceList.replaceChildren();
     state.devices.forEach((dev) => {
       const devEvents = state.events.filter((e) => e.device_name === dev);
       const latest = devEvents[0] || null;
@@ -375,7 +397,7 @@
   }
 
   function renderEventTable(events) {
-    dom.eventTableBody.innerHTML = '';
+    dom.eventTableBody.replaceChildren();
     if (events.length === 0) {
       const tr = document.createElement('tr');
       const td = document.createElement('td');
@@ -383,10 +405,18 @@
       td.style.textAlign = 'center';
       td.style.padding = '30px';
       td.style.color = 'var(--text-muted)';
-      td.innerHTML = `
-        <div class="empty-title">NO DEMO EVENTS RECORDED</div>
-        <div class="empty-desc" style="margin-top:4px;">Click "+ RUN DEMO DECISION" to evaluate the governed fixture.</div>
-      `;
+
+      const titleDiv = document.createElement('div');
+      titleDiv.className = 'empty-title';
+      titleDiv.textContent = 'NO DEMO EVENTS RECORDED';
+
+      const descDiv = document.createElement('div');
+      descDiv.className = 'empty-desc';
+      descDiv.style.marginTop = '4px';
+      descDiv.textContent = 'Click "+ RUN DEMO DECISION" to evaluate the governed fixture.';
+
+      td.appendChild(titleDiv);
+      td.appendChild(descDiv);
       tr.appendChild(td);
       dom.eventTableBody.appendChild(tr);
       return;
@@ -496,7 +526,12 @@
       dom.hdrDeviceCount.textContent = devices.length.toString();
 
       // Populate filter select
-      dom.filterDevice.innerHTML = '<option value="">ALL DEVICES</option>';
+      dom.filterDevice.replaceChildren();
+      const optAll = document.createElement('option');
+      optAll.value = '';
+      optAll.textContent = 'ALL DEVICES';
+      dom.filterDevice.appendChild(optAll);
+
       devices.forEach((dev) => {
         const optFilter = document.createElement('option');
         optFilter.value = dev;
