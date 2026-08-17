@@ -40,7 +40,7 @@ from homenet_aiss.ledger.rq2_runner import (
 
 def test_final_test_mode_strictly_blocked(tmp_path: Path) -> None:
     """Verify that attempting to run in FINAL_EVALUATION mode is fail-closed blocked."""
-    with pytest.raises(FinalTestAccessBlockedError, match="strictly blocked in RQ2-IMPL-07"):
+    with pytest.raises(FinalTestAccessBlockedError, match="Final-test access blocked"):
         RQ2Runner(execution_mode=ExecutionMode.FINAL_EVALUATION, output_root=tmp_path)
 
 

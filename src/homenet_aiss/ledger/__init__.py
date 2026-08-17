@@ -14,10 +14,14 @@ from homenet_aiss.ledger.rq2_evidence_ledger import (
 )
 
 from homenet_aiss.ledger.rq2_runner import (
+    EXPECTED_ATTACK_FINAL_TEST_ROWS,
+    EXPECTED_BENIGN_FINAL_TEST_ROWS,
+    EXPECTED_TOTAL_FINAL_ROWS,
     FROZEN_BENIGN_VALIDATION_COUNTS,
     TOTAL_BENIGN_VALIDATION_ROWS,
     RQ2DevelopmentRunResult,
     RQ2DevelopmentRunner,
+    RQ2FormalRunResult,
     RQ2Runner,
 )
 
@@ -35,6 +39,10 @@ __all__ = [
     "RQ2Runner",
     "RQ2DevelopmentRunner",
     "RQ2DevelopmentRunResult",
+    "RQ2FormalRunResult",
     "FROZEN_BENIGN_VALIDATION_COUNTS",
     "TOTAL_BENIGN_VALIDATION_ROWS",
+    "EXPECTED_BENIGN_FINAL_TEST_ROWS",
+    "EXPECTED_ATTACK_FINAL_TEST_ROWS",
+    "EXPECTED_TOTAL_FINAL_ROWS",
 ]

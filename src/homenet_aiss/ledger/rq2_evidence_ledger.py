@@ -453,6 +453,38 @@ class RQ2EvidenceLedger:
 
         return summary_path, dist_path
 
+    def save_derived_latency_evidence(
+        self,
+        attempt_dir: Path,
+        summary_data: dict[str, Any],
+        timing_arrays: Mapping[str, np.ndarray],
+    ) -> tuple[Path, Path]:
+        """Saves policy latency benchmark summary JSON and timing arrays NPZ without pickle."""
+        derived_dir = attempt_dir / "derived"
+        derived_dir.mkdir(parents=True, exist_ok=True)
+
+        summary_path = derived_dir / "policy_latency.json"
+        with open(summary_path, "w", encoding="utf-8") as f:
+            json.dump(summary_data, f, indent=2)
+
+        dist_path = derived_dir / "policy_latency_arrays.npz"
+        np.savez_compressed(dist_path, **timing_arrays)
+
+        return summary_path, dist_path
+
+    def save_final_rq2_summary(
+        self,
+        attempt_dir: Path,
+        summary_dict: dict[str, Any],
+    ) -> Path:
+        """Saves complete top-level RQ2 final summary JSON."""
+        derived_dir = attempt_dir / "derived"
+        derived_dir.mkdir(parents=True, exist_ok=True)
+        summary_path = derived_dir / "rq2_final_summary.json"
+        with open(summary_path, "w", encoding="utf-8") as f:
+            json.dump(summary_dict, f, indent=2)
+        return summary_path
+
     # -----------------------------------------------------------------------
     # Hash Manifest and Lifecycle Finalization
     # -----------------------------------------------------------------------
