@@ -692,7 +692,7 @@ class RQ2Runner:
             bootstrap_replicates_dict: dict[str, np.ndarray] = {}
 
             for seed in target_seeds:
-                seed_summary = hierarchical_summary.ae_seed_summaries[seed]
+                seed_summary = next(s for s in hierarchical_summary.seed_macros if s.ae_seed == seed)
 
                 # Benign MBB for Delta_UCR
                 mbb_res = run_benign_moving_block_bootstrap(
@@ -701,7 +701,7 @@ class RQ2Runner:
                     block_length_L=FORMAL_BLOCK_LENGTH_L,
                     replicates_B=FORMAL_BOOTSTRAP_REPLICATES_B,
                     master_seed=MASTER_RNG_SEED,
-                    analysis_type="benign_macro_ucr",
+                    analysis_type="benign_mbb_ucr",
                     formal_mode=True,
                 )
 
@@ -717,13 +717,15 @@ class RQ2Runner:
 
                 # Construct attack stratum hierarchy for subtype-cluster bootstrap
                 # device -> family -> subtype -> delta_acr
-                atk_macro = seed_summary.attack_macro
                 attack_strata: dict[str, dict[str, dict[str, float]]] = {}
-                for dev_name, dev_obj in atk_macro.per_device.items():
+                for dev_obj in seed_summary.device_attack:
+                    dev_name = dev_obj.device_name
                     attack_strata[dev_name] = {}
-                    for fam_name, fam_obj in dev_obj.families.items():
+                    for fam_obj in dev_obj.families:
+                        fam_name = fam_obj.family_name
                         attack_strata[dev_name][fam_name] = {}
-                        for sub_name, sub_obj in fam_obj.subtypes.items():
+                        for sub_obj in fam_obj.subtypes:
+                            sub_name = sub_obj.subtype_name
                             attack_strata[dev_name][fam_name][sub_name] = sub_obj.delta_acr
 
                 # Attack Stratified Subtype-Cluster Bootstrap for Delta_ACR
@@ -739,10 +741,10 @@ class RQ2Runner:
                 per_seed_statistical_results[str(seed)] = {
                     "ae_seed": seed,
                     "benign_ucr": {
-                        "p0_macro": seed_summary.benign_macro.p0_macro_ucr,
-                        "p1_macro": seed_summary.benign_macro.p1_macro_ucr,
-                        "p2_macro": seed_summary.benign_macro.p2_macro_ucr,
-                        "delta_ucr_observed": seed_summary.benign_macro.delta_macro_ucr,
+                        "p0_macro": seed_summary.macro_ucr.p0,
+                        "p1_macro": seed_summary.macro_ucr.p1,
+                        "p2_macro": seed_summary.macro_ucr.p2,
+                        "delta_ucr_observed": seed_summary.delta_ucr,
                         "mbb_ci_95": {
                             "lower": mbb_res.ci_95.lower,
                             "upper": mbb_res.ci_95.upper,
@@ -757,10 +759,10 @@ class RQ2Runner:
                         },
                     },
                     "attack_acr": {
-                        "p0_macro": seed_summary.attack_macro.p0_macro_acr,
-                        "p1_macro": seed_summary.attack_macro.p1_macro_acr,
-                        "p2_macro": seed_summary.attack_macro.p2_macro_acr,
-                        "delta_acr_observed": seed_summary.attack_macro.delta_macro_acr,
+                        "p0_macro": seed_summary.macro_acr.p0,
+                        "p1_macro": seed_summary.macro_acr.p1,
+                        "p2_macro": seed_summary.macro_acr.p2,
+                        "delta_acr_observed": seed_summary.delta_acr,
                         "cluster_bootstrap_ci_95": {
                             "lower": atk_boot_res.ci_95.lower,
                             "upper": atk_boot_res.ci_95.upper,
@@ -770,22 +772,23 @@ class RQ2Runner:
                         "limitation_note": atk_boot_res.limitation_note,
                     },
                     "benign_acs": {
-                        "p0_macro": seed_summary.benign_macro.p0_macro_acs,
-                        "p1_macro": seed_summary.benign_macro.p1_macro_acs,
-                        "p2_macro": seed_summary.benign_macro.p2_macro_acs,
-                        "delta_acs_observed": seed_summary.benign_macro.delta_macro_acs,
+                        "p0_macro": seed_summary.macro_benign_acs.p0,
+                        "p1_macro": seed_summary.macro_benign_acs.p1,
+                        "p2_macro": seed_summary.macro_benign_acs.p2,
+                        "delta_acs_observed": seed_summary.delta_benign_acs,
                     },
                     "attack_acs": {
-                        "p0_macro": seed_summary.attack_macro.p0_macro_acs,
-                        "p1_macro": seed_summary.attack_macro.p1_macro_acs,
-                        "p2_macro": seed_summary.attack_macro.p2_macro_acs,
-                        "delta_acs_observed": seed_summary.attack_macro.delta_macro_acs,
+                        "p0_macro": seed_summary.macro_attack_acs.p0,
+                        "p1_macro": seed_summary.macro_attack_acs.p1,
+                        "p2_macro": seed_summary.macro_attack_acs.p2,
+                        "delta_acs_observed": seed_summary.delta_attack_acs,
                     },
                 }
 
                 bootstrap_replicates_dict[f"mbb_replicates_seed_{seed}"] = mbb_res.replicate_macro_values
                 bootstrap_replicates_dict[f"null_macro_seed_{seed}"] = null_res.null_macro_values
                 bootstrap_replicates_dict[f"attack_cluster_replicates_seed_{seed}"] = atk_boot_res.replicate_macro_values
+
 
             # Cross-seed aggregated stats
             delta_ucr_seeds = [per_seed_statistical_results[str(s)]["benign_ucr"]["delta_ucr_observed"] for s in target_seeds]
