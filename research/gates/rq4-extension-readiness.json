@@ -1,0 +1,33 @@
+{
+  "gate_id": "GATE-RQ4-EXTENSION-READINESS-20260818",
+  "gate_kind": "research_extension_readiness_gate",
+  "schema_version": "1.0.0",
+  "gate_date": "2026-08-18",
+  "gate_status": "READY_FOR_HUMAN_REVIEW",
+  "governance_scope": "RQ4_ISOLATED_EXTENSION",
+  "precondition_checklist": {
+    "rq1_status": "CLOSED",
+    "rq1_evidence_frozen": true,
+    "rq2_status": "CLOSED",
+    "rq2_evidence_frozen": true,
+    "rq3_status": "DEFERRED",
+    "phase_b1_status": "ACCEPTED",
+    "phase_b2_status": "ACCEPTED",
+    "phase_b3_status": "ACCEPTED",
+    "platform_classified": true,
+    "platform_classification": "PLATFORM_C_X86_ONLY_AVAILABLE",
+    "physical_jetson_status": "DEFERRED_HARDWARE_UNAVAILABLE",
+    "draft_contract_created": true,
+    "draft_contract_ref": "rq4-systems-evaluation-contract-00",
+    "positioning_note_created": true,
+    "positioning_note_ref": "POS-RQ4-EXTENSION-20260818-001",
+    "prohibited_claims_registered": true
+  },
+  "authorization_state": {
+    "draft_contract_frozen": false,
+    "pilot_benchmark_authorized": false,
+    "primary_benchmark_authorized": false,
+    "manuscript_update_authorized": false
+  },
+  "next_authorized_action": "AWAITING_HUMAN_REVIEW_AND_DECISION"
+}

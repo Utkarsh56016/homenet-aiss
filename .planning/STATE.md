@@ -5,10 +5,10 @@ milestone_name: milestone
 current_phase: 03
 current_phase_name: frozen-baseline-decision-and-evaluation-harness
 status: ready-for-human-completion-review
-stopped_at: Completed RQ1, ARM64 Portability, RQ2 Formal Scientific Closure, and Research Completion Audit
-last_updated: "2026-08-18T02:25:00Z"
+stopped_at: Completed RQ1, ARM64 Portability, RQ2 Formal Scientific Closure, B1-B3 Capstone Engineering, and Opened RQ4 Extension Governance
+last_updated: "2026-08-18T04:00:00Z"
 last_activity: 2026-08-18
-last_activity_desc: Completed RQ2 formal scientific closure (H2 SUPPORTED), claim language tightening, and comprehensive Research Completion Audit.
+last_activity_desc: Opened isolated RQ4 research extension governance (draft contract, positioning note, readiness gate). RQ1/RQ2 frozen state and B1-B3 engineering deliverables preserved.
 progress:
   total_phases: 7
   completed_phases: 4
@@ -23,44 +23,15 @@ progress:
 See: .planning/PROJECT.md (updated 2026-08-14)
 
 **Core value:** Produce defensible, reproducible evidence for whether a contextual detector-consensus-aware response policy reduces unnecessary IoT containment while preserving attack-containment effectiveness on edge-constrained home-network infrastructure.
-**Current focus:** Research Completion Audit & Paper Preparation
+**Current focus:** RQ4 Isolated Systems Evaluation Extension (Governance & Contract Review)
 
 ## Current Position
 
 Phase: 03 (frozen-baseline-decision-and-evaluation-harness) — COMPLETED & CLOSED
-Status: Ready for Human Research Completion Review
-Last activity: 2026-08-18 — Completed RQ2 formal scientific closure and Research Completion Audit
+Status: Ready for Human Research Completion Review & RQ4 Extension Review
+Last activity: 2026-08-18 — Opened isolated RQ4 research extension governance
 
 Progress: ░░░░░░░░░░ [██████████] 100% of approved offline research scope
-
-## Performance Metrics
-
-**Velocity:**
-
-- Total plans completed: 5
-- Average duration: -
-- Total execution time: 0 hours
-
-**By Phase:**
-
-| Phase | Plans | Total | Avg/Plan |
-|-------|-------|-------|----------|
-| - | - | - | - |
-
-**Recent Trend:**
-
-- Last 5 plans: -
-- Trend: Not established
-
-**Per-Plan Metrics:**
-
-| Plan | Duration | Tasks | Files |
-|------|----------|-------|-------|
-| Phase 00-research-lock-and-experiment-contract P01 | 16m | 2 tasks | 8 files |
-| Phase 00-research-lock-and-experiment-contract P02 | multi-session | 3 tasks | 8 files |
-| Phase 00-research-lock-and-experiment-contract P03 | multi-session | 3 tasks | 6 files |
-| Phase 00-research-lock-and-experiment-contract P04 | multi-session | 3 tasks | 6 files |
-| Phase 00-research-lock-and-experiment-contract P05 | multi-session | 3 tasks | 5 files |
 
 ## Accumulated Context
 
@@ -84,10 +55,12 @@ Decisions are logged in PROJECT.md Key Decisions table. Current decisions affect
 - [Portability]: ARM64 Linux Userspace Portability (HN-AISS-PORT-ARM64-20260817-001/attempt_001) is COMPLETE with APPROVED_VALID_WITH_DOCUMENTED_POST_RUN_DERIVED_SUPPLEMENT. Pass A is bit-exact (ARM64_PASS_A_BIT_EXACT_ON_TESTED_FIXTURE); Pass B is NOT_REQUIRED (NO_PORTABILITY_EPSILON_FROZEN). Physical Jetson resource benchmark is DEFERRED_HARDWARE_UNAVAILABLE.
 - [RQ2]: RQ2 is CLOSED with APPROVED_INTEGRATED_EVIDENCE_COMPLETE (Formal Experiment HN-AISS-R2-20260817-001 / attempt_005, execution commit a112d8e). Governed H2 is SUPPORTED (Scope: SUPPORTED_UNDER_GOVERNED_CONTROLLED_OFFLINE_EVALUATION). Primary Delta_UCR = -0.00322 +/- 0.00004 (matched-null p = 0.00050), Delta_ACR = 0.00000 +/- 0.00000 across all 80 attack strata, Benign Delta_ACS = -0.00643 +/- 0.00008. Gate RQ2-GATE-CLOSURE-20260818 is PASSED.
 - [RQ3]: RQ3 remains DEFERRED.
+- [Capstones B1-B3]: B1 (Demo Runtime), B2 (Application Service & REST API), B3 (Dark Telemetry Web Console) ACCEPTED and verified under SIMULATED_OFFLINE action mode.
+- [RQ4 Extension]: RQ4 (Integrated Systems Operating Envelope) is opened as an ISOLATED RESEARCH EXTENSION after RQ1/RQ2 closure. Draft contract rq4-systems-evaluation-contract-00 is in DRAFT_AWAITING_HUMAN_REVIEW.
 
 ### Pending Todos
 
-- None (RQ1 closed, ARM64 Portability complete, RQ2 closed with H2 supported, RQ3 deferred).
+- Human review of RQ4 isolated extension contract, positioning document, and readiness gate.
 
 ### Blockers/Concerns
 
@@ -101,10 +74,3 @@ Decisions are logged in PROJECT.md Key Decisions table. Current decisions affect
 | Research | RQ3 (Self-learning / adaptation) | DEFERRED | 2026-08-15 |
 | Productization | Dashboard/cloud/SIEM/mobile/IAM, Kubernetes, and production VLAN orchestration | v2 | 2026-08-14 |
 | Research extension | Broad transfer claims, production-grade CVE attribution, and large-scale residential deployment | v2 | 2026-08-14 |
-
-
-## Session Continuity
-
-Last session: 2026-08-14T19:10:52Z
-Stopped at: Completed 00-05-PLAN.md
-Resume file: None

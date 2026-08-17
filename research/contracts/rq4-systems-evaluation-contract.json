@@ -1,0 +1,189 @@
+{
+  "record_id": "rq4-systems-evaluation-contract-00",
+  "record_kind": "systems_evaluation_contract",
+  "schema_version": "1.0.0",
+  "record_version": 1,
+  "artifact_status": "DRAFT_AWAITING_HUMAN_REVIEW",
+  "claim_status": "unverified",
+  "contract_status": "draft",
+  "protocol_status": "proposed",
+  "engineering_acceptance_status": "pending_human_review",
+  "research_gate_status": "pending_human_review",
+  "hypothesis_outcome": "not_evaluated",
+  "governance_scope": "RQ4_ISOLATED_EXTENSION",
+  "isolation_guarantees": {
+    "rq1_immutable": true,
+    "rq2_immutable": true,
+    "rq3_status": "DEFERRED",
+    "prior_evidence_immutable": true,
+    "no_threshold_tuning": true,
+    "no_policy_tuning": true,
+    "manuscript_registries_untouched_during_setup": true
+  },
+  "research_question": {
+    "rq_id": "RQ4",
+    "rq_title": "Integrated Pipeline Systems & Resource Operating Envelope",
+    "rq_text": "What throughput, latency, CPU, whole-process memory, queueing, and input-record loss envelope does the integrated HomeNet-AiSS decision pipeline exhibit under reproducible increasing workload on the verified deployment platform?",
+    "rationale": "Evaluates systems runtime behavior, queue dynamics, and saturation envelope of the end-to-end multi-stage decision pipeline (Preprocessing -> IF + AE -> Consensus C -> Context -> Policies P0/P1/P2) following RQ1/RQ2 closure and B1-B3 engineering acceptance."
+  },
+  "hypothesis": {
+    "h_id": "H4",
+    "h_text": "Under the pre-registered representative workload envelope, the integrated HomeNet-AiSS decision pipeline (Configuration S4: Preprocessing + IF + AE + C + Context + Policies) sustains processing on the single-threaded CPU host without input-record drops while maintaining median core decision latency <= 2.0 ms, p99 latency <= 10.0 ms, and whole-process RSS <= 512 MiB.",
+    "falsification_criteria": [
+      "Core decision median latency exceeds 2.0 ms under nominal load (Load L2: 500 rec/s)",
+      "Core decision p99 latency exceeds 10.0 ms under nominal load",
+      "Input-record drops occur prior to the declared near-saturation load point",
+      "Whole-process memory RSS exceeds 512 MiB under sustained nominal load"
+    ],
+    "target_classification": "ENGINEERING_TARGET_AND_PLATFORM_CONSTRAINT"
+  },
+  "platform_specification": {
+    "platform_classification": "PLATFORM_C_X86_ONLY_AVAILABLE",
+    "physical_jetson_status": "DEFERRED_HARDWARE_UNAVAILABLE",
+    "arm64_edge_hardware_status": "DEFERRED_HARDWARE_UNAVAILABLE",
+    "host_hardware": {
+      "architecture": "x86_64",
+      "cpu_model": "AMD Ryzen 5 5600H with Radeon Graphics",
+      "physical_cores": 6,
+      "logical_threads": 12,
+      "total_ram_human": "14 GiB"
+    },
+    "os_and_kernel": {
+      "os_name": "Linux (Archcraft rolling)",
+      "kernel": "Linux 7.1.8-arch1-3 x86_64"
+    },
+    "python_runtime": {
+      "python_version": "3.14.7",
+      "torch_version": "2.6.0+cpu",
+      "sklearn_version": "1.6.1",
+      "thread_controls": [
+        "OMP_NUM_THREADS=1",
+        "OPENBLAS_NUM_THREADS=1",
+        "MKL_NUM_THREADS=1"
+      ]
+    }
+  },
+  "system_boundaries": {
+    "CORE_PIPELINE": {
+      "description": "In-memory multi-stage decision evaluation without network or disk I/O",
+      "stages": [
+        "115-float canonical feature ingestion",
+        "Frozen preprocessing (imputation + robust scaling)",
+        "Isolation Forest anomaly scoring (S_IF, tau_IF, A_IF)",
+        "Autoencoder reconstruction error scoring (S_AE, tau_AE, A_AE)",
+        "Binary model agreement consensus (C in {0, 1})",
+        "Contextual risk aggregation (V, D, R = V + D)",
+        "Policy evaluation matrix (P0, P1, P2)",
+        "Decision dictionary construction"
+      ]
+    },
+    "APPLICATION_PIPELINE": {
+      "description": "DecisionService layer including request validation and SQLite persistence",
+      "stages": [
+        "DecisionRequest schema validation",
+        "CORE_PIPELINE execution",
+        "SQLite persistent event insertion",
+        "DecisionResponse serialization"
+      ]
+    }
+  },
+  "configurations": [
+    {
+      "config_id": "S1",
+      "name": "Isolation Forest Standalone",
+      "components": ["Preprocessing", "Isolation Forest"]
+    },
+    {
+      "config_id": "S2",
+      "name": "Autoencoder Standalone",
+      "components": ["Preprocessing", "Autoencoder (Seed 42)"]
+    },
+    {
+      "config_id": "S3",
+      "name": "Dual Detectors + Model Agreement",
+      "components": ["Preprocessing", "Isolation Forest", "Autoencoder", "Consensus C"]
+    },
+    {
+      "config_id": "S4",
+      "name": "Full Integrated Decision Pipeline (Primary Target)",
+      "components": ["Preprocessing", "Isolation Forest", "Autoencoder", "Consensus C", "Context V/D/R", "Policies P0/P1/P2"]
+    },
+    {
+      "config_id": "S5",
+      "name": "Application Service with Persistence (Optional Systems Comparison)",
+      "components": ["DecisionService", "S4 Pipeline", "SQLite Persistence"]
+    }
+  ],
+  "workload_contract": {
+    "source_dataset": "N-BaIoT (UCI 2018)",
+    "feature_count": 115,
+    "schema_header_sha256": "5ca9a48b31986f98463a7b163c3a262f32cdaaf75059b20fb19b4aa55c547983",
+    "source_partition": "BENIGN_VALIDATION",
+    "device_profile": "Danmini_Doorbell",
+    "context_preset": "CTX_HIGH",
+    "ae_seed": 42,
+    "warmup_iterations": 100,
+    "benchmark_duration_seconds_per_point": 10,
+    "min_repetitions": 5,
+    "queue_capacity": 1000,
+    "load_points_records_per_sec": {
+      "L0_IDLE": 1,
+      "L1_LOW": 100,
+      "L2_MEDIUM": 500,
+      "L3_HIGH": 1000,
+      "L4_NEAR_SATURATION": 1500,
+      "L5_OVERLOAD": 2500
+    },
+    "load_point_status": "PROPOSED_FOR_PILOT_CALIBRATION"
+  },
+  "metrics": {
+    "throughput": {
+      "submitted_records_per_sec": "Records generated per second by workload generator",
+      "completed_decisions_per_sec": "Successfully completed pipeline decisions per second"
+    },
+    "latency_ns": {
+      "mean": "Arithmetic mean latency across completed decisions",
+      "median": "50th percentile latency (p50)",
+      "p95": "95th percentile latency",
+      "p99": "99th percentile latency",
+      "max": "Maximum observed latency"
+    },
+    "resources": {
+      "cpu_percent": "Process-level CPU utilization (%)",
+      "whole_process_rss_bytes": "Resident Set Size of Python benchmark process",
+      "whole_process_rss_peak_bytes": "Peak Resident Set Size observed during run"
+    },
+    "queue_and_loss": {
+      "max_queue_depth": "Peak number of records waiting in input queue",
+      "mean_queue_wait_ms": "Average time spent by records in input queue before processing",
+      "input_records_submitted": "Total records dispatched",
+      "input_records_processed": "Total records successfully processed",
+      "input_records_dropped": "Total records dropped due to queue overflow",
+      "input_record_drop_rate": "Fraction of records dropped (dropped / submitted)"
+    },
+    "power_energy": "POWER_METRIC_NOT_AVAILABLE"
+  },
+  "prohibited_claims": [
+    "real_time_line_rate_claim",
+    "jetson_nano_specific_claim",
+    "embedded_edge_claim_without_edge_hardware",
+    "detector_memory_attribution_from_whole_process_rss",
+    "packet_loss_attribution_from_record_loss",
+    "superiority_claim_over_unbenchmarked_baselines",
+    "universal_smart_home_applicability"
+  ],
+  "traceability_structure": {
+    "experiment_id_pattern": "HN-AISS-R4-<YYYYMMDD>-NNN",
+    "pilot_id_pattern": "HN-AISS-R4-PILOT-<YYYYMMDD>-NNN",
+    "results_directory": "research/results/rq4/",
+    "required_artifacts": [
+      "stdout.log",
+      "stderr.log",
+      "environment_manifest.json",
+      "benchmark_config.json",
+      "raw_latency_samples.parquet_or_npz",
+      "summary_metrics.json",
+      "sha256_manifest.json"
+    ]
+  }
+}
