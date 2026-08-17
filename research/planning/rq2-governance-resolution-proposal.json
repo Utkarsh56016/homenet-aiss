@@ -1,0 +1,100 @@
+{
+  "record_id": "RQ2-GOVERNANCE-PROPOSAL-20260817",
+  "record_kind": "governance_resolution_proposal",
+  "schema_version": "1.0.0",
+  "proposal_date": "2026-08-17",
+  "status": "RQ2_GOVERNANCE_PROPOSAL_READY_FOR_HUMAN_DECISION",
+  "governed_program_state": {
+    "rq1_status": "CLOSED",
+    "h1_outcome": "H1_NOT_SUPPORTED",
+    "arm64_portability_status": "COMPLETE",
+    "physical_jetson_status": "DEFERRED_HARDWARE_UNAVAILABLE",
+    "rq2_status": "NOT_STARTED",
+    "rq3_status": "DEFERRED"
+  },
+  "project_source_crosscheck_result": {
+    "status": "CONFIRMED",
+    "confirmed_core_design": {
+      "P0": "anomaly-only (A)",
+      "P1": "anomaly + contextual risk (A + V + D)",
+      "P2": "anomaly + contextual risk + detector consensus (A + V + D + C)",
+      "primary_comparison": "P1 vs P2",
+      "anomaly_input_A": "primary IF q=0.01 binary decision",
+      "consensus_C": "binary IF/AE agreement reliability proxy",
+      "action_vocabulary": ["MONITOR", "RATE_LIMIT", "BLOCK_CONTAIN"],
+      "evaluation_mode": "OFFLINE_MATCHED_EPISODE_EVALUATION",
+      "action_semantics": "BLOCK_CONTAIN != VLAN isolation",
+      "rq3_adaptation": "DEFERRED"
+    }
+  },
+  "hypothesis_lineage": {
+    "roadmap_working_H2": "Contextual risk fusion will rank attack severity more effectively than anomaly score alone.",
+    "roadmap_working_H3": "Adding detector-consensus gating to the response policy will reduce false-positive containment compared with threshold-only response while maintaining comparable attack-containment effectiveness.",
+    "repository_phase0_H2": "Adding a detector-reliability/model-agreement proxy may improve the containment/disruption tradeoff relative to matched contextual or cost-aware baselines without materially degrading attack-response effectiveness.",
+    "lineage_status": "RECONCILED_AND_CONFIRMED",
+    "lineage_resolution": "Working H2 and H3 were merged and narrowed into Phase-0 H2, with context evaluated in P0 vs P1 and consensus evaluated in P1 vs P2."
+  },
+  "ae_seed_policy_proposal": {
+    "item_id": "UNK-RQ2-01",
+    "evaluated_options": [
+      "Option A: single predeclared seed",
+      "Option B: all 5 seeds evaluated as repeated model realizations with stratified inference",
+      "Option C: majority vote aggregate consensus"
+    ],
+    "recommended_option": "Option B (Full 5-seed stratified evaluation)",
+    "status": "PROPOSED_FOR_HUMAN_APPROVAL",
+    "pseudoreplication_protection": "Paired differences and bootstrap inference conducted within each seed independently across scenarios; Mean +- SD reported across the 5 seeds."
+  },
+  "scenario_design_proposal": {
+    "item_id": "UNK-RQ2-02",
+    "status": "SCENARIO_DESIGN_PROPOSED_FOR_HUMAN_APPROVAL",
+    "scenario_unit": "windowed flow sequence episode from single device session",
+    "total_episodes": 900,
+    "episodes_per_device": 100,
+    "class_balance_per_device": {
+      "benign_episodes": 50,
+      "attack_episodes": 50
+    },
+    "pairing_key": "PAIR-RQ2-POLICY-MATCHED-001",
+    "device_count": 9
+  },
+  "context_mapping_proposal": {
+    "devices": [
+      {"name": "Danmini_Doorbell", "class": "Smart Doorbell", "D": 2, "V": 2, "V_mode": "HEURISTIC_VENDOR_OR_DEVICE_CLASS_RISK", "R": 4},
+      {"name": "Ecobee_Thermostat", "class": "HVAC Thermostat", "D": 2, "V": 1, "V_mode": "HEURISTIC_VENDOR_OR_DEVICE_CLASS_RISK", "R": 3},
+      {"name": "Ennio_Doorbell", "class": "Smart Doorbell", "D": 2, "V": 3, "V_mode": "HEURISTIC_VENDOR_OR_DEVICE_CLASS_RISK", "R": 5},
+      {"name": "Philips_B120N10_Baby_Monitor", "class": "Living Space Monitor", "D": 3, "V": 2, "V_mode": "HEURISTIC_VENDOR_OR_DEVICE_CLASS_RISK", "R": 5},
+      {"name": "Provision_PT_737E_Security_Camera", "class": "IP Camera", "D": 2, "V": 2, "V_mode": "HEURISTIC_VENDOR_OR_DEVICE_CLASS_RISK", "R": 4},
+      {"name": "Provision_PT_838_Security_Camera", "class": "IP Camera", "D": 2, "V": 2, "V_mode": "HEURISTIC_VENDOR_OR_DEVICE_CLASS_RISK", "R": 4},
+      {"name": "Samsung_SNH_1011_N_Webcam", "class": "Smart Webcam", "D": 2, "V": 2, "V_mode": "HEURISTIC_VENDOR_OR_DEVICE_CLASS_RISK", "R": 4},
+      {"name": "SimpleHome_XCS7_1002_WHT_Security_Camera", "class": "IP Camera", "D": 2, "V": 2, "V_mode": "HEURISTIC_VENDOR_OR_DEVICE_CLASS_RISK", "R": 4},
+      {"name": "SimpleHome_XCS7_1003_WHT_Security_Camera", "class": "IP Camera", "D": 2, "V": 2, "V_mode": "HEURISTIC_VENDOR_OR_DEVICE_CLASS_RISK", "R": 4}
+    ],
+    "boundary_rule": "Heuristic priors must not be labeled as exact CVE/CVSS"
+  },
+  "acr_safety_criterion_proposal": {
+    "item_id": "UNK-RQ2-03",
+    "evidence_found": "NO_JUSTIFIED_NUMERIC_ACR_MARGIN_FOUND",
+    "recommended_treatment": "Option B: Retain Delta_ACR as mandatory descriptive safety co-outcome reported with 95% BCa CI alongside Delta_UCR without ad-hoc non-inferiority margin.",
+    "status": "PROPOSED_FOR_HUMAN_APPROVAL"
+  },
+  "cost_aware_baseline_consistency": {
+    "flag": "RQ2_WORDING_COST_AWARE_BASELINE_MISMATCH",
+    "resolution": "Clarify in formal contract that primary evaluation is P0 -> P1 -> P2, while P3 is optional secondary."
+  },
+  "architecture_prd_overrides": [
+    "Continuous weighted IF+AE score -> Overridden by binary A + discrete C",
+    "Continuous confidence formula -> Overridden by binary agreement reliability proxy C",
+    "Linear risk formula R = alpha*A + beta*V + gamma*D -> Overridden by gated logic (A trigger, R(V,D) severity, C demotion)",
+    "Arbitrary vendor risk multipliers -> Overridden by ordinal V in [0, 3]",
+    "VLAN ISOLATE terminology -> Overridden by BLOCK_CONTAIN",
+    "Blind honeypot retraining -> Overridden by deferred RQ3"
+  ],
+  "exact_human_decisions_required": [
+    "Approve 5-Seed Stratified Evaluation for UNK-RQ2-01",
+    "Approve 900-Episode Scenario Structure for UNK-RQ2-02",
+    "Approve Heuristic Device Mapping Table (V and D values)",
+    "Approve Descriptive CI Treatment for Delta_ACR for UNK-RQ2-03",
+    "Confirm Hypothesis Lineage Reconciliation"
+  ]
+}
