@@ -1,0 +1,168 @@
+{
+  "matrix_id": "PAPER-ASSEMBLY-READINESS-20260818",
+  "record_kind": "manuscript_assembly_readiness_matrix",
+  "schema_version": "1.0.0",
+  "global_status": "READY_FOR_MANUSCRIPT_DRAFTING_AFTER_HUMAN_APPROVAL",
+  "sections": [
+    {
+      "section_name": "Abstract",
+      "evidence_status": "EVIDENCE_READY",
+      "literature_status": "NOT_REQUIRED",
+      "numerical_evidence_status": "FROZEN_VERIFIED",
+      "figure_table_status": "NOT_APPLICABLE",
+      "claim_registry_status": "TRACEABLE_READY",
+      "ready_for_drafting": false,
+      "blocking_issue": "Standard academic convention: Abstract is drafted last after all body sections are assembled."
+    },
+    {
+      "section_name": "Introduction",
+      "evidence_status": "EVIDENCE_READY",
+      "literature_status": "VERIFIED_READY",
+      "numerical_evidence_status": "FROZEN_VERIFIED",
+      "figure_table_status": "REGISTERED_READY",
+      "claim_registry_status": "TRACEABLE_READY",
+      "ready_for_drafting": true,
+      "blocking_issue": "NONE"
+    },
+    {
+      "section_name": "Related Work",
+      "evidence_status": "EVIDENCE_READY",
+      "literature_status": "PARTIAL",
+      "numerical_evidence_status": "NOT_APPLICABLE",
+      "figure_table_status": "NOT_APPLICABLE",
+      "claim_registry_status": "TRACEABLE_READY",
+      "ready_for_drafting": true,
+      "blocking_issue": "NONE (BibTeX formatting to be completed during LaTeX assembly from literature-matrix.md)"
+    },
+    {
+      "section_name": "Datasets and Traffic Sources",
+      "evidence_status": "EVIDENCE_READY",
+      "literature_status": "VERIFIED_READY",
+      "numerical_evidence_status": "FROZEN_VERIFIED",
+      "figure_table_status": "REGISTERED_READY",
+      "claim_registry_status": "TRACEABLE_READY",
+      "ready_for_drafting": true,
+      "blocking_issue": "NONE"
+    },
+    {
+      "section_name": "System Architecture / Implementation Reality",
+      "evidence_status": "EVIDENCE_READY",
+      "literature_status": "NOT_REQUIRED",
+      "numerical_evidence_status": "NOT_APPLICABLE",
+      "figure_table_status": "REGISTERED_READY",
+      "claim_registry_status": "TRACEABLE_READY",
+      "ready_for_drafting": true,
+      "blocking_issue": "NONE"
+    },
+    {
+      "section_name": "System Formulation and Notation",
+      "evidence_status": "EVIDENCE_READY",
+      "literature_status": "NOT_REQUIRED",
+      "numerical_evidence_status": "FROZEN_VERIFIED",
+      "figure_table_status": "REGISTERED_READY",
+      "claim_registry_status": "TRACEABLE_READY",
+      "ready_for_drafting": true,
+      "blocking_issue": "NONE"
+    },
+    {
+      "section_name": "Methodology — Data & Preprocessing",
+      "evidence_status": "EVIDENCE_READY",
+      "literature_status": "VERIFIED_READY",
+      "numerical_evidence_status": "FROZEN_VERIFIED",
+      "figure_table_status": "REGISTERED_READY",
+      "claim_registry_status": "TRACEABLE_READY",
+      "ready_for_drafting": true,
+      "blocking_issue": "NONE"
+    },
+    {
+      "section_name": "Methodology — RQ1 Detection & Resource Profiling",
+      "evidence_status": "EVIDENCE_READY",
+      "literature_status": "VERIFIED_READY",
+      "numerical_evidence_status": "FROZEN_VERIFIED",
+      "figure_table_status": "REGISTERED_READY",
+      "claim_registry_status": "TRACEABLE_READY",
+      "ready_for_drafting": true,
+      "blocking_issue": "NONE"
+    },
+    {
+      "section_name": "Methodology — RQ2 Policy Evaluation & Statistical Protocol",
+      "evidence_status": "EVIDENCE_READY",
+      "literature_status": "VERIFIED_READY",
+      "numerical_evidence_status": "FROZEN_VERIFIED",
+      "figure_table_status": "REGISTERED_READY",
+      "claim_registry_status": "TRACEABLE_READY",
+      "ready_for_drafting": true,
+      "blocking_issue": "NONE"
+    },
+    {
+      "section_name": "Results — RQ1 Anomaly Detection Trade-offs",
+      "evidence_status": "EVIDENCE_READY",
+      "literature_status": "NOT_REQUIRED",
+      "numerical_evidence_status": "FROZEN_VERIFIED",
+      "figure_table_status": "REGISTERED_READY",
+      "claim_registry_status": "TRACEABLE_READY",
+      "ready_for_drafting": true,
+      "blocking_issue": "NONE"
+    },
+    {
+      "section_name": "Results — RQ1 Resource Profiling",
+      "evidence_status": "EVIDENCE_READY",
+      "literature_status": "NOT_REQUIRED",
+      "numerical_evidence_status": "FROZEN_VERIFIED",
+      "figure_table_status": "REGISTERED_READY",
+      "claim_registry_status": "TRACEABLE_READY",
+      "ready_for_drafting": true,
+      "blocking_issue": "NONE"
+    },
+    {
+      "section_name": "Results — ARM64 Portability",
+      "evidence_status": "EVIDENCE_READY",
+      "literature_status": "NOT_REQUIRED",
+      "numerical_evidence_status": "FROZEN_VERIFIED",
+      "figure_table_status": "REGISTERED_READY",
+      "claim_registry_status": "TRACEABLE_READY",
+      "ready_for_drafting": true,
+      "blocking_issue": "NONE"
+    },
+    {
+      "section_name": "Results — RQ2 Policy Evaluation",
+      "evidence_status": "EVIDENCE_READY",
+      "literature_status": "NOT_REQUIRED",
+      "numerical_evidence_status": "FROZEN_VERIFIED",
+      "figure_table_status": "REGISTERED_READY",
+      "claim_registry_status": "TRACEABLE_READY",
+      "ready_for_drafting": true,
+      "blocking_issue": "NONE"
+    },
+    {
+      "section_name": "Results — Policy Rule Latency",
+      "evidence_status": "EVIDENCE_READY",
+      "literature_status": "NOT_REQUIRED",
+      "numerical_evidence_status": "FROZEN_VERIFIED",
+      "figure_table_status": "REGISTERED_READY",
+      "claim_registry_status": "TRACEABLE_READY",
+      "ready_for_drafting": true,
+      "blocking_issue": "NONE"
+    },
+    {
+      "section_name": "Discussion and Limitations",
+      "evidence_status": "EVIDENCE_READY",
+      "literature_status": "VERIFIED_READY",
+      "numerical_evidence_status": "FROZEN_VERIFIED",
+      "figure_table_status": "REGISTERED_READY",
+      "claim_registry_status": "TRACEABLE_READY",
+      "ready_for_drafting": true,
+      "blocking_issue": "NONE"
+    },
+    {
+      "section_name": "Conclusion and Future Work",
+      "evidence_status": "EVIDENCE_READY",
+      "literature_status": "NOT_REQUIRED",
+      "numerical_evidence_status": "FROZEN_VERIFIED",
+      "figure_table_status": "NOT_APPLICABLE",
+      "claim_registry_status": "TRACEABLE_READY",
+      "ready_for_drafting": true,
+      "blocking_issue": "NONE"
+    }
+  ]
+}

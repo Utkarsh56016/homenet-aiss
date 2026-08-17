@@ -1,0 +1,77 @@
+{
+  "audit_id": "LIT-AUDIT-20260818",
+  "record_kind": "manuscript_literature_readiness_audit",
+  "schema_version": "1.0.0",
+  "total_verified_records_in_matrix": 33,
+  "matrix_source": "research/literature/literature-matrix.md",
+  "dossier_source": "research/literature/nearest-work-dossier.md",
+  "literature_coverage_by_area": [
+    {
+      "area": "IoT Anomaly Detection & Per-Device Normality",
+      "status": "VERIFIED_READY",
+      "key_papers": [
+        {"id": "P-0002", "citation": "Meidan et al. (2018), IEEE Pervasive Computing", "doi": "10.1109/MPRV.2018.03367731"},
+        {"id": "P-0003", "citation": "Mirsky et al. (2018), NDSS 2018 / arXiv", "doi": "10.48550/arXiv.1802.09089"}
+      ],
+      "role": "Foundational per-device autoencoder normality baselines."
+    },
+    {
+      "area": "Isolation Forest in Constrained IoT",
+      "status": "VERIFIED_READY",
+      "key_papers": [
+        {"id": "P-0004", "citation": "Ortega et al. (2025), IEEE Internet of Things Journal", "doi": "10.1109/JIOT.2024.3468950"}
+      ],
+      "role": "Lightweight tree-based anomaly detection baseline and computational comparator."
+    },
+    {
+      "area": "Autoencoders & Quantized Architectures",
+      "status": "VERIFIED_READY",
+      "key_papers": [
+        {"id": "P-0005", "citation": "Sharmila & Nagapadma (2023), Cybersecurity", "doi": "10.1186/s42400-023-00178-5"}
+      ],
+      "role": "Neural anomaly detection on resource-constrained IoT platforms."
+    },
+    {
+      "area": "IoT Intrusion Datasets & Benchmarks",
+      "status": "VERIFIED_READY",
+      "key_papers": [
+        {"id": "P-0002", "citation": "N-BaIoT Dataset (2018), UCI Machine Learning Repository", "doi": "10.24432/C5RC8J"},
+        {"id": "P-0006", "citation": "IoT-23 Dataset (2020), Zenodo / Stratosphere Lab", "doi": "10.5281/zenodo.4743746"},
+        {"id": "P-0007", "citation": "Edge-IIoTset (2022), IEEE Access", "doi": "10.1109/ACCESS.2022.3165809"},
+        {"id": "P-0008", "citation": "TON_IoT (2020), IEEE Access", "doi": "10.1109/ACCESS.2020.3022862"}
+      ],
+      "role": "Benchmark provenance, feature schema, and comparative dataset context."
+    },
+    {
+      "area": "Contextual Risk Fusion & Automated Containment",
+      "status": "PARTIAL",
+      "key_papers": [
+        {"id": "P-0012", "citation": "Kanuparthi et al., Hardware/firmware context", "doi": "Verified in matrix"},
+        {"id": "P-0015", "citation": "Uncertainty-aware response literature", "doi": "Verified in matrix"}
+      ],
+      "role": "Contextual risk scoring precedents; requires final BibTeX consolidation during LaTeX assembly."
+    },
+    {
+      "area": "Detector Consensus & Model Agreement Signals",
+      "status": "PARTIAL",
+      "key_papers": [
+        {"id": "P-0021", "citation": "Ensemble disagreement and reliability signals", "doi": "Verified in matrix"}
+      ],
+      "role": "Conceptual framing for model agreement as reliability proxy; BibTeX entries to be formatted for Springer Nature."
+    },
+    {
+      "area": "Deception, Honeypots & Adaptation (Related/Future Work)",
+      "status": "VERIFIED_READY",
+      "key_papers": [
+        {"id": "P-0023", "citation": "IoTPOT / Pa et al. (2015)", "doi": "Verified in matrix"},
+        {"id": "P-0024", "citation": "Cowrie SSH/Telnet honeypot", "doi": "Verified in matrix"}
+      ],
+      "role": "Historical background for deferred RQ3 adaptation and future deception extensions."
+    }
+  ],
+  "gaps_for_final_bibtex_assembly": [
+    "Verify exact Springer Nature .bib formatting for P-0012 through P-0022 entries.",
+    "Ensure all DOI URLs resolve cleanly.",
+    "Do not fabricate any missing bibliographic fields; mark as verified from primary repository records."
+  ]
+}

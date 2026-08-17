@@ -1,0 +1,104 @@
+{
+  "registry_id": "CLAIM-REGISTRY-20260818",
+  "record_kind": "manuscript_claim_registry",
+  "schema_version": "1.0.0",
+  "total_claims": 8,
+  "claims": [
+    {
+      "claim_id": "CLM-RQ1-01",
+      "claim_text": "At the primary operating threshold q=0.01 on N-BaIoT, the standalone Autoencoder achieved the highest observed macro-averaged F1 score (0.8164 +/- 0.0102) with FPR 0.0097, while the combined OR ensemble did not improve Macro-F1 (0.8164 +/- 0.0102) and exhibited higher FPR (0.0162), leaving H1 not supported.",
+      "claim_type": "OBSERVED",
+      "supporting_source": "research/gates/rq1-gate-closure.json",
+      "experiment_if_any": "HN-AISS-R1-20260816-001/attempt_002",
+      "statistical_status": "DESCRIPTIVE_SAMPLE_MEAN_SD_ACROSS_5_SEEDS",
+      "allowed_scope": "Controlled N-BaIoT benchmark evaluation.",
+      "required_qualification": "Descriptive empirical comparison; no inferential superiority claim beyond evaluated dataset.",
+      "prohibited_strengthening": "Do not claim AE is universally superior or SOTA.",
+      "paper_sections_where_allowed": ["Abstract", "Introduction", "Results — RQ1", "Discussion", "Conclusion"]
+    },
+    {
+      "claim_id": "CLM-RQ1-02",
+      "claim_text": "Under the governed multi-objective comparison on single-threaded x86_64 CPU, standalone AE strictly dominated the combined OR ensemble, while IF and AND retained non-dominated status exclusively at lower FPR operating points.",
+      "claim_type": "INTERPRETATION",
+      "supporting_source": "research/results/rq1-detection-resource-pareto.csv",
+      "experiment_if_any": "HN-AISS-R1-RES-X86-20260817-001/attempt_001",
+      "statistical_status": "PARETO_DOMINANCE_ANALYSIS",
+      "allowed_scope": "Evaluated x86_64 single-threaded CPU runtime environment.",
+      "required_qualification": "Applies to the four-coordinate comparison (Macro-F1, FPR, latency, throughput) on tested host.",
+      "prohibited_strengthening": "Do not extrapolate x86 execution timings to NVIDIA Jetson Nano.",
+      "paper_sections_where_allowed": ["Results — RQ1 Resource", "Discussion"]
+    },
+    {
+      "claim_id": "CLM-ARM64-01",
+      "claim_text": "HomeNet-AiSS inference and scoring pipeline demonstrated deterministic bit-exact portability across x86_64 and aarch64 Linux userspace execution on a verified test fixture.",
+      "claim_type": "OBSERVED",
+      "supporting_source": "research/gates/arm64-portability-gate-closure.json",
+      "experiment_if_any": "HN-AISS-PORT-ARM64-20260817-001/attempt_001",
+      "statistical_status": "DETERMINISTIC_BIT_EXACT_FIXTURE_MATCH",
+      "allowed_scope": "Linux userspace test fixture portability.",
+      "required_qualification": "Confirms cross-architecture software portability; does not constitute physical Jetson Nano performance benchmarking.",
+      "prohibited_strengthening": "Do not claim Jetson hardware validation or CUDA acceleration.",
+      "paper_sections_where_allowed": ["Methodology", "Results — ARM64 Portability", "Discussion"]
+    },
+    {
+      "claim_id": "CLM-RQ2-01",
+      "claim_text": "Adding the non-calibrated IF/AE model-agreement consensus gate to the matched contextual policy (P2 vs. P1) reduced unnecessary benign containment by Delta_UCR = -0.00322 +/- 0.00004 across five autoencoder realizations on 6,617,867 final-test traffic units, supporting H2 under the governed controlled offline evaluation scope.",
+      "claim_type": "OBSERVED",
+      "supporting_source": "research/gates/rq2-gate-closure.json",
+      "experiment_if_any": "HN-AISS-R2-20260817-001/attempt_005",
+      "statistical_status": "PER_SEED_95_PERCENT_MBB_CI_AND_MATCHED_NULL_TEST",
+      "allowed_scope": "Governed controlled offline evaluation on N-BaIoT.",
+      "required_qualification": "Every seed's 95% MBB interval excluded zero with matched-null p = 0.00050; reduction is structurally enabled by consensus demotion on false alarms.",
+      "prohibited_strengthening": "Do not claim general policy superiority or optimal control.",
+      "paper_sections_where_allowed": ["Abstract", "Introduction", "Results — RQ2", "Discussion", "Conclusion"]
+    },
+    {
+      "claim_id": "CLM-RQ2-02",
+      "claim_text": "Across all 80 governed attack source-file strata, the attack containment rate difference between P2 and P1 was observed as Delta_ACR = 0.00000 +/- 0.00000 with per-seed cluster bootstrap 95% CIs of [0.00000, 0.00000].",
+      "claim_type": "OBSERVED",
+      "supporting_source": "research/gates/rq2-gate-closure.json",
+      "experiment_if_any": "HN-AISS-R2-20260817-001/attempt_005",
+      "statistical_status": "STRATIFIED_SUBTYPE_CLUSTER_BOOTSTRAP_B2000",
+      "allowed_scope": "80 governed attack strata in N-BaIoT.",
+      "required_qualification": "Neutral empirical observation under evaluated strata; does not constitute a statistical non-inferiority or equivalence proof.",
+      "prohibited_strengthening": "Do not state attack containment was preserved in general or that degradation is impossible.",
+      "paper_sections_where_allowed": ["Results — RQ2", "Discussion"]
+    },
+    {
+      "claim_id": "CLM-RQ2-03",
+      "claim_text": "Consensus-gated demotion reduced benign action severity (Delta_ACS = -0.00643 +/- 0.00008) while attack action severity was unchanged (Delta_ACS = 0.00000 +/- 0.00000).",
+      "claim_type": "OBSERVED",
+      "supporting_source": "research/gates/rq2-gate-closure.json",
+      "experiment_if_any": "HN-AISS-R2-20260817-001/attempt_005",
+      "statistical_status": "CROSS_SEED_MEAN_SD",
+      "allowed_scope": "Controlled experimental context regimes (CTX_LOW and CTX_HIGH weighted 0.5 each).",
+      "required_qualification": "Action severity weights (MONITOR=0, RATE_LIMIT=1, BLOCK_CONTAIN=2) are analytical constructs; benign and attack populations remain strictly separate.",
+      "prohibited_strengthening": "Do not construct a combined benign+attack weighted score.",
+      "paper_sections_where_allowed": ["Results — RQ2", "Discussion"]
+    },
+    {
+      "claim_id": "CLM-LATENCY-01",
+      "claim_text": "On an x86_64 CPU host, scalar policy-rule decision latency for P2 was measured at median 731 ns (mean 721.60 ns, p99 1533 ns), representing an ~80 ns median rule overhead compared to P1 (median 612 ns).",
+      "claim_type": "OBSERVED",
+      "supporting_source": "experiments/rq2/HN-AISS-R2-20260817-001/attempt_005/derived/policy_latency.json",
+      "experiment_if_any": "HN-AISS-R2-20260817-001/attempt_005",
+      "statistical_status": "MICROBENCHMARK_100K_ITERATIONS_CPU_MONOTONIC_CLOCK",
+      "allowed_scope": "Scalar Python policy evaluation logic only.",
+      "required_qualification": "Excludes feature extraction, model inference, and kernel network I/O.",
+      "prohibited_strengthening": "Do not describe as end-to-end network containment latency or Jetson performance.",
+      "paper_sections_where_allowed": ["Results — Latency", "Discussion"]
+    },
+    {
+      "claim_id": "CLM-DEFERRAL-01",
+      "claim_text": "Online model adaptation (RQ3), dynamic honeypot deception, live kernel packet dropping, and physical NVIDIA Jetson Nano hardware benchmarking were formally deferred to preserve baseline evidence integrity and maintain strict safety boundaries.",
+      "claim_type": "DESIGN",
+      "supporting_source": "research/gates/research-scope-completion-decision.json",
+      "experiment_if_any": "N/A",
+      "statistical_status": "FORMAL_GOVERNANCE_DEFERRAL",
+      "allowed_scope": "Project research boundaries and scope declaration.",
+      "required_qualification": "Accurately represents project boundaries without presenting future work as finished software.",
+      "prohibited_strengthening": "Do not claim adaptive learning or live mitigation were validated.",
+      "paper_sections_where_allowed": ["Introduction", "Methodology", "Discussion — Limitations", "Future Work"]
+    }
+  ]
+}

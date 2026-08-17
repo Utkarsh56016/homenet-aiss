@@ -1,0 +1,54 @@
+{
+  "registry_id": "MASTER-EVIDENCE-REGISTRY-20260818",
+  "record_kind": "manuscript_master_evidence_registry",
+  "schema_version": "1.0.0",
+  "created_date": "2026-08-18",
+  "audited_head_commit": "39b053dee16dbfa0b3aa3dcec74813afe5636a4f",
+  "governing_decision_id": "DECISION-RESEARCH-SCOPE-COMPLETION-20260818",
+  "governance_status": "RESEARCH_SCOPE_COMPLETE_WITH_DECLARED_DEFERRALS",
+  "manuscript_readiness_status": "EVIDENCE_READY_FOR_DRAFTING",
+  "linked_registries": {
+    "section_evidence_packs": "research/manuscript-evidence/section-evidence-packs.md",
+    "table_registry": "research/manuscript-evidence/table-registry.json",
+    "figure_registry": "research/manuscript-evidence/figure-registry.json",
+    "claim_registry": "research/manuscript-evidence/claim-registry.json",
+    "prohibited_claim_register": "research/manuscript-evidence/prohibited-claim-register.json",
+    "literature_readiness_audit": "research/manuscript-evidence/literature-readiness-audit.json",
+    "paper_assembly_readiness_matrix": "research/manuscript-evidence/paper-assembly-readiness-matrix.json"
+  },
+  "frozen_evidence_summary": {
+    "rq1": {
+      "detection_experiment": "HN-AISS-R1-20260816-001/attempt_002",
+      "resource_experiment": "HN-AISS-R1-RES-X86-20260817-001/attempt_001",
+      "closure_gate": "research/gates/rq1-gate-closure.json",
+      "h1_status": "NOT_SUPPORTED",
+      "ae_macro_f1": "0.816423 +/- 0.010233",
+      "or_macro_f1": "0.816374 +/- 0.010233",
+      "if_macro_f1": "0.283235 +/- 0.000000",
+      "and_macro_f1": "0.283247 +/- 0.000000"
+    },
+    "arm64_portability": {
+      "portability_experiment": "HN-AISS-PORT-ARM64-20260817-001/attempt_001",
+      "closure_gate": "research/gates/arm64-portability-gate-closure.json",
+      "status": "PASS_A_BIT_EXACT_ON_TESTED_FIXTURE",
+      "match_rate": "100.0%"
+    },
+    "rq2": {
+      "policy_experiment": "HN-AISS-R2-20260817-001/attempt_005",
+      "closure_gate": "research/gates/rq2-gate-closure.json",
+      "h2_status": "SUPPORTED_UNDER_GOVERNED_CONTROLLED_OFFLINE_EVALUATION",
+      "delta_ucr_mean": -0.0032169365237775817,
+      "delta_ucr_sample_sd": 3.8216299409278364e-05,
+      "delta_ucr_matched_null_p": 0.0004997501249375312,
+      "delta_acr_mean": 0.0,
+      "delta_acr_sample_sd": 0.0,
+      "benign_delta_acs_mean": -0.006433873047555163,
+      "benign_delta_acs_sample_sd": 7.643259881855632e-05,
+      "attack_delta_acs_mean": 0.0,
+      "attack_delta_acs_sample_sd": 0.0,
+      "p2_median_latency_ns": 731.0,
+      "p1_median_latency_ns": 612.0,
+      "p0_median_latency_ns": 301.0
+    }
+  }
+}

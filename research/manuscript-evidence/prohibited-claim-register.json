@@ -1,0 +1,92 @@
+{
+  "register_id": "PROHIBITED-CLAIM-REGISTER-20260818",
+  "record_kind": "manuscript_prohibited_claim_register",
+  "schema_version": "1.0.0",
+  "total_prohibitions": 12,
+  "prohibitions": [
+    {
+      "prohibition_id": "PROHIB-01",
+      "prohibited_term_or_concept": "state-of-the-art / SOTA",
+      "category": "NOVELTY_OVERSTATEMENT",
+      "rationale": "Comparative evaluation is limited to IF, AE, and IF+AE on N-BaIoT; benchmark does not evaluate against the broader universe of contemporary IDS literature.",
+      "required_alternative_phrasing": "Characterize performance relative to the evaluated baselines under the specified dataset and constraints."
+    },
+    {
+      "prohibition_id": "PROHIB-02",
+      "prohibited_term_or_concept": "prove / proves / proven / guarantees",
+      "category": "EPISTEMOLOGICAL_OVERSTATEMENT",
+      "rationale": "Empirical evidence from offline benchmarks provides statistical and observational support under specified conditions, not mathematical or operational proof.",
+      "required_alternative_phrasing": "Use 'establish empirically', 'show', 'demonstrate', or 'observe'."
+    },
+    {
+      "prohibition_id": "PROHIB-03",
+      "prohibited_term_or_concept": "policy superiority / P2 is superior / optimal policy",
+      "category": "POLICY_CLAIM_OVERSTATEMENT",
+      "rationale": "Negative Delta_UCR is structurally enabled by the demotion rule; empirical evidence characterizes a trade-off under fixed experimental scenarios, not universal optimality.",
+      "required_alternative_phrasing": "Consensus-gated demotion reduced unnecessary containment on benign traffic while observing no difference in attack containment under the evaluated strata."
+    },
+    {
+      "prohibition_id": "PROHIB-04",
+      "prohibited_term_or_concept": "attack containment preserved / without attack degradation / no attack impact",
+      "category": "CONTAINMENT_OVERSTATEMENT",
+      "rationale": "Zero observed Delta_ACR across 80 strata does not prove that attack degradation cannot occur in general or on other attack families.",
+      "required_alternative_phrasing": "No difference in the governed attack BLOCK_CONTAIN-rate metric was observed between P2 and P1 in this controlled evaluation."
+    },
+    {
+      "prohibition_id": "PROHIB-05",
+      "prohibited_term_or_concept": "non-inferior / equivalent / comparable attack containment",
+      "category": "STATISTICAL_INFERENCE_VIOLATION",
+      "rationale": "No formal non-inferiority margin or equivalence bounds were pre-registered or governed under the contract.",
+      "required_alternative_phrasing": "Explicitly state: 'This observation does not constitute a non-inferiority or equivalence conclusion.'"
+    },
+    {
+      "prohibition_id": "PROHIB-06",
+      "prohibited_term_or_concept": "calibrated confidence / probability / uncertainty probability (for consensus C)",
+      "category": "CONSTRUCT_VALIDITY_VIOLATION",
+      "rationale": "The consensus variable C in {0, 1} is an uncalibrated discrete model-agreement reliability signal, not a validated probability distribution.",
+      "required_alternative_phrasing": "Use only 'detector consensus', 'model agreement', or 'reliability proxy'."
+    },
+    {
+      "prohibition_id": "PROHIB-07",
+      "prohibited_term_or_concept": "NVIDIA Jetson Nano performance / edge hardware validation",
+      "category": "HARDWARE_EVALUATION_OVERSTATEMENT",
+      "rationale": "Physical Jetson Nano benchmarking was formally DEFERRED_HARDWARE_UNAVAILABLE. Portability was verified via emulated ARM64 Linux userspace execution on a test fixture.",
+      "required_alternative_phrasing": "Clarify that resource benchmarks reflect x86_64 CPU execution, and ARM64 validation demonstrates userspace bit-exact portability only."
+    },
+    {
+      "prohibition_id": "PROHIB-08",
+      "prohibited_term_or_concept": "pooled cross-seed confidence interval / meta-analytic p-value",
+      "category": "STATISTICAL_PROTOCOL_VIOLATION",
+      "rationale": "The governed statistical protocol defines moving block bootstrap intervals per autoencoder seed; no pooled cross-seed CI was pre-registered.",
+      "required_alternative_phrasing": "Report cross-seed values strictly as mean +/- sample SD (N=5), and present 95% MBB intervals separately per seed."
+    },
+    {
+      "prohibition_id": "PROHIB-09",
+      "prohibited_term_or_concept": "VLAN isolation / dynamic network quarantine",
+      "category": "ARCHITECTURE_OVERSTATEMENT",
+      "rationale": "The evaluated policy abstraction implements host/firewall packet filtering semantics (BLOCK_CONTAIN); physical/switch VLAN reconfiguration is deferred to v2.",
+      "required_alternative_phrasing": "Refer to the action strictly as host/firewall packet filtering (BLOCK_CONTAIN)."
+    },
+    {
+      "prohibition_id": "PROHIB-10",
+      "prohibited_term_or_concept": "live autonomous defence / production testbed validation",
+      "category": "SYSTEM_READINESS_OVERSTATEMENT",
+      "rationale": "Evaluation was executed offline on benchmark traffic replay without live kernel packet dropping (iptables/tc) or network loop actuation.",
+      "required_alternative_phrasing": "State that findings reflect controlled offline evaluation on pre-recorded IoT benchmark traffic."
+    },
+    {
+      "prohibition_id": "PROHIB-11",
+      "prohibited_term_or_concept": "successful self-learning / online model adaptation (RQ3)",
+      "category": "UNTESTED_HYPOTHESIS_CLAIM",
+      "rationale": "RQ3 and online model adaptation were formally DEFERRED under Phase 00 agreement; no unvalidated online retraining with honeypot traffic was performed.",
+      "required_alternative_phrasing": "Discuss adaptive self-learning strictly as deferred future work."
+    },
+    {
+      "prohibition_id": "PROHIB-12",
+      "prohibited_term_or_concept": "real-world context prevalence / residential context distribution",
+      "category": "GENERALIZATION_OVERSTATEMENT",
+      "rationale": "The two evaluated context regimes (CTX_LOW and CTX_HIGH weighted 0.5 each) are controlled experimental scenarios, not representative empirical home distributions.",
+      "required_alternative_phrasing": "Acknowledge that context weights represent controlled experimental points and do not reflect observed residential prevalence."
+    }
+  ]
+}

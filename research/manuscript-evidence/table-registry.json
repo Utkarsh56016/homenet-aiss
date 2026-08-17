@@ -1,0 +1,235 @@
+{
+  "registry_id": "TABLE-REGISTRY-20260818",
+  "record_kind": "manuscript_table_registry",
+  "schema_version": "1.0.0",
+  "total_tables": 10,
+  "tables": [
+    {
+      "table_id": "T1",
+      "intended_section": "Datasets and Traffic Sources",
+      "caption": "N-BaIoT dataset population, device inventory, and partition breakdown across train, validation, and final test splits.",
+      "source_artifacts": [
+        "research/contracts/track-a-freeze-manifest.json",
+        "research/analysis/rq2-attack-cluster-inventory-20260817.json"
+      ],
+      "fields": [
+        "Device Name",
+        "Device Category",
+        "Train Benign Rows",
+        "Validation Benign Rows",
+        "Final Test Benign Rows",
+        "Attack Source Files (Strata)",
+        "Final Test Attack Rows",
+        "Total Evaluated Rows"
+      ],
+      "status": "EVIDENCE_READY",
+      "supported_claims": [
+        "Dataset covers 9 commercial IoT devices across 115 traffic features.",
+        "80 attack source-file strata evaluated in final test set across 6,506,674 attack rows.",
+        "Zero train-to-test leakage enforced via contiguous temporal partition."
+      ]
+    },
+    {
+      "table_id": "T2",
+      "intended_section": "System Formulation / Methodology",
+      "caption": "Frozen anomaly detector architectures, hyperparameters, and validation-derived decision thresholds (q=0.01).",
+      "source_artifacts": [
+        "research/contracts/track-a-freeze-manifest.json",
+        "research/contracts/rq2-policy-evaluation-contract.json"
+      ],
+      "fields": [
+        "Detector Family",
+        "Architecture / Hyperparameters",
+        "Scoring Function",
+        "Quantile Calibration Rule",
+        "Device-Level Threshold Range"
+      ],
+      "status": "EVIDENCE_READY",
+      "supported_claims": [
+        "Isolation Forest uses 100 estimators and 256 max samples with per-device q=0.01 threshold.",
+        "Autoencoder uses MLP 115-64-32-64-115 with per-device x seed q=0.01 threshold.",
+        "No universal float threshold is used."
+      ]
+    },
+    {
+      "table_id": "T3",
+      "intended_section": "Results — RQ1 Detection Trade-offs",
+      "caption": "Macro-averaged anomaly detection performance on N-BaIoT final test set at primary operating threshold q=0.01.",
+      "source_artifacts": [
+        "research/gates/rq1-gate-closure.json",
+        "research/results/rq1-track-a-finding.md"
+      ],
+      "fields": [
+        "Detector / Ensemble",
+        "Macro-F1 (Mean +/- SD)",
+        "Macro-TPR",
+        "Macro-FPR",
+        "Pareto Frontier Status"
+      ],
+      "status": "EVIDENCE_READY",
+      "supported_claims": [
+        "H1 was not supported; combined OR ensemble did not improve Macro-F1 over AE alone.",
+        "AE achieved highest observed Macro-F1 (0.8164 +/- 0.0102) with FPR 0.0097.",
+        "OR ensemble was strictly dominated by AE under multi-objective evaluation.",
+        "IF and AND retained lower FPR operating points (0.0088 and 0.0023)."
+      ]
+    },
+    {
+      "table_id": "T4",
+      "intended_section": "Results — RQ1 Sensitivity",
+      "caption": "Secondary operating threshold sensitivity comparison at validation quantile q=0.05.",
+      "source_artifacts": [
+        "research/gates/rq1-gate-closure.json"
+      ],
+      "fields": [
+        "Detector / Ensemble",
+        "Macro-F1 (Mean +/- SD)",
+        "Macro-TPR",
+        "Macro-FPR"
+      ],
+      "status": "EVIDENCE_READY",
+      "supported_claims": [
+        "AE maintains highest Macro-F1 (0.8037 +/- 0.0088) at q=0.05.",
+        "Ranking consistency across detectors is preserved under threshold sensitivity check."
+      ]
+    },
+    {
+      "table_id": "T5",
+      "intended_section": "Results — RQ1 Resource Profiling",
+      "caption": "Single-threaded x86_64 CPU execution cost, throughput, and memory footprint across batch sizes 1, 10, and 100.",
+      "source_artifacts": [
+        "research/results/rq1-resource-summary.csv",
+        "research/results/rq1-detection-resource-pareto.csv"
+      ],
+      "fields": [
+        "Detector / Pipeline",
+        "Batch Size",
+        "Throughput (flows/sec)",
+        "Batch Latency (ms)",
+        "Per-Flow Latency (us)",
+        "Peak Process RSS (MB)",
+        "CPU Utilization (%)"
+      ],
+      "status": "EVIDENCE_READY",
+      "supported_claims": [
+        "AE achieves substantially higher single-threaded throughput than IF and combined pipeline on x86.",
+        "Combined pipeline incurs ~11x latency penalty on evaluated CPU host.",
+        "Process RSS reflects whole-process Python/NumPy runtime footprint."
+      ]
+    },
+    {
+      "table_id": "T6",
+      "intended_section": "ARM64 Portability",
+      "caption": "Cross-architecture userspace portability test fixture validation results (x86_64 vs. aarch64 Linux).",
+      "source_artifacts": [
+        "research/gates/arm64-portability-gate-closure.json",
+        "experiments/portability/HN-AISS-PORT-ARM64-20260817-001/attempt_001/derived/attempt-manifest.json"
+      ],
+      "fields": [
+        "Architecture",
+        "Environment",
+        "Evaluated Rows",
+        "Prediction Match Rate (%)",
+        "Score Max Absolute Diff",
+        "Portability Pass Status"
+      ],
+      "status": "EVIDENCE_READY",
+      "supported_claims": [
+        "ARM64 userspace execution achieved bit-exact match on tested fixture.",
+        "Validation establishes userspace Linux portability, not physical Jetson hardware performance."
+      ]
+    },
+    {
+      "table_id": "T7",
+      "intended_section": "System Formulation — Response Policies",
+      "caption": "Governed response policy suite rules, controlled context definitions, and analytical action severity weights.",
+      "source_artifacts": [
+        "research/contracts/rq2-policy-evaluation-contract.json"
+      ],
+      "fields": [
+        "Policy ID",
+        "Policy Name",
+        "Inputs",
+        "Decision Logic",
+        "Action Severity Weights",
+        "Context Regimes"
+      ],
+      "status": "EVIDENCE_READY",
+      "supported_claims": [
+        "P0 baseline maps anomaly to block.",
+        "P1 contextual baseline modulates actions by risk R = V + D.",
+        "P2 demotes actions exclusively when detector disagreement C = 0 occurs.",
+        "Action severity weights are MONITOR=0, RATE_LIMIT=1, BLOCK_CONTAIN=2."
+      ]
+    },
+    {
+      "table_id": "T8",
+      "intended_section": "Results — RQ2 Policy Contrast",
+      "caption": "Primary unnecessary containment rate contrast Delta_UCR = UCR(P2) - UCR(P1) point estimates, 95% moving block bootstrap confidence intervals, and matched-null p-values across five autoencoder seeds.",
+      "source_artifacts": [
+        "research/gates/rq2-gate-closure.json",
+        "experiments/rq2/HN-AISS-R2-20260817-001/attempt_005/derived/statistical_summary.json"
+      ],
+      "fields": [
+        "AE Training Seed",
+        "Delta_UCR Observed",
+        "95% MBB Percentile CI",
+        "Matched-Null p-value",
+        "Null Hypothesis Status"
+      ],
+      "status": "EVIDENCE_READY",
+      "supported_claims": [
+        "Cross-seed mean Delta_UCR is -0.00322 +/- 0.00004.",
+        "Every AE realization's 95% MBB interval lies wholly below zero.",
+        "Matched-null test yields p = 0.00050 (p < 0.001) for all 5 seeds.",
+        "H2 is supported under governed controlled offline evaluation scope."
+      ]
+    },
+    {
+      "table_id": "T9",
+      "intended_section": "Results — RQ2 Attack Containment & Action Severity",
+      "caption": "Macro-averaged attack containment rate difference Delta_ACR and action severity differences Delta_ACS across 80 attack source-file strata.",
+      "source_artifacts": [
+        "research/gates/rq2-gate-closure.json",
+        "experiments/rq2/HN-AISS-R2-20260817-001/attempt_005/derived/statistical_summary.json"
+      ],
+      "fields": [
+        "Population",
+        "Metric Contrast",
+        "Cross-Seed Mean",
+        "Cross-Seed Sample SD",
+        "Per-Seed 95% Bootstrap CI",
+        "Governed Claim Boundary"
+      ],
+      "status": "EVIDENCE_READY",
+      "supported_claims": [
+        "Delta_ACR observed as 0.00000 +/- 0.00000 across all 80 attack strata.",
+        "Benign Delta_ACS was reduced by -0.00643 +/- 0.00008 under P2.",
+        "Attack Delta_ACS was unchanged (0.00000 +/- 0.00000).",
+        "Zero Delta_ACR difference does not constitute an equivalence or non-inferiority proof."
+      ]
+    },
+    {
+      "table_id": "T10",
+      "intended_section": "Results — Policy Latency Microbenchmark",
+      "caption": "Scalar policy-rule evaluation CPU latency benchmarks on Linux x86_64 host (adjusted nanoseconds per decision).",
+      "source_artifacts": [
+        "experiments/rq2/HN-AISS-R2-20260817-001/attempt_005/derived/policy_latency.json"
+      ],
+      "fields": [
+        "Policy",
+        "Inputs Evaluated",
+        "Mean Latency (ns)",
+        "Median Latency (ns)",
+        "p99 Latency (ns)",
+        "Incremental Overhead vs P1 (ns)"
+      ],
+      "status": "EVIDENCE_READY",
+      "supported_claims": [
+        "P2 median latency is 731 ns (mean 721.60 ns, p99 1533 ns).",
+        "Consensus gate introduces ~80 ns median rule overhead over P1 (612 ns).",
+        "Scope is scalar rule evaluation only; excludes feature extraction and network I/O."
+      ]
+    }
+  ]
+}
