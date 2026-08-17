@@ -191,4 +191,7 @@ def test_arm64_portability_contract_parity():
     assert spec["physical_jetson_validation"] == "NOT_PERFORMED"
     assert spec["performance_claims_from_emulation"] == "PROHIBITED"
     assert spec["final_test_access_prohibited"] is True
-    assert spec["arm64_formal_execution_status"] == "IMPLEMENTED_NOT_EXECUTED"
+    assert spec["arm64_formal_execution_status"] == "APPROVED_VALID_WITH_DOCUMENTED_POST_RUN_DERIVED_SUPPLEMENT"
+    assert spec["activity_status"] == "COMPLETE"
+    assert spec["arm64_result"] == "ARM64_PASS_A_BIT_EXACT_ON_TESTED_FIXTURE"
+    assert spec["pass_b_status"] == "NOT_REQUIRED"

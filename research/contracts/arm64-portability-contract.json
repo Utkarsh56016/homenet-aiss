@@ -15,8 +15,12 @@
   "performance_claims_from_emulation": "PROHIBITED",
   "final_test_access_prohibited": true,
   "source_partition": "BENIGN_VALIDATION",
-  "arm64_formal_execution_status": "IMPLEMENTED_NOT_EXECUTED",
-  "authorized_formal_arm64_execution_commit": "PENDING_HUMAN_AUTHORIZATION",
+  "arm64_formal_execution_status": "APPROVED_VALID_WITH_DOCUMENTED_POST_RUN_DERIVED_SUPPLEMENT",
+  "activity_status": "COMPLETE",
+  "arm64_result": "ARM64_PASS_A_BIT_EXACT_ON_TESTED_FIXTURE",
+  "pass_b_status": "NOT_REQUIRED",
+  "authorized_formal_arm64_execution_commit": "46d11276501a4a113e33543f66b4866d614f7b62",
+  "audit_commit": "051da1ede8fcf3b47863ddf69d344ee8502bfb47",
   "governed_environment_checksums": {
     "dockerfile_sha256": "dbdd40568f355718455f454c5a614703ec13223db97f9637b5e0aab1cd34a3c1",
     "requirements_sha256": "ebccde7ba7225c8c575632a4fde549a5852195de2568ac67e30451f82b123b1f",
@@ -25,8 +29,8 @@
     "freeze_manifest_sha256": "747f96f1064872c5d6fcae8bab35b2b8e05ddeebcbc1d108a256550130b2c85b"
   },
   "governed_boundaries": {
+    "supported_claim": "Frozen HomeNet-AiSS detector components were directly executable without retraining or model conversion under an emulated linux/arm64 userspace environment and produced bit-exact outputs relative to the approved x86 reference on the governed 100-row benign-validation fixture.",
 
-    "supported_claim_if_successful": "Frozen HomeNet-AiSS detector components were executable under an emulated linux/arm64 userspace environment.",
     "prohibited_claims": [
       "JETSON_NANO_COMPATIBILITY_PROVEN",
       "JETPACK_COMPATIBILITY_PROVEN",

@@ -81,21 +81,27 @@ Decisions are logged in PROJECT.md Key Decisions table. Current decisions affect
 - [Phase 00]: Plan 00-03 proposed experiment contracts are ready for human verification and Plan 00-04 evaluation planning; they do not freeze datasets, splits, features, models, thresholds, policy costs, RQ3, or Phase 0 approval.
 - [Phase 00]: Plan 00-04 proposed evaluation and evidence-ledger contracts are ready for human verification and Plan 00-05 safety/RQ3 planning; they do not create results, approve evaluation methodology, support hypotheses, or pass the Phase 0 research gate.
 - [Phase 00]: Plan 00-05 proposed RQ3 deferral for Plan 00-06 review; safety gate, RQ3 gate, H3, live action, deception, adaptation, and publication claims remain unapproved.
+- [RQ1]: RQ1 is CLOSED with APPROVED_INTEGRATED_EVIDENCE_COMPLETE (Detection HN-AISS-R1-20260816-001/attempt_002 + Resource HN-AISS-R1-RES-X86-20260817-001/attempt_001). Governed H1 is NOT_SUPPORTED.
+- [Portability]: ARM64 Linux Userspace Portability (HN-AISS-PORT-ARM64-20260817-001/attempt_001) is COMPLETE with APPROVED_VALID_WITH_DOCUMENTED_POST_RUN_DERIVED_SUPPLEMENT. Pass A is bit-exact (ARM64_PASS_A_BIT_EXACT_ON_TESTED_FIXTURE); Pass B is NOT_REQUIRED (NO_PORTABILITY_EPSILON_FROZEN). Physical Jetson resource benchmark is DEFERRED_HARDWARE_UNAVAILABLE.
+- [RQ2]: RQ2 is NEXT / NOT_STARTED.
 
 ### Pending Todos
 
-None yet.
+- [RQ2] Formulate, plan, and execute RQ2 response policy evaluation program.
 
 ### Blockers/Concerns
 
-- [Phase 0] Nearest-work/novelty position, datasets, feature schema, split/leakage protocol, safety contract, and RQ3 disposition must be locked before downstream implementation is research-ready.
+- [Physical Jetson] Physical hardware validation remains DEFERRED_HARDWARE_UNAVAILABLE. Emulation runtime is EMULATION_RUNTIME_DIAGNOSTIC_ONLY.
 
 ## Deferred Items
 
 | Category | Item | Status | Deferred At |
 |----------|------|--------|-------------|
+| Hardware validation | Physical NVIDIA Jetson Nano hardware resource benchmarking | DEFERRED_HARDWARE_UNAVAILABLE | 2026-08-17 |
+| Research | RQ3 (Self-learning / adaptation) | DEFERRED | 2026-08-15 |
 | Productization | Dashboard/cloud/SIEM/mobile/IAM, Kubernetes, and production VLAN orchestration | v2 | 2026-08-14 |
 | Research extension | Broad transfer claims, production-grade CVE attribution, and large-scale residential deployment | v2 | 2026-08-14 |
+
 
 ## Session Continuity
 

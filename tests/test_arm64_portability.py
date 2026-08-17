@@ -183,8 +183,12 @@ def test_arm64_portability_contract_governance():
     assert contract["performance_claims_from_emulation"] == "PROHIBITED"
     assert contract["final_test_access_prohibited"] is True
     assert contract["source_partition"] == "BENIGN_VALIDATION"
-    assert contract["arm64_formal_execution_status"] == "IMPLEMENTED_NOT_EXECUTED"
+    assert contract["arm64_formal_execution_status"] == "APPROVED_VALID_WITH_DOCUMENTED_POST_RUN_DERIVED_SUPPLEMENT"
+    assert contract["activity_status"] == "COMPLETE"
+    assert contract["arm64_result"] == "ARM64_PASS_A_BIT_EXACT_ON_TESTED_FIXTURE"
+    assert contract["pass_b_status"] == "NOT_REQUIRED"
     assert contract["five_seed_policy"]["retained_seeds"] == [42, 1337, 2026, 7, 99]
+
     assert contract["x86_reference_specification"]["if_score_semantics"] == "S_IF(x) = -score_samples(x)"
     assert contract["x86_reference_specification"]["old_reference_status"] == "SUPERSEDED_PRE_EXECUTION_REFERENCE_SEMANTICS_ERROR"
 
