@@ -2,10 +2,10 @@
   "gate_id": "GATE-RQ4-EXTENSION-READINESS-20260818",
   "gate_kind": "research_extension_readiness_gate",
   "schema_version": "1.0.0",
-  "record_version": 6,
+  "record_version": 7,
   "created_date": "2026-08-18",
   "governing_extension": "RQ4_ISOLATED_EXTENSION",
-  "gate_status": "PILOT_BENCHMARK_AUTHORIZED",
+  "gate_status": "PILOT_VALIDATED_AWAITING_CONTRACT_FREEZE",
   "authorization_state": {
     "pilot_benchmark_authorized": true,
     "primary_benchmark_authorized": false,
@@ -33,6 +33,18 @@
       "status": "VALID_FOR_SERVICE_CAPACITY_AND_BACKLOG_CALIBRATION; INVALID_FOR_EXACT_QUEUE_CAPACITY_AND_DROP_CALIBRATION",
       "reason": "NON_ATOMIC_MULTIPROCESSING_QUEUE_CAPACITY_ENFORCEMENT",
       "forensic_record": "research/results/rq4/pilot/HN-AISS-R4-PILOT-20260818-001/attempt_002/VALIDITY.md"
+    },
+    {
+      "attempt": "attempt_003",
+      "status": "PILOT_CALIBRATION_AND_QUEUE_VALIDATION_SUCCESSFUL",
+      "execution_commit_sha": "044526b75f1f55a8bd5839526f48057029934d70",
+      "observed_service_capacity_plateau_rec_per_sec": "54.2_TO_58.4",
+      "observed_saturation_onset_rec_per_sec": "50.0_TO_60.0",
+      "observed_service_median_ms": "17.71_TO_18.13",
+      "observed_whole_process_rss_mb": "655.8",
+      "atomic_queue_enforcement_verified": true,
+      "accounting_closures_verified": true,
+      "interpretation_record": "research/results/rq4/pilot/HN-AISS-R4-PILOT-20260818-001/attempt_003/pilot_interpretation.md"
     }
   ],
   "isolation_verifications": {
@@ -49,6 +61,7 @@
     "platform_reality_classified_honestly": true,
     "governance_validator_active": true,
     "pilot_attempt_001_invalidated_and_preserved": true,
-    "pilot_attempt_002_qualified_and_preserved": true
+    "pilot_attempt_002_qualified_and_preserved": true,
+    "pilot_attempt_003_executed_and_validated": true
   }
 }

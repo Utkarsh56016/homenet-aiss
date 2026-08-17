@@ -190,7 +190,9 @@ function validateRq4Governance(options = {}) {
       const allowedStatuses = [
         'READY_FOR_HUMAN_REVIEW',
         'PILOT_BENCHMARK_AUTHORIZED',
+        'PILOT_CORRECTIVE_RERUN_REQUIRED',
         'PILOT_COMPLETE_AWAITING_CONTRACT_FREEZE_REVIEW',
+        'PILOT_VALIDATED_AWAITING_CONTRACT_FREEZE',
       ];
       if (!allowedStatuses.includes(gate.gate_status)) {
         errors.push(`RQ4 gate_status must be one of ${JSON.stringify(allowedStatuses)}, got '${gate.gate_status}'`);
