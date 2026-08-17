@@ -2,23 +2,26 @@
   "gate_id": "GATE-RQ4-EXTENSION-READINESS-20260818",
   "gate_kind": "research_extension_readiness_gate",
   "schema_version": "1.0.0",
-  "record_version": 7,
+  "record_version": 8,
   "created_date": "2026-08-18",
   "governing_extension": "RQ4_ISOLATED_EXTENSION",
-  "gate_status": "PILOT_VALIDATED_AWAITING_CONTRACT_FREEZE",
+  "gate_status": "RQ4_CONTRACT_FROZEN_AWAITING_PRIMARY_EXECUTION",
   "authorization_state": {
-    "pilot_benchmark_authorized": true,
+    "pilot_benchmark_authorized": false,
+    "draft_contract_frozen": true,
     "primary_benchmark_authorized": false,
-    "draft_contract_frozen": false,
     "manuscript_update_authorized": false
   },
+  "frozen_contract_sha256": "299168f75ed4905850b8a7eac9dbc39d39b08524ba2fe7790d3a286e2133cecb",
   "human_governance_decision": {
-    "decision_id": "HUMAN-AUTHORIZE-RQ4-PILOT-CALIBRATION-20260818-001",
-    "status": "APPROVED_FOR_PILOT_CALIBRATION",
-    "primary_benchmark": "NOT_AUTHORIZED",
-    "contract_freeze": "NOT_AUTHORIZED",
+    "decision_id": "HUMAN-FREEZE-RQ4-PRIMARY-CONTRACT-20260818-001",
+    "status": "CONTRACT_FROZEN",
+    "primary_benchmark": "NOT_AUTHORIZED_IN_THIS_TASK",
+    "contract_freeze": "AUTHORIZED",
     "manuscript_update": "NOT_AUTHORIZED",
-    "pilot_device": "Danmini_Doorbell",
+    "governed_device_count": 9,
+    "primary_system": "S4",
+    "common_load_points_count": 8,
     "intended_primary_device_scope": "ALL_9_GOVERNED_DEVICES"
   },
   "pilot_attempt_history": [
@@ -62,6 +65,7 @@
     "governance_validator_active": true,
     "pilot_attempt_001_invalidated_and_preserved": true,
     "pilot_attempt_002_qualified_and_preserved": true,
-    "pilot_attempt_003_executed_and_validated": true
+    "pilot_attempt_003_executed_and_validated": true,
+    "primary_rq4_contract_frozen": true
   }
 }

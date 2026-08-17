@@ -108,8 +108,9 @@ function validateRq4Governance(options = {}) {
     try {
       const contract = JSON.parse(fs.readFileSync(contractPath, 'utf8'));
 
-      if (contract.artifact_status !== 'DRAFT_AWAITING_HUMAN_REVIEW') {
-        errors.push(`RQ4 contract status must be 'DRAFT_AWAITING_HUMAN_REVIEW', got '${contract.artifact_status}'`);
+      const validStatuses = ['DRAFT_AWAITING_HUMAN_REVIEW', 'FROZEN_FOR_PRIMARY_EXECUTION'];
+      if (!validStatuses.includes(contract.artifact_status)) {
+        errors.push(`RQ4 contract status must be one of ${JSON.stringify(validStatuses)}, got '${contract.artifact_status}'`);
       }
       if (contract.governance_scope !== 'RQ4_ISOLATED_EXTENSION') {
         errors.push(`RQ4 governance_scope must be 'RQ4_ISOLATED_EXTENSION', got '${contract.governance_scope}'`);
@@ -131,31 +132,51 @@ function validateRq4Governance(options = {}) {
       }
 
       // Check preprocessing is train-fitted median + StandardScaler
-      const coreStages = contract.system_boundaries?.CORE_PIPELINE?.stages || [];
-      const prepStage = coreStages.find((s) => s.toLowerCase().includes('preprocessing')) || '';
+      const coreStages = contract.system_boundaries?.stages || [];
+      const prepStage = coreStages.find((s) => s.toLowerCase().includes('preprocessing') || s.toLowerCase().includes('standardscaler')) || '';
       if (prepStage.toLowerCase().includes('robust scaling') || prepStage.includes('RobustScaler')) {
         errors.push("RQ4 contract preprocessing must not contain 'robust scaling'; must be StandardScaler");
       }
-      if (!prepStage.includes('StandardScaler')) {
-        errors.push("RQ4 contract preprocessing must explicitly specify 'StandardScaler'");
+      if (!coreStages.includes('StandardScaler')) {
+        errors.push("RQ4 contract stages must explicitly specify 'StandardScaler'");
       }
 
-      // Check hypothesis status and ensure no ungrounded numeric bounds exist
-      if (contract.hypothesis?.status !== 'H4_DRAFT_AWAITING_BOUND_JUSTIFICATION') {
-        errors.push(`RQ4 contract hypothesis.status must be 'H4_DRAFT_AWAITING_BOUND_JUSTIFICATION', got '${contract.hypothesis?.status}'`);
-      }
-      if (contract.hypothesis?.median_latency_limit !== undefined || contract.hypothesis?.p99_latency_limit !== undefined) {
-        errors.push("RQ4 contract must not contain ungrounded hard latency limits without requirement provenance");
-      }
+      // When frozen, verify exact primary load points
+      if (contract.artifact_status === 'FROZEN_FOR_PRIMARY_EXECUTION') {
+        const loadPoints = contract.workload_contract?.load_points || [];
+        if (loadPoints.length !== 8) {
+          errors.push(`Frozen RQ4 contract must specify exactly 8 load points, got ${loadPoints.length}`);
+        }
+        const expectedRates = [1.0, 20.0, 40.0, 50.0, 60.0, 80.0, 100.0, 200.0];
+        const actualRates = loadPoints.map((lp) => lp.target_rate_rec_per_sec);
+        if (JSON.stringify(actualRates) !== JSON.stringify(expectedRates)) {
+          errors.push(`Frozen RQ4 contract load rates must be ${JSON.stringify(expectedRates)}, got ${JSON.stringify(actualRates)}`);
+        }
 
-      // Check load points status is PILOT_CALIBRATION_CANDIDATES
-      if (contract.workload_contract?.load_points_records_per_sec?.status !== 'PILOT_CALIBRATION_CANDIDATES') {
-        errors.push("RQ4 contract load_points status must be 'PILOT_CALIBRATION_CANDIDATES'");
-      }
+        // Verify device scope
+        if (contract.device_scope?.governed_device_count !== 9 || (contract.device_scope?.devices || []).length !== 9) {
+          errors.push("Frozen RQ4 contract must specify exactly 9 governed devices");
+        }
+        if (contract.device_scope?.ae_seed !== 42) {
+          errors.push("Frozen RQ4 contract must specify ae_seed: 42");
+        }
 
-      // Check primary execution mode is declared
-      if (contract.workload_contract?.primary_execution_mode !== 'PER_RECORD_SINGLE_WORKER') {
-        errors.push("RQ4 contract primary_execution_mode must be 'PER_RECORD_SINGLE_WORKER'");
+        // Verify execution parameters
+        if (contract.execution_contract?.measurement_duration_seconds !== 10.0) {
+          errors.push("Frozen RQ4 contract measurement_duration_seconds must be 10.0");
+        }
+        if (contract.execution_contract?.repetitions_per_condition !== 5) {
+          errors.push("Frozen RQ4 contract repetitions_per_condition must be 5");
+        }
+        if (contract.execution_contract?.queue_contract?.queue_capacity !== 1000) {
+          errors.push("Frozen RQ4 contract queue capacity must be 1000");
+        }
+        if (contract.workload_contract?.partition !== 'BENIGN_VALIDATION') {
+          errors.push("Frozen RQ4 contract partition must be 'BENIGN_VALIDATION'");
+        }
+        if (contract.workload_contract?.no_adaptive_load_tuning !== true) {
+          errors.push("Frozen RQ4 contract must declare no_adaptive_load_tuning: true");
+        }
       }
 
       // Check required configurations S1-S4
@@ -193,15 +214,18 @@ function validateRq4Governance(options = {}) {
         'PILOT_CORRECTIVE_RERUN_REQUIRED',
         'PILOT_COMPLETE_AWAITING_CONTRACT_FREEZE_REVIEW',
         'PILOT_VALIDATED_AWAITING_CONTRACT_FREEZE',
+        'RQ4_CONTRACT_FROZEN_AWAITING_PRIMARY_EXECUTION',
       ];
       if (!allowedStatuses.includes(gate.gate_status)) {
         errors.push(`RQ4 gate_status must be one of ${JSON.stringify(allowedStatuses)}, got '${gate.gate_status}'`);
       }
       if (gate.authorization_state?.primary_benchmark_authorized !== false) {
-        errors.push("RQ4 primary benchmark must NOT be authorized in readiness gate during pilot phase");
+        errors.push("RQ4 primary benchmark must NOT be authorized in readiness gate before explicit execution authorization");
       }
-      if (gate.authorization_state?.draft_contract_frozen !== false) {
-        errors.push("RQ4 draft contract must NOT be frozen in readiness gate during pilot phase");
+      if (gate.gate_status === 'RQ4_CONTRACT_FROZEN_AWAITING_PRIMARY_EXECUTION') {
+        if (gate.authorization_state?.draft_contract_frozen !== true) {
+          errors.push("RQ4 draft_contract_frozen must be true when gate is RQ4_CONTRACT_FROZEN_AWAITING_PRIMARY_EXECUTION");
+        }
       }
     } catch (err) {
       errors.push(`Failed to parse RQ4 gate JSON: ${err.message}`);
@@ -228,7 +252,7 @@ if (require.main === module) {
     result.errors.forEach((e) => console.error(` - ${e}`));
     process.exit(1);
   } else {
-    console.log('RQ4 Governance Validation PASSED: Isolated extension, immutability, reconciled frozen evidence, and draft states verified.');
+    console.log('RQ4 Governance Validation PASSED: Isolated extension, immutability, reconciled frozen evidence, and frozen contract verified.');
   }
 }
 
