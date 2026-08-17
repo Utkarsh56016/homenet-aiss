@@ -1,0 +1,146 @@
+#!/usr/bin/env python3
+"""Runner script for ARM64 Linux userspace portability validation."""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import os
+import platform
+import sys
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+import torch
+
+from homenet_aiss.portability.arm64_validator import (
+    ARM64ArchitectureMismatchError,
+    ARM64PortabilityValidator,
+    FrozenArtifactIncompatibleError,
+)
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="ARM64 Linux userspace compatibility validation runner.")
+    parser.add_argument("--repo-root", type=str, default="/app", help="Path to repository root.")
+    parser.add_argument("--fixture-path", type=str, default=None, help="Path to portability fixture NPZ.")
+    parser.add_argument("--x86-ref-path", type=str, default=None, help="Path to x86 reference JSON.")
+    parser.add_argument("--models-dir", type=str, default=None, help="Path to Danmini_Doorbell frozen models dir.")
+    parser.add_argument("--allow-non-arm", action="store_true", help="Allow non-ARM architecture (for testing only).")
+    args = parser.parse_args()
+
+    repo_root = Path(args.repo_root).resolve()
+    print(f"=== ARM64 Portability Validation ===")
+    print(f"Host machine: {platform.machine()}")
+    print(f"Python version: {sys.version}")
+    print(f"PyTorch version: {torch.__version__}")
+
+    try:
+        validator = ARM64PortabilityValidator(repo_root=repo_root, allow_non_arm_for_testing=args.allow_non_arm)
+    except ARM64ArchitectureMismatchError as err:
+        print(f"ERROR: {err}", file=sys.stderr)
+        return 2
+
+    # Paths
+    fixture_p = Path(args.fixture_path) if args.fixture_path else repo_root / "research" / "workloads" / "arm64-portability" / "portability_fixture_100.npz"
+    ref_p = Path(args.x86_ref_path) if args.x86_ref_path else repo_root / "research" / "workloads" / "arm64-portability" / "x86_reference_outputs.json"
+    models_dir = Path(args.models_dir) if args.models_dir else repo_root / "experiments" / "track_a" / "HN-AISS-P1B-20260816-001" / "attempt_001" / "raw" / "Danmini_Doorbell"
+
+    if not fixture_p.is_file():
+        print(f"ERROR: Fixture file missing: {fixture_p}", file=sys.stderr)
+        return 1
+    if not ref_p.is_file():
+        print(f"ERROR: x86 reference file missing: {ref_p}", file=sys.stderr)
+        return 1
+    if not models_dir.is_dir():
+        print(f"ERROR: Models directory missing: {models_dir}", file=sys.stderr)
+        return 1
+
+    # Load fixture
+    npz_data = np.load(fixture_p)
+    raw_features = npz_data["features"]
+    print(f"Loaded fixture: {raw_features.shape}, dtype: {raw_features.dtype}")
+
+    # Load x86 reference
+    with open(ref_p, "r", encoding="utf-8") as f:
+        x86_ref = json.load(f)
+
+    # 1. Load preprocessor & transform
+    print("Loading preprocessor...")
+    try:
+        preprocessor = validator.load_preprocessor(models_dir / "preprocessor.joblib")
+        df_100 = pd.DataFrame(raw_features, columns=preprocessor.feature_names)
+        X_scaled = preprocessor.transform(df_100)
+    except FrozenArtifactIncompatibleError as err:
+        print(f"FAILED: {err}", file=sys.stderr)
+        return 3
+
+    # 2. Load IF & score
+    print("Loading Isolation Forest...")
+    try:
+        if_model = validator.load_isolation_forest(models_dir / "isolation_forest_primary.joblib")
+        if_scores = if_model.decision_function(X_scaled)
+        if_tau = x86_ref["isolation_forest"]["if_threshold_q01"]
+        if_decisions = (if_scores > if_tau).astype(int)
+    except FrozenArtifactIncompatibleError as err:
+        print(f"FAILED: {err}", file=sys.stderr)
+        return 4
+
+    # 3. Load Autoencoders & score
+    print("Loading Autoencoders for all 5 seeds...")
+    ae_results = {}
+    seeds = [42, 1337, 2026, 7, 99]
+
+    for s in seeds:
+        ckpt_path = models_dir / f"ae_AE-115-64-32-64-115_seed_{s}.pt"
+        try:
+            ae_module = validator.load_autoencoder_module(ckpt_path)
+            with torch.no_grad():
+                x_tensor = torch.tensor(X_scaled, dtype=torch.float32)
+                recon = ae_module(x_tensor)
+                scores = torch.mean((x_tensor - recon) ** 2, dim=1).cpu().numpy().astype(np.float64)
+
+            tau = x86_ref["autoencoder_seeds"][str(s)]["ae_threshold_q01"]
+            decisions = (scores > tau).astype(int)
+            or_dec = ((if_decisions | decisions) > 0).astype(int)
+            and_dec = ((if_decisions & decisions) > 0).astype(int)
+
+            ae_results[str(s)] = {
+                "ae_scores": scores.tolist(),
+                "ae_threshold_q01": tau,
+                "ae_decisions": decisions.tolist(),
+                "or_decisions": or_dec.tolist(),
+                "and_decisions": and_dec.tolist(),
+            }
+        except FrozenArtifactIncompatibleError as err:
+            print(f"FAILED: {err}", file=sys.stderr)
+            return 5
+
+    arm64_outputs = {
+        "preprocessed_features": X_scaled.tolist(),
+        "isolation_forest": {
+            "if_scores": if_scores.tolist(),
+            "if_threshold_q01": if_tau,
+            "if_decisions": if_decisions.tolist(),
+        },
+        "autoencoder_seeds": ae_results,
+    }
+
+    # 4. Pass A Evaluation
+    print("Evaluating Pass A descriptive deltas...")
+    pass_a_metrics = validator.evaluate_pass_a(arm64_outputs, x86_ref)
+    print(f"Overall Classification: {pass_a_metrics.overall_classification}")
+    print(f"Is bit-exact: {pass_a_metrics.is_bit_exact}")
+
+    for nc in pass_a_metrics.numeric_comparisons:
+        print(f"  Numeric {nc.name}: max_abs={nc.max_abs_delta:.2e}, exact={nc.exact_matches}/{nc.count}")
+    for dc in pass_a_metrics.decision_comparisons:
+        print(f"  Decision {dc.name}: mismatches={dc.mismatch_count}/{dc.count}")
+
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

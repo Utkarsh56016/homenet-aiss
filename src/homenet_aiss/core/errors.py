@@ -11,6 +11,8 @@ class FinalTestAccessBlockedError(HomeNetAiSSError):
 
 # Alias for leakage protection
 LeakageProtectionError = FinalTestAccessBlockedError
+FinalTestAccessForbiddenError = FinalTestAccessBlockedError
+
 
 
 class EvidenceOverwriteBlockedError(HomeNetAiSSError):

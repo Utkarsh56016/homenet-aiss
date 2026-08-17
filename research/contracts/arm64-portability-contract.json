@@ -1,0 +1,113 @@
+{
+  "contract_id": "CONTRACT-ARM64-USERSPACE-PORTABILITY-001",
+  "schema_version": "1.0.0",
+  "contract_date": "2026-08-17",
+  "activity_kind": "DEPLOYMENT_COMPATIBILITY_VALIDATION",
+  "scientific_rq": "NONE",
+  "rq1_status": "CLOSED",
+  "rq2_status": "NOT_STARTED",
+  "target_platform": "linux/arm64",
+  "target_architecture": "aarch64",
+  "execution_mode": "QEMU_CONTAINER_EMULATION",
+  "deployment_target": "NVIDIA Jetson Nano Developer Kit 4GB",
+  "claim_scope": "ARM64_LINUX_USERSPACE_PORTABILITY_ONLY",
+  "physical_jetson_validation": "NOT_PERFORMED",
+  "performance_claims_from_emulation": "PROHIBITED",
+  "final_test_access_prohibited": true,
+  "source_partition": "BENIGN_VALIDATION",
+  "arm64_formal_execution_status": "IMPLEMENTED_NOT_EXECUTED",
+  "governed_boundaries": {
+    "supported_claim_if_successful": "Frozen HomeNet-AiSS detector components were executable under an emulated linux/arm64 userspace environment.",
+    "prohibited_claims": [
+      "JETSON_NANO_COMPATIBILITY_PROVEN",
+      "JETPACK_COMPATIBILITY_PROVEN",
+      "L4T_COMPATIBILITY_PROVEN",
+      "CUDA_COMPATIBILITY_PROVEN",
+      "JETSON_GPU_EXECUTION_PROVEN",
+      "JETSON_PERFORMANCE_CHARACTERIZED"
+    ],
+    "physical_jetson_status": "DEFERRED_HARDWARE_UNAVAILABLE",
+    "x86_to_jetson_performance_transferability": "UNKNOWN"
+  },
+  "dependency_feasibility_matrix": {
+    "evaluation_date": "2026-08-17",
+    "x86_baseline": {
+      "python": "3.14.7",
+      "numpy": "2.5.2",
+      "scipy": "1.18.0",
+      "pandas": "3.0.5",
+      "scikit-learn": "1.9.0",
+      "joblib": "1.5.3",
+      "torch": "2.13.0+cu130 (CPU backend executed)"
+    },
+    "arm64_candidate_runtime": {
+      "base_image": "python:3.11-slim-bookworm",
+      "target_python": "3.11.x",
+      "packages": {
+        "joblib": {
+          "status": "EXACT_VERSION_AVAILABLE",
+          "version": "1.5.3",
+          "comment": "Universal pure-Python wheel available on PyPI."
+        },
+        "numpy": {
+          "status": "COMPATIBLE_VERSION_REQUIRED",
+          "version": ">=1.26.0,<2.3.0",
+          "comment": "Prebuilt manylinux_aarch64 binary wheels available on PyPI for Python 3.11."
+        },
+        "scipy": {
+          "status": "COMPATIBLE_VERSION_REQUIRED",
+          "version": ">=1.11.0",
+          "comment": "Prebuilt manylinux_aarch64 binary wheels available on PyPI for Python 3.11."
+        },
+        "pandas": {
+          "status": "COMPATIBLE_VERSION_REQUIRED",
+          "version": ">=2.1.0",
+          "comment": "Prebuilt manylinux_aarch64 binary wheels available on PyPI for Python 3.11."
+        },
+        "scikit-learn": {
+          "status": "COMPATIBLE_VERSION_REQUIRED",
+          "version": ">=1.3.0",
+          "comment": "Prebuilt manylinux_aarch64 binary wheels available on PyPI for Python 3.11."
+        },
+        "torch": {
+          "status": "COMPATIBLE_VERSION_REQUIRED",
+          "version": ">=2.1.0 (CPU-only build)",
+          "comment": "Official PyTorch CPU aarch64 binary wheels available on PyPI/PyTorch wheel index."
+        }
+      }
+    }
+  },
+  "fixture_specification": {
+    "fixture_id": "FIXTURE-ARM64-PORTABILITY-DANMINI-100",
+    "device": "Danmini_Doorbell",
+    "partition": "BENIGN_VALIDATION",
+    "row_count": 100,
+    "source_slice": "rows [0:100] of Danmini_Doorbell validation partition",
+    "feature_count": 115,
+    "dtype": "float64",
+    "final_test_rows_accessed": 0
+  },
+  "five_seed_policy": {
+    "policy": "ALL_FIVE_SEEDS_SUPPORTED",
+    "retained_seeds": [42, 1337, 2026, 7, 99],
+    "no_silent_reduction_to_single_seed": true
+  },
+  "pass_a_descriptive_rules": {
+    "pass_name": "PASS_A_DESCRIPTIVE_PORTABILITY_CHARACTERIZATION",
+    "evaluation_mode": "DESCRIPTIVE_DELTA_MEASUREMENT",
+    "epsilon_freezing": "NO_PORTABILITY_EPSILON_FROZEN_IN_PASS_A",
+    "bit_exact_classification": "BIT_EXACT_ON_TESTED_FIXTURE",
+    "drift_classification": "NUMERICAL_DRIFT_OBSERVED_REQUIRES_TOLERANCE_GOVERNANCE"
+  },
+  "failure_taxonomy": [
+    "ARM64_CONTAINER_BUILD_FAILED",
+    "ARM64_RUNTIME_DEPENDENCY_UNAVAILABLE",
+    "ARM64_ARCHITECTURE_MISMATCH",
+    "FROZEN_PREPROCESSOR_ARTIFACT_RUNTIME_INCOMPATIBLE",
+    "FROZEN_IF_ARTIFACT_RUNTIME_INCOMPATIBLE",
+    "FROZEN_AE_ARTIFACT_RUNTIME_INCOMPATIBLE",
+    "ARM64_INFERENCE_EXECUTION_FAILED",
+    "NUMERICAL_DRIFT_OBSERVED_REQUIRES_TOLERANCE_GOVERNANCE",
+    "ARM64_PASS_A_BIT_EXACT_ON_TESTED_FIXTURE"
+  ]
+}

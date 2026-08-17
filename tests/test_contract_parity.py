@@ -169,3 +169,26 @@ def test_rq1_integrated_results_artifacts_exist_and_match():
     assert closure["platform_qualifications"]["resource_measurement_platform"] == "DEVELOPMENT_HOST_X86_64"
     assert closure["platform_qualifications"]["arm64_portability_status"] == "NOT_STARTED"
     assert closure["platform_qualifications"]["rq2_status"] == "NOT_STARTED"
+
+
+def test_arm64_portability_contract_parity():
+    repo_root = Path(__file__).resolve().parents[1]
+    contract_p = repo_root / "research" / "contracts" / "arm64-portability-contract.json"
+    assert contract_p.is_file()
+
+    with open(contract_p, "r", encoding="utf-8") as f:
+        spec = json.load(f)
+
+    assert spec["contract_id"] == "CONTRACT-ARM64-USERSPACE-PORTABILITY-001"
+    assert spec["activity_kind"] == "DEPLOYMENT_COMPATIBILITY_VALIDATION"
+    assert spec["scientific_rq"] == "NONE"
+    assert spec["rq1_status"] == "CLOSED"
+    assert spec["rq2_status"] == "NOT_STARTED"
+    assert spec["target_platform"] == "linux/arm64"
+    assert spec["execution_mode"] == "QEMU_CONTAINER_EMULATION"
+    assert spec["deployment_target"] == "NVIDIA Jetson Nano Developer Kit 4GB"
+    assert spec["claim_scope"] == "ARM64_LINUX_USERSPACE_PORTABILITY_ONLY"
+    assert spec["physical_jetson_validation"] == "NOT_PERFORMED"
+    assert spec["performance_claims_from_emulation"] == "PROHIBITED"
+    assert spec["final_test_access_prohibited"] is True
+    assert spec["arm64_formal_execution_status"] == "IMPLEMENTED_NOT_EXECUTED"
