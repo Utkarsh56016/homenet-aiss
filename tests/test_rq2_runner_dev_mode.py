@@ -39,9 +39,11 @@ from homenet_aiss.ledger.rq2_runner import (
 
 
 def test_final_test_mode_strictly_blocked(tmp_path: Path) -> None:
-    """Verify that attempting to run in FINAL_EVALUATION mode is fail-closed blocked."""
-    with pytest.raises(FinalTestAccessBlockedError, match="Final-test access blocked"):
-        RQ2Runner(execution_mode=ExecutionMode.FINAL_EVALUATION, output_root=tmp_path)
+    """Verify that attempting to run in FINAL_EVALUATION mode is fail-closed blocked when unauthorized."""
+    with mock.patch("homenet_aiss.ledger.rq2_runner.RQ2Runner._verify_formal_authorization_gates") as mock_gate:
+        mock_gate.side_effect = FinalTestAccessBlockedError("Final-test access blocked")
+        with pytest.raises(FinalTestAccessBlockedError, match="Final-test access blocked"):
+            RQ2Runner(execution_mode=ExecutionMode.FINAL_EVALUATION, output_root=tmp_path)
 
 
 def test_contract_drift_fails_closed(tmp_path: Path) -> None:

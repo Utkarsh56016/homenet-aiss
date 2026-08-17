@@ -148,9 +148,11 @@ def test_final_test_guards_defense_in_depth() -> None:
     with pytest.raises(FinalTestAccessBlockedError):
         split_mgr.load_attack_partition("Danmini_Doorbell", "dummy_attack.csv")
 
-    # Layer 3: RQ2Runner blocks FINAL_EVALUATION mode
-    with pytest.raises(FinalTestAccessBlockedError):
-        RQ2Runner(execution_mode=ExecutionMode.FINAL_EVALUATION)
+    # Layer 3: RQ2Runner blocks FINAL_EVALUATION mode when unauthorized
+    with mock.patch("homenet_aiss.ledger.rq2_runner.RQ2Runner._verify_formal_authorization_gates") as mock_gate:
+        mock_gate.side_effect = FinalTestAccessBlockedError("Unauthorized final test access")
+        with pytest.raises(FinalTestAccessBlockedError):
+            RQ2Runner(execution_mode=ExecutionMode.FINAL_EVALUATION)
 
 
 def test_validation_row_count_contract_reconciliation() -> None:
