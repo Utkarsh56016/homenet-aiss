@@ -25,6 +25,9 @@ dev = [
     "pytest>=8.0.0",
 ]
 
+[project.scripts]
+homenet-aiss-demo = "homenet_aiss.demo.cli:main"
+
 [tool.setuptools.packages.find]
 where = ["src"]
 
