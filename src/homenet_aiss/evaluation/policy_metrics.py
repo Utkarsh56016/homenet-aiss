@@ -39,6 +39,9 @@ DUAL_FAMILY_DEVICES: Final[frozenset[str]] = frozenset(
     set(GOVERNED_DEVICES) - SINGLE_FAMILY_DEVICES
 )
 
+# Combined ACS weighting across distinct benign/attack populations is intentionally not defined by contract
+COMBINED_ACS_POPULATION_WEIGHTING: Final[str] = "NOT_DEFINED"
+
 
 def canonicalize_family_name(family: str | None) -> str | None:
     """Normalizes attack family name to canonical TitleCase ('Gafgyt', 'Mirai')."""
@@ -211,13 +214,27 @@ class _StratumAccumulator:
     def update(self, row: MatchedRowEvaluation) -> None:
         self.count += 1
         if row.ground_truth == 0:
+            if (
+                row.ucr_contribution_p0 is None
+                or row.ucr_contribution_p1 is None
+                or row.ucr_contribution_p2 is None
+            ):
+                raise ValueError(f"Benign row {row.traffic_unit_id} must have non-None UCR contributions.")
             self.sum_ucr_p0 += row.ucr_contribution_p0
             self.sum_ucr_p1 += row.ucr_contribution_p1
             self.sum_ucr_p2 += row.ucr_contribution_p2
-        else:
+        elif row.ground_truth == 1:
+            if (
+                row.acr_contribution_p0 is None
+                or row.acr_contribution_p1 is None
+                or row.acr_contribution_p2 is None
+            ):
+                raise ValueError(f"Attack row {row.traffic_unit_id} must have non-None ACR contributions.")
             self.sum_acr_p0 += row.acr_contribution_p0
             self.sum_acr_p1 += row.acr_contribution_p1
             self.sum_acr_p2 += row.acr_contribution_p2
+        else:
+            raise ValueError(f"Invalid ground_truth {row.ground_truth} for row {row.traffic_unit_id}")
 
         self.sum_acs_p0 += row.acs_contribution_p0
         self.sum_acs_p1 += row.acs_contribution_p1

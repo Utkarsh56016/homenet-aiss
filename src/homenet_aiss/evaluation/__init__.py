@@ -16,6 +16,7 @@ from homenet_aiss.evaluation.row_evaluator import (
     format_traffic_unit_id,
 )
 from homenet_aiss.evaluation.policy_metrics import (
+    COMBINED_ACS_POPULATION_WEIGHTING,
     DUAL_FAMILY_DEVICES,
     SINGLE_FAMILY_DEVICES,
     DeviceAttackMetrics,
@@ -43,6 +44,7 @@ __all__ = [
     "MatchedRowEvaluation",
     "MatchedRowEvaluator",
     "format_traffic_unit_id",
+    "COMBINED_ACS_POPULATION_WEIGHTING",
     "DUAL_FAMILY_DEVICES",
     "SINGLE_FAMILY_DEVICES",
     "DeviceAttackMetrics",

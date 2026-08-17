@@ -188,6 +188,12 @@ def test_matched_row_evaluation_disagreement_demotion() -> None:
     # d_UCR = 0.0 - 0.5 = -0.5
     assert row_benign.d_ucr == -0.5
 
+    # ACR is NOT applicable on benign rows (must be None, NOT 0.0)
+    assert row_benign.acr_contribution_p0 is None
+    assert row_benign.acr_contribution_p1 is None
+    assert row_benign.acr_contribution_p2 is None
+    assert row_benign.d_acr is None
+
     # ACS:
     # P0 ACS = 2.0
     assert row_benign.acs_contribution_p0 == 2.0
@@ -209,10 +215,11 @@ def test_matched_row_evaluation_disagreement_demotion() -> None:
         attack_subtype="combo",
         signals=signals,
     )
-    assert row_attack.ucr_contribution_p0 == 0.0
-    assert row_attack.ucr_contribution_p1 == 0.0
-    assert row_attack.ucr_contribution_p2 == 0.0
-    assert row_attack.d_ucr == 0.0
+    # UCR is NOT applicable on attack rows (must be None, NOT 0.0)
+    assert row_attack.ucr_contribution_p0 is None
+    assert row_attack.ucr_contribution_p1 is None
+    assert row_attack.ucr_contribution_p2 is None
+    assert row_attack.d_ucr is None
 
     assert row_attack.acr_contribution_p0 == 1.0
     assert row_attack.acr_contribution_p1 == 0.5

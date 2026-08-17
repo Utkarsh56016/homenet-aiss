@@ -69,60 +69,60 @@ class MatchedRowEvaluation:
             raise ValueError(f"ground_truth must be 0 or 1, got {self.ground_truth}")
 
     @property
-    def ucr_contribution_p0(self) -> float:
-        """Weighted BLOCK_CONTAIN indicator on benign traffic for P0 (0.0 if attack)."""
+    def ucr_contribution_p0(self) -> float | None:
+        """Weighted BLOCK_CONTAIN indicator on benign traffic for P0 (None if attack / not applicable)."""
         if self.ground_truth != 0:
-            return 0.0
+            return None
         return sum(
             ctx.within_unit_weight * float(ctx.p0_action == PolicyAction.BLOCK_CONTAIN)
             for ctx in self.context_results
         )
 
     @property
-    def ucr_contribution_p1(self) -> float:
-        """Weighted BLOCK_CONTAIN indicator on benign traffic for P1 (0.0 if attack)."""
+    def ucr_contribution_p1(self) -> float | None:
+        """Weighted BLOCK_CONTAIN indicator on benign traffic for P1 (None if attack / not applicable)."""
         if self.ground_truth != 0:
-            return 0.0
+            return None
         return sum(
             ctx.within_unit_weight * float(ctx.p1_action == PolicyAction.BLOCK_CONTAIN)
             for ctx in self.context_results
         )
 
     @property
-    def ucr_contribution_p2(self) -> float:
-        """Weighted BLOCK_CONTAIN indicator on benign traffic for P2 (0.0 if attack)."""
+    def ucr_contribution_p2(self) -> float | None:
+        """Weighted BLOCK_CONTAIN indicator on benign traffic for P2 (None if attack / not applicable)."""
         if self.ground_truth != 0:
-            return 0.0
+            return None
         return sum(
             ctx.within_unit_weight * float(ctx.p2_action == PolicyAction.BLOCK_CONTAIN)
             for ctx in self.context_results
         )
 
     @property
-    def acr_contribution_p0(self) -> float:
-        """Weighted BLOCK_CONTAIN indicator on attack traffic for P0 (0.0 if benign)."""
+    def acr_contribution_p0(self) -> float | None:
+        """Weighted BLOCK_CONTAIN indicator on attack traffic for P0 (None if benign / not applicable)."""
         if self.ground_truth != 1:
-            return 0.0
+            return None
         return sum(
             ctx.within_unit_weight * float(ctx.p0_action == PolicyAction.BLOCK_CONTAIN)
             for ctx in self.context_results
         )
 
     @property
-    def acr_contribution_p1(self) -> float:
-        """Weighted BLOCK_CONTAIN indicator on attack traffic for P1 (0.0 if benign)."""
+    def acr_contribution_p1(self) -> float | None:
+        """Weighted BLOCK_CONTAIN indicator on attack traffic for P1 (None if benign / not applicable)."""
         if self.ground_truth != 1:
-            return 0.0
+            return None
         return sum(
             ctx.within_unit_weight * float(ctx.p1_action == PolicyAction.BLOCK_CONTAIN)
             for ctx in self.context_results
         )
 
     @property
-    def acr_contribution_p2(self) -> float:
-        """Weighted BLOCK_CONTAIN indicator on attack traffic for P2 (0.0 if benign)."""
+    def acr_contribution_p2(self) -> float | None:
+        """Weighted BLOCK_CONTAIN indicator on attack traffic for P2 (None if benign / not applicable)."""
         if self.ground_truth != 1:
-            return 0.0
+            return None
         return sum(
             ctx.within_unit_weight * float(ctx.p2_action == PolicyAction.BLOCK_CONTAIN)
             for ctx in self.context_results
@@ -130,7 +130,7 @@ class MatchedRowEvaluation:
 
     @property
     def acs_contribution_p0(self) -> float:
-        """Weighted Action Severity score for P0."""
+        """Weighted Action Severity score for P0 (applicable to all traffic)."""
         return sum(
             ctx.within_unit_weight * float(ctx.p0_action_weight)
             for ctx in self.context_results
@@ -138,7 +138,7 @@ class MatchedRowEvaluation:
 
     @property
     def acs_contribution_p1(self) -> float:
-        """Weighted Action Severity score for P1."""
+        """Weighted Action Severity score for P1 (applicable to all traffic)."""
         return sum(
             ctx.within_unit_weight * float(ctx.p1_action_weight)
             for ctx in self.context_results
@@ -146,25 +146,31 @@ class MatchedRowEvaluation:
 
     @property
     def acs_contribution_p2(self) -> float:
-        """Weighted Action Severity score for P2."""
+        """Weighted Action Severity score for P2 (applicable to all traffic)."""
         return sum(
             ctx.within_unit_weight * float(ctx.p2_action_weight)
             for ctx in self.context_results
         )
 
     @property
-    def d_ucr(self) -> float:
-        """Paired UCR difference: UCR(P2) - UCR(P1) (in [-0.5, 0.0] for benign, 0.0 for attack)."""
+    def d_ucr(self) -> float | None:
+        """Paired UCR difference: UCR(P2) - UCR(P1) (in [-0.5, 0.0] for benign; None for attack / not applicable)."""
+        if self.ground_truth != 0:
+            return None
+        assert self.ucr_contribution_p2 is not None and self.ucr_contribution_p1 is not None
         return self.ucr_contribution_p2 - self.ucr_contribution_p1
 
     @property
-    def d_acr(self) -> float:
-        """Paired ACR difference: ACR(P2) - ACR(P1) (in [-0.5, 0.0] for attack, 0.0 for benign)."""
+    def d_acr(self) -> float | None:
+        """Paired ACR difference: ACR(P2) - ACR(P1) (in [-0.5, 0.0] for attack; None for benign / not applicable)."""
+        if self.ground_truth != 1:
+            return None
+        assert self.acr_contribution_p2 is not None and self.acr_contribution_p1 is not None
         return self.acr_contribution_p2 - self.acr_contribution_p1
 
     @property
     def d_acs(self) -> float:
-        """Paired ACS difference: ACS(P2) - ACS(P1) (in [-1.0, 0.0])."""
+        """Paired ACS difference: ACS(P2) - ACS(P1) (in [-1.0, 0.0] for all traffic)."""
         return self.acs_contribution_p2 - self.acs_contribution_p1
 
 

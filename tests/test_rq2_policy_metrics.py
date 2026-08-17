@@ -282,3 +282,45 @@ def test_contract_parity_against_rq2_contract() -> None:
     assert single_fam["Ennio_Doorbell"] == {"Gafgyt": 1.0}
     assert single_fam["Samsung_SNH_1011_N_Webcam"] == {"Gafgyt": 1.0}
     assert DUAL_FAMILY_DEVICES == frozenset(set(GOVERNED_DEVICES) - {"Ennio_Doorbell", "Samsung_SNH_1011_N_Webcam"})
+
+
+def test_metric_applicability_distinction_from_zero() -> None:
+    """Verify that metric non-applicability evaluates to None and is distinct from 0.0."""
+    # 1. Benign row with A=0 -> UCR is APPLICABLE and evaluates to 0.0; ACR is NOT APPLICABLE (None)
+    benign_normal = make_mock_row("Danmini_Doorbell", ground_truth=0, a=0, ae_decision=0)
+    assert benign_normal.ucr_contribution_p0 == 0.0
+    assert benign_normal.ucr_contribution_p1 == 0.0
+    assert benign_normal.ucr_contribution_p2 == 0.0
+    assert benign_normal.d_ucr == 0.0
+
+    assert benign_normal.acr_contribution_p0 is None
+    assert benign_normal.acr_contribution_p1 is None
+    assert benign_normal.acr_contribution_p2 is None
+    assert benign_normal.d_acr is None
+
+    # ACS is applicable on benign
+    assert benign_normal.acs_contribution_p0 == 0.0
+    assert benign_normal.d_acs == 0.0
+
+    # 2. Attack row with A=0 -> ACR is APPLICABLE and evaluates to 0.0; UCR is NOT APPLICABLE (None)
+    attack_missed = make_mock_row(
+        "Danmini_Doorbell",
+        ground_truth=1,
+        a=0,
+        ae_decision=0,
+        family="Gafgyt",
+        subtype="combo",
+    )
+    assert attack_missed.acr_contribution_p0 == 0.0
+    assert attack_missed.acr_contribution_p1 == 0.0
+    assert attack_missed.acr_contribution_p2 == 0.0
+    assert attack_missed.d_acr == 0.0
+
+    assert attack_missed.ucr_contribution_p0 is None
+    assert attack_missed.ucr_contribution_p1 is None
+    assert attack_missed.ucr_contribution_p2 is None
+    assert attack_missed.d_ucr is None
+
+    # ACS is applicable on attack
+    assert attack_missed.acs_contribution_p0 == 0.0
+    assert attack_missed.d_acs == 0.0
