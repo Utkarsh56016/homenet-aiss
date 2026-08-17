@@ -2,7 +2,7 @@
   "gate_id": "GATE-RQ4-EXTENSION-READINESS-20260818",
   "gate_kind": "research_extension_readiness_gate",
   "schema_version": "1.0.0",
-  "record_version": 3,
+  "record_version": 5,
   "created_date": "2026-08-18",
   "governing_extension": "RQ4_ISOLATED_EXTENSION",
   "gate_status": "PILOT_COMPLETE_AWAITING_CONTRACT_FREEZE_REVIEW",
@@ -21,16 +21,24 @@
     "pilot_device": "Danmini_Doorbell",
     "intended_primary_device_scope": "ALL_9_GOVERNED_DEVICES"
   },
-  "pilot_calibration_outcome": {
-    "pilot_experiment_id": "HN-AISS-R4-PILOT-20260818-001",
-    "attempt": "attempt_001",
-    "status": "CALIBRATION_SUCCESSFUL",
-    "observed_saturation_bracket_rec_per_sec": "50.0_TO_100.0",
-    "observed_service_median_ms": "16.89_TO_17.62",
-    "observed_whole_process_rss_mb": "650.0",
-    "run_level_variance_cv": "<2.0%",
-    "accounting_closures_verified": true
-  },
+  "pilot_attempt_history": [
+    {
+      "attempt": "attempt_001",
+      "status": "INVALID_FOR_CONTRACT_CALIBRATION",
+      "reason": "MEASUREMENT_WINDOW_AND_DRAIN_ACCOUNTING_DEFECT",
+      "forensic_record": "research/results/rq4/pilot/HN-AISS-R4-PILOT-20260818-001/attempt_001/VALIDITY.md"
+    },
+    {
+      "attempt": "attempt_002",
+      "status": "CALIBRATION_SUCCESSFUL",
+      "observed_continuous_capacity_rec_per_sec": "58.4",
+      "observed_saturation_bracket_rec_per_sec": "50.0_TO_60.0",
+      "observed_service_median_ms": "16.77_TO_17.86",
+      "observed_whole_process_rss_mb": "655.9",
+      "accounting_closures_verified": true,
+      "interpretation_record": "research/results/rq4/pilot/HN-AISS-R4-PILOT-20260818-001/attempt_002/pilot_interpretation.md"
+    }
+  ],
   "isolation_verifications": {
     "rq1_status": "CLOSED_AND_IMMUTABLE",
     "rq2_status": "CLOSED_AND_IMMUTABLE",
@@ -44,6 +52,7 @@
     "rq4_experiment_plan_created": true,
     "platform_reality_classified_honestly": true,
     "governance_validator_active": true,
-    "pilot_calibration_executed_and_interpreted": true
+    "pilot_attempt_001_invalidated_and_preserved": true,
+    "pilot_attempt_002_executed_and_verified": true
   }
 }
