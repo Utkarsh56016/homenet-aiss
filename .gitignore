@@ -83,6 +83,8 @@ venv/
 *.sqlite
 *.sqlite3
 *.db
+runtime_data/
+var/
 
 # ============================================================
 # Large / generated research artifacts
