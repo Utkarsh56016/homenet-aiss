@@ -1,10 +1,13 @@
 # RQ1 Integrated Detection and Resource Finding
 
 - **Research Question:** RQ1
-- **Status:** `COMPLETE_PENDING_HUMAN_GOVERNANCE_CLOSURE`
+- **Status:** `CLOSED (Approved by Human Governance Decision 2026-08-17)`
+- **Gate Decision:** `APPROVED_INTEGRATED_EVIDENCE_COMPLETE`
 - **Detection Source:** `HN-AISS-R1-20260816-001` (`attempt_002`, approved Track A evidence, execution commit `e2657131ff97b7c16a4055fdd36f7d328b0173be`)
 - **Resource Source:** `HN-AISS-R1-RES-X86-20260817-001` (`attempt_001`, approved x86 resource evidence, execution commit `3ea42d2eeb145f184f78de976a7e5b4038907671`)
 - **Forensic Evidence Audit:** `AUDIT-RQ1-RES-X86-ATTEMPT-001` (`research/audits/rq1-resource-attempt-001-evidence-audit.json`, commit `47ff3b16230496f5defbe038c6c490143e7057a0`)
+- **Gate Closure Record:** `RQ1-GATE-CLOSURE-20260817` (`research/gates/rq1-gate-closure.json`)
+
 
 ---
 
@@ -139,8 +142,11 @@ Under the governed home-IoT dataset (N-BaIoT), 115-feature standard extraction, 
 
 ---
 
-## 10. Proposed Governance Decision
+## 10. Approved Governance Gate Decision
 
 ```
-PROPOSED_FULL_RQ1_GATE_DECISION = RQ1_INTEGRATED_EVIDENCE_COMPLETE_READY_FOR_HUMAN_CLOSURE
+RQ1_STATUS = CLOSED
+RQ1_GATE_DECISION = APPROVED_INTEGRATED_EVIDENCE_COMPLETE
+HUMAN_DECISION_DATE = 2026-08-17
+GATE_CLOSURE_RECORD = research/gates/rq1-gate-closure.json
 ```

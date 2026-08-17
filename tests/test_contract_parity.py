@@ -1,9 +1,11 @@
 """Test contract parity between runtime configuration and governed Phase 0 contracts."""
 
-import pytest
+import json
 from pathlib import Path
+import pytest
 from homenet_aiss.core.contract_loader import GovernedContractLoader
 from homenet_aiss.core.config import ExperimentConfig
+
 
 
 
@@ -154,3 +156,16 @@ def test_rq1_integrated_results_artifacts_exist_and_match():
     assert "no significant difference" not in text
     assert "zero loss in detection accuracy" not in text
     assert "optimal anomaly detection architecture" not in text
+
+    # Verify RQ1 gate closure record
+    closure_p = repo_root / "research" / "gates" / "rq1-gate-closure.json"
+    assert closure_p.is_file()
+    with open(closure_p, "r", encoding="utf-8") as f:
+        closure = json.load(f)
+    assert closure["rq1_status"] == "CLOSED"
+    assert closure["rq1_gate_decision"] == "APPROVED_INTEGRATED_EVIDENCE_COMPLETE"
+    assert closure["h1_outcome"] == "H1_NOT_SUPPORTED"
+    assert closure["approved_pareto_analysis"]["or_strictly_dominated_by_ae"] is True
+    assert closure["platform_qualifications"]["resource_measurement_platform"] == "DEVELOPMENT_HOST_X86_64"
+    assert closure["platform_qualifications"]["arm64_portability_status"] == "NOT_STARTED"
+    assert closure["platform_qualifications"]["rq2_status"] == "NOT_STARTED"
