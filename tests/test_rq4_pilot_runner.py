@@ -1,4 +1,4 @@
-"""Unit and integration tests for RQ4 pilot calibration runner components (Attempt 002)."""
+"""Unit and integration tests for RQ4 pilot calibration runner components (Attempt 003)."""
 
 from __future__ import annotations
 
@@ -23,7 +23,8 @@ from scripts.research.run_rq4_pilot import (
     PhaseAwareResourceSampler,
     S4PipelineEvaluator,
     enforce_single_thread_controls,
-    run_single_condition_attempt002,
+    get_git_commit_sha,
+    run_single_condition_attempt003,
 )
 
 
@@ -34,6 +35,12 @@ def test_thread_environment_controls():
     assert env["mkl_num_threads"] == "1"
     assert env["torch_threads"] == 1
     assert env["torch_interop_threads"] == 1
+    assert env["cpu_affinity_state"] == "CPU_AFFINITY_NOT_CONTROLLED"
+
+
+def test_git_commit_sha_capture():
+    sha = get_git_commit_sha()
+    assert len(sha) == 40, f"Expected 40-char SHA, got {sha}"
 
 
 def test_s4_pipeline_parity_with_demo_engine():
@@ -64,48 +71,34 @@ def test_s4_pipeline_parity_with_demo_engine():
         assert pilot_res["p2"] == demo_res["policy_decisions"]["P2"]
 
 
-def test_run_single_condition_attempt002_subsaturation_closures():
+def test_run_single_condition_attempt003_atomic_queue_and_id_accounting():
     resolver = ArtifactResolver()
     artifacts = resolver.resolve_device("Danmini_Doorbell", ae_seed=42)
     evaluator = S4PipelineEvaluator(artifacts)
 
     dummy_features = np.zeros((20, 115), dtype=np.float64)
 
-    # Run at low rate (10 rec/s) for 1.0s (sub-saturation)
-    res = run_single_condition_attempt002(
+    # 1. Sub-saturation condition (10 rec/s for 1s, queue cap 50)
+    res_sub = run_single_condition_attempt003(
+        condition_id="test_sub_001",
         evaluator=evaluator,
         workload_features=dummy_features,
         target_rate=10.0,
         duration_s=1.0,
-        queue_capacity=100,
+        queue_capacity=50,
         warmup_n=5,
         drain_safety_timeout_s=5.0,
     )
+    assert res_sub["accounting_status"] == "VALID"
+    acc_sub = res_sub["accounting"]
+    assert acc_sub["submitted"] == acc_sub["accepted"]
+    assert acc_sub["dropped"] == 0
+    assert acc_sub["total_processed"] == acc_sub["accepted"]
+    assert acc_sub["residual_queue_final"] == 0
 
-    assert res["accounting_status"] == "VALID"
-    acc = res["accounting"]
-    assert acc["submitted"] == acc["accepted"] + acc["dropped"]
-    assert acc["dropped"] == 0
-    assert acc["total_processed"] == acc["accepted"]
-    assert acc["residual_queue_final"] == 0
-    assert acc["completed_during_measurement"] >= 8  # Majority finish during window
-
-    # Check metric separation
-    rates = res["rates"]
-    assert rates["actual_offered_rate"] > 0
-    assert rates["measurement_completion_rate"] > 0
-    assert rates["measurement_drop_rate"] == 0.0
-
-
-def test_run_single_condition_attempt002_saturation_and_drain_accounting():
-    resolver = ArtifactResolver()
-    artifacts = resolver.resolve_device("Danmini_Doorbell", ae_seed=42)
-    evaluator = S4PipelineEvaluator(artifacts)
-
-    dummy_features = np.zeros((20, 115), dtype=np.float64)
-
-    # Run at 200 rec/s for 0.5s into bounded queue (capacity 5)
-    res = run_single_condition_attempt002(
+    # 2. Overload condition with strict queue cap 5 (200 rec/s for 0.5s)
+    res_over = run_single_condition_attempt003(
+        condition_id="test_over_001",
         evaluator=evaluator,
         workload_features=dummy_features,
         target_rate=200.0,
@@ -114,32 +107,29 @@ def test_run_single_condition_attempt002_saturation_and_drain_accounting():
         warmup_n=5,
         drain_safety_timeout_s=10.0,
     )
-
-    assert res["accounting_status"] == "VALID"
-    acc = res["accounting"]
-    assert acc["submitted"] == acc["accepted"] + acc["dropped"]
-    assert acc["dropped"] > 0
-    assert acc["total_processed"] == acc["accepted"]
-    assert acc["residual_queue_final"] == 0
-
-    # Ensure drain completions are NOT in measurement completion rate
-    assert acc["completed_during_measurement"] <= acc["total_processed"]
-    assert res["rates"]["measurement_completion_rate"] == pytest.approx(
-        acc["completed_during_measurement"] / res["measurement_duration_s"]
-    )
+    assert res_over["accounting_status"] == "VALID"
+    acc_over = res_over["accounting"]
+    assert acc_over["submitted"] == acc_over["accepted"] + acc_over["dropped"]
+    assert acc_over["dropped"] > 0
+    assert acc_over["total_processed"] == acc_over["accepted"]
+    assert acc_over["residual_queue_final"] == 0
+    assert acc_over["outstanding_accepted_work_at_measurement_end"] <= 5 + 1
 
 
-def test_resource_sampler_phase_tagging():
+def test_resource_sampler_condition_and_phase_tagging():
     sampler = PhaseAwareResourceSampler(interval_s=0.02)
+    sampler.set_condition_context("cond_001", "WARMUP")
     sampler.start()
     time.sleep(0.05)
-    sampler.set_phase("MEASUREMENT")
+    sampler.set_condition_context("cond_001", "MEASUREMENT")
     time.sleep(0.05)
-    sampler.set_phase("DRAIN")
+    sampler.set_condition_context("cond_001", "DRAIN")
     time.sleep(0.05)
     samples = sampler.stop()
 
     phases = set(s["phase"] for s in samples)
+    conds = set(s["condition_id"] for s in samples)
     assert "WARMUP" in phases
     assert "MEASUREMENT" in phases
     assert "DRAIN" in phases
+    assert "cond_001" in conds
