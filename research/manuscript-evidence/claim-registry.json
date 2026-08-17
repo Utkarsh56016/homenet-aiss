@@ -78,7 +78,7 @@
     },
     {
       "claim_id": "CLM-LATENCY-01",
-      "claim_text": "On an x86_64 CPU host, scalar policy-rule decision latency for P2 was measured at median 731 ns (mean 721.60 ns, p99 1533 ns), representing an approximately 80 ns higher median scalar policy-rule latency over P1 (median 612 ns).",
+      "claim_text": "On an x86_64 CPU host, scalar policy-rule decision latency for P2 was measured at median 731 ns (mean 721.60 ns, p99 1533 ns), representing a mean scalar policy-rule latency approximately 80.09 ns higher (and 119 ns higher median) than P1 (mean 641.51 ns, median 612 ns).",
       "claim_type": "OBSERVED",
       "supporting_source": "experiments/rq2/HN-AISS-R2-20260817-001/attempt_005/derived/policy_latency.json",
       "experiment_if_any": "HN-AISS-R2-20260817-001/attempt_005",

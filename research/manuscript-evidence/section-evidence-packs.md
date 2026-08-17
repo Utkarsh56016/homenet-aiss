@@ -24,7 +24,7 @@
 ### 4. Supported Contribution Claims
 1. A reproducible, leakage-controlled empirical characterization of Isolation Forest, Autoencoder, and their logical ensembles (AND, OR) on the 9-device N-BaIoT benchmark, revealing that standalone AE strictly dominates the OR ensemble under multi-objective detection/resource evaluation ($H_1$ not supported).
 2. A formal contextual response policy formulation incorporating an uncalibrated binary detector consensus gate ($C \in \{0, 1\}$) that achieves a statistically significant reduction in unnecessary benign containment ($\Delta\text{UCR} = -0.00322 \pm 0.00004$, matched-null $p = 0.00050$) without observed difference in attack containment across 80 attack source-file strata ($H_2$ supported under controlled offline evaluation scope).
-3. A transparent systems microbenchmark demonstrating scalar CPU policy rule execution latencies (median 731 ns for $P_2$), showing an incremental overhead of approximately 80 ns over matched contextual policies ($P_1$).
+3. A transparent systems microbenchmark demonstrating scalar CPU policy rule execution latencies (median 731 ns for $P_2$), showing a mean scalar policy-rule latency approximately 80.09 ns higher (and median 119 ns higher) than matched contextual policies ($P_1$).
 4. A verified bit-exact cross-platform portability observation for Linux userspace execution across x86_64 and ARM64 on a verified test fixture.
 
 ---
@@ -281,7 +281,7 @@
 - **$P_0$ Latency (Adjusted):** Mean $335.92 \ \text{ns}$, Median $301.00 \ \text{ns}$, p99 $851.00 \ \text{ns}$.
 - **$P_1$ Latency (Adjusted):** Mean $641.51 \ \text{ns}$, Median $612.00 \ \text{ns}$, p99 $1,323.00 \ \text{ns}$.
 - **$P_2$ Latency (Adjusted):** Mean $721.60 \ \text{ns}$, Median $731.00 \ \text{ns}$, p99 $1,533.00 \ \text{ns}$.
-- **Overhead:** $P_2$ added approximately 80 ns higher median scalar policy-rule latency over $P_1$.
+- **Overhead:** $P_2$ had a mean scalar policy-rule latency approximately 80.09 ns higher (and median 119 ns higher) than $P_1$.
 
 ---
 
@@ -300,7 +300,7 @@
 ### Supported Conclusions
 - Under the frozen primary $q=0.01$ contract, AE showed the strongest observed detection/false-positive balance among the evaluated variants and achieved substantially higher measured throughput than IF on the tested x86 host.
 - Combining contextual risk with uncalibrated detector consensus ($P_2$) provides a quantifiable reduction in false-positive containment burden on benign IoT traffic ($\Delta\text{UCR} = -0.00322 \pm 0.00004$, matched-null $p = 0.00050$) while no difference was observed in the governed attack BLOCK_CONTAIN-rate contrast across 80 evaluated strata.
-- $P_2$ added approximately 80 ns median scalar policy-rule latency over $P_1$ on the evaluated x86 host.
+- $P_2$ had a mean scalar policy-rule latency approximately 80.09 ns higher (and median 119 ns higher) than $P_1$ on the evaluated x86 host.
 
 ### Prohibited Conclusions
 - No claims of general policy superiority or optimal control.

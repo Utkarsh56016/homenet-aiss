@@ -149,6 +149,41 @@ function validateManuscriptEvidence() {
     }
   });
 
+  // 8. Validate Policy Latency Numbers & Differences
+  const p1Mean = master.frozen_evidence_summary.rq2.p1_mean_latency_ns;
+  const p2Mean = master.frozen_evidence_summary.rq2.p2_mean_latency_ns;
+  const p1Median = master.frozen_evidence_summary.rq2.p1_median_latency_ns;
+  const p2Median = master.frozen_evidence_summary.rq2.p2_median_latency_ns;
+  const meanDiff = master.frozen_evidence_summary.rq2.p2_minus_p1_mean_latency_diff_ns;
+  const medianDiff = master.frozen_evidence_summary.rq2.p2_minus_p1_median_latency_diff_ns;
+
+  if (Math.abs(p1Mean - 641.51076) > 1e-4 || Math.abs(p2Mean - 721.60112) > 1e-4) {
+    errors.push(`evidence-registry.json: P1/P2 mean latencies mismatch frozen benchmarks (${p1Mean}, ${p2Mean})`);
+  }
+  if (Math.abs(meanDiff - 80.09036) > 1e-4) {
+    errors.push(`evidence-registry.json: P2-P1 mean latency difference must be 80.09036 ns (found ${meanDiff})`);
+  }
+  if (p1Median !== 612 || p2Median !== 731 || medianDiff !== 119) {
+    errors.push(`evidence-registry.json: P1/P2 median latencies or difference mismatch frozen values (${p1Median}, ${p2Median}, diff ${medianDiff})`);
+  }
+
+  // Ensure positive text does not misstate 80 ns as median or 119 ns as mean
+  const combinedPositiveText = packsText + ' ' + claimsText + ' ' + JSON.stringify(tables);
+  if (/\b(?:~?\s*80(?:\.09)?\s*ns\s+(?:higher\s+)?median|median\s+(?:overhead\s+of\s+~?\s*80|latency\s+~?\s*80|diff\w*\s+~?\s*80))\b/i.test(combinedPositiveText)) {
+    errors.push('Found prohibited formulation: 80 ns described as median latency difference instead of mean difference');
+  }
+  if (/\b(?:119\s*ns\s+(?:higher\s+)?mean|mean\s+(?:overhead\s+of\s+119|latency\s+119|diff\w*\s+119))\b/i.test(combinedPositiveText)) {
+    errors.push('Found prohibited formulation: 119 ns described as mean latency difference instead of median difference');
+  }
+
+  // 9. Validate Split Terminology (must be source-order contiguous, not temporal split)
+  if (/\btemporal\s+split\b/i.test(packsText) || /\btemporal\s+contiguous\b/i.test(packsText)) {
+    errors.push('section-evidence-packs.md contains unsupported "temporal split" or "temporal contiguous" phrasing');
+  }
+  if (!packsText.includes('source-order contiguous')) {
+    errors.push('section-evidence-packs.md must include approved "source-order contiguous" split description');
+  }
+
   // Ensure no wrong split numbers (41,200) in section packs or table registry
   if (packsText.includes('41,200') || JSON.stringify(tables).includes('41200')) {
     errors.push('Section packs or tables contain erroneous 41,200 split row count');

@@ -377,8 +377,8 @@
         "p0": {"mean": 335.9192, "median": 301.0, "p99": 851.0},
         "p1": {"mean": 641.51076, "median": 612.0, "p99": 1323.0},
         "p2": {"mean": 721.60112, "median": 731.0, "p99": 1533.0},
-        "incremental_p2_over_p1_median_ns": 119.0,
-        "incremental_p2_over_p1_mean_ns": 80.09
+        "incremental_p2_over_p1_mean_ns": 80.09036,
+        "incremental_p2_over_p1_median_ns": 119.0
       },
       "fields": [
         "Policy",
@@ -391,7 +391,7 @@
       "status": "EVIDENCE_READY",
       "supported_claims": [
         "P2 median latency is 731 ns (mean 721.60 ns, p99 1533 ns).",
-        "P2 added approximately 80 ns higher median scalar policy-rule latency over P1.",
+        "P2 had a mean scalar policy-rule latency approximately 80.09 ns higher (and median 119 ns higher) than P1.",
         "Scope is scalar rule evaluation only; excludes feature extraction and network I/O."
       ]
     }

@@ -84,7 +84,7 @@ For each unbuilt capability:
 | **INTEGRATION** | Replay runner verified | End-to-end pipeline | Live packet capture integration tests | **NO** |
 | **SCHEMA** | Manifest & JSON validated | 100% schemas | None | **NO** |
 | **REPRODUCIBILITY**| Bit-exact replay verified | 100% determinism | Multi-platform CI automation | **NO** |
-| **DATA LEAKAGE** | Temporal contiguous checks | 100% train-only fit | None | **NO** |
+| **DATA LEAKAGE** | Per-device source-order contiguous split checks | 100% train-only fit | None | **NO** |
 | **MODEL LOADING** | PyTorch / scikit-learn verified | Save/load parity | Runtime ONNX model export tests | **NO** |
 | **POLICY TRUTH TABLE**| Comprehensive unit tests | 100% (A, R, C) paths | None | **NO** |
 | **NETWORK ACTION SAFETY**| Analytical checks | Safe boundary rules | Kernel iptables rollback / fail-open tests (if live built)| **NO** |
