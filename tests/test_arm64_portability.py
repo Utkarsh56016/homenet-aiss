@@ -268,3 +268,140 @@ def test_artifact_identity_sha_verification(tmp_path):
     with pytest.raises(ArtifactIntegrityError) as exc_info:
         validator.verify_frozen_artifact_identity(test_file, "0" * 64)
     assert "FROZEN_ARTIFACT_IDENTITY_MISMATCH" in str(exc_info.value)
+
+
+def test_formal_mode_rejects_x86_and_disallows_bypass():
+    import platform
+    if platform.machine().lower() not in ("aarch64", "arm64"):
+        # In formal mode, allow_non_arm_for_testing=True is ignored and must raise ARM64ArchitectureMismatchError
+        with pytest.raises(ARM64ArchitectureMismatchError):
+            ARM64PortabilityValidator(is_formal_mode=True, allow_non_arm_for_testing=True)
+
+
+def test_formal_preflight_audit_success_and_schema():
+    repo_root = Path(__file__).resolve().parents[1]
+    validator = ARM64PortabilityValidator(repo_root=repo_root, allow_non_arm_for_testing=True)
+
+    contract_p = repo_root / "research" / "contracts" / "arm64-portability-contract.json"
+    freeze_manifest_p = repo_root / "research" / "contracts" / "track-a-freeze-manifest.json"
+    fixture_manifest_p = repo_root / "research" / "workloads" / "arm64-portability" / "fixture-manifest.json"
+    fixture_p = repo_root / "research" / "workloads" / "arm64-portability" / "portability_fixture_100.npz"
+    ref_p = repo_root / "research" / "workloads" / "arm64-portability" / "x86_reference_outputs.json"
+    models_dir = repo_root / "experiments" / "track_a" / "HN-AISS-P1B-20260816-001" / "attempt_001" / "raw" / "Danmini_Doorbell"
+
+    audit = validator.run_preflight_audit(
+        contract_path=contract_p,
+        freeze_manifest_path=freeze_manifest_p,
+        fixture_manifest_path=fixture_manifest_p,
+        fixture_path=fixture_p,
+        reference_path=ref_p,
+        models_dir=models_dir,
+    )
+
+    assert audit["experiment_id"] == "HN-AISS-PORT-ARM64-20260817-001"
+    assert audit["attempt_id"] == "attempt_001"
+    assert audit["preflight_status"] == "PASSED"
+    assert audit["fixture_integrity"]["final_test_rows_accessed"] == 0
+    assert audit["fixture_integrity"]["row_count"] == 100
+    assert audit["fixture_integrity"]["feature_count"] == 115
+    assert audit["governed_seeds"] == [42, 1337, 2026, 7, 99]
+    assert "contract_sha256" in audit["governed_checksums"]
+    assert audit["governed_checksums"]["freeze_manifest_sha256"] == "747f96f1064872c5d6fcae8bab35b2b8e05ddeebcbc1d108a256550130b2c85b"
+    assert audit["governed_checksums"]["fixture_sha256"] == "76eb57b704b02fdd83ca1a399d6d08fe1211e0549d3b1787d342824ca33f5d48"
+    assert audit["governed_checksums"]["x86_reference_sha256"] == "48bf4465debab925d255c0bd2c10cdadcfc0e2f15533139537dd78ac58712abb"
+
+
+def test_formal_preflight_fails_on_missing_governance_file(tmp_path):
+    repo_root = Path(__file__).resolve().parents[1]
+    validator = ARM64PortabilityValidator(repo_root=repo_root, allow_non_arm_for_testing=True)
+    from homenet_aiss.core.errors import ArtifactIntegrityError
+
+    contract_p = repo_root / "research" / "contracts" / "arm64-portability-contract.json"
+    freeze_manifest_p = repo_root / "research" / "contracts" / "track-a-freeze-manifest.json"
+    fixture_manifest_p = repo_root / "research" / "workloads" / "arm64-portability" / "fixture-manifest.json"
+    fixture_p = repo_root / "research" / "workloads" / "arm64-portability" / "portability_fixture_100.npz"
+    ref_p = repo_root / "research" / "workloads" / "arm64-portability" / "x86_reference_outputs.json"
+    models_dir = repo_root / "experiments" / "track_a" / "HN-AISS-P1B-20260816-001" / "attempt_001" / "raw" / "Danmini_Doorbell"
+
+    # Missing freeze manifest fails closed
+    with pytest.raises(ArtifactIntegrityError) as exc_info:
+        validator.run_preflight_audit(
+            contract_path=contract_p,
+            freeze_manifest_path=tmp_path / "missing_freeze.json",
+            fixture_manifest_path=fixture_manifest_p,
+            fixture_path=fixture_p,
+            reference_path=ref_p,
+            models_dir=models_dir,
+        )
+    assert "Track A Freeze Manifest missing" in str(exc_info.value)
+
+
+def test_formal_preflight_fails_on_corrupted_fixture_sha(tmp_path):
+    repo_root = Path(__file__).resolve().parents[1]
+    validator = ARM64PortabilityValidator(repo_root=repo_root, allow_non_arm_for_testing=True)
+    from homenet_aiss.core.errors import ArtifactIntegrityError
+
+    contract_p = repo_root / "research" / "contracts" / "arm64-portability-contract.json"
+    freeze_manifest_p = repo_root / "research" / "contracts" / "track-a-freeze-manifest.json"
+    fixture_manifest_p = repo_root / "research" / "workloads" / "arm64-portability" / "fixture-manifest.json"
+    ref_p = repo_root / "research" / "workloads" / "arm64-portability" / "x86_reference_outputs.json"
+    models_dir = repo_root / "experiments" / "track_a" / "HN-AISS-P1B-20260816-001" / "attempt_001" / "raw" / "Danmini_Doorbell"
+
+    corrupted_fixture = tmp_path / "corrupt_fixture.npz"
+    corrupted_fixture.write_bytes(b"CORRUPT_BYTES")
+
+    with pytest.raises(ArtifactIntegrityError) as exc_info:
+        validator.run_preflight_audit(
+            contract_path=contract_p,
+            freeze_manifest_path=freeze_manifest_p,
+            fixture_manifest_path=fixture_manifest_p,
+            fixture_path=corrupted_fixture,
+            reference_path=ref_p,
+            models_dir=models_dir,
+        )
+    assert "Fixture SHA mismatch" in str(exc_info.value)
+
+
+def test_formal_preflight_fails_on_dirty_git(monkeypatch):
+    repo_root = Path(__file__).resolve().parents[1]
+    validator = ARM64PortabilityValidator(repo_root=repo_root, allow_non_arm_for_testing=True)
+    validator.is_formal_mode = True  # force formal mode for test
+
+    import subprocess
+    from homenet_aiss.core.errors import ProvenanceIntegrityError
+
+    def fake_check_output(cmd, **kwargs):
+        if "rev-parse" in cmd:
+            return "dummy_head_sha\n"
+        if "status" in cmd:
+            return " M some_dirty_file.py\n"
+        return ""
+
+    monkeypatch.setattr(subprocess, "check_output", fake_check_output)
+
+    with pytest.raises(ProvenanceIntegrityError) as exc_info:
+        validator.check_git_provenance()
+    assert "clean working tree" in str(exc_info.value)
+
+
+def test_formal_attempt_directory_and_manifest_schema_in_temp_dir(tmp_path):
+    repo_root = Path(__file__).resolve().parents[1]
+    validator = ARM64PortabilityValidator(repo_root=repo_root, allow_non_arm_for_testing=True)
+
+    attempt_dir = validator.create_attempt_dir(
+        output_root=tmp_path,
+        experiment_id="HN-AISS-PORT-ARM64-20260817-001",
+        attempt_id="attempt_001",
+    )
+    assert (attempt_dir / "preflight").is_dir()
+    assert (attempt_dir / "raw").is_dir()
+    assert (attempt_dir / "derived").is_dir()
+
+    # Collision test
+    from homenet_aiss.core.errors import EvidenceOverwriteBlockedError
+    with pytest.raises(EvidenceOverwriteBlockedError):
+        validator.create_attempt_dir(
+            output_root=tmp_path,
+            experiment_id="HN-AISS-PORT-ARM64-20260817-001",
+            attempt_id="attempt_001",
+        )
