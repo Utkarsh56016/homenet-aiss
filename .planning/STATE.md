@@ -5,10 +5,10 @@ milestone_name: milestone
 current_phase: 03
 current_phase_name: frozen-baseline-decision-and-evaluation-harness
 status: ready-for-human-completion-review
-stopped_at: RQ4 Attempt 001 Audited as Diagnostic Only and Corrective Attempt 002 Prepared
-last_updated: "2026-08-19T01:17:00Z"
+stopped_at: RQ4 Corrective Primary Attempt 002 Authorized (Result Not Yet Accepted - Post-Execution Audit Required)
+last_updated: "2026-08-19T01:40:00Z"
 last_activity: 2026-08-19
-last_activity_desc: Independent audit classified attempt 001 as INVALID_FOR_PRIMARY_RQ4_INFERENCE due to ineffective BLAS/OpenMP thread controls. Corrective runner implemented with threadpoolctl limits=1 and frozen resource schema. Ready for human authorization of attempt 002.
+last_activity_desc: Human governance authorization granted for corrective primary attempt 002 under exact frozen contract and schedule (HUMAN-AUTH-RQ4-CORRECTIVE-ATTEMPT-002-20260819-001). Execution underway.
 progress:
   total_phases: 7
   completed_phases: 4
@@ -23,13 +23,13 @@ progress:
 See: .planning/PROJECT.md (updated 2026-08-14)
 
 **Core value:** Produce defensible, reproducible evidence for whether a contextual detector-consensus-aware response policy reduces unnecessary IoT containment while preserving attack-containment effectiveness on edge-constrained home-network infrastructure.
-**Current focus:** RQ4 Isolated Systems Evaluation Extension (Post-Execution Audit Correction & Attempt 002 Preparation)
+**Current focus:** RQ4 Isolated Systems Evaluation Extension (Corrective Primary Execution Attempt 002)
 
 ## Current Position
 
 Phase: 03 (frozen-baseline-decision-and-evaluation-harness) — COMPLETED & CLOSED
-Status: RQ4 CORRECTIVE ATTEMPT 002 PREPARED — AWAITING HUMAN AUTHORIZATION
-Last activity: 2026-08-19 — Post-Execution Audit Correction (Effective thread-pool limits, pre/post load RSS tracking, schema validator)
+Status: RQ4 CORRECTIVE PRIMARY ATTEMPT 002 AUTHORIZED — EXECUTION IN PROGRESS
+Last activity: 2026-08-19 — Corrective primary attempt 002 authorized under decision HUMAN-AUTH-RQ4-CORRECTIVE-ATTEMPT-002-20260819-001
 
 Progress: ░░░░░░░░░░ [██████████] 100% of approved offline research scope
 
@@ -43,21 +43,22 @@ Progress: ░░░░░░░░░░ [██████████] 100% o
 - [Capstones B1-B3]: B1 (Demo Runtime), B2 (Application Service & REST API), B3 (Dark Telemetry Web Console) ACCEPTED and verified under SIMULATED_OFFLINE action mode.
 - [RQ4 Extension]:
   - RQ4 (Integrated Systems Operating Envelope) is opened as an ISOLATED RESEARCH EXTENSION.
-  - Pilot calibration completed and validated (HN-AISS-R4-PILOT-20260818-001: attempt_001 invalidated/preserved, attempt_002 qualified/preserved, attempt_003 validated with atomic queue enforcement and 100% accounting closures).
-  - RQ4 Primary Evaluation Contract (CONTRACT-RQ4-SYSTEMS-EVALUATION-20260818-001, record_version 3, amendment AMEND-RQ4-PREEXEC-20260818-001) is FROZEN_FOR_PRIMARY_EXECUTION.
-  - Primary execution attempt HN-AISS-R4-20260818-001/attempt_001 audited as `INVALID_FOR_PRIMARY_RQ4_INFERENCE_WITH_USEFUL_DIAGNOSTIC_EVIDENCE` due to ineffective BLAS/OpenMP thread controls (reported num_threads=12). Raw evidence permanently preserved under sha256 manifest; excluded from manuscript registries.
-  - Corrective runner implemented with `threadpoolctl.threadpool_limits(limits=1)`, startup environment variable export, pre/post load RSS tracking (`s4_worker_rss_pre_load_mb`, `s4_worker_rss_post_load_mb`), and strict 28-field schema validation.
-  - Gate status: `RQ4_CORRECTIVE_ATTEMPT_READY_AWAITING_HUMAN_AUTHORIZATION`.
-  - Primary benchmark execution: NOT_YET_AUTHORIZED (Awaiting human review & authorization for attempt_002).
+  - Pilot calibration completed and validated (HN-AISS-R4-PILOT-20260818-001).
+  - Primary evaluation contract (CONTRACT-RQ4-SYSTEMS-EVALUATION-20260818-001, record_version 3) is FROZEN_FOR_PRIMARY_EXECUTION.
+  - Attempt 001 raw evidence preserved under sha256 manifest; audited as INVALID_FOR_PRIMARY_RQ4_INFERENCE due to ineffective OpenBLAS thread control. Excluded from manuscript registries.
+  - Corrective primary runner implemented and verified (threadpoolctl limits=1, evaluator-ready post-load RSS, device load event provenance).
+  - Human governance authorization granted: HUMAN-AUTH-RQ4-CORRECTIVE-ATTEMPT-002-20260819-001.
+  - Corrective primary execution attempt 002 authorized.
+  - Results NOT yet accepted: Independent post-execution audit required.
 
 ## Pending Todos
 
-- Human review of audit report and explicit authorization for corrective primary attempt 002.
+- Complete execution of attempt 002.
+- Post-execution verification, hash integrity manifest generation, and independent audit.
 
 ## Blockers/Concerns
 
 - [Physical Jetson] Physical hardware validation remains DEFERRED_HARDWARE_UNAVAILABLE. Emulation runtime is EMULATION_RUNTIME_DIAGNOSTIC_ONLY.
-- [Corrective Primary Execution] Primary benchmark execution remains blocked pending explicit human authorization.
 
 ## Deferred Items
 
