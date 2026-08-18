@@ -6,6 +6,7 @@ import json
 import multiprocessing as mp
 import subprocess
 import sys
+import time
 from pathlib import Path
 import numpy as np
 import pytest
@@ -294,3 +295,95 @@ def test_drain_safety_timeout_under_continuous_backlog():
             d=1,
             drain_timeout_s=0.00001,
         )
+
+
+def _mock_crashing_producer(workload, rate, duration_s, input_queue, start_barrier, send_pipe):
+    start_barrier.wait()
+    sys.exit(1)
+
+
+def _mock_missing_metadata_producer(workload, rate, duration_s, input_queue, start_barrier, send_pipe):
+    start_barrier.wait()
+    sys.exit(0)
+
+
+def test_producer_crash_fails_closed(monkeypatch):
+    """Verifies that an early nonzero exit in producer process fails closed."""
+    resolver = ArtifactResolver()
+    artifacts = resolver.resolve_device("Danmini_Doorbell", ae_seed=42)
+    synthetic_workload = np.random.randn(10, 115).astype(np.float32)
+
+    monkeypatch.setattr("scripts.research.run_rq4_primary.atomic_producer_process", _mock_crashing_producer)
+
+    with pytest.raises(RuntimeError, match="CONDITION_INVALID_PRODUCER_FAILURE"):
+        run_primary_condition(
+            condition_id="test_cond_crash",
+            device="Danmini_Doorbell",
+            load_id="L_CRASH",
+            target_rate=50.0,
+            repetition=1,
+            workload_features=synthetic_workload,
+            artifacts=artifacts,
+            duration_s=0.2,
+            warmup_decisions=2,
+            queue_capacity=50,
+            v=1,
+            d=1,
+        )
+
+
+def test_producer_missing_metadata_fails_closed(monkeypatch):
+    """Verifies that clean producer exit without metadata fails closed."""
+    resolver = ArtifactResolver()
+    artifacts = resolver.resolve_device("Danmini_Doorbell", ae_seed=42)
+    synthetic_workload = np.random.randn(10, 115).astype(np.float32)
+
+    monkeypatch.setattr("scripts.research.run_rq4_primary.atomic_producer_process", _mock_missing_metadata_producer)
+
+    with pytest.raises(RuntimeError, match="CONDITION_INVALID_PRODUCER_METADATA_MISSING"):
+        run_primary_condition(
+            condition_id="test_cond_nometadata",
+            device="Danmini_Doorbell",
+            load_id="L_NOMETADATA",
+            target_rate=50.0,
+            repetition=1,
+            workload_features=synthetic_workload,
+            artifacts=artifacts,
+            duration_s=0.2,
+            warmup_decisions=2,
+            queue_capacity=50,
+            v=1,
+            d=1,
+        )
+
+
+def test_no_queue_data_loss_and_saturated_drop_new_accounting():
+    """Verifies that in a saturated load with DROP_NEW, accounting closures pass and producer exits 0 after drain."""
+    resolver = ArtifactResolver()
+    artifacts = resolver.resolve_device("Danmini_Doorbell", ae_seed=42)
+    synthetic_workload = np.random.randn(50, 115).astype(np.float32)
+
+    # Offer at high rate with small queue
+    cond_result = run_primary_condition(
+        condition_id="test_cond_saturated",
+        device="Danmini_Doorbell",
+        load_id="L_SATURATED",
+        target_rate=200.0,
+        repetition=1,
+        workload_features=synthetic_workload,
+        artifacts=artifacts,
+        duration_s=0.3,
+        warmup_decisions=5,
+        queue_capacity=20,
+        v=1,
+        d=1,
+        drain_timeout_s=10.0,
+    )
+
+    assert cond_result["status"] == "VALID"
+    assert cond_result["submitted"] == cond_result["accepted"] + cond_result["dropped"]
+    assert cond_result["processed_total"] == cond_result["accepted"]
+    assert cond_result["accounting_validation"]["disjoint_closure"] is True
+    assert cond_result["accounting_validation"]["union_closure"] is True
+    assert cond_result["accounting_validation"]["processed_closure"] is True
+    assert cond_result["accounting_validation"]["producer_exit_ok"] is True
