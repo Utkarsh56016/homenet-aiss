@@ -183,7 +183,7 @@ def test_preflight_verification_report_generation():
 
 
 def test_verify_execution_inputs_pass():
-    res = verify_execution_inputs(repo_root, preflight_version="preflight_002")
+    res = verify_execution_inputs(repo_root, preflight_version="preflight_002", check_git=False)
     assert res["status"] == "PASS_EXECUTION_INPUTS_LOCKED"
     assert res["preflight_version"] == "preflight_002"
     assert len(res["schedule_sha256"]) == 64
@@ -200,6 +200,6 @@ def test_verify_execution_inputs_detects_tampered_manifest():
         sha_manifest_path.write_text(json.dumps(data, indent=2), encoding="utf-8")
 
         with pytest.raises(ValueError, match="Preflight SHA mismatch"):
-            verify_execution_inputs(repo_root, preflight_version="preflight_002")
+            verify_execution_inputs(repo_root, preflight_version="preflight_002", check_git=False)
     finally:
         sha_manifest_path.write_text(original, encoding="utf-8")

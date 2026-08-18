@@ -538,19 +538,20 @@ def generate_balanced_run_schedule(devices: list[str], load_points: list[dict[st
     return schedule
 
 
-def verify_execution_inputs(repo_root: Path, preflight_version: str = "preflight_002") -> dict[str, Any]:
+def verify_execution_inputs(repo_root: Path, preflight_version: str = "preflight_002", check_git: bool = True) -> dict[str, Any]:
     """Validates all execution inputs against committed preflight_002 manifest and contracts."""
     # 1. Contract & Gate check
     contract = ContractLoader.load_and_verify(repo_root)
 
     # 2. Git Cleanliness & Origin Sync check
-    git_clean, git_status_out = check_git_cleanliness()
-    if not git_clean:
-        raise RuntimeError(f"PRIMARY_INPUT_CHECK_FAILED: Git working tree is dirty: {git_status_out}")
-
-    head_synced, head_sha, origin_sha = check_git_head_equals_origin_main()
-    if not head_synced:
-        raise RuntimeError(f"PRIMARY_INPUT_CHECK_FAILED: Git HEAD ({head_sha}) does not match origin/main ({origin_sha})")
+    head_sha = get_git_commit_sha()
+    if check_git:
+        git_clean, git_status_out = check_git_cleanliness()
+        if not git_clean:
+            raise RuntimeError(f"PRIMARY_INPUT_CHECK_FAILED: Git working tree is dirty: {git_status_out}")
+        head_synced, head_sha, origin_sha = check_git_head_equals_origin_main()
+        if not head_synced:
+            raise RuntimeError(f"PRIMARY_INPUT_CHECK_FAILED: Git HEAD ({head_sha}) does not match origin/main ({origin_sha})")
 
     # 3. Preflight Directory & SHA-256 Manifest Verification
     preflight_dir = repo_root / f"research/preflight/rq4-primary/{preflight_version}"
@@ -595,10 +596,8 @@ def verify_execution_inputs(repo_root: Path, preflight_version: str = "preflight
     device_artifacts = json.loads(artifact_manifest_file.read_text(encoding="utf-8"))
 
     resolver = ArtifactResolver(repo_root=repo_root)
-    freeze_manifest = resolver.freeze_manifest
 
     for dev, art_meta in device_artifacts.items():
-        # Check non-null artifact hashes
         if not art_meta.get("governed_preprocessor_sha256"):
             raise ValueError(f"PRIMARY_ARTIFACT_IDENTITY_MISMATCH: {dev} preprocessor sha256 is null")
         if not art_meta.get("governed_if_model_sha256"):
@@ -606,7 +605,6 @@ def verify_execution_inputs(repo_root: Path, preflight_version: str = "preflight
         if not art_meta.get("governed_ae_model_sha256"):
             raise ValueError(f"PRIMARY_ARTIFACT_IDENTITY_MISMATCH: {dev} AE model sha256 is null")
 
-        # Resolve through ArtifactResolver to verify actual file loading & hash verification
         resolved = resolver.resolve_device(dev, ae_seed=42)
         if resolved.ae_seed != 42 or resolved.feature_schema_hash != contract["workload_contract"]["frozen_schema_hash"]:
             raise ValueError(f"{dev}: ArtifactResolver returned mismatched metadata")
@@ -656,7 +654,7 @@ def execute_primary_benchmark_loop(
         raise RuntimeError("PRIMARY_EXECUTION_NOT_AUTHORIZED: Readiness gate indicates primary benchmark execution is NOT authorized.")
 
     # 3. Verify Execution Inputs & Integrity Locks
-    input_lock_meta = verify_execution_inputs(repo_root, preflight_version=preflight_version)
+    input_lock_meta = verify_execution_inputs(repo_root, preflight_version=preflight_version, check_git=True)
 
     # 4. Target Directory Non-Overwrite Enforcement
     out_dir = repo_root / f"research/results/rq4/primary/{experiment_id}/{attempt_id}"
@@ -668,7 +666,6 @@ def execute_primary_benchmark_loop(
     raw_dir = out_dir / "raw"
     raw_dir.mkdir(parents=True, exist_ok=True)
 
-    # Configure attempt-local execution logger
     file_handler = logging.FileHandler(out_dir / "execution.log")
     file_handler.setLevel(logging.INFO)
     logger.addHandler(file_handler)
@@ -779,7 +776,6 @@ def execute_primary_benchmark_loop(
                 d=contract["context_contract"]["device_importance_d"],
             )
 
-            # Stream condition raw file
             with open(raw_dir / f"{cond_id}.json", "w", encoding="utf-8") as f:
                 json.dump(cond_result, f, indent=2)
 
@@ -809,18 +805,15 @@ def execute_primary_benchmark_loop(
         with open(out_dir / "condition_summaries.json", "w", encoding="utf-8") as f:
             json.dump(condition_summaries, f, indent=2)
 
-        # Finalize Environment Manifest
         env_manifest["end_utc"] = datetime.datetime.now(datetime.timezone.utc).isoformat()
         with open(out_dir / "environment_manifest.json", "w", encoding="utf-8") as f:
             json.dump(env_manifest, f, indent=2)
 
-        # Finalize Attempt Status
         attempt_status["status"] = "COMPLETE_AWAITING_AUDIT"
         attempt_status["end_utc"] = env_manifest["end_utc"]
         with open(out_dir / "attempt_status.json", "w", encoding="utf-8") as f:
             json.dump(attempt_status, f, indent=2)
 
-        # Generate Final SHA-256 Manifest
         sha_manifest = {}
         for root_p, _, files in os.walk(out_dir):
             for file_n in files:
@@ -951,7 +944,6 @@ def run_preflight_verification(repo_root: Path, preflight_version: str = "prefli
             "artifact_resolution_status": "VERIFIED_RESOLVED",
         }
 
-        # Verify S4 Decision Parity
         evaluator = S4PipelineEvaluator(artifacts)
         demo_engine = OfflineDecisionEngine(artifacts)
 
@@ -1069,7 +1061,7 @@ def main():
         sys.exit(0)
 
     if args.execution_precheck:
-        res = verify_execution_inputs(repo_root, preflight_version=args.preflight_version)
+        res = verify_execution_inputs(repo_root, preflight_version=args.preflight_version, check_git=True)
         print(f"EXECUTION_PRECHECK: {res['status']}")
         print(f"Preflight version: {res['preflight_version']}")
         print(f"Runner Git SHA: {res['runner_git_sha']}")
