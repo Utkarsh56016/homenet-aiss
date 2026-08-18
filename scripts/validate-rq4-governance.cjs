@@ -252,6 +252,7 @@ function validateRq4Governance(options = {}) {
         'RQ4_CORRECTIVE_ATTEMPT_002_EXECUTION_AUTHORIZED',
         'RQ4_CORRECTIVE_ATTEMPT_002_COMPLETE_AWAITING_AUDIT',
         'RQ4_CORRECTIVE_ATTEMPT_002_INTERRUPTED_AWAITING_AUDIT',
+        'RQ4_ATTEMPT_002_AUDITED_INTERRUPTED_ATTEMPT_003_AWAITING_AUTHORIZATION',
       ];
       if (!allowedStatuses.includes(gate.gate_status)) {
         errors.push(`RQ4 gate_status must be one of ${JSON.stringify(allowedStatuses)}, got '${gate.gate_status}'`);
@@ -261,7 +262,7 @@ function validateRq4Governance(options = {}) {
           errors.push("RQ4 primary benchmark must NOT be authorized in readiness gate outside explicit authorized execution state");
         }
       }
-      if (gate.gate_status.includes('FROZEN') || gate.gate_status.includes('PREFLIGHT') || gate.gate_status.includes('LOCKED') || gate.gate_status.includes('AUTHORIZED') || gate.gate_status.includes('COMPLETE') || gate.gate_status.includes('INVALID') || gate.gate_status.includes('CORRECTIVE') || gate.gate_status.includes('INTERRUPTED')) {
+      if (gate.gate_status.includes('FROZEN') || gate.gate_status.includes('PREFLIGHT') || gate.gate_status.includes('LOCKED') || gate.gate_status.includes('AUTHORIZED') || gate.gate_status.includes('COMPLETE') || gate.gate_status.includes('INVALID') || gate.gate_status.includes('CORRECTIVE') || gate.gate_status.includes('INTERRUPTED') || gate.gate_status.includes('AUDITED')) {
         if (gate.authorization_state?.draft_contract_frozen !== true) {
           errors.push("RQ4 draft_contract_frozen must be true when contract is frozen, locked, or authorized");
         }

@@ -5,10 +5,10 @@ milestone_name: milestone
 current_phase: 03
 current_phase_name: frozen-baseline-decision-and-evaluation-harness
 status: ready-for-human-completion-review
-stopped_at: RQ4 Attempt 002 Interrupted by System Restart at Condition 161 (Evidence Preserved - Awaiting Human Decision)
-last_updated: "2026-08-19T02:24:00Z"
+stopped_at: RQ4 Attempt 002 Audited as Interrupted (Provenance Repaired - Attempt 003 Prepared Awaiting Authorization)
+last_updated: "2026-08-19T02:31:00Z"
 last_activity: 2026-08-19
-last_activity_desc: Primary attempt 002 was interrupted mid-execution at condition 162 due to IDE server restart. 161 completed conditions preserved under SHA-256 manifest. Runner stopped fail-closed.
+last_activity_desc: Independent audit completed for attempt 002 (classified INCOMPLETE_INTERRUPTED_WITH_USEFUL_DIAGNOSTIC_EVIDENCE). Candidate runner SHA typo corrected to 9b80e692. Attempt 003 prepared from condition 1, awaiting human authorization.
 progress:
   total_phases: 7
   completed_phases: 4
@@ -23,13 +23,13 @@ progress:
 See: .planning/PROJECT.md (updated 2026-08-14)
 
 **Core value:** Produce defensible, reproducible evidence for whether a contextual detector-consensus-aware response policy reduces unnecessary IoT containment while preserving attack-containment effectiveness on edge-constrained home-network infrastructure.
-**Current focus:** RQ4 Isolated Systems Evaluation Extension (Attempt 002 Interruption Triage)
+**Current focus:** RQ4 Isolated Systems Evaluation Extension (Attempt 002 Audit & Attempt 003 Preparation)
 
 ## Current Position
 
 Phase: 03 (frozen-baseline-decision-and-evaluation-harness) — COMPLETED & CLOSED
-Status: RQ4 ATTEMPT 002 INTERRUPTED BY SERVER RESTART — EVIDENCE PRESERVED — AWAITING HUMAN AUDIT/AUTHORIZATION
-Last activity: 2026-08-19 — Corrective primary attempt 002 interrupted at condition 162 during IDE server restart
+Status: RQ4 ATTEMPT 002 AUDITED — ATTEMPT 003 PREPARED AWAITING HUMAN AUTHORIZATION
+Last activity: 2026-08-19 — Attempt 002 audit recorded; candidate runner SHA typo corrected; attempt 003 prepared
 
 Progress: ░░░░░░░░░░ [██████████] 100% of approved offline research scope
 
@@ -44,21 +44,21 @@ Progress: ░░░░░░░░░░ [██████████] 100% o
 - [RQ4 Extension]:
   - RQ4 Primary Contract (CONTRACT-RQ4-SYSTEMS-EVALUATION-20260818-001, record_version 3) is FROZEN_FOR_PRIMARY_EXECUTION.
   - Attempt 001 raw evidence preserved under sha256 manifest; audited as INVALID_FOR_PRIMARY_RQ4_INFERENCE due to ineffective OpenBLAS thread control.
-  - Corrective primary runner implemented with verified single-thread controls (threadpoolctl limits=1) and evaluator-ready post-load RSS.
-  - Attempt 002 was authorized under decision HUMAN-AUTH-RQ4-CORRECTIVE-ATTEMPT-002-20260819-001 and executed cleanly through condition 161.
-  - At condition 162, the runner was interrupted by an external system IDE server restart signal.
-  - In accordance with Governed Failure Policy (Rule 21), execution stopped fail-closed without automatic restart or overwrite.
-  - All 161 completed condition raw files and metadata are hash-locked and preserved under `research/results/rq4/primary/HN-AISS-R4-20260818-001/attempt_002/sha256_manifest.json`.
-  - Gate status: `RQ4_CORRECTIVE_ATTEMPT_002_INTERRUPTED_AWAITING_AUDIT`.
-  - Primary benchmark execution authorization is reset to `false`.
+  - Attempt 002 audited under `research/audits/rq4/HN-AISS-R4-20260818-001/attempt_002-audit.md` as `INCOMPLETE_INTERRUPTED_WITH_USEFUL_DIAGNOSTIC_EVIDENCE` (161/360 conditions complete). Raw evidence preserved under 169-file SHA-256 manifest. Excluded from primary inference.
+  - Candidate runner source SHA typo corrected to authoritative commit `9b80e692c76693b10a8d550468686149fa3aeb09` under correction `CORR-RQ4-AUTH-RUNNER-SHA-20260819-001`.
+  - Attempt 003 prepared to execute the full 360-condition schedule from condition 1 under stable shell environment.
+  - Attempt 003 is NOT YET AUTHORIZED.
+  - Gate status: `RQ4_ATTEMPT_002_AUDITED_INTERRUPTED_ATTEMPT_003_AWAITING_AUTHORIZATION`.
+  - Primary benchmark execution authorization: `false`.
 
 ## Pending Todos
 
-- Human review of attempt 002 interruption and explicit authorization for corrective action (e.g. attempt_003).
+- Human review of attempt 002 audit and explicit authorization for attempt 003.
 
 ## Blockers/Concerns
 
-- [Attempt 002 Interrupted] Primary benchmark execution stopped at condition 161 due to environment restart. Awaiting human direction.
+- [Physical Jetson] Physical hardware validation remains DEFERRED_HARDWARE_UNAVAILABLE. Emulation runtime is EMULATION_RUNTIME_DIAGNOSTIC_ONLY.
+- [Attempt 003 Authorization] Primary benchmark execution remains withheld pending human authorization.
 
 ## Deferred Items
 
