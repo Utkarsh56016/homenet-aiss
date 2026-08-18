@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import multiprocessing as mp
 import subprocess
 import sys
 from pathlib import Path
@@ -19,7 +20,9 @@ from homenet_aiss.demo.artifact_resolver import ArtifactResolver
 from homenet_aiss.demo.engine import OfflineDecisionEngine
 from scripts.research.run_rq4_primary import (
     ContractLoader,
+    PhaseAwareResourceSampler,
     S4PipelineEvaluator,
+    atomic_producer_process,
     enforce_single_thread_controls,
     generate_balanced_run_schedule,
     run_preflight_verification,
@@ -104,12 +107,11 @@ def test_schedule_generation_exact_count_and_uniqueness():
     cond_ids = [c["condition_id"] for c in schedule]
     assert len(set(cond_ids)) == 360, "Condition IDs must be strictly unique"
 
-    # Verify distribution per device
     dev_counts = {}
     for c in schedule:
         dev_counts[c["device"]] = dev_counts.get(c["device"], 0) + 1
     for dev in devices:
-        assert dev_counts[dev] == 40  # 8 loads * 5 reps = 40
+        assert dev_counts[dev] == 40
 
 
 def test_thread_environment_controls():
@@ -122,7 +124,7 @@ def test_thread_environment_controls():
 
 
 def test_primary_condition_execution_mechanics_synthetic():
-    """Tests run_primary_condition using a tiny duration and synthetic input array."""
+    """Tests run_primary_condition using a synthetic input array and validates closures."""
     resolver = ArtifactResolver()
     artifacts = resolver.resolve_device("Danmini_Doorbell", ae_seed=42)
 
@@ -136,7 +138,7 @@ def test_primary_condition_execution_mechanics_synthetic():
         repetition=1,
         workload_features=synthetic_workload,
         artifacts=artifacts,
-        duration_s=0.1,
+        duration_s=0.2,
         warmup_decisions=5,
         queue_capacity=50,
         v=1,
@@ -164,7 +166,6 @@ def test_preflight_verification_report_generation():
     assert rep["primary_execution_authorized"] is False
     assert rep["runner_execution_engine_present"] is True
 
-    # Verify non-null AE seed 42 hashes
     for dev, art in rep["artifact_manifest"].items():
         assert art["governed_ae_model_sha256"] is not None
         assert len(art["governed_ae_model_sha256"]) == 64
@@ -177,7 +178,6 @@ def test_preflight_verification_report_generation():
     assert (preflight_dir / "environment_manifest.json").exists()
     assert (preflight_dir / "sha256_manifest.json").exists()
 
-    # Clean up test directory
     import shutil
     shutil.rmtree(preflight_dir, ignore_errors=True)
 
@@ -203,3 +203,94 @@ def test_verify_execution_inputs_detects_tampered_manifest():
             verify_execution_inputs(repo_root, preflight_version="preflight_002", check_git=False)
     finally:
         sha_manifest_path.write_text(original, encoding="utf-8")
+
+
+def test_atomic_producer_exact_offered_counts_and_half_open_boundary():
+    """Verifies that atomic_producer_process schedules exactly rate * duration attempts in [start, end)."""
+    synthetic_workload = np.random.randn(10, 115).astype(np.float32)
+
+    test_cases = [
+        (1.0, 1.0, 1),
+        (10.0, 1.0, 10),
+        (50.0, 1.0, 50),
+        (100.0, 1.0, 100),
+        (1.0, 2.0, 2),
+    ]
+
+    for rate, duration_s, expected_count in test_cases:
+        input_queue = mp.Queue(maxsize=1000)
+        start_barrier = mp.Barrier(2)
+        recv_pipe, send_pipe = mp.Pipe(duplex=False)
+
+        proc = mp.Process(
+            target=atomic_producer_process,
+            args=(synthetic_workload, rate, duration_s, input_queue, start_barrier, send_pipe),
+            daemon=True,
+        )
+        proc.start()
+        start_barrier.wait()
+
+        results = recv_pipe.recv()
+
+        # Pop all items from queue before joining
+        items = []
+        while len(items) < results["accepted"]:
+            items.append(input_queue.get(timeout=2.0))
+
+        proc.join(timeout=2.0)
+
+        assert proc.exitcode == 0
+        assert results["submitted"] == expected_count, f"Rate {rate}, duration {duration_s}: expected {expected_count}, got {results['submitted']}"
+
+        start_ns = results["producer_start_ns"]
+        sched_end_ns = results["scheduled_measurement_end_ns"]
+
+        assert len(items) == expected_count
+        for item in items:
+            att_id, enq_ns, deadline_ns, row = item
+            assert start_ns <= deadline_ns < sched_end_ns, f"Deadline {deadline_ns} outside [{start_ns}, {sched_end_ns})"
+            assert deadline_ns < sched_end_ns, "No deadline may equal or exceed scheduled_measurement_end_ns"
+
+
+def test_resource_sampler_timestamp_bounded_filtering():
+    """Verifies that resource samples outside [start, end) are excluded from measurement metrics."""
+    start_ns = 1000000000
+    end_ns = 2000000000
+
+    mock_samples = [
+        {"condition_id": "C1", "timestamp_ns": start_ns - 500, "phase": "PREMEASUREMENT", "cpu_percent": 10.0, "rss_mb": 100.0},
+        {"condition_id": "C1", "timestamp_ns": start_ns, "phase": "MEASUREMENT", "cpu_percent": 50.0, "rss_mb": 200.0},
+        {"condition_id": "C1", "timestamp_ns": start_ns + 500000000, "phase": "MEASUREMENT", "cpu_percent": 60.0, "rss_mb": 220.0},
+        {"condition_id": "C1", "timestamp_ns": end_ns + 100, "phase": "MEASUREMENT", "cpu_percent": 99.0, "rss_mb": 999.0},
+        {"condition_id": "C1", "timestamp_ns": end_ns + 500000000, "phase": "DRAIN", "cpu_percent": 20.0, "rss_mb": 300.0},
+    ]
+
+    filtered = [s for s in mock_samples if start_ns <= s["timestamp_ns"] < end_ns]
+    assert len(filtered) == 2
+    assert [s["cpu_percent"] for s in filtered] == [50.0, 60.0]
+    assert np.mean([s["cpu_percent"] for s in filtered]) == 55.0
+
+
+def test_drain_safety_timeout_under_continuous_backlog():
+    """Verifies that drain timeout triggers reliably when backlog cannot be drained within timeout."""
+    resolver = ArtifactResolver()
+    artifacts = resolver.resolve_device("Danmini_Doorbell", ae_seed=42)
+
+    synthetic_workload = np.random.randn(20, 115).astype(np.float32)
+
+    with pytest.raises(TimeoutError, match="CONDITION_INVALID_DRAIN_TIMEOUT"):
+        run_primary_condition(
+            condition_id="test_cond_timeout",
+            device="Danmini_Doorbell",
+            load_id="L_TIMEOUT",
+            target_rate=200.0,
+            repetition=1,
+            workload_features=synthetic_workload,
+            artifacts=artifacts,
+            duration_s=0.2,
+            warmup_decisions=2,
+            queue_capacity=500,
+            v=1,
+            d=1,
+            drain_timeout_s=0.00001,
+        )

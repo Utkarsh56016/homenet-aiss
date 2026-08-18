@@ -2,8 +2,10 @@
 """Governed RQ4 Primary Systems Evaluation Benchmark Runner and Execution Engine.
 
 Full 9-Device Operating Envelope Characterization across 8 Load Points x 5 Repetitions (360 Conditions).
-Enforces exact contract loading, gate authorization checks, atomic queue capacity (1000),
-attempt-ID disjointness accounting, process-isolated load dispatching, and S4 decision parity.
+Enforces exact half-open measurement interval [start_ns, scheduled_end_ns), gate authorization checks,
+atomic queue capacity (1000 DROP_NEW), attempt-ID disjointness accounting closures,
+timestamp-bounded resource metric isolation, independent producer-completion detection,
+real drain timeout guards, and S4 decision parity.
 
 Role: PRIMARY_RQ4_SYSTEMS_EVIDENCE_RUNNER
 """
@@ -172,13 +174,17 @@ def atomic_producer_process(
     start_barrier: mp.Barrier,
     results_pipe: mp.connection.Connection,
 ) -> None:
-    """Atomic load generator running in an isolated process. Enforces DROP_NEW strictly via queue.Full."""
+    """Atomic load generator running in an isolated process.
+
+    Enforces exact half-open offered interval [start_ns, scheduled_measurement_end_ns)
+    and atomic queue admission with DROP_NEW strictly via queue.Full.
+    """
     start_barrier.wait()
 
     total_rows = len(workload_features)
     interval_ns = int(1e9 / target_rate)
     start_ns = time.perf_counter_ns()
-    end_ns = start_ns + int(duration_s * 1e9)
+    scheduled_measurement_end_ns = start_ns + int(duration_s * 1e9)
 
     idx = 0
     attempt_id = 0
@@ -191,7 +197,11 @@ def atomic_producer_process(
     dropped_ids: list[int] = []
     lateness_samples: list[int] = []
 
-    while time.perf_counter_ns() < end_ns:
+    while True:
+        # Strict half-open boundary check: dispatch ONLY if deadline is strictly before scheduled end
+        if next_deadline_ns >= scheduled_measurement_end_ns:
+            break
+
         now = time.perf_counter_ns()
         sleep_remaining_s = (next_deadline_ns - now) / 1e9
         if sleep_remaining_s > 0.001:
@@ -220,7 +230,7 @@ def atomic_producer_process(
         idx += 1
         next_deadline_ns += interval_ns
 
-    producer_end_ns = time.perf_counter_ns()
+    producer_stop_ns = time.perf_counter_ns()
     results_pipe.send({
         "submitted": submitted,
         "accepted": accepted,
@@ -228,27 +238,35 @@ def atomic_producer_process(
         "accepted_ids": accepted_ids,
         "dropped_ids": dropped_ids,
         "producer_start_ns": start_ns,
-        "producer_end_ns": producer_end_ns,
+        "scheduled_measurement_end_ns": scheduled_measurement_end_ns,
+        "producer_stop_ns": producer_stop_ns,
         "lateness_samples_ns": lateness_samples,
     })
     results_pipe.close()
 
 
 class PhaseAwareResourceSampler(threading.Thread):
-    """Samples process CPU% and RSS memory for the S4 worker process tagged by phase."""
+    """Samples process CPU% and RSS memory for the S4 worker process tagged by timestamp boundaries."""
 
     def __init__(self, interval_s: float = 0.05) -> None:
         super().__init__(daemon=True)
         self.interval_s = interval_s
         self.profiler = ResourceProfiler(device="cpu")
         self.stop_event = threading.Event()
-        self.current_phase = "WARMUP"
         self.condition_id = "INIT"
+        self.measurement_start_ns: Optional[int] = None
+        self.scheduled_measurement_end_ns: Optional[int] = None
         self.samples: list[dict[str, Any]] = []
 
-    def set_condition_context(self, condition_id: str, phase: str) -> None:
+    def set_condition_context(
+        self,
+        condition_id: str,
+        measurement_start_ns: Optional[int] = None,
+        scheduled_measurement_end_ns: Optional[int] = None,
+    ) -> None:
         self.condition_id = condition_id
-        self.current_phase = phase
+        self.measurement_start_ns = measurement_start_ns
+        self.scheduled_measurement_end_ns = scheduled_measurement_end_ns
 
     def prime_cpu(self) -> None:
         """Primes the CPU sampler baseline so the first real sample reports valid delta CPU%."""
@@ -257,16 +275,28 @@ class PhaseAwareResourceSampler(threading.Thread):
     def run(self) -> None:
         self.prime_cpu()
         while not self.stop_event.is_set():
-            time.sleep(self.interval_s)
             now_ns = time.perf_counter_ns()
             mem_data = self.profiler.get_current_memory_telemetry()
+
+            # Derive phase dynamically from timestamp boundaries
+            if self.measurement_start_ns is not None and self.scheduled_measurement_end_ns is not None:
+                if now_ns < self.measurement_start_ns:
+                    phase = "PREMEASUREMENT"
+                elif now_ns < self.scheduled_measurement_end_ns:
+                    phase = "MEASUREMENT"
+                else:
+                    phase = "DRAIN"
+            else:
+                phase = "MEASUREMENT"
+
             self.samples.append({
                 "condition_id": self.condition_id,
                 "timestamp_ns": now_ns,
-                "phase": self.current_phase,
+                "phase": phase,
                 "cpu_percent": mem_data.get("process_cpu_percent") or 0.0,
                 "rss_mb": mem_data.get("rss_mb") or 0.0,
             })
+            time.sleep(self.interval_s)
 
     def stop(self) -> list[dict[str, Any]]:
         self.stop_event.set()
@@ -309,35 +339,55 @@ def run_primary_condition(
         daemon=True,
     )
 
-    sampler = PhaseAwareResourceSampler(interval_s=0.05)
-    sampler.set_condition_context(condition_id, "MEASUREMENT")
-    sampler.start()
-
+    sampler_interval = min(0.05, duration_s / 5.0) if duration_s < 0.5 else 0.05
+    sampler = PhaseAwareResourceSampler(interval_s=sampler_interval)
     producer.start()
 
     # 3. Synchronize start barrier
     start_barrier.wait()
-    measurement_start_ns = time.perf_counter_ns()
-    measurement_end_ns = measurement_start_ns + int(duration_s * 1e9)
+    parent_start_ns = time.perf_counter_ns()
+    parent_scheduled_end_ns = parent_start_ns + int(duration_s * 1e9)
+
+    sampler.set_condition_context(
+        condition_id,
+        measurement_start_ns=parent_start_ns,
+        scheduled_measurement_end_ns=parent_scheduled_end_ns,
+    )
+    sampler.start()
 
     processed_ids: list[int] = []
     service_times_ms: list[float] = []
     queue_waits_ms: list[float] = []
     total_latencies_ms: list[float] = []
-    completed_phases: list[str] = []
     raw_timings: list[dict[str, Any]] = []
 
-    completed_during_measurement = 0
-    completed_during_drain = 0
-
-    # 4. Processing Loop: Measurement Window + Full Drain with Safety Timeout
+    # 4. Processing Loop with Independent Producer Detection & Real Drain Timeout Guard
     producer_finished = False
     producer_results = None
-    producer_finish_time_ns: Optional[int] = None
 
     while True:
+        # Check producer completion independently on each iteration (not waiting for queue.Empty)
+        if not producer_finished and results_pipe_recv.poll():
+            producer_results = results_pipe_recv.recv()
+            producer.join(timeout=1.0)
+            if producer.exitcode != 0:
+                raise RuntimeError(f"CONDITION_INVALID_PRODUCER_FAILURE: Producer process exited with code {producer.exitcode}")
+            producer_finished = True
+
+        # Check drain safety timeout starting from parent_scheduled_end_ns
+        now_ns = time.perf_counter_ns()
+        if now_ns > parent_scheduled_end_ns:
+            elapsed_drain_s = (now_ns - parent_scheduled_end_ns) / 1e9
+            if elapsed_drain_s > drain_timeout_s:
+                if producer_results is not None and len(processed_ids) < producer_results["accepted"]:
+                    raise TimeoutError(
+                        f"CONDITION_INVALID_DRAIN_TIMEOUT: Drain phase exceeded safety timeout ({drain_timeout_s}s) "
+                        f"with {producer_results['accepted'] - len(processed_ids)} items remaining"
+                    )
+
+        # Attempt to pop item from queue
         try:
-            item = input_queue.get(timeout=0.05)
+            item = input_queue.get(timeout=0.02)
             attempt_id, enqueue_time_ns, deadline_ns, row = item
 
             service_start_ns = time.perf_counter_ns()
@@ -348,19 +398,10 @@ def run_primary_condition(
             queue_wait_ms = (service_start_ns - enqueue_time_ns) / 1e6
             total_lat_ms = (service_end_ns - enqueue_time_ns) / 1e6
 
-            # Determine completed phase strictly by service completion timestamp
-            if service_end_ns <= measurement_end_ns:
-                comp_phase = "MEASUREMENT"
-                completed_during_measurement += 1
-            else:
-                comp_phase = "DRAIN"
-                completed_during_drain += 1
-
             processed_ids.append(attempt_id)
             service_times_ms.append(service_ms)
             queue_waits_ms.append(queue_wait_ms)
             total_latencies_ms.append(total_lat_ms)
-            completed_phases.append(comp_phase)
 
             raw_timings.append({
                 "attempt_id": attempt_id,
@@ -368,27 +409,12 @@ def run_primary_condition(
                 "enqueue_time_ns": enqueue_time_ns,
                 "service_start_ns": service_start_ns,
                 "service_end_ns": service_end_ns,
-                "completed_phase": comp_phase,
+                "completed_phase": "PENDING",
             })
         except queue.Empty:
-            if not producer_finished:
-                if results_pipe_recv.poll():
-                    producer_results = results_pipe_recv.recv()
-                    producer.join(timeout=1.0)
-                    if producer.exitcode != 0:
-                        raise RuntimeError(f"CONDITION_INVALID_PRODUCER_FAILURE: Producer process exited with code {producer.exitcode}")
-                    producer_finished = True
-                    producer_finish_time_ns = time.perf_counter_ns()
-                    sampler.set_condition_context(condition_id, "DRAIN")
-            else:
-                # Producer is finished; check if drain safety timeout exceeded
-                if producer_finish_time_ns is not None:
-                    elapsed_drain_s = (time.perf_counter_ns() - producer_finish_time_ns) / 1e9
-                    if elapsed_drain_s > drain_timeout_s:
-                        raise TimeoutError(f"CONDITION_INVALID_DRAIN_TIMEOUT: Drain phase exceeded safety timeout ({drain_timeout_s}s)")
-
-                # If accepted work is fully processed, drain is complete
-                if producer_results is not None and len(processed_ids) == producer_results["accepted"]:
+            # If producer is finished and all accepted work is processed, break
+            if producer_finished and producer_results is not None:
+                if len(processed_ids) == producer_results["accepted"]:
                     break
 
     drain_end_ns = time.perf_counter_ns()
@@ -403,7 +429,25 @@ def run_primary_condition(
         else:
             raise RuntimeError("Producer failed to yield results pipe data")
 
-    # 5. Invariant & Authoritative Drain Proof (processed == accepted and producer exitcode == 0)
+    # Authoritative measurement window from producer timestamps
+    meas_start_ns_auth = producer_results["producer_start_ns"]
+    meas_end_ns_auth = producer_results["scheduled_measurement_end_ns"]
+    actual_meas_duration_s = (meas_end_ns_auth - meas_start_ns_auth) / 1e9
+
+    # 5. Classify Completion Population with Authoritative Half-Open Interval [start, end)
+    completed_during_measurement = 0
+    completed_during_drain = 0
+
+    for timing in raw_timings:
+        s_end = timing["service_end_ns"]
+        if meas_start_ns_auth <= s_end < meas_end_ns_auth:
+            timing["completed_phase"] = "MEASUREMENT"
+            completed_during_measurement += 1
+        else:
+            timing["completed_phase"] = "DRAIN"
+            completed_during_drain += 1
+
+    # 6. Authoritative Invariant Proof (processed == accepted and producer exitcode == 0)
     submitted = producer_results["submitted"]
     accepted = producer_results["accepted"]
     dropped = producer_results["dropped"]
@@ -434,21 +478,27 @@ def run_primary_condition(
             f"dropped={dropped}, processed={len(processed_ids)}, disjoint={disjoint_closure}, union={union_closure}"
         )
 
-    # 6. Throughput, Latency, and Resource Summaries
-    actual_offered_rate = submitted / duration_s
-    measurement_completion_rate = completed_during_measurement / duration_s
-    drop_rate = (dropped / submitted) if submitted > 0 else 0.0
-    outstanding_at_measurement_end = accepted - completed_during_measurement
-    drain_duration_s = (drain_end_ns - measurement_end_ns) / 1e9 if drain_end_ns > measurement_end_ns else 0.0
-
-    lateness_samples_ms = [l / 1e6 for l in producer_results["lateness_samples_ns"]]
-
-    measurement_res_samples = [s for s in resource_samples if s["phase"] == "MEASUREMENT"]
+    # 7. Strictly Timestamp-Bounded Resource Metric Filtering
+    measurement_res_samples = [
+        s for s in resource_samples
+        if meas_start_ns_auth <= s["timestamp_ns"] < meas_end_ns_auth
+    ]
     if not measurement_res_samples:
-        raise ValueError(f"CONDITION_INVALID_RESOURCE_SAMPLES_EMPTY: No valid resource samples captured during MEASUREMENT phase for {condition_id}")
+        raise ValueError(
+            f"CONDITION_INVALID_RESOURCE_SAMPLES_EMPTY: No valid resource samples captured during authoritative "
+            f"MEASUREMENT interval [{meas_start_ns_auth}, {meas_end_ns_auth}) for {condition_id}"
+        )
 
     meas_cpus = [s["cpu_percent"] for s in measurement_res_samples]
     meas_rss = [s["rss_mb"] for s in measurement_res_samples]
+
+    actual_offered_rate = submitted / actual_meas_duration_s
+    measurement_completion_rate = completed_during_measurement / actual_meas_duration_s
+    drop_rate = (dropped / submitted) if submitted > 0 else 0.0
+    outstanding_at_measurement_end = accepted - completed_during_measurement
+    drain_duration_s = (drain_end_ns - meas_end_ns_auth) / 1e9 if drain_end_ns > meas_end_ns_auth else 0.0
+
+    lateness_samples_ms = [l / 1e6 for l in producer_results["lateness_samples_ns"]]
 
     return {
         "condition_id": condition_id,
@@ -458,8 +508,10 @@ def run_primary_condition(
         "repetition": repetition,
         "status": "VALID",
         "duration_configured_s": duration_s,
-        "measurement_start_ns": measurement_start_ns,
-        "measurement_end_ns": measurement_end_ns,
+        "actual_measurement_duration_s": actual_meas_duration_s,
+        "measurement_start_ns": meas_start_ns_auth,
+        "scheduled_measurement_end_ns": meas_end_ns_auth,
+        "producer_stop_ns": producer_results["producer_stop_ns"],
         "drain_end_ns": drain_end_ns,
         "drain_duration_s": drain_duration_s,
         "submitted": submitted,
