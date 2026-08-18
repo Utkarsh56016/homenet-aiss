@@ -5,10 +5,10 @@ milestone_name: milestone
 current_phase: 03
 current_phase_name: frozen-baseline-decision-and-evaluation-harness
 status: ready-for-human-completion-review
-stopped_at: RQ4 Pilot Validated and Primary Systems Evaluation Contract Frozen with Amendment 001
-last_updated: "2026-08-18T05:30:00Z"
+stopped_at: RQ4 Primary Execution Authorized Awaiting Benchmark Run and Audit
+last_updated: "2026-08-18T12:22:00Z"
 last_activity: 2026-08-18
-last_activity_desc: Frozen RQ4 primary evaluation contract with Amendment 001 (locked context V=1/D=1/R=2, ALL_P0_P1_P2 mode, explicit immutability guarantees). Primary execution awaits human authorization.
+last_activity_desc: RQ4 primary execution authorized via HUMAN-AUTH-RQ4-PRIMARY-EXECUTION-20260818-001 under frozen contract 4ccd739. Primary result not yet accepted; audit required after execution.
 progress:
   total_phases: 7
   completed_phases: 4
@@ -23,13 +23,13 @@ progress:
 See: .planning/PROJECT.md (updated 2026-08-14)
 
 **Core value:** Produce defensible, reproducible evidence for whether a contextual detector-consensus-aware response policy reduces unnecessary IoT containment while preserving attack-containment effectiveness on edge-constrained home-network infrastructure.
-**Current focus:** RQ4 Isolated Systems Evaluation Extension (Post-Pilot Contract Freeze & Pre-Execution Amendment 001)
+**Current focus:** RQ4 Isolated Systems Evaluation Extension (Primary Benchmark Execution & Audit)
 
 ## Current Position
 
 Phase: 03 (frozen-baseline-decision-and-evaluation-harness) — COMPLETED & CLOSED
-Status: Ready for Human Research Completion Review & RQ4 Primary Execution Authorization
-Last activity: 2026-08-18 — RQ4 Contract Frozen with Amendment 001
+Status: RQ4 PRIMARY EXECUTION AUTHORIZED — PRIMARY RESULT NOT YET ACCEPTED — AUDIT REQUIRED AFTER EXECUTION
+Last activity: 2026-08-18 — RQ4 Primary Benchmark Authorized (Decision HUMAN-AUTH-RQ4-PRIMARY-EXECUTION-20260818-001)
 
 Progress: ░░░░░░░░░░ [██████████] 100% of approved offline research scope
 
@@ -48,17 +48,18 @@ Progress: ░░░░░░░░░░ [██████████] 100% o
   - Context locked to V=1, D=1, R=2, policy evaluation mode ALL_P0_P1_P2.
   - Immutability guarantees explicitly locked (no detector retraining, no preprocessor refit, no threshold tuning, no policy tuning, no final-test access).
   - Primary memory boundary defined as S4_WORKER_PROCESS_RSS; primary CPU boundary defined as S4_WORKER_PROCESS (generator resources excluded).
-  - Gate status: RQ4_CONTRACT_AMENDED_FROZEN_AWAITING_PRIMARY_AUTHORIZATION.
-  - Primary benchmark execution: NOT_YET_AUTHORIZED (Awaiting human review & authorization).
+  - Gate status: RQ4_PRIMARY_EXECUTION_AUTHORIZED (Decision HUMAN-AUTH-RQ4-PRIMARY-EXECUTION-20260818-001).
+  - Primary benchmark execution: AUTHORIZED FOR 360-CONDITION RUN (Audit required after completion).
 
 ## Pending Todos
 
-- Human review of amended frozen contract and explicit authorization for primary 9-device execution.
+- Execute frozen 360-condition primary benchmark (HN-AISS-R4-20260818-001/attempt_001).
+- Conduct independent post-execution integrity and accounting audit.
 
 ## Blockers/Concerns
 
 - [Physical Jetson] Physical hardware validation remains DEFERRED_HARDWARE_UNAVAILABLE. Emulation runtime is EMULATION_RUNTIME_DIAGNOSTIC_ONLY.
-- [Primary RQ4 Execution] Primary benchmark execution remains blocked pending explicit human authorization.
+- [Post-Execution Audit] Primary benchmark results are not accepted until independent post-execution audit passes.
 
 ## Deferred Items
 

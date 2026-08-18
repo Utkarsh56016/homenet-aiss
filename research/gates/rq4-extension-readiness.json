@@ -1,97 +1,61 @@
 {
-  "gate_id": "GATE-RQ4-EXTENSION-READINESS-20260818",
-  "gate_kind": "research_extension_readiness_gate",
-  "schema_version": "1.0.0",
-  "record_version": 12,
-  "created_date": "2026-08-18",
-  "governing_extension": "RQ4_ISOLATED_EXTENSION",
-  "gate_status": "RQ4_PRIMARY_EXECUTION_INPUTS_LOCKED_AWAITING_HUMAN_AUTHORIZATION",
-  "authorization_state": {
-    "pilot_benchmark_authorized": false,
-    "draft_contract_frozen": true,
-    "primary_benchmark_authorized": false,
-    "manuscript_update_authorized": false
-  },
-  "active_contract_record_version": 3,
-  "amendment_id": "AMEND-RQ4-PREEXEC-20260818-001",
-  "pre_amendment_contract_sha256": "299168f75ed4905850b8a7eac9dbc39d39b08524ba2fe7790d3a286e2133cecb",
+  "gate_id": "GATE-RQ4-EXTENSION-READINESS-20260818-001",
+  "record_version": 10,
+  "last_updated_utc": "2026-08-18T12:22:00Z",
+  "gate_status": "RQ4_PRIMARY_EXECUTION_AUTHORIZED",
+  "scope": "RQ4_ISOLATED_SYSTEMS_CHARACTERIZATION_EXTENSION",
+  "governed_devices_count": 9,
+  "governed_devices": [
+    "Danmini_Doorbell",
+    "Ecobee_Thermostat",
+    "Ennio_Doorbell",
+    "Philips_B120N10_Baby_Monitor",
+    "Provision_PT_737E_Security_Camera",
+    "Provision_PT_838_Security_Camera",
+    "Samsung_SNH_1011_N_Webcam",
+    "SimpleHome_XCS7_1002_WHT_Security_Camera",
+    "SimpleHome_XCS7_1003_WHT_Security_Camera"
+  ],
+  "candidate_primary_runner_git_sha": "c623e9995716c7b45cb369840d421c9bd1415315",
   "active_contract_sha256": "4ccd739e1ce62d180d595dda3cf39b918085ce4c581991bef20028ac82314ef5",
-  "execution_input_locks": {
-    "execution_precheck_status": "PASS_EXECUTION_INPUTS_LOCKED",
-    "preflight_version": "preflight_002",
-    "preflight_report_path": "research/preflight/rq4-primary/preflight_002/preflight-report.json",
-    "preflight_sha_manifest_sha256": "01124b74477c8658244bfa880d847648c4e190da6b926d8b80d53153257938a8",
-    "schedule_sha256": "85d1fa7ed90dbc4d22fcd9d7ffe2105f80f6bd4716e67375133a60402e529520",
-    "workload_manifest_sha256": "e09ff35a87fb41783e2f0e02c26de65f822d6128ab37f84ce91999f6cad06e50",
-    "artifact_manifest_sha256": "782dd262e92432dc59aaa1618deca74dedace89a4d03aa6bbda3dc0d8ef799e1",
-    "governed_devices_verified": 9,
-    "scheduled_conditions_count": 360,
-    "s4_parity_verified": true,
-    "ae_seed_42_hashes_locked": true
+  "preflight_manifest_sha256": "01124b74477c8658244bfa880d847648c4e190da6b926d8b80d53153257938a8",
+  "workload_manifest_sha256": "e09ff35a87fb41783e2f0e02c26de65f822d6128ab37f84ce91999f6cad06e50",
+  "artifact_manifest_sha256": "782dd262e92432dc59aaa1618deca74dedace89a4d03aa6bbda3dc0d8ef799e1",
+  "schedule_manifest_sha256": "85d1fa7ed90dbc4d22fcd9d7ffe2105f80f6bd4716e67375133a60402e529520",
+  "pilot_summary": {
+    "calibration_status": "CALIBRATED_PILOT_VALIDATED",
+    "pilot_attempt_001_status": "INVALID_FOR_METHODOLOGY_CALIBRATION",
+    "pilot_attempt_002_status": "CALIBRATED_OVERFLOW_VERIFIED",
+    "pilot_attempt_003_status": "VALIDATED_QUEUE_CAPACITY_1000",
+    "validated_queue_capacity": 1000,
+    "validated_overflow_policy": "DROP_NEW_ON_QUEUE_FULL"
   },
-  "human_governance_decision": {
-    "decision_id": "HUMAN-FREEZE-RQ4-PRIMARY-CONTRACT-20260818-001",
-    "status": "CONTRACT_AMENDED_AND_FROZEN",
-    "primary_benchmark": "NOT_AUTHORIZED_IN_THIS_TASK",
-    "contract_freeze": "AUTHORIZED_WITH_AMENDMENT_001",
-    "manuscript_update": "NOT_AUTHORIZED",
-    "governed_device_count": 9,
-    "primary_system": "S4",
-    "common_load_points_count": 8,
-    "intended_primary_device_scope": "ALL_9_GOVERNED_DEVICES",
-    "context_values": {
-      "vulnerability_context_v": 1,
-      "device_importance_d": 1,
-      "composite_risk_r": 2
-    },
-    "policy_evaluation_mode": "ALL_P0_P1_P2"
+  "authorization_state": {
+    "draft_contract_frozen": true,
+    "pilot_benchmark_authorized": false,
+    "primary_benchmark_authorized": true,
+    "manuscript_update_authorized": false,
+    "rq1_rq2_modification_authorized": false,
+    "rq3_activation_authorized": false
   },
-  "pilot_attempt_history": [
+  "human_governance_authorizations": [
     {
-      "attempt": "attempt_001",
-      "status": "INVALID_FOR_CONTRACT_CALIBRATION",
-      "reason": "MEASUREMENT_WINDOW_AND_DRAIN_ACCOUNTING_DEFECT",
-      "forensic_record": "research/results/rq4/pilot/HN-AISS-R4-PILOT-20260818-001/attempt_001/VALIDITY.md"
-    },
-    {
-      "attempt": "attempt_002",
-      "status": "VALID_FOR_SERVICE_CAPACITY_AND_BACKLOG_CALIBRATION; INVALID_FOR_EXACT_QUEUE_CAPACITY_AND_DROP_CALIBRATION",
-      "reason": "NON_ATOMIC_MULTIPROCESSING_QUEUE_CAPACITY_ENFORCEMENT",
-      "forensic_record": "research/results/rq4/pilot/HN-AISS-R4-PILOT-20260818-001/attempt_002/VALIDITY.md"
-    },
-    {
-      "attempt": "attempt_003",
-      "status": "PILOT_CALIBRATION_AND_QUEUE_VALIDATION_SUCCESSFUL",
-      "execution_commit_sha": "044526b75f1f55a8bd5839526f48057029934d70",
-      "observed_service_capacity_plateau_rec_per_sec": "54.2_TO_58.4",
-      "observed_saturation_onset_rec_per_sec": "50.0_TO_60.0",
-      "observed_service_median_ms": "17.71_TO_18.13",
-      "observed_whole_process_rss_mb": "655.8",
-      "atomic_queue_enforcement_verified": true,
-      "accounting_closures_verified": true,
-      "interpretation_record": "research/results/rq4/pilot/HN-AISS-R4-PILOT-20260818-001/attempt_003/pilot_interpretation.md"
+      "decision_id": "HUMAN-AUTH-RQ4-PRIMARY-EXECUTION-20260818-001",
+      "decision": "AUTHORIZE_FROZEN_RQ4_PRIMARY_EXECUTION",
+      "authorization_scope": "EXACT_FROZEN_CONTRACT_ONLY",
+      "contract_id": "CONTRACT-RQ4-SYSTEMS-EVALUATION-20260818-001",
+      "contract_record_version": 3,
+      "amendment_id": "AMEND-RQ4-PREEXEC-20260818-001",
+      "authorized_contract_sha256": "4ccd739e1ce62d180d595dda3cf39b918085ce4c581991bef20028ac82314ef5",
+      "authorized_schedule_sha256": "85d1fa7ed90dbc4d22fcd9d7ffe2105f80f6bd4716e67375133a60402e529520",
+      "authorized_preflight_manifest_sha256": "01124b74477c8658244bfa880d847648c4e190da6b926d8b80d53153257938a8",
+      "authorized_utc": "2026-08-18T12:22:00Z"
     }
   ],
-  "isolation_verifications": {
+  "governance_locks": {
     "rq1_status": "CLOSED_AND_IMMUTABLE",
     "rq2_status": "CLOSED_AND_IMMUTABLE",
     "rq3_status": "DEFERRED",
-    "prior_evidence_immutable": true,
-    "manuscript_registries_untouched": true
-  },
-  "prerequisite_checklist": {
-    "rq4_positioning_document_created": true,
-    "rq4_draft_contract_created": true,
-    "rq4_experiment_plan_created": true,
-    "platform_reality_classified_honestly": true,
-    "governance_validator_active": true,
-    "pilot_attempt_001_invalidated_and_preserved": true,
-    "pilot_attempt_002_qualified_and_preserved": true,
-    "pilot_attempt_003_executed_and_validated": true,
-    "primary_rq4_contract_frozen": true,
-    "amendment_001_context_and_immutability_locked": true,
-    "primary_runner_implemented_and_preflight_passed": true,
-    "primary_execution_engine_completed": true,
-    "primary_execution_inputs_locked": true
+    "rq4_status": "PRIMARY_EXECUTION_AUTHORIZED"
   }
 }
