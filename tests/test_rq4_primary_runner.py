@@ -24,6 +24,7 @@ from scripts.research.run_rq4_primary import (
     generate_balanced_run_schedule,
     run_preflight_verification,
     run_primary_condition,
+    verify_execution_inputs,
     execute_primary_benchmark_loop,
 )
 
@@ -149,7 +150,8 @@ def test_primary_condition_execution_mechanics_synthetic():
     assert cond_result["accounting_validation"]["disjoint_closure"] is True
     assert cond_result["accounting_validation"]["union_closure"] is True
     assert cond_result["accounting_validation"]["processed_closure"] is True
-    assert cond_result["accounting_validation"]["residual_zero"] is True
+    assert cond_result["accounting_validation"]["exact_count_match"] is True
+    assert cond_result["accounting_validation"]["producer_exit_ok"] is True
     assert len(cond_result["raw_timings"]) == cond_result["accepted"]
     assert len(cond_result["resource_samples"]) > 0
 
@@ -162,6 +164,11 @@ def test_preflight_verification_report_generation():
     assert rep["primary_execution_authorized"] is False
     assert rep["runner_execution_engine_present"] is True
 
+    # Verify non-null AE seed 42 hashes
+    for dev, art in rep["artifact_manifest"].items():
+        assert art["governed_ae_model_sha256"] is not None
+        assert len(art["governed_ae_model_sha256"]) == 64
+
     preflight_dir = repo_root / "research/preflight/rq4-primary/test_preflight"
     assert (preflight_dir / "preflight-report.json").exists()
     assert (preflight_dir / "device_workload_manifest.json").exists()
@@ -169,3 +176,30 @@ def test_preflight_verification_report_generation():
     assert (preflight_dir / "run_schedule_360.json").exists()
     assert (preflight_dir / "environment_manifest.json").exists()
     assert (preflight_dir / "sha256_manifest.json").exists()
+
+    # Clean up test directory
+    import shutil
+    shutil.rmtree(preflight_dir, ignore_errors=True)
+
+
+def test_verify_execution_inputs_pass():
+    res = verify_execution_inputs(repo_root, preflight_version="preflight_002")
+    assert res["status"] == "PASS_EXECUTION_INPUTS_LOCKED"
+    assert res["preflight_version"] == "preflight_002"
+    assert len(res["schedule_sha256"]) == 64
+    assert len(res["workload_manifest_sha256"]) == 64
+    assert len(res["artifact_manifest_sha256"]) == 64
+
+
+def test_verify_execution_inputs_detects_tampered_manifest():
+    sha_manifest_path = repo_root / "research/preflight/rq4-primary/preflight_002/sha256_manifest.json"
+    original = sha_manifest_path.read_text(encoding="utf-8")
+    try:
+        data = json.loads(original)
+        data["run_schedule_360.json"] = "0000000000000000000000000000000000000000000000000000000000000000"
+        sha_manifest_path.write_text(json.dumps(data, indent=2), encoding="utf-8")
+
+        with pytest.raises(ValueError, match="Preflight SHA mismatch"):
+            verify_execution_inputs(repo_root, preflight_version="preflight_002")
+    finally:
+        sha_manifest_path.write_text(original, encoding="utf-8")

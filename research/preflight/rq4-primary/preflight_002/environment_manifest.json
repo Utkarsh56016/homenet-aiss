@@ -2,7 +2,7 @@
   "fingerprint": {
     "fingerprint_schema_version": "1.2.0",
     "fingerprint_status": "OBSERVED_AND_FROZEN",
-    "capture_timestamp": "2026-08-18T14:25:03+0530",
+    "capture_timestamp": "2026-08-18T16:53:03+0530",
     "exact_required": {
       "architecture": "x86_64",
       "cpu_model": "AMD Ryzen 5 5600H with Radeon Graphics",

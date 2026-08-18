@@ -18,6 +18,8 @@ import logging
 import multiprocessing as mp
 import os
 import queue
+import re
+import shutil
 import subprocess
 import sys
 import threading
@@ -33,7 +35,6 @@ from homenet_aiss.data.split_manager import FROZEN_BENIGN_COUNTS
 from homenet_aiss.demo.artifact_resolver import ArtifactResolver, DeviceRuntimeArtifacts
 from homenet_aiss.demo.engine import OfflineDecisionEngine
 
-logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s")
 logger = logging.getLogger("rq4_primary")
 
 CONTRACT_REL_PATH = "research/contracts/rq4-systems-evaluation-contract.json"
@@ -42,6 +43,9 @@ WORKLOAD_DIR_REL_PATH = "research/workloads/rq1-resource"
 WORKLOAD_MANIFEST_REL_PATH = "research/workloads/rq1-resource/workload-manifest.json"
 TRACK_A_FREEZE_MANIFEST_REL_PATH = "research/contracts/track-a-freeze-manifest.json"
 EXPECTED_CONTRACT_SHA256 = "4ccd739e1ce62d180d595dda3cf39b918085ce4c581991bef20028ac82314ef5"
+
+EXPERIMENT_ID_REGEX = re.compile(r"^HN-AISS-R4-\d{8}-\d{3}$")
+ATTEMPT_ID_REGEX = re.compile(r"^attempt_\d{3}$")
 
 
 def get_git_commit_sha() -> str:
@@ -283,6 +287,7 @@ def run_primary_condition(
     queue_capacity: int = 1000,
     v: int = 1,
     d: int = 1,
+    drain_timeout_s: float = 60.0,
 ) -> dict[str, Any]:
     """Executes a single publication-grade benchmark condition with warmup, atomic queueing, and full drain."""
     evaluator = S4PipelineEvaluator(artifacts)
@@ -325,9 +330,10 @@ def run_primary_condition(
     completed_during_measurement = 0
     completed_during_drain = 0
 
-    # 4. Processing Loop: Measurement Window + Drain
+    # 4. Processing Loop: Measurement Window + Full Drain with Safety Timeout
     producer_finished = False
     producer_results = None
+    producer_finish_time_ns: Optional[int] = None
 
     while True:
         try:
@@ -369,11 +375,21 @@ def run_primary_condition(
                 if results_pipe_recv.poll():
                     producer_results = results_pipe_recv.recv()
                     producer.join(timeout=1.0)
+                    if producer.exitcode != 0:
+                        raise RuntimeError(f"CONDITION_INVALID_PRODUCER_FAILURE: Producer process exited with code {producer.exitcode}")
                     producer_finished = True
+                    producer_finish_time_ns = time.perf_counter_ns()
                     sampler.set_condition_context(condition_id, "DRAIN")
             else:
-                # Queue empty and producer finished -> Drain completed
-                break
+                # Producer is finished; check if drain safety timeout exceeded
+                if producer_finish_time_ns is not None:
+                    elapsed_drain_s = (time.perf_counter_ns() - producer_finish_time_ns) / 1e9
+                    if elapsed_drain_s > drain_timeout_s:
+                        raise TimeoutError(f"CONDITION_INVALID_DRAIN_TIMEOUT: Drain phase exceeded safety timeout ({drain_timeout_s}s)")
+
+                # If accepted work is fully processed, drain is complete
+                if producer_results is not None and len(processed_ids) == producer_results["accepted"]:
+                    break
 
     drain_end_ns = time.perf_counter_ns()
     resource_samples = sampler.stop()
@@ -382,10 +398,12 @@ def run_primary_condition(
         if results_pipe_recv.poll():
             producer_results = results_pipe_recv.recv()
             producer.join(timeout=1.0)
+            if producer.exitcode != 0:
+                raise RuntimeError(f"CONDITION_INVALID_PRODUCER_FAILURE: Producer process exited with code {producer.exitcode}")
         else:
             raise RuntimeError("Producer failed to yield results pipe data")
 
-    # 5. Invariant & Accounting Validation
+    # 5. Invariant & Authoritative Drain Proof (processed == accepted and producer exitcode == 0)
     submitted = producer_results["submitted"]
     accepted = producer_results["accepted"]
     dropped = producer_results["dropped"]
@@ -397,16 +415,17 @@ def run_primary_condition(
     union_closure = (len(accepted_ids.union(dropped_ids)) == submitted)
     processed_closure = (processed_set == accepted_ids)
     no_duplicate_processed = (len(processed_ids) == len(processed_set))
-    residual_zero = (input_queue.empty() is True)
+    exact_count_match = (len(processed_ids) == accepted)
+    producer_exit_ok = (producer.exitcode == 0)
 
     accounting_valid = (
         disjoint_closure
         and union_closure
         and processed_closure
         and no_duplicate_processed
-        and residual_zero
+        and exact_count_match
+        and producer_exit_ok
         and (submitted == accepted + dropped)
-        and (len(processed_ids) == accepted)
     )
 
     if not accounting_valid:
@@ -415,7 +434,7 @@ def run_primary_condition(
             f"dropped={dropped}, processed={len(processed_ids)}, disjoint={disjoint_closure}, union={union_closure}"
         )
 
-    # 6. Throughput & Latency Summaries
+    # 6. Throughput, Latency, and Resource Summaries
     actual_offered_rate = submitted / duration_s
     measurement_completion_rate = completed_during_measurement / duration_s
     drop_rate = (dropped / submitted) if submitted > 0 else 0.0
@@ -425,8 +444,11 @@ def run_primary_condition(
     lateness_samples_ms = [l / 1e6 for l in producer_results["lateness_samples_ns"]]
 
     measurement_res_samples = [s for s in resource_samples if s["phase"] == "MEASUREMENT"]
-    meas_cpus = [s["cpu_percent"] for s in measurement_res_samples] if measurement_res_samples else [0.0]
-    meas_rss = [s["rss_mb"] for s in measurement_res_samples] if measurement_res_samples else [0.0]
+    if not measurement_res_samples:
+        raise ValueError(f"CONDITION_INVALID_RESOURCE_SAMPLES_EMPTY: No valid resource samples captured during MEASUREMENT phase for {condition_id}")
+
+    meas_cpus = [s["cpu_percent"] for s in measurement_res_samples]
+    meas_rss = [s["rss_mb"] for s in measurement_res_samples]
 
     return {
         "condition_id": condition_id,
@@ -472,7 +494,9 @@ def run_primary_condition(
             "union_closure": union_closure,
             "processed_closure": processed_closure,
             "no_duplicate_processed": no_duplicate_processed,
-            "residual_zero": residual_zero,
+            "exact_count_match": exact_count_match,
+            "producer_exit_ok": producer_exit_ok,
+            "diagnostic_queue_empty_observation": bool(input_queue.empty()),
         },
         "raw_timings": raw_timings,
         "resource_samples": resource_samples,
@@ -484,7 +508,6 @@ def generate_balanced_run_schedule(devices: list[str], load_points: list[dict[st
     rates = [lp["target_rate_rec_per_sec"] for lp in load_points]
     load_ids = {lp["target_rate_rec_per_sec"]: lp["load_id"] for lp in load_points}
 
-    # 5 permuted rate orders to mitigate thermal/monotonic rate bias
     rate_permutations = [
         [1.0, 20.0, 40.0, 50.0, 60.0, 80.0, 100.0, 200.0],
         [200.0, 100.0, 80.0, 60.0, 50.0, 40.0, 20.0, 1.0],
@@ -499,7 +522,6 @@ def generate_balanced_run_schedule(devices: list[str], load_points: list[dict[st
     for rep in range(1, repetitions + 1):
         perm = rate_permutations[(rep - 1) % len(rate_permutations)]
         for dev_idx, dev in enumerate(devices):
-            # Shift rate start index by device index to interleave load points across devices
             dev_rates = perm[dev_idx % len(perm):] + perm[:dev_idx % len(perm)]
             for rate in dev_rates:
                 cond_counter += 1
@@ -516,145 +538,343 @@ def generate_balanced_run_schedule(devices: list[str], load_points: list[dict[st
     return schedule
 
 
+def verify_execution_inputs(repo_root: Path, preflight_version: str = "preflight_002") -> dict[str, Any]:
+    """Validates all execution inputs against committed preflight_002 manifest and contracts."""
+    # 1. Contract & Gate check
+    contract = ContractLoader.load_and_verify(repo_root)
+
+    # 2. Git Cleanliness & Origin Sync check
+    git_clean, git_status_out = check_git_cleanliness()
+    if not git_clean:
+        raise RuntimeError(f"PRIMARY_INPUT_CHECK_FAILED: Git working tree is dirty: {git_status_out}")
+
+    head_synced, head_sha, origin_sha = check_git_head_equals_origin_main()
+    if not head_synced:
+        raise RuntimeError(f"PRIMARY_INPUT_CHECK_FAILED: Git HEAD ({head_sha}) does not match origin/main ({origin_sha})")
+
+    # 3. Preflight Directory & SHA-256 Manifest Verification
+    preflight_dir = repo_root / f"research/preflight/rq4-primary/{preflight_version}"
+    if not preflight_dir.exists():
+        raise FileNotFoundError(f"Missing preflight directory: {preflight_dir}")
+
+    sha_manifest_path = preflight_dir / "sha256_manifest.json"
+    if not sha_manifest_path.exists():
+        raise FileNotFoundError(f"Missing preflight SHA manifest: {sha_manifest_path}")
+
+    expected_sha_map = json.loads(sha_manifest_path.read_text(encoding="utf-8"))
+    for filename, exp_sha in expected_sha_map.items():
+        file_path = preflight_dir / filename
+        if not file_path.exists():
+            raise FileNotFoundError(f"Preflight file missing: {file_path}")
+        actual_sha = hashlib.sha256(file_path.read_bytes()).hexdigest()
+        if actual_sha != exp_sha:
+            raise ValueError(f"Preflight SHA mismatch for {filename}: expected {exp_sha}, got {actual_sha}")
+
+    # 4. Workload Manifest & File Hash Lock Verification
+    workload_manifest_file = preflight_dir / "device_workload_manifest.json"
+    device_workloads = json.loads(workload_manifest_file.read_text(encoding="utf-8"))
+
+    if len(device_workloads) != 9:
+        raise ValueError(f"Expected 9 devices in workload manifest, got {len(device_workloads)}")
+
+    for dev, dev_meta in device_workloads.items():
+        w_path = repo_root / dev_meta["path"]
+        if not w_path.exists():
+            raise FileNotFoundError(f"Workload file missing: {w_path}")
+        w_sha = hashlib.sha256(w_path.read_bytes()).hexdigest()
+        if w_sha != dev_meta["file_sha256"]:
+            raise ValueError(f"PRIMARY_INPUT_WORKLOAD_HASH_MISMATCH for {dev}: expected {dev_meta['file_sha256']}, got {w_sha}")
+        npz = np.load(w_path)
+        feats = npz["features"]
+        exp_rows = FROZEN_BENIGN_COUNTS[dev]["validation"]
+        if feats.shape[0] != exp_rows or feats.shape[1] != 115:
+            raise ValueError(f"{dev}: shape mismatch {feats.shape}, expected ({exp_rows}, 115)")
+
+    # 5. Device Artifact Manifest & Identity Lock Verification (including non-null AE seed 42)
+    artifact_manifest_file = preflight_dir / "device_artifact_manifest.json"
+    device_artifacts = json.loads(artifact_manifest_file.read_text(encoding="utf-8"))
+
+    resolver = ArtifactResolver(repo_root=repo_root)
+    freeze_manifest = resolver.freeze_manifest
+
+    for dev, art_meta in device_artifacts.items():
+        # Check non-null artifact hashes
+        if not art_meta.get("governed_preprocessor_sha256"):
+            raise ValueError(f"PRIMARY_ARTIFACT_IDENTITY_MISMATCH: {dev} preprocessor sha256 is null")
+        if not art_meta.get("governed_if_model_sha256"):
+            raise ValueError(f"PRIMARY_ARTIFACT_IDENTITY_MISMATCH: {dev} IF model sha256 is null")
+        if not art_meta.get("governed_ae_model_sha256"):
+            raise ValueError(f"PRIMARY_ARTIFACT_IDENTITY_MISMATCH: {dev} AE model sha256 is null")
+
+        # Resolve through ArtifactResolver to verify actual file loading & hash verification
+        resolved = resolver.resolve_device(dev, ae_seed=42)
+        if resolved.ae_seed != 42 or resolved.feature_schema_hash != contract["workload_contract"]["frozen_schema_hash"]:
+            raise ValueError(f"{dev}: ArtifactResolver returned mismatched metadata")
+
+    # 6. Schedule File & Semantics Verification
+    schedule_file = preflight_dir / "run_schedule_360.json"
+    schedule = json.loads(schedule_file.read_text(encoding="utf-8"))
+    if len(schedule) != 360:
+        raise ValueError(f"Expected 360 scheduled conditions, got {len(schedule)}")
+    cond_ids = [c["condition_id"] for c in schedule]
+    if len(set(cond_ids)) != 360:
+        raise ValueError("Duplicate condition IDs found in schedule!")
+
+    return {
+        "status": "PASS_EXECUTION_INPUTS_LOCKED",
+        "preflight_version": preflight_version,
+        "runner_git_sha": head_sha,
+        "contract_sha256": EXPECTED_CONTRACT_SHA256,
+        "preflight_sha_manifest_sha256": hashlib.sha256(sha_manifest_path.read_bytes()).hexdigest(),
+        "workload_manifest_sha256": hashlib.sha256(workload_manifest_file.read_bytes()).hexdigest(),
+        "artifact_manifest_sha256": hashlib.sha256(artifact_manifest_file.read_bytes()).hexdigest(),
+        "schedule_sha256": hashlib.sha256(schedule_file.read_bytes()).hexdigest(),
+    }
+
+
 def execute_primary_benchmark_loop(
     repo_root: Path,
     experiment_id: str,
     attempt_id: str = "attempt_001",
+    preflight_version: str = "preflight_002",
 ) -> None:
     """Executes the full 360-condition primary benchmark loop when authorized."""
     logger.info("--- Initiating Primary RQ4 Systems Evaluation Benchmark ---")
 
-    # 1. Contract & Gate Check
-    contract = ContractLoader.load_and_verify(repo_root)
-    gate_path = repo_root / GATE_REL_PATH
-    gate = json.loads(gate_path.read_text(encoding="utf-8"))
+    # 1. Experiment ID & Attempt Format Validation
+    if not EXPERIMENT_ID_REGEX.match(experiment_id):
+        raise ValueError(f"Invalid experiment_id format '{experiment_id}'. Must match {EXPERIMENT_ID_REGEX.pattern}")
+    if not ATTEMPT_ID_REGEX.match(attempt_id):
+        raise ValueError(f"Invalid attempt_id format '{attempt_id}'. Must match {ATTEMPT_ID_REGEX.pattern}")
 
+    # 2. Check Gate Authorization
+    gate_path = repo_root / GATE_REL_PATH
+    if not gate_path.exists():
+        raise FileNotFoundError(f"Readiness gate file missing: {gate_path}")
+    gate = json.loads(gate_path.read_text(encoding="utf-8"))
     if not gate.get("authorization_state", {}).get("primary_benchmark_authorized", False):
         raise RuntimeError("PRIMARY_EXECUTION_NOT_AUTHORIZED: Readiness gate indicates primary benchmark execution is NOT authorized.")
 
-    # 2. Git Cleanliness & Sync Check
-    git_clean, git_status_out = check_git_cleanliness()
-    if not git_clean:
-        raise RuntimeError(f"Git working tree is dirty: {git_status_out}")
+    # 3. Verify Execution Inputs & Integrity Locks
+    input_lock_meta = verify_execution_inputs(repo_root, preflight_version=preflight_version)
 
-    head_synced, head_sha, origin_sha = check_git_head_equals_origin_main()
-    if not head_synced:
-        raise RuntimeError(f"Git HEAD ({head_sha}) does not match origin/main ({origin_sha})")
-
-    # 3. Output Directory & Non-Overwrite Enforcement
+    # 4. Target Directory Non-Overwrite Enforcement
     out_dir = repo_root / f"research/results/rq4/primary/{experiment_id}/{attempt_id}"
     if out_dir.exists():
         raise FileExistsError(f"Target attempt directory already exists: {out_dir}")
 
-    # 4. Load Pre-generated Schedule
-    schedule_path = repo_root / "research/preflight/rq4-primary/preflight_002/run_schedule_360.json"
-    if not schedule_path.exists():
-        schedule_path = repo_root / "research/preflight/rq4-primary/run_schedule_360.json"
-    if not schedule_path.exists():
-        raise FileNotFoundError(f"Missing pre-generated schedule file: {schedule_path}")
-
-    schedule = json.loads(schedule_path.read_text(encoding="utf-8"))
-    if len(schedule) != 360:
-        raise ValueError(f"Expected 360 conditions in schedule, got {len(schedule)}")
-
-    # 5. Create Directory Structure after all pre-checks pass
+    # 5. Create Target Attempt Directory Only After All Checks Pass
     out_dir.mkdir(parents=True, exist_ok=False)
     raw_dir = out_dir / "raw"
     raw_dir.mkdir(parents=True, exist_ok=True)
 
-    # 6. Environment & Thread Controls
+    # Configure attempt-local execution logger
+    file_handler = logging.FileHandler(out_dir / "execution.log")
+    file_handler.setLevel(logging.INFO)
+    logger.addHandler(file_handler)
+
+    start_utc = datetime.datetime.now(datetime.timezone.utc).isoformat()
+
+    # 6. Write Initial Attempt Status and Provenance Snapshots
+    preflight_dir = repo_root / f"research/preflight/rq4-primary/{preflight_version}"
+
+    shutil.copy2(preflight_dir / "device_workload_manifest.json", out_dir / "device_workload_manifest.json")
+    shutil.copy2(preflight_dir / "device_artifact_manifest.json", out_dir / "device_artifact_manifest.json")
+    shutil.copy2(preflight_dir / "run_schedule_360.json", out_dir / "run_schedule.json")
+
+    contract = ContractLoader.load_and_verify(repo_root)
     thread_env = enforce_single_thread_controls()
     fingerprint = DevelopmentHostFingerprint.capture_fingerprint(repo_root=repo_root)
 
-    # 7. Device Artifact Resolver & Workload Cache
-    resolver = ArtifactResolver()
+    exp_config = {
+        "experiment_id": experiment_id,
+        "attempt_id": attempt_id,
+        "contract_id": contract["contract_id"],
+        "contract_record_version": contract["record_version"],
+        "contract_sha256": EXPECTED_CONTRACT_SHA256,
+        "amendment_id": contract.get("amendment_history", [{}])[0].get("amendment_id"),
+        "execution_runner_git_sha": input_lock_meta["runner_git_sha"],
+        "preflight_version": preflight_version,
+        "preflight_manifest_sha256": input_lock_meta["preflight_sha_manifest_sha256"],
+        "schedule_sha256": input_lock_meta["schedule_sha256"],
+        "device_count": len(contract["device_scope"]["devices"]),
+        "devices": contract["device_scope"]["devices"],
+        "ae_seed": contract["device_scope"]["ae_seed"],
+        "vulnerability_context_v": contract["context_contract"]["vulnerability_context_v"],
+        "device_importance_d": contract["context_contract"]["device_importance_d"],
+        "composite_risk_r": contract["context_contract"]["composite_risk_r"],
+        "policy_evaluation_mode": contract["context_contract"]["policy_evaluation_mode"],
+        "workload_partition": contract["workload_contract"]["partition"],
+        "load_points": contract["workload_contract"]["load_points"],
+        "repetitions_per_condition": contract["execution_contract"]["repetitions_per_condition"],
+        "measurement_duration_seconds": contract["execution_contract"]["measurement_duration_seconds"],
+        "warmup_decisions_per_condition": contract["execution_contract"]["warmup_decisions_per_condition"],
+        "queue_capacity": contract["execution_contract"]["queue_contract"]["queue_capacity"],
+        "queue_overflow_policy": contract["execution_contract"]["queue_contract"]["overflow_policy"],
+        "thread_controls": contract["platform_specification"]["thread_controls"],
+        "cpu_affinity": contract["platform_specification"]["cpu_affinity"],
+    }
+    with open(out_dir / "experiment_config.json", "w", encoding="utf-8") as f:
+        json.dump(exp_config, f, indent=2)
+
+    env_manifest = {
+        "start_utc": start_utc,
+        "fingerprint": fingerprint,
+        "thread_environment": thread_env,
+        "execution_runner_git_sha": input_lock_meta["runner_git_sha"],
+    }
+    with open(out_dir / "environment_manifest.json", "w", encoding="utf-8") as f:
+        json.dump(env_manifest, f, indent=2)
+
+    attempt_status = {
+        "status": "RUNNING",
+        "experiment_id": experiment_id,
+        "attempt_id": attempt_id,
+        "start_utc": start_utc,
+        "execution_runner_git_sha": input_lock_meta["runner_git_sha"],
+        "contract_sha256": EXPECTED_CONTRACT_SHA256,
+        "preflight_version": preflight_version,
+        "preflight_manifest_sha256": input_lock_meta["preflight_sha_manifest_sha256"],
+    }
+    with open(out_dir / "attempt_status.json", "w", encoding="utf-8") as f:
+        json.dump(attempt_status, f, indent=2)
+
+    # 7. Execute 360 Conditions
+    schedule = json.loads((out_dir / "run_schedule.json").read_text(encoding="utf-8"))
+    resolver = ArtifactResolver(repo_root=repo_root)
+
     loaded_device: Optional[str] = None
     loaded_artifacts: Optional[DeviceRuntimeArtifacts] = None
     workload_cache: dict[str, np.ndarray] = {}
     workload_dir = repo_root / WORKLOAD_DIR_REL_PATH
-
     condition_summaries: list[dict[str, Any]] = []
 
-    logger.info("Executing 360 scheduled conditions for %s / %s...", experiment_id, attempt_id)
+    try:
+        for cond_idx, cond in enumerate(schedule, start=1):
+            dev = cond["device"]
+            rate = cond["target_rate_rec_per_sec"]
+            cond_id = cond["condition_id"]
 
-    for cond_idx, cond in enumerate(schedule, start=1):
-        dev = cond["device"]
-        rate = cond["target_rate_rec_per_sec"]
-        cond_id = cond["condition_id"]
+            if dev not in workload_cache:
+                raw_path = workload_dir / f"workload_raw_{dev}.npz"
+                npz = np.load(raw_path)
+                workload_cache[dev] = npz["features"]
 
-        # Lazy load workload if not cached
-        if dev not in workload_cache:
-            raw_path = workload_dir / f"workload_raw_{dev}.npz"
-            npz = np.load(raw_path)
-            workload_cache[dev] = npz["features"]
+            if dev != loaded_device:
+                loaded_artifacts = resolver.resolve_device(dev, ae_seed=42)
+                loaded_device = dev
 
-        # Artifact reload policy: reload outside measurement window when device changes
-        if dev != loaded_device:
-            loaded_artifacts = resolver.resolve_device(dev, ae_seed=42)
-            loaded_device = dev
+            cond_result = run_primary_condition(
+                condition_id=cond_id,
+                device=dev,
+                load_id=cond["load_id"],
+                target_rate=rate,
+                repetition=cond["repetition"],
+                workload_features=workload_cache[dev],
+                artifacts=loaded_artifacts,
+                duration_s=contract["execution_contract"]["measurement_duration_seconds"],
+                warmup_decisions=contract["execution_contract"]["warmup_decisions_per_condition"],
+                queue_capacity=contract["execution_contract"]["queue_contract"]["queue_capacity"],
+                v=contract["context_contract"]["vulnerability_context_v"],
+                d=contract["context_contract"]["device_importance_d"],
+            )
 
-        cond_result = run_primary_condition(
-            condition_id=cond_id,
-            device=dev,
-            load_id=cond["load_id"],
-            target_rate=rate,
-            repetition=cond["repetition"],
-            workload_features=workload_cache[dev],
-            artifacts=loaded_artifacts,
-            duration_s=contract["execution_contract"]["measurement_duration_seconds"],
-            warmup_decisions=contract["execution_contract"]["warmup_decisions_per_condition"],
-            queue_capacity=contract["execution_contract"]["queue_contract"]["queue_capacity"],
-            v=contract["context_contract"]["vulnerability_context_v"],
-            d=contract["context_contract"]["device_importance_d"],
-        )
+            # Stream condition raw file
+            with open(raw_dir / f"{cond_id}.json", "w", encoding="utf-8") as f:
+                json.dump(cond_result, f, indent=2)
 
-        # Streaming checkpoint
-        cond_file = raw_dir / f"{cond_id}.json"
-        with open(cond_file, "w", encoding="utf-8") as f:
-            json.dump(cond_result, f, indent=2)
+            summary_entry = {k: v for k, v in cond_result.items() if k not in ["raw_timings", "resource_samples"]}
+            condition_summaries.append(summary_entry)
 
-        # Remove huge raw arrays from summary list
-        summary_entry = {k: v for k, v in cond_result.items() if k not in ["raw_timings", "resource_samples"]}
-        condition_summaries.append(summary_entry)
+        # 8. Attempt-Level Aggregate Accounting
+        sum_submitted = sum(c["submitted"] for c in condition_summaries)
+        sum_accepted = sum(c["accepted"] for c in condition_summaries)
+        sum_dropped = sum(c["dropped"] for c in condition_summaries)
+        sum_processed = sum(c["processed_total"] for c in condition_summaries)
 
-    # 8. Persist Final Summaries and Manifest
-    summary_path = out_dir / "condition_summaries.json"
-    with open(summary_path, "w", encoding="utf-8") as f:
-        json.dump(condition_summaries, f, indent=2)
+        accounting_summary = {
+            "conditions_expected": 360,
+            "conditions_completed": len(condition_summaries),
+            "conditions_valid": sum(1 for c in condition_summaries if c["status"] == "VALID"),
+            "conditions_invalid": sum(1 for c in condition_summaries if c["status"] != "VALID"),
+            "total_submitted": sum_submitted,
+            "total_accepted": sum_accepted,
+            "total_dropped": sum_dropped,
+            "total_processed": sum_processed,
+            "all_conditions_satisfied_closures": all(c["accounting_validation"]["disjoint_closure"] and c["accounting_validation"]["union_closure"] for c in condition_summaries),
+        }
+        with open(out_dir / "accounting_validation.json", "w", encoding="utf-8") as f:
+            json.dump(accounting_summary, f, indent=2)
 
-    logger.info("Primary benchmark execution complete (%d conditions).", len(condition_summaries))
+        with open(out_dir / "condition_summaries.json", "w", encoding="utf-8") as f:
+            json.dump(condition_summaries, f, indent=2)
+
+        # Finalize Environment Manifest
+        env_manifest["end_utc"] = datetime.datetime.now(datetime.timezone.utc).isoformat()
+        with open(out_dir / "environment_manifest.json", "w", encoding="utf-8") as f:
+            json.dump(env_manifest, f, indent=2)
+
+        # Finalize Attempt Status
+        attempt_status["status"] = "COMPLETE_AWAITING_AUDIT"
+        attempt_status["end_utc"] = env_manifest["end_utc"]
+        with open(out_dir / "attempt_status.json", "w", encoding="utf-8") as f:
+            json.dump(attempt_status, f, indent=2)
+
+        # Generate Final SHA-256 Manifest
+        sha_manifest = {}
+        for root_p, _, files in os.walk(out_dir):
+            for file_n in files:
+                if file_n == "sha256_manifest.json":
+                    continue
+                full_p = Path(root_p) / file_n
+                rel_p = full_p.relative_to(out_dir)
+                sha_manifest[str(rel_p)] = hashlib.sha256(full_p.read_bytes()).hexdigest()
+
+        with open(out_dir / "sha256_manifest.json", "w", encoding="utf-8") as f:
+            json.dump(sha_manifest, f, indent=2)
+
+        logger.info("Primary benchmark execution COMPLETE_AWAITING_AUDIT (360 conditions).")
+
+    except (KeyboardInterrupt, SystemExit) as e:
+        attempt_status["status"] = "INCOMPLETE_INTERRUPTED"
+        attempt_status["interrupted_utc"] = datetime.datetime.now(datetime.timezone.utc).isoformat()
+        with open(out_dir / "attempt_status.json", "w", encoding="utf-8") as f:
+            json.dump(attempt_status, f, indent=2)
+        raise e
+    except Exception as e:
+        attempt_status["status"] = "INVALID_EXECUTION_FAILURE"
+        attempt_status["failure_reason"] = str(e)
+        attempt_status["failed_utc"] = datetime.datetime.now(datetime.timezone.utc).isoformat()
+        with open(out_dir / "attempt_status.json", "w", encoding="utf-8") as f:
+            json.dump(attempt_status, f, indent=2)
+        raise e
 
 
 def run_preflight_verification(repo_root: Path, preflight_version: str = "preflight_002") -> dict[str, Any]:
     """Executes full preflight verification across all 9 devices, workloads, contracts, and S4 parity."""
     logger.info("--- Starting RQ4 Primary Runner Preflight Verification (%s) ---", preflight_version)
 
-    # Check Git state BEFORE creating preflight artifacts
     git_clean_before, git_porcelain_before = check_git_cleanliness()
     head_equals_origin_before, head_sha_before, origin_sha_before = check_git_head_equals_origin_main()
 
-    # 1. Contract & Gate Check
     contract = ContractLoader.load_and_verify(repo_root)
     gate_path = repo_root / GATE_REL_PATH
     gate = json.loads(gate_path.read_text(encoding="utf-8"))
 
-    # Load Governed Workload Manifest and Track A Freeze Manifest
     workload_manifest_path = repo_root / WORKLOAD_MANIFEST_REL_PATH
     workload_manifest_data = json.loads(workload_manifest_path.read_text(encoding="utf-8")) if workload_manifest_path.exists() else {}
 
     freeze_manifest_path = repo_root / TRACK_A_FREEZE_MANIFEST_REL_PATH
     freeze_manifest_data = json.loads(freeze_manifest_path.read_text(encoding="utf-8")) if freeze_manifest_path.exists() else {}
 
-    # 2. Environment & Thread Controls
     thread_env = enforce_single_thread_controls()
     fingerprint = DevelopmentHostFingerprint.capture_fingerprint(repo_root=repo_root)
 
-    # 3. Device Scope & Artifact Resolution
     devices = contract["device_scope"]["devices"]
     if len(devices) != 9:
         raise ValueError(f"Expected 9 devices in contract, got {len(devices)}")
 
-    resolver = ArtifactResolver()
+    resolver = ArtifactResolver(repo_root=repo_root)
     device_workloads: dict[str, Any] = {}
     artifact_manifest: dict[str, Any] = {}
     parity_results: dict[str, Any] = {}
@@ -662,9 +882,14 @@ def run_preflight_verification(repo_root: Path, preflight_version: str = "prefli
     workload_dir = repo_root / WORKLOAD_DIR_REL_PATH
 
     for dev in devices:
-        # Resolve artifacts
         artifacts = resolver.resolve_device(dev, ae_seed=42)
         dev_freeze_meta = freeze_manifest_data.get("devices", {}).get(dev, {})
+        ae_seed_meta = dev_freeze_meta.get("autoencoder", {}).get("retained_seed_models", {}).get("42", {})
+
+        governed_ae_sha = ae_seed_meta.get("checkpoint_sha256") or ae_seed_meta.get("sha256")
+        if not governed_ae_sha:
+            raise ValueError(f"Missing governed AE seed-42 SHA256 in freeze manifest for {dev}")
+
         artifact_manifest[dev] = {
             "device_name": artifacts.device_name,
             "manifest_id": artifacts.manifest_id,
@@ -675,10 +900,10 @@ def run_preflight_verification(repo_root: Path, preflight_version: str = "prefli
             "ae_threshold": artifacts.ae_threshold,
             "governed_preprocessor_sha256": dev_freeze_meta.get("preprocessor", {}).get("sha256"),
             "governed_if_model_sha256": dev_freeze_meta.get("isolation_forest_primary", {}).get("sha256"),
-            "governed_ae_model_sha256": dev_freeze_meta.get("autoencoders", {}).get("seed_42", {}).get("sha256"),
+            "governed_ae_model_sha256": governed_ae_sha,
+            "governed_ae_checkpoint_relative_path": ae_seed_meta.get("checkpoint_relative_path"),
         }
 
-        # Resolve workload
         raw_workload_path = workload_dir / f"workload_raw_{dev}.npz"
         if not raw_workload_path.exists():
             raise FileNotFoundError(f"Missing workload file: {raw_workload_path}")
@@ -726,7 +951,7 @@ def run_preflight_verification(repo_root: Path, preflight_version: str = "prefli
             "artifact_resolution_status": "VERIFIED_RESOLVED",
         }
 
-        # Verify S4 Decision Parity against canonical OfflineDecisionEngine
+        # Verify S4 Decision Parity
         evaluator = S4PipelineEvaluator(artifacts)
         demo_engine = OfflineDecisionEngine(artifacts)
 
@@ -760,7 +985,6 @@ def run_preflight_verification(repo_root: Path, preflight_version: str = "prefli
             },
         }
 
-    # 4. Schedule Generation
     load_points = contract["workload_contract"]["load_points"]
     if len(load_points) != 8:
         raise ValueError(f"Expected 8 load points, got {len(load_points)}")
@@ -815,7 +1039,6 @@ def run_preflight_verification(repo_root: Path, preflight_version: str = "prefli
     with open(env_path, "w", encoding="utf-8") as f:
         json.dump(preflight_report["environment_manifest"], f, indent=2)
 
-    # SHA256 manifest
     sha_manifest = {}
     for p in sorted(preflight_dir.iterdir()):
         if p.is_file() and p.name != "sha256_manifest.json":
@@ -833,6 +1056,7 @@ def main():
     parser = argparse.ArgumentParser(description="RQ4 Primary Systems Evaluation Runner")
     parser.add_argument("--preflight", action="store_true", help="Run preflight validation checks without executing benchmark")
     parser.add_argument("--preflight-version", type=str, default="preflight_002", help="Preflight directory version")
+    parser.add_argument("--execution-precheck", action="store_true", help="Perform complete pre-execution input integrity lock check")
     parser.add_argument("--execute", action="store_true", help="Execute 360-condition primary benchmark (requires explicit gate authorization)")
     parser.add_argument("--experiment-id", type=str, default=None, help="Experiment identifier (e.g. HN-AISS-R4-20260818-001)")
     parser.add_argument("--attempt", type=str, default="attempt_001", help="Attempt identifier (default: attempt_001)")
@@ -844,12 +1068,22 @@ def main():
         run_preflight_verification(repo_root, preflight_version=args.preflight_version)
         sys.exit(0)
 
+    if args.execution_precheck:
+        res = verify_execution_inputs(repo_root, preflight_version=args.preflight_version)
+        print(f"EXECUTION_PRECHECK: {res['status']}")
+        print(f"Preflight version: {res['preflight_version']}")
+        print(f"Runner Git SHA: {res['runner_git_sha']}")
+        print(f"Schedule SHA: {res['schedule_sha256']}")
+        print(f"Workload manifest SHA: {res['workload_manifest_sha256']}")
+        print(f"Artifact manifest SHA: {res['artifact_manifest_sha256']}")
+        sys.exit(0)
+
     if args.execute:
         if not args.experiment_id:
             logger.error("--experiment-id is required for --execute")
             sys.exit(1)
 
-        execute_primary_benchmark_loop(repo_root, experiment_id=args.experiment_id, attempt_id=args.attempt)
+        execute_primary_benchmark_loop(repo_root, experiment_id=args.experiment_id, attempt_id=args.attempt, preflight_version=args.preflight_version)
         sys.exit(0)
 
     parser.print_help()
