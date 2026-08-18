@@ -256,6 +256,31 @@ function validateRq4Governance(options = {}) {
           errors.push("RQ4 draft_contract_frozen must be true when gate is frozen or in preflight passed state");
         }
       }
+
+      // When in preflight passed state, verify preflight_002 report exists and is clean
+      if (gate.gate_status === 'RQ4_PRIMARY_PREFLIGHT_PASSED_AWAITING_EXECUTION_AUTHORIZATION') {
+        const preflightReportPath = path.join(rootDir, gate.preflight_verification?.report_path || 'research/preflight/rq4-primary/preflight_002/preflight-report.json');
+        if (!fs.existsSync(preflightReportPath)) {
+          errors.push(`Preflight report file missing at ${preflightReportPath}`);
+        } else {
+          const preflightData = JSON.parse(fs.readFileSync(preflightReportPath, 'utf8'));
+          if (preflightData.preflight_status !== 'PASS_READY_FOR_EXECUTION_AUTHORIZATION') {
+            errors.push(`Preflight status must be PASS_READY_FOR_EXECUTION_AUTHORIZATION, got '${preflightData.preflight_status}'`);
+          }
+          if (preflightData.git_clean_before_preflight !== true) {
+            errors.push("Preflight report requires git_clean_before_preflight: true");
+          }
+          if (preflightData.git_head_equals_origin_main_before_preflight !== true) {
+            errors.push("Preflight report requires git_head_equals_origin_main_before_preflight: true");
+          }
+          if (preflightData.runner_execution_engine_present !== true) {
+            errors.push("Preflight report requires runner_execution_engine_present: true");
+          }
+          if (preflightData.total_scheduled_conditions !== 360) {
+            errors.push(`Preflight report scheduled conditions must be 360, got ${preflightData.total_scheduled_conditions}`);
+          }
+        }
+      }
     } catch (err) {
       errors.push(`Failed to parse RQ4 gate JSON: ${err.message}`);
     }
@@ -281,7 +306,7 @@ if (require.main === module) {
     result.errors.forEach((e) => console.error(` - ${e}`));
     process.exit(1);
   } else {
-    console.log('RQ4 Governance Validation PASSED: Isolated extension, immutability, reconciled frozen evidence, context lock, and preflight verified.');
+    console.log('RQ4 Governance Validation PASSED: Isolated extension, immutability, reconciled frozen evidence, context lock, execution engine, and clean preflight verified.');
   }
 }
 

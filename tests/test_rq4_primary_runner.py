@@ -155,14 +155,14 @@ def test_primary_condition_execution_mechanics_synthetic():
 
 
 def test_preflight_verification_report_generation():
-    rep = run_preflight_verification(repo_root, preflight_version="preflight_002")
+    rep = run_preflight_verification(repo_root, preflight_version="test_preflight")
     assert rep["preflight_status"] == "PASS_READY_FOR_EXECUTION_AUTHORIZATION"
     assert rep["governed_devices_verified_count"] == 9
     assert rep["total_scheduled_conditions"] == 360
     assert rep["primary_execution_authorized"] is False
     assert rep["runner_execution_engine_present"] is True
 
-    preflight_dir = repo_root / "research/preflight/rq4-primary/preflight_002"
+    preflight_dir = repo_root / "research/preflight/rq4-primary/test_preflight"
     assert (preflight_dir / "preflight-report.json").exists()
     assert (preflight_dir / "device_workload_manifest.json").exists()
     assert (preflight_dir / "device_artifact_manifest.json").exists()
