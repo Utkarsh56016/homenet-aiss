@@ -6,7 +6,8 @@ Enforces exact half-open measurement interval [start_ns, scheduled_end_ns), gate
 atomic queue capacity (1000 DROP_NEW), attempt-ID disjointness accounting closures,
 timestamp-bounded resource metric isolation, nonblocking producer completion, safe queue drain,
 reaping after complete drain, real drain timeout guards, S4 decision parity,
-effective thread-pool limits (threadpoolctl limits=1), pre/post load RSS tracking,
+effective thread-pool limits (threadpoolctl limits=1), evaluator-ready post-load RSS,
+consecutive-condition evaluator reuse, device-load event provenance,
 and frozen resource metrics schema validation.
 
 Role: PRIMARY_RQ4_SYSTEMS_EVIDENCE_RUNNER
@@ -396,7 +397,7 @@ def run_primary_condition(
     target_rate: float,
     repetition: int,
     workload_features: np.ndarray,
-    artifacts: DeviceRuntimeArtifacts,
+    evaluator: S4PipelineEvaluator,
     duration_s: float = 10.0,
     warmup_decisions: int = 100,
     queue_capacity: int = 1000,
@@ -405,14 +406,13 @@ def run_primary_condition(
     drain_timeout_s: float = 60.0,
     rss_pre_load_mb: float = 0.0,
     rss_post_load_mb: float = 0.0,
+    device_load_event_id: Optional[str] = None,
 ) -> dict[str, Any]:
     """Executes a single publication-grade benchmark condition with warmup, atomic queueing, and full drain."""
     # Enforce runtime threadpool limits fail-closed
     verify_effective_thread_limits()
 
-    evaluator = S4PipelineEvaluator(artifacts)
-
-    # 1. Warmup Phase (100 S4 decisions outside measurement window)
+    # 1. Warmup Phase (100 S4 decisions outside measurement window using passed evaluator)
     total_workload_rows = len(workload_features)
     for w_idx in range(warmup_decisions):
         w_row = workload_features[w_idx % total_workload_rows]
@@ -616,6 +616,7 @@ def run_primary_condition(
         result_payload = {
             "condition_id": condition_id,
             "device": device,
+            "device_load_event_id": device_load_event_id,
             "load_id": load_id,
             "target_offered_rate": target_rate,
             "target_rate_rec_per_sec": target_rate,
@@ -839,6 +840,53 @@ def verify_execution_inputs(repo_root: Path, preflight_version: str = "preflight
     }
 
 
+def run_runtime_readiness_precheck(repo_root: Path) -> dict[str, Any]:
+    """Inspects S4 runtime construction and effective threadpool verification across all 9 devices."""
+    logger.info("--- Executing Non-Scientific RQ4 Runtime Readiness Precheck ---")
+    contract = ContractLoader.load_and_verify(repo_root)
+    devices = contract["device_scope"]["devices"]
+    resolver = ArtifactResolver(repo_root=repo_root)
+    profiler = ResourceProfiler(device="cpu")
+
+    device_reports = []
+
+    with threadpool_limits(limits=1):
+        verify_effective_thread_limits()
+
+        for dev in devices:
+            pre_load_telemetry = profiler.get_current_memory_telemetry()
+            rss_pre_load_mb = float(pre_load_telemetry.get("rss_mb") or 0.0)
+
+            artifacts = resolver.resolve_device(dev, ae_seed=42)
+            evaluator = S4PipelineEvaluator(artifacts)
+
+            verify_effective_thread_limits()
+
+            post_load_telemetry = profiler.get_current_memory_telemetry()
+            rss_post_load_mb = float(post_load_telemetry.get("rss_mb") or 0.0)
+
+            pools = threadpool_info()
+            all_le_1 = all(p.get("num_threads", 1) <= 1 for p in pools)
+
+            device_reports.append({
+                "device": dev,
+                "runtime_status": "DEVICE_RUNTIME_READY",
+                "rss_pre_load_mb": rss_pre_load_mb,
+                "rss_post_load_mb": rss_post_load_mb,
+                "threadpool_status": "EFFECTIVE_THREAD_CONTROL_VERIFIED" if all_le_1 else "THREAD_CONTROL_FAILED",
+                "pool_count": len(pools),
+            })
+
+    all_ready = all(r["runtime_status"] == "DEVICE_RUNTIME_READY" and r["threadpool_status"] == "EFFECTIVE_THREAD_CONTROL_VERIFIED" for r in device_reports)
+
+    summary = {
+        "status": "PASS_ALL_9_DEVICES_RUNTIME_READY" if all_ready else "FAIL_DEVICE_RUNTIME_NOT_READY",
+        "device_count": len(device_reports),
+        "devices_verified": device_reports,
+    }
+    return summary
+
+
 def execute_primary_benchmark_loop(
     repo_root: Path,
     experiment_id: str,
@@ -945,17 +993,22 @@ def execute_primary_benchmark_loop(
     with open(out_dir / "attempt_status.json", "w", encoding="utf-8") as f:
         json.dump(attempt_status, f, indent=2)
 
-    # 7. Execute 360 Conditions under threadpool_limits(limits=1)
+    # 7. Execute 360 Conditions under threadpool_limits(limits=1) with device load event lifecycle
     schedule = json.loads((out_dir / "run_schedule.json").read_text(encoding="utf-8"))
     resolver = ArtifactResolver(repo_root=repo_root)
 
     loaded_device: Optional[str] = None
-    loaded_artifacts: Optional[DeviceRuntimeArtifacts] = None
+    loaded_evaluator: Optional[S4PipelineEvaluator] = None
     workload_cache: dict[str, np.ndarray] = {}
     workload_dir = repo_root / WORKLOAD_DIR_REL_PATH
     condition_summaries: list[dict[str, Any]] = []
 
-    device_load_events: dict[str, dict[str, float]] = {}
+    device_runtime_load_events: list[dict[str, Any]] = []
+    load_event_counter = 0
+    current_load_event_id: Optional[str] = None
+    current_rss_pre_load_mb: float = 0.0
+    current_rss_post_load_mb: float = 0.0
+
     profiler = ResourceProfiler(device="cpu")
 
     try:
@@ -973,24 +1026,43 @@ def execute_primary_benchmark_loop(
                     workload_cache[dev] = npz["features"]
 
                 if dev != loaded_device:
-                    # Capture pre-load RSS immediately before loading device runtime artifacts
+                    load_event_counter += 1
+                    current_load_event_id = f"load_event_{load_event_counter:03d}_{dev}"
+                    event_timestamp_utc = datetime.datetime.now(datetime.timezone.utc).isoformat()
+
+                    # 1. Capture pre-load RSS immediately before resolving/loading device runtime
                     pre_load_telemetry = profiler.get_current_memory_telemetry()
-                    rss_pre_load_mb = float(pre_load_telemetry.get("rss_mb") or 0.0)
+                    current_rss_pre_load_mb = float(pre_load_telemetry.get("rss_mb") or 0.0)
 
+                    # 2. Resolve device artifacts and construct S4 pipeline evaluator
                     loaded_artifacts = resolver.resolve_device(dev, ae_seed=42)
+                    loaded_evaluator = S4PipelineEvaluator(loaded_artifacts)
 
-                    # Capture post-load RSS after resolving artifacts before condition execution
+                    # 3. Verify effective thread limits after S4 runtime construction
+                    verify_effective_thread_limits()
+
+                    # 4. Capture post-load RSS after runtime is ready (before condition warmup)
                     post_load_telemetry = profiler.get_current_memory_telemetry()
-                    rss_post_load_mb = float(post_load_telemetry.get("rss_mb") or 0.0)
+                    current_rss_post_load_mb = float(post_load_telemetry.get("rss_mb") or 0.0)
 
-                    device_load_events[dev] = {
-                        "s4_worker_rss_pre_load_mb": rss_pre_load_mb,
-                        "s4_worker_rss_post_load_mb": rss_post_load_mb,
-                    }
+                    pools_after_load = threadpool_info()
+                    effective_pools_ok = all(p.get("num_threads", 1) <= 1 for p in pools_after_load)
+
+                    device_runtime_load_events.append({
+                        "device_load_event_id": current_load_event_id,
+                        "device": dev,
+                        "timestamp_utc": event_timestamp_utc,
+                        "s4_worker_rss_pre_load_mb": current_rss_pre_load_mb,
+                        "s4_worker_rss_post_load_mb": current_rss_post_load_mb,
+                        "threadpool_info_after_runtime_load": pools_after_load,
+                        "effective_thread_control_status": "VERIFIED_ALL_APPLICABLE_POOLS_LE_1"
+                        if effective_pools_ok
+                        else "VIOLATION_POOLS_EXCEED_1",
+                    })
+
                     loaded_device = dev
-                else:
-                    rss_pre_load_mb = device_load_events[dev]["s4_worker_rss_pre_load_mb"]
-                    rss_post_load_mb = device_load_events[dev]["s4_worker_rss_post_load_mb"]
+
+                assert loaded_evaluator is not None
 
                 cond_result = run_primary_condition(
                     condition_id=cond_id,
@@ -999,14 +1071,15 @@ def execute_primary_benchmark_loop(
                     target_rate=rate,
                     repetition=cond["repetition"],
                     workload_features=workload_cache[dev],
-                    artifacts=loaded_artifacts,
+                    evaluator=loaded_evaluator,
                     duration_s=contract["execution_contract"]["measurement_duration_seconds"],
                     warmup_decisions=contract["execution_contract"]["warmup_decisions_per_condition"],
                     queue_capacity=contract["execution_contract"]["queue_contract"]["queue_capacity"],
                     v=contract["context_contract"]["vulnerability_context_v"],
                     d=contract["context_contract"]["device_importance_d"],
-                    rss_pre_load_mb=rss_pre_load_mb,
-                    rss_post_load_mb=rss_post_load_mb,
+                    rss_pre_load_mb=current_rss_pre_load_mb,
+                    rss_post_load_mb=current_rss_post_load_mb,
+                    device_load_event_id=current_load_event_id,
                 )
 
                 with open(raw_dir / f"{cond_id}.json", "w", encoding="utf-8") as f:
@@ -1015,7 +1088,7 @@ def execute_primary_benchmark_loop(
                 summary_entry = {k: v for k, v in cond_result.items() if k not in ["raw_timings", "resource_samples"]}
                 condition_summaries.append(summary_entry)
 
-        # 8. Attempt-Level Aggregate Accounting
+        # 8. Attempt-Level Aggregate Accounting & Load Events Artifact
         sum_submitted = sum(c["submitted"] for c in condition_summaries)
         sum_accepted = sum(c["accepted"] for c in condition_summaries)
         sum_dropped = sum(c["dropped"] for c in condition_summaries)
@@ -1034,6 +1107,9 @@ def execute_primary_benchmark_loop(
         }
         with open(out_dir / "accounting_validation.json", "w", encoding="utf-8") as f:
             json.dump(accounting_summary, f, indent=2)
+
+        with open(out_dir / "device_runtime_load_events.json", "w", encoding="utf-8") as f:
+            json.dump(device_runtime_load_events, f, indent=2)
 
         with open(out_dir / "condition_summaries.json", "w", encoding="utf-8") as f:
             json.dump(condition_summaries, f, indent=2)
@@ -1282,6 +1358,7 @@ def main():
     parser.add_argument("--preflight", action="store_true", help="Run preflight validation checks without executing benchmark")
     parser.add_argument("--preflight-version", type=str, default="preflight_002", help="Preflight directory version")
     parser.add_argument("--execution-precheck", action="store_true", help="Perform complete pre-execution input integrity lock check")
+    parser.add_argument("--runtime-readiness-precheck", action="store_true", help="Perform non-scientific S4 runtime readiness check across 9 devices")
     parser.add_argument("--execute", action="store_true", help="Execute 360-condition primary benchmark (requires explicit gate authorization)")
     parser.add_argument("--experiment-id", type=str, default=None, help="Experiment identifier (e.g. HN-AISS-R4-20260818-001)")
     parser.add_argument("--attempt", type=str, default="attempt_002", help="Attempt identifier (default: attempt_002)")
@@ -1292,6 +1369,14 @@ def main():
     if args.preflight:
         run_preflight_verification(repo_root, preflight_version=args.preflight_version)
         sys.exit(0)
+
+    if args.runtime_readiness_precheck:
+        res = run_runtime_readiness_precheck(repo_root)
+        print(f"RUNTIME_READINESS_PRECHECK: {res['status']}")
+        print(f"Verified devices: {res['device_count']}")
+        for d in res["devices_verified"]:
+            print(f"  - {d['device']}: {d['runtime_status']} | {d['threadpool_status']} | pre_rss={d['rss_pre_load_mb']:.1f}MB post_rss={d['rss_post_load_mb']:.1f}MB")
+        sys.exit(0 if res["status"] == "PASS_ALL_9_DEVICES_RUNTIME_READY" else 1)
 
     if args.execution_precheck:
         res = verify_execution_inputs(repo_root, preflight_version=args.preflight_version, check_git=True)

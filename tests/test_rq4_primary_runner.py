@@ -30,6 +30,7 @@ from scripts.research.run_rq4_primary import (
     generate_balanced_run_schedule,
     run_preflight_verification,
     run_primary_condition,
+    run_runtime_readiness_precheck,
     validate_primary_result_schema,
     verify_effective_thread_limits,
     verify_execution_inputs,
@@ -148,6 +149,7 @@ def test_primary_condition_execution_mechanics_synthetic():
     """Tests run_primary_condition using a synthetic input array and validates closures and schema."""
     resolver = ArtifactResolver()
     artifacts = resolver.resolve_device("Danmini_Doorbell", ae_seed=42)
+    evaluator = S4PipelineEvaluator(artifacts)
 
     synthetic_workload = np.random.randn(20, 115).astype(np.float32)
 
@@ -158,7 +160,7 @@ def test_primary_condition_execution_mechanics_synthetic():
         target_rate=50.0,
         repetition=1,
         workload_features=synthetic_workload,
-        artifacts=artifacts,
+        evaluator=evaluator,
         duration_s=0.2,
         warmup_decisions=5,
         queue_capacity=50,
@@ -166,6 +168,7 @@ def test_primary_condition_execution_mechanics_synthetic():
         d=1,
         rss_pre_load_mb=120.5,
         rss_post_load_mb=135.2,
+        device_load_event_id="load_event_001_Danmini_Doorbell",
     )
 
     assert cond_result["status"] == "VALID"
@@ -175,6 +178,7 @@ def test_primary_condition_execution_mechanics_synthetic():
     assert cond_result["residual_queue_final"] == 0
     assert cond_result["s4_worker_rss_pre_load_mb"] == 120.5
     assert cond_result["s4_worker_rss_post_load_mb"] == 135.2
+    assert cond_result["device_load_event_id"] == "load_event_001_Danmini_Doorbell"
     assert cond_result["post_measurement_completions"] == cond_result["completed_during_drain"]
     assert cond_result["accounting_validation"]["disjoint_closure"] is True
     assert cond_result["accounting_validation"]["union_closure"] is True
@@ -197,6 +201,92 @@ def test_primary_result_schema_coverage():
     incomplete = {k: 0.0 for k in FROZEN_RESULT_REQUIRED_METRIC_FIELDS[:-1]}
     with pytest.raises(ValueError, match="PRIMARY_RESULT_SCHEMA_VIOLATION"):
         validate_primary_result_schema(incomplete)
+
+
+def test_evaluator_reuse_and_device_load_events():
+    """Verifies that consecutive conditions of the same device reuse the evaluator, and device switching creates new load events."""
+    resolver = ArtifactResolver()
+    profiler = ArtifactResolver()
+
+    synthetic_workload = np.random.randn(20, 115).astype(np.float32)
+
+    synthetic_schedule = [
+        {"device": "Danmini_Doorbell", "load_id": "L1", "rate": 50.0},
+        {"device": "Danmini_Doorbell", "load_id": "L2", "rate": 100.0},
+        {"device": "Ecobee_Thermostat", "load_id": "L1", "rate": 50.0},
+        {"device": "Danmini_Doorbell", "load_id": "L1", "rate": 50.0},
+    ]
+
+    loaded_device = None
+    loaded_evaluator = None
+    device_runtime_load_events = []
+    load_event_counter = 0
+    condition_results = []
+    evaluator_instances = []
+
+    for idx, cond in enumerate(synthetic_schedule, start=1):
+        dev = cond["device"]
+        if dev != loaded_device:
+            load_event_counter += 1
+            load_event_id = f"load_event_{load_event_counter:03d}_{dev}"
+            loaded_artifacts = resolver.resolve_device(dev, ae_seed=42)
+            loaded_evaluator = S4PipelineEvaluator(loaded_artifacts)
+            verify_effective_thread_limits()
+
+            device_runtime_load_events.append({
+                "device_load_event_id": load_event_id,
+                "device": dev,
+                "s4_worker_rss_pre_load_mb": 100.0 + load_event_counter,
+                "s4_worker_rss_post_load_mb": 110.0 + load_event_counter,
+            })
+            loaded_device = dev
+
+        evaluator_instances.append(loaded_evaluator)
+        res = run_primary_condition(
+            condition_id=f"test_cond_{idx:03d}_{dev}",
+            device=dev,
+            load_id=cond["load_id"],
+            target_rate=cond["rate"],
+            repetition=1,
+            workload_features=synthetic_workload,
+            evaluator=loaded_evaluator,
+            duration_s=0.1,
+            warmup_decisions=2,
+            queue_capacity=50,
+            rss_pre_load_mb=device_runtime_load_events[-1]["s4_worker_rss_pre_load_mb"],
+            rss_post_load_mb=device_runtime_load_events[-1]["s4_worker_rss_post_load_mb"],
+            device_load_event_id=device_runtime_load_events[-1]["device_load_event_id"],
+        )
+        condition_results.append(res)
+
+    # Invariant 1: 3 load events created for A -> A -> B -> A sequence
+    assert len(device_runtime_load_events) == 3
+    assert device_runtime_load_events[0]["device_load_event_id"] == "load_event_001_Danmini_Doorbell"
+    assert device_runtime_load_events[1]["device_load_event_id"] == "load_event_002_Ecobee_Thermostat"
+    assert device_runtime_load_events[2]["device_load_event_id"] == "load_event_003_Danmini_Doorbell"
+
+    # Invariant 2: Evaluator instance is reused for condition 1 and condition 2
+    assert evaluator_instances[0] is evaluator_instances[1]
+    # Invariant 3: Evaluator instance changes for condition 3 and condition 4
+    assert evaluator_instances[1] is not evaluator_instances[2]
+    assert evaluator_instances[2] is not evaluator_instances[3]
+
+    # Invariant 4: Condition event provenance IDs match load events
+    assert condition_results[0]["device_load_event_id"] == "load_event_001_Danmini_Doorbell"
+    assert condition_results[1]["device_load_event_id"] == "load_event_001_Danmini_Doorbell"
+    assert condition_results[2]["device_load_event_id"] == "load_event_002_Ecobee_Thermostat"
+    assert condition_results[3]["device_load_event_id"] == "load_event_003_Danmini_Doorbell"
+
+
+def test_runtime_readiness_precheck_function():
+    """Verifies that run_runtime_readiness_precheck validates all 9 devices under thread limits."""
+    res = run_runtime_readiness_precheck(repo_root)
+    assert res["status"] == "PASS_ALL_9_DEVICES_RUNTIME_READY"
+    assert res["device_count"] == 9
+    for dev_rep in res["devices_verified"]:
+        assert dev_rep["runtime_status"] == "DEVICE_RUNTIME_READY"
+        assert dev_rep["threadpool_status"] == "EFFECTIVE_THREAD_CONTROL_VERIFIED"
+        assert dev_rep["rss_post_load_mb"] >= dev_rep["rss_pre_load_mb"] > 0
 
 
 def test_preflight_verification_report_generation():
@@ -317,6 +407,7 @@ def test_drain_safety_timeout_under_continuous_backlog():
     """Verifies that drain timeout triggers reliably when backlog cannot be drained within timeout."""
     resolver = ArtifactResolver()
     artifacts = resolver.resolve_device("Danmini_Doorbell", ae_seed=42)
+    evaluator = S4PipelineEvaluator(artifacts)
 
     synthetic_workload = np.random.randn(20, 115).astype(np.float32)
 
@@ -328,7 +419,7 @@ def test_drain_safety_timeout_under_continuous_backlog():
             target_rate=200.0,
             repetition=1,
             workload_features=synthetic_workload,
-            artifacts=artifacts,
+            evaluator=evaluator,
             duration_s=0.2,
             warmup_decisions=2,
             queue_capacity=500,
@@ -352,6 +443,7 @@ def test_producer_crash_fails_closed(monkeypatch):
     """Verifies that an early nonzero exit in producer process fails closed."""
     resolver = ArtifactResolver()
     artifacts = resolver.resolve_device("Danmini_Doorbell", ae_seed=42)
+    evaluator = S4PipelineEvaluator(artifacts)
     synthetic_workload = np.random.randn(10, 115).astype(np.float32)
 
     monkeypatch.setattr("scripts.research.run_rq4_primary.atomic_producer_process", _mock_crashing_producer)
@@ -364,7 +456,7 @@ def test_producer_crash_fails_closed(monkeypatch):
             target_rate=50.0,
             repetition=1,
             workload_features=synthetic_workload,
-            artifacts=artifacts,
+            evaluator=evaluator,
             duration_s=0.2,
             warmup_decisions=2,
             queue_capacity=50,
@@ -377,6 +469,7 @@ def test_producer_missing_metadata_fails_closed(monkeypatch):
     """Verifies that clean producer exit without metadata fails closed."""
     resolver = ArtifactResolver()
     artifacts = resolver.resolve_device("Danmini_Doorbell", ae_seed=42)
+    evaluator = S4PipelineEvaluator(artifacts)
     synthetic_workload = np.random.randn(10, 115).astype(np.float32)
 
     monkeypatch.setattr("scripts.research.run_rq4_primary.atomic_producer_process", _mock_missing_metadata_producer)
@@ -389,7 +482,7 @@ def test_producer_missing_metadata_fails_closed(monkeypatch):
             target_rate=50.0,
             repetition=1,
             workload_features=synthetic_workload,
-            artifacts=artifacts,
+            evaluator=evaluator,
             duration_s=0.2,
             warmup_decisions=2,
             queue_capacity=50,
@@ -402,6 +495,7 @@ def test_no_queue_data_loss_and_saturated_drop_new_accounting():
     """Verifies that in a saturated load with DROP_NEW, accounting closures pass and producer exits 0 after drain."""
     resolver = ArtifactResolver()
     artifacts = resolver.resolve_device("Danmini_Doorbell", ae_seed=42)
+    evaluator = S4PipelineEvaluator(artifacts)
     synthetic_workload = np.random.randn(50, 115).astype(np.float32)
 
     # Offer at high rate with small queue
@@ -412,7 +506,7 @@ def test_no_queue_data_loss_and_saturated_drop_new_accounting():
         target_rate=200.0,
         repetition=1,
         workload_features=synthetic_workload,
-        artifacts=artifacts,
+        evaluator=evaluator,
         duration_s=0.3,
         warmup_decisions=5,
         queue_capacity=20,
