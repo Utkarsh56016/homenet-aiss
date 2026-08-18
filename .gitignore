@@ -111,3 +111,8 @@ research/workloads/**/*.npz
 !models/README.md
 !research/workloads/**/workload-manifest.json
 !research/workloads/**/bundle-inventory.json
+
+# Workspace docs / temporary guides
+GSD_README.md
+HomeNet_AiSS_Research_Roadmap_Context.md
+RESEARCH_PLUGIN_USAGE_GUIDE.md

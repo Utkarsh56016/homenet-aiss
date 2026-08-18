@@ -1,4 +1,4 @@
-"""Unit and integration tests for RQ4 Primary Systems Evaluation Runner and Preflight."""
+"""Unit and integration tests for RQ4 Primary Systems Evaluation Runner and Execution Engine."""
 
 from __future__ import annotations
 
@@ -23,6 +23,8 @@ from scripts.research.run_rq4_primary import (
     enforce_single_thread_controls,
     generate_balanced_run_schedule,
     run_preflight_verification,
+    run_primary_condition,
+    execute_primary_benchmark_loop,
 )
 
 
@@ -36,7 +38,7 @@ def test_contract_loading_and_hash_verification():
 
 def test_gate_authorization_fail_closed():
     res = subprocess.run(
-        [sys.executable, "scripts/research/run_rq4_primary.py", "--execute"],
+        [sys.executable, "scripts/research/run_rq4_primary.py", "--execute", "--experiment-id", "HN-AISS-R4-20260818-001"],
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
         text=True,
@@ -118,14 +120,52 @@ def test_thread_environment_controls():
     assert env["torch_interop_threads"] == 1
 
 
+def test_primary_condition_execution_mechanics_synthetic():
+    """Tests run_primary_condition using a tiny duration and synthetic input array."""
+    resolver = ArtifactResolver()
+    artifacts = resolver.resolve_device("Danmini_Doorbell", ae_seed=42)
+
+    synthetic_workload = np.random.randn(20, 115).astype(np.float32)
+
+    cond_result = run_primary_condition(
+        condition_id="test_cond_synthetic_001",
+        device="Danmini_Doorbell",
+        load_id="L_TEST",
+        target_rate=50.0,
+        repetition=1,
+        workload_features=synthetic_workload,
+        artifacts=artifacts,
+        duration_s=0.1,
+        warmup_decisions=5,
+        queue_capacity=50,
+        v=1,
+        d=1,
+    )
+
+    assert cond_result["status"] == "VALID"
+    assert cond_result["submitted"] > 0
+    assert cond_result["processed_total"] == cond_result["accepted"]
+    assert cond_result["submitted"] == cond_result["accepted"] + cond_result["dropped"]
+    assert cond_result["accounting_validation"]["disjoint_closure"] is True
+    assert cond_result["accounting_validation"]["union_closure"] is True
+    assert cond_result["accounting_validation"]["processed_closure"] is True
+    assert cond_result["accounting_validation"]["residual_zero"] is True
+    assert len(cond_result["raw_timings"]) == cond_result["accepted"]
+    assert len(cond_result["resource_samples"]) > 0
+
+
 def test_preflight_verification_report_generation():
-    rep = run_preflight_verification(repo_root)
+    rep = run_preflight_verification(repo_root, preflight_version="preflight_002")
     assert rep["preflight_status"] == "PASS_READY_FOR_EXECUTION_AUTHORIZATION"
     assert rep["governed_devices_verified_count"] == 9
     assert rep["total_scheduled_conditions"] == 360
     assert rep["primary_execution_authorized"] is False
+    assert rep["runner_execution_engine_present"] is True
 
-    preflight_dir = repo_root / "research/preflight/rq4-primary"
+    preflight_dir = repo_root / "research/preflight/rq4-primary/preflight_002"
     assert (preflight_dir / "preflight-report.json").exists()
     assert (preflight_dir / "device_workload_manifest.json").exists()
+    assert (preflight_dir / "device_artifact_manifest.json").exists()
     assert (preflight_dir / "run_schedule_360.json").exists()
+    assert (preflight_dir / "environment_manifest.json").exists()
+    assert (preflight_dir / "sha256_manifest.json").exists()

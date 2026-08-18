@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Governed RQ4 Primary Systems Evaluation Benchmark Runner.
+"""Governed RQ4 Primary Systems Evaluation Benchmark Runner and Execution Engine.
 
 Full 9-Device Operating Envelope Characterization across 8 Load Points x 5 Repetitions (360 Conditions).
 Enforces exact contract loading, gate authorization checks, atomic queue capacity (1000),
@@ -39,6 +39,8 @@ logger = logging.getLogger("rq4_primary")
 CONTRACT_REL_PATH = "research/contracts/rq4-systems-evaluation-contract.json"
 GATE_REL_PATH = "research/gates/rq4-extension-readiness.json"
 WORKLOAD_DIR_REL_PATH = "research/workloads/rq1-resource"
+WORKLOAD_MANIFEST_REL_PATH = "research/workloads/rq1-resource/workload-manifest.json"
+TRACK_A_FREEZE_MANIFEST_REL_PATH = "research/contracts/track-a-freeze-manifest.json"
 EXPECTED_CONTRACT_SHA256 = "4ccd739e1ce62d180d595dda3cf39b918085ce4c581991bef20028ac82314ef5"
 
 
@@ -55,10 +57,21 @@ def check_git_cleanliness() -> tuple[bool, str]:
     """Verifies that the git working tree is completely clean."""
     try:
         res = subprocess.run(["git", "status", "--porcelain"], stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, check=True)
-        clean = (len(res.stdout.strip()) == 0)
-        return clean, res.stdout.strip()
+        out = res.stdout.strip()
+        clean = (len(out) == 0)
+        return clean, out
     except Exception as e:
         return False, str(e)
+
+
+def check_git_head_equals_origin_main() -> tuple[bool, str, str]:
+    """Verifies that local HEAD equals origin/main commit SHA."""
+    try:
+        head = subprocess.run(["git", "rev-parse", "HEAD"], stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, check=True).stdout.strip()
+        origin_main = subprocess.run(["git", "rev-parse", "origin/main"], stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, check=True).stdout.strip()
+        return (head == origin_main), head, origin_main
+    except Exception as e:
+        return False, "ERROR", str(e)
 
 
 def enforce_single_thread_controls() -> dict[str, Any]:
@@ -220,7 +233,7 @@ def atomic_producer_process(
 class PhaseAwareResourceSampler(threading.Thread):
     """Samples process CPU% and RSS memory for the S4 worker process tagged by phase."""
 
-    def __init__(self, interval_s: float = 0.1) -> None:
+    def __init__(self, interval_s: float = 0.05) -> None:
         super().__init__(daemon=True)
         self.interval_s = interval_s
         self.profiler = ResourceProfiler(device="cpu")
@@ -233,8 +246,12 @@ class PhaseAwareResourceSampler(threading.Thread):
         self.condition_id = condition_id
         self.current_phase = phase
 
-    def run(self) -> None:
+    def prime_cpu(self) -> None:
+        """Primes the CPU sampler baseline so the first real sample reports valid delta CPU%."""
         _ = self.profiler.get_current_memory_telemetry()
+
+    def run(self) -> None:
+        self.prime_cpu()
         while not self.stop_event.is_set():
             time.sleep(self.interval_s)
             now_ns = time.perf_counter_ns()
@@ -251,6 +268,215 @@ class PhaseAwareResourceSampler(threading.Thread):
         self.stop_event.set()
         self.join(timeout=1.0)
         return self.samples
+
+
+def run_primary_condition(
+    condition_id: str,
+    device: str,
+    load_id: str,
+    target_rate: float,
+    repetition: int,
+    workload_features: np.ndarray,
+    artifacts: DeviceRuntimeArtifacts,
+    duration_s: float = 10.0,
+    warmup_decisions: int = 100,
+    queue_capacity: int = 1000,
+    v: int = 1,
+    d: int = 1,
+) -> dict[str, Any]:
+    """Executes a single publication-grade benchmark condition with warmup, atomic queueing, and full drain."""
+    evaluator = S4PipelineEvaluator(artifacts)
+
+    # 1. Warmup Phase (100 S4 decisions outside measurement window)
+    total_workload_rows = len(workload_features)
+    for w_idx in range(warmup_decisions):
+        w_row = workload_features[w_idx % total_workload_rows]
+        _ = evaluator.evaluate_single_record(w_row, v=v, d=d)
+
+    # 2. Setup Multiprocessing Channels
+    input_queue = mp.Queue(maxsize=queue_capacity)
+    start_barrier = mp.Barrier(2)
+    results_pipe_recv, results_pipe_send = mp.Pipe(duplex=False)
+
+    producer = mp.Process(
+        target=atomic_producer_process,
+        args=(workload_features, target_rate, duration_s, input_queue, start_barrier, results_pipe_send),
+        daemon=True,
+    )
+
+    sampler = PhaseAwareResourceSampler(interval_s=0.05)
+    sampler.set_condition_context(condition_id, "MEASUREMENT")
+    sampler.start()
+
+    producer.start()
+
+    # 3. Synchronize start barrier
+    start_barrier.wait()
+    measurement_start_ns = time.perf_counter_ns()
+    measurement_end_ns = measurement_start_ns + int(duration_s * 1e9)
+
+    processed_ids: list[int] = []
+    service_times_ms: list[float] = []
+    queue_waits_ms: list[float] = []
+    total_latencies_ms: list[float] = []
+    completed_phases: list[str] = []
+    raw_timings: list[dict[str, Any]] = []
+
+    completed_during_measurement = 0
+    completed_during_drain = 0
+
+    # 4. Processing Loop: Measurement Window + Drain
+    producer_finished = False
+    producer_results = None
+
+    while True:
+        try:
+            item = input_queue.get(timeout=0.05)
+            attempt_id, enqueue_time_ns, deadline_ns, row = item
+
+            service_start_ns = time.perf_counter_ns()
+            eval_res = evaluator.evaluate_single_record(row, v=v, d=d)
+            service_end_ns = time.perf_counter_ns()
+
+            service_ms = (service_end_ns - service_start_ns) / 1e6
+            queue_wait_ms = (service_start_ns - enqueue_time_ns) / 1e6
+            total_lat_ms = (service_end_ns - enqueue_time_ns) / 1e6
+
+            # Determine completed phase strictly by service completion timestamp
+            if service_end_ns <= measurement_end_ns:
+                comp_phase = "MEASUREMENT"
+                completed_during_measurement += 1
+            else:
+                comp_phase = "DRAIN"
+                completed_during_drain += 1
+
+            processed_ids.append(attempt_id)
+            service_times_ms.append(service_ms)
+            queue_waits_ms.append(queue_wait_ms)
+            total_latencies_ms.append(total_lat_ms)
+            completed_phases.append(comp_phase)
+
+            raw_timings.append({
+                "attempt_id": attempt_id,
+                "scheduled_deadline_ns": deadline_ns,
+                "enqueue_time_ns": enqueue_time_ns,
+                "service_start_ns": service_start_ns,
+                "service_end_ns": service_end_ns,
+                "completed_phase": comp_phase,
+            })
+        except queue.Empty:
+            if not producer_finished:
+                if results_pipe_recv.poll():
+                    producer_results = results_pipe_recv.recv()
+                    producer.join(timeout=1.0)
+                    producer_finished = True
+                    sampler.set_condition_context(condition_id, "DRAIN")
+            else:
+                # Queue empty and producer finished -> Drain completed
+                break
+
+    drain_end_ns = time.perf_counter_ns()
+    resource_samples = sampler.stop()
+
+    if producer_results is None:
+        if results_pipe_recv.poll():
+            producer_results = results_pipe_recv.recv()
+            producer.join(timeout=1.0)
+        else:
+            raise RuntimeError("Producer failed to yield results pipe data")
+
+    # 5. Invariant & Accounting Validation
+    submitted = producer_results["submitted"]
+    accepted = producer_results["accepted"]
+    dropped = producer_results["dropped"]
+    accepted_ids = set(producer_results["accepted_ids"])
+    dropped_ids = set(producer_results["dropped_ids"])
+    processed_set = set(processed_ids)
+
+    disjoint_closure = (len(accepted_ids.intersection(dropped_ids)) == 0)
+    union_closure = (len(accepted_ids.union(dropped_ids)) == submitted)
+    processed_closure = (processed_set == accepted_ids)
+    no_duplicate_processed = (len(processed_ids) == len(processed_set))
+    residual_zero = (input_queue.empty() is True)
+
+    accounting_valid = (
+        disjoint_closure
+        and union_closure
+        and processed_closure
+        and no_duplicate_processed
+        and residual_zero
+        and (submitted == accepted + dropped)
+        and (len(processed_ids) == accepted)
+    )
+
+    if not accounting_valid:
+        raise ValueError(
+            f"Accounting validation failed for {condition_id}: submitted={submitted}, accepted={accepted}, "
+            f"dropped={dropped}, processed={len(processed_ids)}, disjoint={disjoint_closure}, union={union_closure}"
+        )
+
+    # 6. Throughput & Latency Summaries
+    actual_offered_rate = submitted / duration_s
+    measurement_completion_rate = completed_during_measurement / duration_s
+    drop_rate = (dropped / submitted) if submitted > 0 else 0.0
+    outstanding_at_measurement_end = accepted - completed_during_measurement
+    drain_duration_s = (drain_end_ns - measurement_end_ns) / 1e9 if drain_end_ns > measurement_end_ns else 0.0
+
+    lateness_samples_ms = [l / 1e6 for l in producer_results["lateness_samples_ns"]]
+
+    measurement_res_samples = [s for s in resource_samples if s["phase"] == "MEASUREMENT"]
+    meas_cpus = [s["cpu_percent"] for s in measurement_res_samples] if measurement_res_samples else [0.0]
+    meas_rss = [s["rss_mb"] for s in measurement_res_samples] if measurement_res_samples else [0.0]
+
+    return {
+        "condition_id": condition_id,
+        "device": device,
+        "load_id": load_id,
+        "target_rate_rec_per_sec": target_rate,
+        "repetition": repetition,
+        "status": "VALID",
+        "duration_configured_s": duration_s,
+        "measurement_start_ns": measurement_start_ns,
+        "measurement_end_ns": measurement_end_ns,
+        "drain_end_ns": drain_end_ns,
+        "drain_duration_s": drain_duration_s,
+        "submitted": submitted,
+        "accepted": accepted,
+        "dropped": dropped,
+        "completed_during_measurement": completed_during_measurement,
+        "completed_during_drain": completed_during_drain,
+        "processed_total": len(processed_ids),
+        "outstanding_at_measurement_end": outstanding_at_measurement_end,
+        "actual_offered_rate_rec_per_sec": actual_offered_rate,
+        "measurement_completion_rate_rec_per_sec": measurement_completion_rate,
+        "measurement_drop_rate": drop_rate,
+        "scheduler_lateness_p50_ms": float(np.percentile(lateness_samples_ms, 50)) if lateness_samples_ms else 0.0,
+        "scheduler_lateness_p95_ms": float(np.percentile(lateness_samples_ms, 95)) if lateness_samples_ms else 0.0,
+        "scheduler_lateness_p99_ms": float(np.percentile(lateness_samples_ms, 99)) if lateness_samples_ms else 0.0,
+        "scheduler_lateness_max_ms": float(np.max(lateness_samples_ms)) if lateness_samples_ms else 0.0,
+        "service_time_p50_ms": float(np.percentile(service_times_ms, 50)) if service_times_ms else 0.0,
+        "service_time_p95_ms": float(np.percentile(service_times_ms, 95)) if service_times_ms else 0.0,
+        "service_time_p99_ms": float(np.percentile(service_times_ms, 99)) if service_times_ms else 0.0,
+        "queue_wait_p50_ms": float(np.percentile(queue_waits_ms, 50)) if queue_waits_ms else 0.0,
+        "queue_wait_p95_ms": float(np.percentile(queue_waits_ms, 95)) if queue_waits_ms else 0.0,
+        "queue_wait_p99_ms": float(np.percentile(queue_waits_ms, 99)) if queue_waits_ms else 0.0,
+        "total_latency_p50_ms": float(np.percentile(total_latencies_ms, 50)) if total_latencies_ms else 0.0,
+        "total_latency_p95_ms": float(np.percentile(total_latencies_ms, 95)) if total_latencies_ms else 0.0,
+        "total_latency_p99_ms": float(np.percentile(total_latencies_ms, 99)) if total_latencies_ms else 0.0,
+        "s4_worker_cpu_percent_mean": float(np.mean(meas_cpus)),
+        "s4_worker_cpu_percent_peak": float(np.max(meas_cpus)),
+        "s4_worker_rss_mean_mb": float(np.mean(meas_rss)),
+        "s4_worker_rss_peak_mb": float(np.max(meas_rss)),
+        "accounting_validation": {
+            "disjoint_closure": disjoint_closure,
+            "union_closure": union_closure,
+            "processed_closure": processed_closure,
+            "no_duplicate_processed": no_duplicate_processed,
+            "residual_zero": residual_zero,
+        },
+        "raw_timings": raw_timings,
+        "resource_samples": resource_samples,
+    }
 
 
 def generate_balanced_run_schedule(devices: list[str], load_points: list[dict[str, Any]], repetitions: int = 5) -> list[dict[str, Any]]:
@@ -290,20 +516,138 @@ def generate_balanced_run_schedule(devices: list[str], load_points: list[dict[st
     return schedule
 
 
-def run_preflight_verification(repo_root: Path) -> dict[str, Any]:
-    """Executes full preflight verification across all 9 devices, workloads, contracts, and S4 parity."""
-    logger.info("--- Starting RQ4 Primary Runner Preflight Verification ---")
+def execute_primary_benchmark_loop(
+    repo_root: Path,
+    experiment_id: str,
+    attempt_id: str = "attempt_001",
+) -> None:
+    """Executes the full 360-condition primary benchmark loop when authorized."""
+    logger.info("--- Initiating Primary RQ4 Systems Evaluation Benchmark ---")
 
     # 1. Contract & Gate Check
     contract = ContractLoader.load_and_verify(repo_root)
     gate_path = repo_root / GATE_REL_PATH
     gate = json.loads(gate_path.read_text(encoding="utf-8"))
 
+    if not gate.get("authorization_state", {}).get("primary_benchmark_authorized", False):
+        raise RuntimeError("PRIMARY_EXECUTION_NOT_AUTHORIZED: Readiness gate indicates primary benchmark execution is NOT authorized.")
+
+    # 2. Git Cleanliness & Sync Check
+    git_clean, git_status_out = check_git_cleanliness()
+    if not git_clean:
+        raise RuntimeError(f"Git working tree is dirty: {git_status_out}")
+
+    head_synced, head_sha, origin_sha = check_git_head_equals_origin_main()
+    if not head_synced:
+        raise RuntimeError(f"Git HEAD ({head_sha}) does not match origin/main ({origin_sha})")
+
+    # 3. Output Directory & Non-Overwrite Enforcement
+    out_dir = repo_root / f"research/results/rq4/primary/{experiment_id}/{attempt_id}"
+    if out_dir.exists():
+        raise FileExistsError(f"Target attempt directory already exists: {out_dir}")
+
+    # 4. Load Pre-generated Schedule
+    schedule_path = repo_root / "research/preflight/rq4-primary/preflight_002/run_schedule_360.json"
+    if not schedule_path.exists():
+        schedule_path = repo_root / "research/preflight/rq4-primary/run_schedule_360.json"
+    if not schedule_path.exists():
+        raise FileNotFoundError(f"Missing pre-generated schedule file: {schedule_path}")
+
+    schedule = json.loads(schedule_path.read_text(encoding="utf-8"))
+    if len(schedule) != 360:
+        raise ValueError(f"Expected 360 conditions in schedule, got {len(schedule)}")
+
+    # 5. Create Directory Structure after all pre-checks pass
+    out_dir.mkdir(parents=True, exist_ok=False)
+    raw_dir = out_dir / "raw"
+    raw_dir.mkdir(parents=True, exist_ok=True)
+
+    # 6. Environment & Thread Controls
+    thread_env = enforce_single_thread_controls()
+    fingerprint = DevelopmentHostFingerprint.capture_fingerprint(repo_root=repo_root)
+
+    # 7. Device Artifact Resolver & Workload Cache
+    resolver = ArtifactResolver()
+    loaded_device: Optional[str] = None
+    loaded_artifacts: Optional[DeviceRuntimeArtifacts] = None
+    workload_cache: dict[str, np.ndarray] = {}
+    workload_dir = repo_root / WORKLOAD_DIR_REL_PATH
+
+    condition_summaries: list[dict[str, Any]] = []
+
+    logger.info("Executing 360 scheduled conditions for %s / %s...", experiment_id, attempt_id)
+
+    for cond_idx, cond in enumerate(schedule, start=1):
+        dev = cond["device"]
+        rate = cond["target_rate_rec_per_sec"]
+        cond_id = cond["condition_id"]
+
+        # Lazy load workload if not cached
+        if dev not in workload_cache:
+            raw_path = workload_dir / f"workload_raw_{dev}.npz"
+            npz = np.load(raw_path)
+            workload_cache[dev] = npz["features"]
+
+        # Artifact reload policy: reload outside measurement window when device changes
+        if dev != loaded_device:
+            loaded_artifacts = resolver.resolve_device(dev, ae_seed=42)
+            loaded_device = dev
+
+        cond_result = run_primary_condition(
+            condition_id=cond_id,
+            device=dev,
+            load_id=cond["load_id"],
+            target_rate=rate,
+            repetition=cond["repetition"],
+            workload_features=workload_cache[dev],
+            artifacts=loaded_artifacts,
+            duration_s=contract["execution_contract"]["measurement_duration_seconds"],
+            warmup_decisions=contract["execution_contract"]["warmup_decisions_per_condition"],
+            queue_capacity=contract["execution_contract"]["queue_contract"]["queue_capacity"],
+            v=contract["context_contract"]["vulnerability_context_v"],
+            d=contract["context_contract"]["device_importance_d"],
+        )
+
+        # Streaming checkpoint
+        cond_file = raw_dir / f"{cond_id}.json"
+        with open(cond_file, "w", encoding="utf-8") as f:
+            json.dump(cond_result, f, indent=2)
+
+        # Remove huge raw arrays from summary list
+        summary_entry = {k: v for k, v in cond_result.items() if k not in ["raw_timings", "resource_samples"]}
+        condition_summaries.append(summary_entry)
+
+    # 8. Persist Final Summaries and Manifest
+    summary_path = out_dir / "condition_summaries.json"
+    with open(summary_path, "w", encoding="utf-8") as f:
+        json.dump(condition_summaries, f, indent=2)
+
+    logger.info("Primary benchmark execution complete (%d conditions).", len(condition_summaries))
+
+
+def run_preflight_verification(repo_root: Path, preflight_version: str = "preflight_002") -> dict[str, Any]:
+    """Executes full preflight verification across all 9 devices, workloads, contracts, and S4 parity."""
+    logger.info("--- Starting RQ4 Primary Runner Preflight Verification (%s) ---", preflight_version)
+
+    # Check Git state BEFORE creating preflight artifacts
+    git_clean_before, git_porcelain_before = check_git_cleanliness()
+    head_equals_origin_before, head_sha_before, origin_sha_before = check_git_head_equals_origin_main()
+
+    # 1. Contract & Gate Check
+    contract = ContractLoader.load_and_verify(repo_root)
+    gate_path = repo_root / GATE_REL_PATH
+    gate = json.loads(gate_path.read_text(encoding="utf-8"))
+
+    # Load Governed Workload Manifest and Track A Freeze Manifest
+    workload_manifest_path = repo_root / WORKLOAD_MANIFEST_REL_PATH
+    workload_manifest_data = json.loads(workload_manifest_path.read_text(encoding="utf-8")) if workload_manifest_path.exists() else {}
+
+    freeze_manifest_path = repo_root / TRACK_A_FREEZE_MANIFEST_REL_PATH
+    freeze_manifest_data = json.loads(freeze_manifest_path.read_text(encoding="utf-8")) if freeze_manifest_path.exists() else {}
+
     # 2. Environment & Thread Controls
     thread_env = enforce_single_thread_controls()
     fingerprint = DevelopmentHostFingerprint.capture_fingerprint(repo_root=repo_root)
-    git_sha = get_git_commit_sha()
-    git_clean, git_porcelain = check_git_cleanliness()
 
     # 3. Device Scope & Artifact Resolution
     devices = contract["device_scope"]["devices"]
@@ -320,6 +664,7 @@ def run_preflight_verification(repo_root: Path) -> dict[str, Any]:
     for dev in devices:
         # Resolve artifacts
         artifacts = resolver.resolve_device(dev, ae_seed=42)
+        dev_freeze_meta = freeze_manifest_data.get("devices", {}).get(dev, {})
         artifact_manifest[dev] = {
             "device_name": artifacts.device_name,
             "manifest_id": artifacts.manifest_id,
@@ -328,6 +673,9 @@ def run_preflight_verification(repo_root: Path) -> dict[str, Any]:
             "feature_schema_hash": artifacts.feature_schema_hash,
             "if_threshold": artifacts.if_threshold,
             "ae_threshold": artifacts.ae_threshold,
+            "governed_preprocessor_sha256": dev_freeze_meta.get("preprocessor", {}).get("sha256"),
+            "governed_if_model_sha256": dev_freeze_meta.get("isolation_forest_primary", {}).get("sha256"),
+            "governed_ae_model_sha256": dev_freeze_meta.get("autoencoders", {}).get("seed_42", {}).get("sha256"),
         }
 
         # Resolve workload
@@ -354,6 +702,8 @@ def run_preflight_verification(repo_root: Path) -> dict[str, Any]:
         pos_inf_count = int(np.isposinf(feats).sum())
         neg_inf_count = int(np.isneginf(feats).sum())
 
+        dev_workload_meta = workload_manifest_data.get("device_fixtures", {}).get(dev, {})
+
         device_workloads[dev] = {
             "device": dev,
             "partition": "BENIGN_VALIDATION",
@@ -362,7 +712,11 @@ def run_preflight_verification(repo_root: Path) -> dict[str, Any]:
             "feature_count": actual_cols,
             "dtype": str(feats.dtype),
             "file_sha256": workload_sha,
+            "governed_workload_manifest_sha256": dev_workload_meta.get("raw_file_sha256"),
+            "workload_sha256_match": (workload_sha == dev_workload_meta.get("raw_file_sha256")),
+            "dataset_source": workload_manifest_data.get("dataset_id", "DS-NBAIOT-UCI-2018"),
             "schema_hash": contract["workload_contract"]["frozen_schema_hash"],
+            "schema_provenance_source": "research/workloads/rq1-resource/workload-manifest.json",
             "expected_validation_count": expected_rows,
             "actual_validation_count": actual_rows,
             "validation_count_match": True,
@@ -417,9 +771,12 @@ def run_preflight_verification(repo_root: Path) -> dict[str, Any]:
 
     preflight_report = {
         "preflight_status": "PASS_READY_FOR_EXECUTION_AUTHORIZATION",
+        "preflight_version": preflight_version,
         "preflight_timestamp_utc": datetime.datetime.now(datetime.timezone.utc).isoformat(),
-        "runner_git_commit_sha": git_sha,
-        "git_working_tree_clean": git_clean,
+        "runner_git_commit_sha": head_sha_before,
+        "git_clean_before_preflight": git_clean_before,
+        "git_head_equals_origin_main_before_preflight": head_equals_origin_before,
+        "runner_execution_engine_present": True,
         "contract_sha256": EXPECTED_CONTRACT_SHA256,
         "gate_status_at_preflight": gate.get("gate_status"),
         "primary_execution_authorized": gate.get("authorization_state", {}).get("primary_benchmark_authorized", False),
@@ -435,7 +792,7 @@ def run_preflight_verification(repo_root: Path) -> dict[str, Any]:
         },
     }
 
-    preflight_dir = repo_root / "research/preflight/rq4-primary"
+    preflight_dir = repo_root / f"research/preflight/rq4-primary/{preflight_version}"
     preflight_dir.mkdir(parents=True, exist_ok=True)
 
     report_path = preflight_dir / "preflight-report.json"
@@ -446,9 +803,25 @@ def run_preflight_verification(repo_root: Path) -> dict[str, Any]:
     with open(workload_manifest_path, "w", encoding="utf-8") as f:
         json.dump(device_workloads, f, indent=2)
 
+    artifact_manifest_path = preflight_dir / "device_artifact_manifest.json"
+    with open(artifact_manifest_path, "w", encoding="utf-8") as f:
+        json.dump(artifact_manifest, f, indent=2)
+
     schedule_path = preflight_dir / "run_schedule_360.json"
     with open(schedule_path, "w", encoding="utf-8") as f:
         json.dump(schedule, f, indent=2)
+
+    env_path = preflight_dir / "environment_manifest.json"
+    with open(env_path, "w", encoding="utf-8") as f:
+        json.dump(preflight_report["environment_manifest"], f, indent=2)
+
+    # SHA256 manifest
+    sha_manifest = {}
+    for p in sorted(preflight_dir.iterdir()):
+        if p.is_file() and p.name != "sha256_manifest.json":
+            sha_manifest[p.name] = hashlib.sha256(p.read_bytes()).hexdigest()
+    with open(preflight_dir / "sha256_manifest.json", "w", encoding="utf-8") as f:
+        json.dump(sha_manifest, f, indent=2)
 
     logger.info("Preflight verification completed successfully (STATUS: PASS_READY_FOR_EXECUTION_AUTHORIZATION).")
     logger.info("Saved preflight artifacts to %s", preflight_dir)
@@ -459,30 +832,25 @@ def run_preflight_verification(repo_root: Path) -> dict[str, Any]:
 def main():
     parser = argparse.ArgumentParser(description="RQ4 Primary Systems Evaluation Runner")
     parser.add_argument("--preflight", action="store_true", help="Run preflight validation checks without executing benchmark")
+    parser.add_argument("--preflight-version", type=str, default="preflight_002", help="Preflight directory version")
     parser.add_argument("--execute", action="store_true", help="Execute 360-condition primary benchmark (requires explicit gate authorization)")
+    parser.add_argument("--experiment-id", type=str, default=None, help="Experiment identifier (e.g. HN-AISS-R4-20260818-001)")
+    parser.add_argument("--attempt", type=str, default="attempt_001", help="Attempt identifier (default: attempt_001)")
     args = parser.parse_args()
 
     repo_root = Path(__file__).resolve().parents[2]
 
     if args.preflight:
-        run_preflight_verification(repo_root)
+        run_preflight_verification(repo_root, preflight_version=args.preflight_version)
         sys.exit(0)
 
     if args.execute:
-        # 1. Gate Check
-        gate_path = repo_root / GATE_REL_PATH
-        if not gate_path.exists():
-            logger.error("Readiness gate file missing: %s", gate_path)
-            sys.exit(1)
-        gate = json.loads(gate_path.read_text(encoding="utf-8"))
-        is_authorized = gate.get("authorization_state", {}).get("primary_benchmark_authorized", False)
-
-        if not is_authorized:
-            logger.error("PRIMARY_EXECUTION_NOT_AUTHORIZED: Readiness gate indicates primary benchmark execution is NOT authorized.")
+        if not args.experiment_id:
+            logger.error("--experiment-id is required for --execute")
             sys.exit(1)
 
-        logger.error("Primary execution is authorized but execution loop not invoked in this pre-execution task.")
-        sys.exit(1)
+        execute_primary_benchmark_loop(repo_root, experiment_id=args.experiment_id, attempt_id=args.attempt)
+        sys.exit(0)
 
     parser.print_help()
     sys.exit(1)
