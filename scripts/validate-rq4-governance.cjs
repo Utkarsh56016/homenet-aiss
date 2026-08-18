@@ -253,11 +253,18 @@ function validateRq4Governance(options = {}) {
         'RQ4_CORRECTIVE_ATTEMPT_002_COMPLETE_AWAITING_AUDIT',
         'RQ4_CORRECTIVE_ATTEMPT_002_INTERRUPTED_AWAITING_AUDIT',
         'RQ4_ATTEMPT_002_AUDITED_INTERRUPTED_ATTEMPT_003_AWAITING_AUTHORIZATION',
+        'RQ4_ATTEMPT_003_EXECUTION_AUTHORIZED',
+        'RQ4_ATTEMPT_003_COMPLETE_AWAITING_INDEPENDENT_AUDIT',
       ];
       if (!allowedStatuses.includes(gate.gate_status)) {
         errors.push(`RQ4 gate_status must be one of ${JSON.stringify(allowedStatuses)}, got '${gate.gate_status}'`);
       }
-      if (gate.gate_status !== 'RQ4_PRIMARY_EXECUTION_AUTHORIZED' && gate.gate_status !== 'RQ4_CORRECTIVE_ATTEMPT_002_EXECUTION_AUTHORIZED') {
+      const authorizedStatuses = [
+        'RQ4_PRIMARY_EXECUTION_AUTHORIZED',
+        'RQ4_CORRECTIVE_ATTEMPT_002_EXECUTION_AUTHORIZED',
+        'RQ4_ATTEMPT_003_EXECUTION_AUTHORIZED',
+      ];
+      if (!authorizedStatuses.includes(gate.gate_status)) {
         if (gate.authorization_state?.primary_benchmark_authorized !== false) {
           errors.push("RQ4 primary benchmark must NOT be authorized in readiness gate outside explicit authorized execution state");
         }

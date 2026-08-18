@@ -5,10 +5,10 @@ milestone_name: milestone
 current_phase: 03
 current_phase_name: frozen-baseline-decision-and-evaluation-harness
 status: ready-for-human-completion-review
-stopped_at: RQ4 Attempt 002 Audited as Interrupted (Provenance Repaired - Attempt 003 Prepared Awaiting Authorization)
-last_updated: "2026-08-19T02:31:00Z"
+stopped_at: RQ4 Primary Attempt 003 Authorized (Full 360-Condition Re-Execution - Result Not Accepted - Post-Execution Audit Required)
+last_updated: "2026-08-19T02:46:00Z"
 last_activity: 2026-08-19
-last_activity_desc: Independent audit completed for attempt 002 (classified INCOMPLETE_INTERRUPTED_WITH_USEFUL_DIAGNOSTIC_EVIDENCE). Candidate runner SHA typo corrected to 9b80e692. Attempt 003 prepared from condition 1, awaiting human authorization.
+last_activity_desc: Human governance authorization granted for full primary attempt 003 under exact frozen contract and schedule starting from condition 1 (HUMAN-AUTH-RQ4-CORRECTIVE-ATTEMPT-003-20260819-001).
 progress:
   total_phases: 7
   completed_phases: 4
@@ -23,13 +23,13 @@ progress:
 See: .planning/PROJECT.md (updated 2026-08-14)
 
 **Core value:** Produce defensible, reproducible evidence for whether a contextual detector-consensus-aware response policy reduces unnecessary IoT containment while preserving attack-containment effectiveness on edge-constrained home-network infrastructure.
-**Current focus:** RQ4 Isolated Systems Evaluation Extension (Attempt 002 Audit & Attempt 003 Preparation)
+**Current focus:** RQ4 Isolated Systems Evaluation Extension (Primary Execution Attempt 003)
 
 ## Current Position
 
 Phase: 03 (frozen-baseline-decision-and-evaluation-harness) — COMPLETED & CLOSED
-Status: RQ4 ATTEMPT 002 AUDITED — ATTEMPT 003 PREPARED AWAITING HUMAN AUTHORIZATION
-Last activity: 2026-08-19 — Attempt 002 audit recorded; candidate runner SHA typo corrected; attempt 003 prepared
+Status: RQ4 PRIMARY ATTEMPT 003 AUTHORIZED — EXECUTION IN PROGRESS
+Last activity: 2026-08-19 — Attempt 003 authorized under decision HUMAN-AUTH-RQ4-CORRECTIVE-ATTEMPT-003-20260819-001
 
 Progress: ░░░░░░░░░░ [██████████] 100% of approved offline research scope
 
@@ -44,21 +44,18 @@ Progress: ░░░░░░░░░░ [██████████] 100% o
 - [RQ4 Extension]:
   - RQ4 Primary Contract (CONTRACT-RQ4-SYSTEMS-EVALUATION-20260818-001, record_version 3) is FROZEN_FOR_PRIMARY_EXECUTION.
   - Attempt 001 raw evidence preserved under sha256 manifest; audited as INVALID_FOR_PRIMARY_RQ4_INFERENCE due to ineffective OpenBLAS thread control.
-  - Attempt 002 audited under `research/audits/rq4/HN-AISS-R4-20260818-001/attempt_002-audit.md` as `INCOMPLETE_INTERRUPTED_WITH_USEFUL_DIAGNOSTIC_EVIDENCE` (161/360 conditions complete). Raw evidence preserved under 169-file SHA-256 manifest. Excluded from primary inference.
-  - Candidate runner source SHA typo corrected to authoritative commit `9b80e692c76693b10a8d550468686149fa3aeb09` under correction `CORR-RQ4-AUTH-RUNNER-SHA-20260819-001`.
-  - Attempt 003 prepared to execute the full 360-condition schedule from condition 1 under stable shell environment.
-  - Attempt 003 is NOT YET AUTHORIZED.
-  - Gate status: `RQ4_ATTEMPT_002_AUDITED_INTERRUPTED_ATTEMPT_003_AWAITING_AUTHORIZATION`.
-  - Primary benchmark execution authorization: `false`.
+  - Attempt 002 raw evidence preserved under 169-file SHA-256 manifest; audited as INCOMPLETE_INTERRUPTED due to external server restart.
+  - Attempt 003 authorized under decision HUMAN-AUTH-RQ4-CORRECTIVE-ATTEMPT-003-20260819-001 to execute the complete 360-condition schedule starting from condition 1.
+  - Results NOT yet accepted: Independent post-execution audit required upon completion.
 
 ## Pending Todos
 
-- Human review of attempt 002 audit and explicit authorization for attempt 003.
+- Complete 360-condition execution of attempt 003.
+- Post-execution verification, hash integrity manifest generation, and independent audit.
 
 ## Blockers/Concerns
 
 - [Physical Jetson] Physical hardware validation remains DEFERRED_HARDWARE_UNAVAILABLE. Emulation runtime is EMULATION_RUNTIME_DIAGNOSTIC_ONLY.
-- [Attempt 003 Authorization] Primary benchmark execution remains withheld pending human authorization.
 
 ## Deferred Items
 
