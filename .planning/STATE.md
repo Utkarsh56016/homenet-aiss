@@ -5,10 +5,10 @@ milestone_name: milestone
 current_phase: 03
 current_phase_name: frozen-baseline-decision-and-evaluation-harness
 status: ready-for-human-completion-review
-stopped_at: RQ4 Primary Execution Authorized Awaiting Benchmark Run and Audit
-last_updated: "2026-08-18T12:22:00Z"
+stopped_at: RQ4 Primary Benchmark Executed Awaiting Independent Integrity Audit
+last_updated: "2026-08-18T13:53:06Z"
 last_activity: 2026-08-18
-last_activity_desc: RQ4 primary execution authorized via HUMAN-AUTH-RQ4-PRIMARY-EXECUTION-20260818-001 under frozen contract 4ccd739. Primary result not yet accepted; audit required after execution.
+last_activity_desc: Executed frozen 360-condition primary benchmark HN-AISS-R4-20260818-001/attempt_001 from authorized Git SHA 67b87ec. All 360 conditions VALID, 100% accounting closures satisfied, status COMPLETE_AWAITING_AUDIT.
 progress:
   total_phases: 7
   completed_phases: 4
@@ -23,13 +23,13 @@ progress:
 See: .planning/PROJECT.md (updated 2026-08-14)
 
 **Core value:** Produce defensible, reproducible evidence for whether a contextual detector-consensus-aware response policy reduces unnecessary IoT containment while preserving attack-containment effectiveness on edge-constrained home-network infrastructure.
-**Current focus:** RQ4 Isolated Systems Evaluation Extension (Primary Benchmark Execution & Audit)
+**Current focus:** RQ4 Isolated Systems Evaluation Extension (Post-Execution Integrity & Accounting Audit)
 
 ## Current Position
 
 Phase: 03 (frozen-baseline-decision-and-evaluation-harness) — COMPLETED & CLOSED
-Status: RQ4 PRIMARY EXECUTION AUTHORIZED — PRIMARY RESULT NOT YET ACCEPTED — AUDIT REQUIRED AFTER EXECUTION
-Last activity: 2026-08-18 — RQ4 Primary Benchmark Authorized (Decision HUMAN-AUTH-RQ4-PRIMARY-EXECUTION-20260818-001)
+Status: RQ4 PRIMARY EXECUTION COMPLETE AWAITING AUDIT (HN-AISS-R4-20260818-001/attempt_001)
+Last activity: 2026-08-18 — Primary 360-Condition Benchmark Completed (360/360 VALID, accounting closures satisfied)
 
 Progress: ░░░░░░░░░░ [██████████] 100% of approved offline research scope
 
@@ -45,16 +45,19 @@ Progress: ░░░░░░░░░░ [██████████] 100% o
   - RQ4 (Integrated Systems Operating Envelope) is opened as an ISOLATED RESEARCH EXTENSION.
   - Pilot calibration completed and validated (HN-AISS-R4-PILOT-20260818-001: attempt_001 invalidated/preserved, attempt_002 qualified/preserved, attempt_003 validated with atomic queue enforcement and 100% accounting closures).
   - RQ4 Primary Evaluation Contract (CONTRACT-RQ4-SYSTEMS-EVALUATION-20260818-001, record_version 3, amendment AMEND-RQ4-PREEXEC-20260818-001) is FROZEN_FOR_PRIMARY_EXECUTION.
-  - Context locked to V=1, D=1, R=2, policy evaluation mode ALL_P0_P1_P2.
-  - Immutability guarantees explicitly locked (no detector retraining, no preprocessor refit, no threshold tuning, no policy tuning, no final-test access).
-  - Primary memory boundary defined as S4_WORKER_PROCESS_RSS; primary CPU boundary defined as S4_WORKER_PROCESS (generator resources excluded).
-  - Gate status: RQ4_PRIMARY_EXECUTION_AUTHORIZED (Decision HUMAN-AUTH-RQ4-PRIMARY-EXECUTION-20260818-001).
-  - Primary benchmark execution: AUTHORIZED FOR 360-CONDITION RUN (Audit required after completion).
+  - Primary execution attempt HN-AISS-R4-20260818-001/attempt_001 executed from authorized Git SHA 67b87ec.
+  - Exactly 360 scheduled conditions executed across 9 devices, 8 load points, and 5 repetitions.
+  - All 360 conditions status = VALID (0 invalid, 0 failed, 0 interrupted).
+  - Total submitted = 247,995 | Total accepted = 230,143 | Total dropped = 17,852 | Total processed = 230,143.
+  - 100% accounting closures satisfied (disjoint, union, exact count match, producer clean exit).
+  - All 369 artifact files verified against sha256_manifest.json.
+  - Gate status: RQ4_PRIMARY_EXECUTION_COMPLETE_AWAITING_AUDIT.
+  - Primary benchmark authorization reset to false.
 
 ## Pending Todos
 
-- Execute frozen 360-condition primary benchmark (HN-AISS-R4-20260818-001/attempt_001).
 - Conduct independent post-execution integrity and accounting audit.
+- S4 operating envelope analysis and threshold determination (deferred until audit approval).
 
 ## Blockers/Concerns
 
