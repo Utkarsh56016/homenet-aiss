@@ -1,10 +1,39 @@
+---
+gsd_state_version: 1.0
+milestone: v1.0
+milestone_name: milestone
+current_phase: 03
+current_phase_name: frozen-baseline-decision-and-evaluation-harness
+status: ready-for-human-completion-review
+stopped_at: RQ4 Pilot Validated and Primary Systems Evaluation Contract Frozen with Amendment 001
+last_updated: "2026-08-18T05:30:00Z"
+last_activity: 2026-08-18
+last_activity_desc: Frozen RQ4 primary evaluation contract with Amendment 001 (locked context V=1/D=1/R=2, ALL_P0_P1_P2 mode, explicit immutability guarantees). Primary execution awaits human authorization.
+progress:
+  total_phases: 7
+  completed_phases: 4
+  deferred_phases: 2
+  pending_phases: 1
+---
+
 # Project State: HomeNet-AiSS
 
-**Current Status**: Complete / Extension Governance & Post-Pilot Contract Freeze
-**Active Milestone**: Milestone v1.0 / RQ4 Isolated Research Extension
-**Last Updated**: 2026-08-18
+## Project Reference
 
-## Position in Flow
+See: .planning/PROJECT.md (updated 2026-08-14)
+
+**Core value:** Produce defensible, reproducible evidence for whether a contextual detector-consensus-aware response policy reduces unnecessary IoT containment while preserving attack-containment effectiveness on edge-constrained home-network infrastructure.
+**Current focus:** RQ4 Isolated Systems Evaluation Extension (Post-Pilot Contract Freeze & Pre-Execution Amendment 001)
+
+## Current Position
+
+Phase: 03 (frozen-baseline-decision-and-evaluation-harness) — COMPLETED & CLOSED
+Status: Ready for Human Research Completion Review & RQ4 Primary Execution Authorization
+Last activity: 2026-08-18 — RQ4 Contract Frozen with Amendment 001
+
+Progress: ░░░░░░░░░░ [██████████] 100% of approved offline research scope
+
+## Execution State Summary
 
 - [Phase 00]: Complete & Closed.
 - [RQ1]: RQ1 is CLOSED with APPROVED_INTEGRATED_EVIDENCE_COMPLETE (Detection HN-AISS-R1-20260816-001/attempt_002 + Resource HN-AISS-R1-RES-X86-20260817-001/attempt_001). Governed H1 is NOT_SUPPORTED.
@@ -15,13 +44,16 @@
 - [RQ4 Extension]:
   - RQ4 (Integrated Systems Operating Envelope) is opened as an ISOLATED RESEARCH EXTENSION.
   - Pilot calibration completed and validated (HN-AISS-R4-PILOT-20260818-001: attempt_001 invalidated/preserved, attempt_002 qualified/preserved, attempt_003 validated with atomic queue enforcement and 100% accounting closures).
-  - RQ4 Primary Evaluation Contract (CONTRACT-RQ4-SYSTEMS-EVALUATION-20260818-001, record_version 2) is FROZEN_FOR_PRIMARY_EXECUTION.
-  - Gate status: RQ4_CONTRACT_FROZEN_AWAITING_PRIMARY_EXECUTION.
+  - RQ4 Primary Evaluation Contract (CONTRACT-RQ4-SYSTEMS-EVALUATION-20260818-001, record_version 3, amendment AMEND-RQ4-PREEXEC-20260818-001) is FROZEN_FOR_PRIMARY_EXECUTION.
+  - Context locked to V=1, D=1, R=2, policy evaluation mode ALL_P0_P1_P2.
+  - Immutability guarantees explicitly locked (no detector retraining, no preprocessor refit, no threshold tuning, no policy tuning, no final-test access).
+  - Primary memory boundary defined as S4_WORKER_PROCESS_RSS; primary CPU boundary defined as S4_WORKER_PROCESS (generator resources excluded).
+  - Gate status: RQ4_CONTRACT_AMENDED_FROZEN_AWAITING_PRIMARY_AUTHORIZATION.
   - Primary benchmark execution: NOT_YET_AUTHORIZED (Awaiting human review & authorization).
 
 ## Pending Todos
 
-- Human review of frozen contract and explicit authorization for primary 9-device execution.
+- Human review of amended frozen contract and explicit authorization for primary 9-device execution.
 
 ## Blockers/Concerns
 

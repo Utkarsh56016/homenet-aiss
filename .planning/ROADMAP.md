@@ -155,7 +155,8 @@ Phase 0 is a hard gate. Execute in numeric order: 0 → 1 → 2 → 3 → 4 → 
 | 3. Frozen Baseline Decision and Evaluation Harness | Complete | Complete (RQ1 & RQ2 Closed) | 2026-08-18 |
 | 4. Safe Controlled Actuation and Re-evaluation | 0/TBD | Deferred (Live network testbed) | - |
 | 5. Deception, Optional Models, and Controlled Adaptation | 0/TBD | Deferred (RQ3 adaptation) | 2026-08-15 |
-| 6. Edge Validation, Reproduction, and Reporting | In Progress | ARM64 Portability Complete / Jetson HW Deferred | 2026-08-17 |
+| 6. Edge Validation, Reproduction, and Reporting | Complete | ARM64 Portability Complete / Jetson HW Deferred | 2026-08-17 |
+| RQ4. Isolated Systems Operating Envelope Extension | Contract Frozen | Pilot Validated / Contract Frozen (Amend 001) | 2026-08-18 |
 
 ---
 *Roadmap updated: 2026-08-18*

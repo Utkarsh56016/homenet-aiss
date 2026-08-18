@@ -2,7 +2,7 @@
 /**
  * scripts/validate-rq4-governance.cjs
  * Validates RQ4 isolated research extension invariants, contract structure,
- * reconciliation with authoritative frozen evidence registry, and terminology safeguards.
+ * reconciliation with authoritative frozen evidence registry, context locks, and terminology safeguards.
  */
 
 'use strict';
@@ -141,8 +141,35 @@ function validateRq4Governance(options = {}) {
         errors.push("RQ4 contract stages must explicitly specify 'StandardScaler'");
       }
 
-      // When frozen, verify exact primary load points
+      // When frozen, verify exact primary load points, immutability, and context locks
       if (contract.artifact_status === 'FROZEN_FOR_PRIMARY_EXECUTION') {
+        if (contract.record_version !== 3) {
+          errors.push(`Amended frozen RQ4 contract record_version must be 3, got ${contract.record_version}`);
+        }
+
+        // Immutability guarantees
+        const iso = contract.isolation_guarantees || {};
+        if (iso.no_detector_retraining !== true) errors.push("Frozen contract missing isolation_guarantees.no_detector_retraining: true");
+        if (iso.no_preprocessor_refit !== true) errors.push("Frozen contract missing isolation_guarantees.no_preprocessor_refit: true");
+        if (iso.no_threshold_tuning !== true) errors.push("Frozen contract missing isolation_guarantees.no_threshold_tuning: true");
+        if (iso.no_policy_tuning !== true) errors.push("Frozen contract missing isolation_guarantees.no_policy_tuning: true");
+        if (iso.no_ae_seed_selection_from_primary_results !== true) errors.push("Frozen contract missing isolation_guarantees.no_ae_seed_selection_from_primary_results: true");
+        if (iso.no_primary_load_adaptation !== true) errors.push("Frozen contract missing isolation_guarantees.no_primary_load_adaptation: true");
+        if (iso.no_final_test_access !== true) errors.push("Frozen contract missing isolation_guarantees.no_final_test_access: true");
+        if (iso.no_attack_final_test_access !== true) errors.push("Frozen contract missing isolation_guarantees.no_attack_final_test_access: true");
+
+        // Context lock
+        const ctx = contract.context_contract || {};
+        if (ctx.vulnerability_context_v !== 1) errors.push(`Frozen contract context V must be 1, got ${ctx.vulnerability_context_v}`);
+        if (ctx.device_importance_d !== 1) errors.push(`Frozen contract context D must be 1, got ${ctx.device_importance_d}`);
+        if (ctx.composite_risk_r !== 2) errors.push(`Frozen contract context R must be 2, got ${ctx.composite_risk_r}`);
+        if (ctx.composite_risk_r !== (ctx.vulnerability_context_v + ctx.device_importance_d)) {
+          errors.push("Frozen contract context R must equal V + D");
+        }
+        if (ctx.policy_evaluation_mode !== 'ALL_P0_P1_P2') {
+          errors.push(`Frozen contract policy_evaluation_mode must be 'ALL_P0_P1_P2', got '${ctx.policy_evaluation_mode}'`);
+        }
+
         const loadPoints = contract.workload_contract?.load_points || [];
         if (loadPoints.length !== 8) {
           errors.push(`Frozen RQ4 contract must specify exactly 8 load points, got ${loadPoints.length}`);
@@ -215,6 +242,7 @@ function validateRq4Governance(options = {}) {
         'PILOT_COMPLETE_AWAITING_CONTRACT_FREEZE_REVIEW',
         'PILOT_VALIDATED_AWAITING_CONTRACT_FREEZE',
         'RQ4_CONTRACT_FROZEN_AWAITING_PRIMARY_EXECUTION',
+        'RQ4_CONTRACT_AMENDED_FROZEN_AWAITING_PRIMARY_AUTHORIZATION',
       ];
       if (!allowedStatuses.includes(gate.gate_status)) {
         errors.push(`RQ4 gate_status must be one of ${JSON.stringify(allowedStatuses)}, got '${gate.gate_status}'`);
@@ -222,9 +250,9 @@ function validateRq4Governance(options = {}) {
       if (gate.authorization_state?.primary_benchmark_authorized !== false) {
         errors.push("RQ4 primary benchmark must NOT be authorized in readiness gate before explicit execution authorization");
       }
-      if (gate.gate_status === 'RQ4_CONTRACT_FROZEN_AWAITING_PRIMARY_EXECUTION') {
+      if (gate.gate_status.includes('FROZEN')) {
         if (gate.authorization_state?.draft_contract_frozen !== true) {
-          errors.push("RQ4 draft_contract_frozen must be true when gate is RQ4_CONTRACT_FROZEN_AWAITING_PRIMARY_EXECUTION");
+          errors.push("RQ4 draft_contract_frozen must be true when gate is frozen");
         }
       }
     } catch (err) {
@@ -252,7 +280,7 @@ if (require.main === module) {
     result.errors.forEach((e) => console.error(` - ${e}`));
     process.exit(1);
   } else {
-    console.log('RQ4 Governance Validation PASSED: Isolated extension, immutability, reconciled frozen evidence, and frozen contract verified.');
+    console.log('RQ4 Governance Validation PASSED: Isolated extension, immutability, reconciled frozen evidence, context lock, and amended contract verified.');
   }
 }
 

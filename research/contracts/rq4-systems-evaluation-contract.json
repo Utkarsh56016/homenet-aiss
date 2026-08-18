@@ -2,10 +2,21 @@
   "contract_id": "CONTRACT-RQ4-SYSTEMS-EVALUATION-20260818-001",
   "contract_name": "RQ4 Isolated Systems Evaluation and Operating Envelope Contract",
   "schema_version": "1.0.0",
-  "record_version": 2,
+  "record_version": 3,
   "created_date": "2026-08-18",
   "artifact_status": "FROZEN_FOR_PRIMARY_EXECUTION",
   "governance_scope": "RQ4_ISOLATED_EXTENSION",
+  "amendment_history": [
+    {
+      "amendment_id": "AMEND-RQ4-PREEXEC-20260818-001",
+      "amendment_kind": "PRE_EXECUTION_REPRODUCIBILITY_AND_GOVERNANCE_CLARIFICATION",
+      "amendment_date": "2026-08-18",
+      "previous_record_version": 2,
+      "previous_contract_sha256": "299168f75ed4905850b8a7eac9dbc39d39b08524ba2fe7790d3a286e2133cecb",
+      "primary_results_existed_before_amendment": false,
+      "summary": "Freezes fixed benchmark context (V=1, D=1, R=2), policy evaluation mode (ALL_P0_P1_P2), explicit immutability guarantees, and clarifies worker-process memory/CPU boundaries."
+    }
+  ],
   "freeze_metadata": {
     "freeze_decision_id": "HUMAN-FREEZE-RQ4-PRIMARY-CONTRACT-20260818-001",
     "freeze_date": "2026-08-18",
@@ -15,7 +26,7 @@
       "attempt_003": "PILOT_CALIBRATION_AND_QUEUE_VALIDATION_SUCCESSFUL"
     }
   },
-  "research_question": "What throughput, latency, CPU, whole-process memory, queueing, and input-record loss envelope does the integrated HomeNet-AiSS decision pipeline exhibit under reproducible increasing workload on the verified x86_64 deployment platform?",
+  "research_question": "What throughput, latency, CPU, worker-process memory, queueing, and input-record loss envelope does the integrated HomeNet-AiSS decision pipeline exhibit under reproducible increasing workload on the verified x86_64 deployment platform?",
   "methodological_role": "SYSTEMS_CHARACTERIZATION_RESEARCH_QUESTION",
   "directional_saturation_model": "offered-load tracking -> backlog accumulation -> bounded-queue shedding",
   "evaluation_type": "DESCRIPTIVE_OPERATING_ENVELOPE_CHARACTERIZATION",
@@ -24,7 +35,24 @@
     "rq2_immutable": true,
     "rq3_status": "DEFERRED",
     "prior_evidence_immutable": true,
-    "manuscript_registries_untouched_at_freeze": true
+    "manuscript_registries_untouched_at_freeze": true,
+    "no_detector_retraining": true,
+    "no_preprocessor_refit": true,
+    "no_threshold_tuning": true,
+    "no_policy_tuning": true,
+    "no_ae_seed_selection_from_primary_results": true,
+    "no_primary_load_adaptation": true,
+    "no_final_test_access": true,
+    "no_attack_final_test_access": true
+  },
+  "context_contract": {
+    "classification": "FIXED_SYSTEMS_BENCHMARK_CONTEXT",
+    "vulnerability_context_v": 1,
+    "device_importance_d": 1,
+    "composite_risk_r": 2,
+    "formula": "R = V + D",
+    "policy_evaluation_mode": "ALL_P0_P1_P2",
+    "rationale": "Controlled systems benchmark context to measure integrated pipeline latency; does not model population prevalence or alter RQ2 findings."
   },
   "platform_specification": {
     "platform_classification": "PLATFORM_C_X86_ONLY_AVAILABLE",
@@ -43,6 +71,9 @@
   },
   "system_boundaries": {
     "PRIMARY_SYSTEM": "S4_FULL_INTEGRATED_CORE_PIPELINE",
+    "primary_memory_boundary": "S4_WORKER_PROCESS_RSS",
+    "primary_cpu_boundary": "S4_WORKER_PROCESS",
+    "load_generator_resource_policy": "LOAD_GENERATOR_RESOURCE_COST_NOT_INCLUDED_IN_PRIMARY_S4_RESOURCE_METRICS",
     "stages": [
       "115 frozen traffic features",
       "train-fitted median imputation",
