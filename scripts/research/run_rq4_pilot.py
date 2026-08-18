@@ -48,7 +48,10 @@ def enforce_single_thread_controls() -> dict[str, Any]:
     os.environ["NUMEXPR_NUM_THREADS"] = "1"
 
     torch.set_num_threads(1)
-    torch.set_num_interop_threads(1)
+    try:
+        torch.set_num_interop_threads(1)
+    except RuntimeError:
+        pass
 
     phys_cores, log_threads = DevelopmentHostFingerprint.detect_cpu_topology()
 

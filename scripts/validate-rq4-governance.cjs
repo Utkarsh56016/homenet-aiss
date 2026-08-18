@@ -243,6 +243,7 @@ function validateRq4Governance(options = {}) {
         'PILOT_VALIDATED_AWAITING_CONTRACT_FREEZE',
         'RQ4_CONTRACT_FROZEN_AWAITING_PRIMARY_EXECUTION',
         'RQ4_CONTRACT_AMENDED_FROZEN_AWAITING_PRIMARY_AUTHORIZATION',
+        'RQ4_PRIMARY_PREFLIGHT_PASSED_AWAITING_EXECUTION_AUTHORIZATION',
       ];
       if (!allowedStatuses.includes(gate.gate_status)) {
         errors.push(`RQ4 gate_status must be one of ${JSON.stringify(allowedStatuses)}, got '${gate.gate_status}'`);
@@ -250,9 +251,9 @@ function validateRq4Governance(options = {}) {
       if (gate.authorization_state?.primary_benchmark_authorized !== false) {
         errors.push("RQ4 primary benchmark must NOT be authorized in readiness gate before explicit execution authorization");
       }
-      if (gate.gate_status.includes('FROZEN')) {
+      if (gate.gate_status.includes('FROZEN') || gate.gate_status.includes('PREFLIGHT')) {
         if (gate.authorization_state?.draft_contract_frozen !== true) {
-          errors.push("RQ4 draft_contract_frozen must be true when gate is frozen");
+          errors.push("RQ4 draft_contract_frozen must be true when gate is frozen or in preflight passed state");
         }
       }
     } catch (err) {
@@ -280,7 +281,7 @@ if (require.main === module) {
     result.errors.forEach((e) => console.error(` - ${e}`));
     process.exit(1);
   } else {
-    console.log('RQ4 Governance Validation PASSED: Isolated extension, immutability, reconciled frozen evidence, context lock, and amended contract verified.');
+    console.log('RQ4 Governance Validation PASSED: Isolated extension, immutability, reconciled frozen evidence, context lock, and preflight verified.');
   }
 }
 

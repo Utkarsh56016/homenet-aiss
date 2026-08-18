@@ -2,10 +2,10 @@
   "gate_id": "GATE-RQ4-EXTENSION-READINESS-20260818",
   "gate_kind": "research_extension_readiness_gate",
   "schema_version": "1.0.0",
-  "record_version": 9,
+  "record_version": 10,
   "created_date": "2026-08-18",
   "governing_extension": "RQ4_ISOLATED_EXTENSION",
-  "gate_status": "RQ4_CONTRACT_AMENDED_FROZEN_AWAITING_PRIMARY_AUTHORIZATION",
+  "gate_status": "RQ4_PRIMARY_PREFLIGHT_PASSED_AWAITING_EXECUTION_AUTHORIZATION",
   "authorization_state": {
     "pilot_benchmark_authorized": false,
     "draft_contract_frozen": true,
@@ -16,6 +16,13 @@
   "amendment_id": "AMEND-RQ4-PREEXEC-20260818-001",
   "pre_amendment_contract_sha256": "299168f75ed4905850b8a7eac9dbc39d39b08524ba2fe7790d3a286e2133cecb",
   "active_contract_sha256": "4ccd739e1ce62d180d595dda3cf39b918085ce4c581991bef20028ac82314ef5",
+  "preflight_verification": {
+    "status": "PASS_READY_FOR_EXECUTION_AUTHORIZATION",
+    "report_path": "research/preflight/rq4-primary/preflight-report.json",
+    "governed_devices_verified": 9,
+    "scheduled_conditions_count": 360,
+    "s4_parity_verified": true
+  },
   "human_governance_decision": {
     "decision_id": "HUMAN-FREEZE-RQ4-PRIMARY-CONTRACT-20260818-001",
     "status": "CONTRACT_AMENDED_AND_FROZEN",
@@ -76,6 +83,7 @@
     "pilot_attempt_002_qualified_and_preserved": true,
     "pilot_attempt_003_executed_and_validated": true,
     "primary_rq4_contract_frozen": true,
-    "amendment_001_context_and_immutability_locked": true
+    "amendment_001_context_and_immutability_locked": true,
+    "primary_runner_implemented_and_preflight_passed": true
   }
 }
