@@ -5,12 +5,23 @@ Full 9-Device Operating Envelope Characterization across 8 Load Points x 5 Repet
 Enforces exact half-open measurement interval [start_ns, scheduled_end_ns), gate authorization checks,
 atomic queue capacity (1000 DROP_NEW), attempt-ID disjointness accounting closures,
 timestamp-bounded resource metric isolation, nonblocking producer completion, safe queue drain,
-reaping after complete drain, real drain timeout guards, and S4 decision parity.
+reaping after complete drain, real drain timeout guards, S4 decision parity,
+effective thread-pool limits (threadpoolctl limits=1), pre/post load RSS tracking,
+and frozen resource metrics schema validation.
 
 Role: PRIMARY_RQ4_SYSTEMS_EVIDENCE_RUNNER
 """
 
 from __future__ import annotations
+
+import os
+
+# 1. CRITICAL: Configure single-thread environment variables BEFORE importing numerical libraries
+os.environ["OMP_NUM_THREADS"] = "1"
+os.environ["OPENBLAS_NUM_THREADS"] = "1"
+os.environ["MKL_NUM_THREADS"] = "1"
+os.environ["VECLIB_MAXIMUM_THREADS"] = "1"
+os.environ["NUMEXPR_NUM_THREADS"] = "1"
 
 import argparse
 import datetime
@@ -18,7 +29,6 @@ import hashlib
 import json
 import logging
 import multiprocessing as mp
-import os
 import queue
 import re
 import shutil
@@ -31,6 +41,15 @@ from typing import Any, Dict, List, Optional, Set, Tuple
 
 import numpy as np
 import torch
+from threadpoolctl import threadpool_info, threadpool_limits
+
+# Apply global threadpool limiter at module import time
+GLOBAL_THREADPOOL_LIMITER = threadpool_limits(limits=1)
+torch.set_num_threads(1)
+try:
+    torch.set_num_interop_threads(1)
+except RuntimeError:
+    pass
 
 from homenet_aiss.benchmarking.resource_profiler import DevelopmentHostFingerprint, ResourceProfiler
 from homenet_aiss.data.split_manager import FROZEN_BENIGN_COUNTS
@@ -48,6 +67,44 @@ EXPECTED_CONTRACT_SHA256 = "4ccd739e1ce62d180d595dda3cf39b918085ce4c581991bef200
 
 EXPERIMENT_ID_REGEX = re.compile(r"^HN-AISS-R4-\d{8}-\d{3}$")
 ATTEMPT_ID_REGEX = re.compile(r"^attempt_\d{3}$")
+
+FROZEN_RESULT_REQUIRED_METRIC_FIELDS = [
+    "target_offered_rate",
+    "actual_offered_rate",
+    "measurement_completion_rate",
+    "measurement_drop_rate",
+    "submitted",
+    "accepted",
+    "dropped",
+    "completed_during_measurement",
+    "post_measurement_completions",
+    "outstanding_accepted_work_at_measurement_end",
+    "drain_duration",
+    "residual_queue_final",
+    "service_time_p50_ms",
+    "service_time_p95_ms",
+    "service_time_p99_ms",
+    "queue_wait_p50_ms",
+    "queue_wait_p95_ms",
+    "queue_wait_p99_ms",
+    "total_latency_p50_ms",
+    "total_latency_p95_ms",
+    "total_latency_p99_ms",
+    "scheduler_lateness_p99_ms",
+    "s4_worker_cpu_percent_mean",
+    "s4_worker_cpu_percent_peak",
+    "s4_worker_rss_pre_load_mb",
+    "s4_worker_rss_post_load_mb",
+    "s4_worker_rss_mean_mb",
+    "s4_worker_rss_peak_mb",
+]
+
+
+def validate_primary_result_schema(result: dict[str, Any]) -> None:
+    """Validates that all required frozen metric fields are present in condition result."""
+    missing = [k for k in FROZEN_RESULT_REQUIRED_METRIC_FIELDS if k not in result]
+    if missing:
+        raise ValueError(f"PRIMARY_RESULT_SCHEMA_VIOLATION: Missing required frozen metric fields: {missing}")
 
 
 def get_git_commit_sha() -> str:
@@ -82,11 +139,14 @@ def check_git_head_equals_origin_main() -> tuple[bool, str, str]:
 
 def enforce_single_thread_controls() -> dict[str, Any]:
     """Enforces single-threaded CPU execution controls and records active settings."""
+    global GLOBAL_THREADPOOL_LIMITER
     os.environ["OMP_NUM_THREADS"] = "1"
     os.environ["OPENBLAS_NUM_THREADS"] = "1"
     os.environ["MKL_NUM_THREADS"] = "1"
     os.environ["VECLIB_MAXIMUM_THREADS"] = "1"
     os.environ["NUMEXPR_NUM_THREADS"] = "1"
+
+    GLOBAL_THREADPOOL_LIMITER = threadpool_limits(limits=1)
 
     torch.set_num_threads(1)
     try:
@@ -95,17 +155,45 @@ def enforce_single_thread_controls() -> dict[str, Any]:
         pass
 
     phys_cores, log_threads = DevelopmentHostFingerprint.detect_cpu_topology()
+    loaded_pools = threadpool_info()
 
     return {
-        "omp_num_threads": os.environ.get("OMP_NUM_THREADS"),
-        "openblas_num_threads": os.environ.get("OPENBLAS_NUM_THREADS"),
-        "mkl_num_threads": os.environ.get("MKL_NUM_THREADS"),
-        "torch_threads": torch.get_num_threads(),
-        "torch_interop_threads": torch.get_num_interop_threads(),
+        "requested_thread_controls": {
+            "OMP_NUM_THREADS": os.environ.get("OMP_NUM_THREADS"),
+            "OPENBLAS_NUM_THREADS": os.environ.get("OPENBLAS_NUM_THREADS"),
+            "MKL_NUM_THREADS": os.environ.get("MKL_NUM_THREADS"),
+            "VECLIB_MAXIMUM_THREADS": os.environ.get("VECLIB_MAXIMUM_THREADS"),
+            "NUMEXPR_NUM_THREADS": os.environ.get("NUMEXPR_NUM_THREADS"),
+            "torch_threads": torch.get_num_threads(),
+            "torch_interop_threads": torch.get_num_interop_threads(),
+        },
+        "observed_effective_thread_pools": loaded_pools,
+        "effective_thread_control_status": "VERIFIED_ALL_APPLICABLE_POOLS_LE_1"
+        if all(p.get("num_threads", 1) <= 1 for p in loaded_pools)
+        else "VIOLATION_POOLS_EXCEED_1",
         "cpu_count_logical": log_threads,
         "cpu_count_physical": phys_cores,
         "cpu_affinity_state": "CPU_AFFINITY_NOT_CONTROLLED",
     }
+
+
+def verify_effective_thread_limits() -> None:
+    """Fail-closed assertion that all loaded numerical thread pools report num_threads <= 1."""
+    torch_threads = torch.get_num_threads()
+    torch_interop = torch.get_num_interop_threads()
+    if torch_threads > 1 or torch_interop > 1:
+        raise RuntimeError(
+            f"PRIMARY_EFFECTIVE_THREAD_CONTROL_VIOLATION: PyTorch threads exceed 1 (threads={torch_threads}, interop={torch_interop})"
+        )
+
+    pools = threadpool_info()
+    for pool in pools:
+        n_threads = pool.get("num_threads")
+        if n_threads is not None and n_threads > 1:
+            raise RuntimeError(
+                f"PRIMARY_EFFECTIVE_THREAD_CONTROL_VIOLATION: Loaded pool '{pool.get('internal_api')}' ({pool.get('user_api')}) "
+                f"reports num_threads={n_threads} > 1"
+            )
 
 
 class ContractLoader:
@@ -269,12 +357,8 @@ class PhaseAwareResourceSampler(threading.Thread):
         self.measurement_start_ns = measurement_start_ns
         self.scheduled_measurement_end_ns = scheduled_measurement_end_ns
 
-    def prime_cpu(self) -> None:
-        """Primes the CPU sampler baseline so the first real sample reports valid delta CPU%."""
-        _ = self.profiler.get_current_memory_telemetry()
-
     def run(self) -> None:
-        self.prime_cpu()
+        _ = self.profiler.get_current_memory_telemetry()
         while not self.stop_event.is_set():
             now_ns = time.perf_counter_ns()
             mem_data = self.profiler.get_current_memory_telemetry()
@@ -319,8 +403,13 @@ def run_primary_condition(
     v: int = 1,
     d: int = 1,
     drain_timeout_s: float = 60.0,
+    rss_pre_load_mb: float = 0.0,
+    rss_post_load_mb: float = 0.0,
 ) -> dict[str, Any]:
     """Executes a single publication-grade benchmark condition with warmup, atomic queueing, and full drain."""
+    # Enforce runtime threadpool limits fail-closed
+    verify_effective_thread_limits()
+
     evaluator = S4PipelineEvaluator(artifacts)
 
     # 1. Warmup Phase (100 S4 decisions outside measurement window)
@@ -483,6 +572,7 @@ def run_primary_condition(
         no_duplicate_processed = (len(processed_ids) == len(processed_set))
         exact_count_match = (len(processed_ids) == accepted)
         producer_exit_ok = (producer.exitcode == 0)
+        residual_queue_final = accepted - len(processed_ids)
 
         accounting_valid = (
             disjoint_closure
@@ -492,6 +582,7 @@ def run_primary_condition(
             and exact_count_match
             and producer_exit_ok
             and (submitted == accepted + dropped)
+            and (residual_queue_final == 0)
         )
 
         if not accounting_valid:
@@ -522,11 +613,17 @@ def run_primary_condition(
 
         lateness_samples_ms = [l / 1e6 for l in producer_results["lateness_samples_ns"]]
 
-        return {
+        result_payload = {
             "condition_id": condition_id,
             "device": device,
             "load_id": load_id,
+            "target_offered_rate": target_rate,
             "target_rate_rec_per_sec": target_rate,
+            "actual_offered_rate": actual_offered_rate,
+            "actual_offered_rate_rec_per_sec": actual_offered_rate,
+            "measurement_completion_rate": measurement_completion_rate,
+            "measurement_completion_rate_rec_per_sec": measurement_completion_rate,
+            "measurement_drop_rate": drop_rate,
             "repetition": repetition,
             "status": "VALID",
             "duration_configured_s": duration_s,
@@ -535,17 +632,18 @@ def run_primary_condition(
             "scheduled_measurement_end_ns": meas_end_ns_auth,
             "producer_stop_ns": producer_results["producer_stop_ns"],
             "drain_end_ns": drain_end_ns,
+            "drain_duration": drain_duration_s,
             "drain_duration_s": drain_duration_s,
             "submitted": submitted,
             "accepted": accepted,
             "dropped": dropped,
             "completed_during_measurement": completed_during_measurement,
+            "post_measurement_completions": completed_during_drain,
             "completed_during_drain": completed_during_drain,
             "processed_total": len(processed_ids),
+            "outstanding_accepted_work_at_measurement_end": outstanding_at_measurement_end,
             "outstanding_at_measurement_end": outstanding_at_measurement_end,
-            "actual_offered_rate_rec_per_sec": actual_offered_rate,
-            "measurement_completion_rate_rec_per_sec": measurement_completion_rate,
-            "measurement_drop_rate": drop_rate,
+            "residual_queue_final": residual_queue_final,
             "scheduler_lateness_p50_ms": float(np.percentile(lateness_samples_ms, 50)) if lateness_samples_ms else 0.0,
             "scheduler_lateness_p95_ms": float(np.percentile(lateness_samples_ms, 95)) if lateness_samples_ms else 0.0,
             "scheduler_lateness_p99_ms": float(np.percentile(lateness_samples_ms, 99)) if lateness_samples_ms else 0.0,
@@ -561,6 +659,8 @@ def run_primary_condition(
             "total_latency_p99_ms": float(np.percentile(total_latencies_ms, 99)) if total_latencies_ms else 0.0,
             "s4_worker_cpu_percent_mean": float(np.mean(meas_cpus)),
             "s4_worker_cpu_percent_peak": float(np.max(meas_cpus)),
+            "s4_worker_rss_pre_load_mb": rss_pre_load_mb,
+            "s4_worker_rss_post_load_mb": rss_post_load_mb,
             "s4_worker_rss_mean_mb": float(np.mean(meas_rss)),
             "s4_worker_rss_peak_mb": float(np.max(meas_rss)),
             "accounting_validation": {
@@ -570,11 +670,15 @@ def run_primary_condition(
                 "no_duplicate_processed": no_duplicate_processed,
                 "exact_count_match": exact_count_match,
                 "producer_exit_ok": producer_exit_ok,
+                "residual_queue_final_zero": (residual_queue_final == 0),
                 "diagnostic_queue_empty_observation": bool(input_queue.empty()),
             },
             "raw_timings": raw_timings,
             "resource_samples": resource_samples,
         }
+
+        validate_primary_result_schema(result_payload)
+        return result_payload
 
     finally:
         # Failure & Resource Cleanup: guarantees no orphan threads or processes
@@ -653,7 +757,10 @@ def verify_execution_inputs(repo_root: Path, preflight_version: str = "preflight
         if not head_synced:
             raise RuntimeError(f"PRIMARY_INPUT_CHECK_FAILED: Git HEAD ({head_sha}) does not match origin/main ({origin_sha})")
 
-    # 3. Preflight Directory & SHA-256 Manifest Verification
+    # 3. Effective Thread Limits Verification
+    verify_effective_thread_limits()
+
+    # 4. Preflight Directory & SHA-256 Manifest Verification
     preflight_dir = repo_root / f"research/preflight/rq4-primary/{preflight_version}"
     if not preflight_dir.exists():
         raise FileNotFoundError(f"Missing preflight directory: {preflight_dir}")
@@ -671,7 +778,7 @@ def verify_execution_inputs(repo_root: Path, preflight_version: str = "preflight
         if actual_sha != exp_sha:
             raise ValueError(f"Preflight SHA mismatch for {filename}: expected {exp_sha}, got {actual_sha}")
 
-    # 4. Workload Manifest & File Hash Lock Verification
+    # 5. Workload Manifest & File Hash Lock Verification
     workload_manifest_file = preflight_dir / "device_workload_manifest.json"
     device_workloads = json.loads(workload_manifest_file.read_text(encoding="utf-8"))
 
@@ -691,7 +798,7 @@ def verify_execution_inputs(repo_root: Path, preflight_version: str = "preflight
         if feats.shape[0] != exp_rows or feats.shape[1] != 115:
             raise ValueError(f"{dev}: shape mismatch {feats.shape}, expected ({exp_rows}, 115)")
 
-    # 5. Device Artifact Manifest & Identity Lock Verification (including non-null AE seed 42)
+    # 6. Device Artifact Manifest & Identity Lock Verification (including non-null AE seed 42)
     artifact_manifest_file = preflight_dir / "device_artifact_manifest.json"
     device_artifacts = json.loads(artifact_manifest_file.read_text(encoding="utf-8"))
 
@@ -709,7 +816,7 @@ def verify_execution_inputs(repo_root: Path, preflight_version: str = "preflight
         if resolved.ae_seed != 42 or resolved.feature_schema_hash != contract["workload_contract"]["frozen_schema_hash"]:
             raise ValueError(f"{dev}: ArtifactResolver returned mismatched metadata")
 
-    # 6. Schedule File & Semantics Verification
+    # 7. Schedule File & Semantics Verification
     schedule_file = preflight_dir / "run_schedule_360.json"
     schedule = json.loads(schedule_file.read_text(encoding="utf-8"))
     if len(schedule) != 360:
@@ -727,17 +834,19 @@ def verify_execution_inputs(repo_root: Path, preflight_version: str = "preflight
         "workload_manifest_sha256": hashlib.sha256(workload_manifest_file.read_bytes()).hexdigest(),
         "artifact_manifest_sha256": hashlib.sha256(artifact_manifest_file.read_bytes()).hexdigest(),
         "schedule_sha256": hashlib.sha256(schedule_file.read_bytes()).hexdigest(),
+        "effective_thread_control": "VERIFIED_EFFECTIVE_SINGLE_THREAD_ENFORCED",
+        "observed_effective_thread_pools": threadpool_info(),
     }
 
 
 def execute_primary_benchmark_loop(
     repo_root: Path,
     experiment_id: str,
-    attempt_id: str = "attempt_001",
+    attempt_id: str = "attempt_002",
     preflight_version: str = "preflight_002",
 ) -> None:
-    """Executes the full 360-condition primary benchmark loop when authorized."""
-    logger.info("--- Initiating Primary RQ4 Systems Evaluation Benchmark ---")
+    """Executes the full 360-condition primary benchmark loop under threadpool limits when authorized."""
+    logger.info("--- Initiating Primary RQ4 Systems Evaluation Benchmark (%s) ---", attempt_id)
 
     # 1. Experiment ID & Attempt Format Validation
     if not EXPERIMENT_ID_REGEX.match(experiment_id):
@@ -753,7 +862,7 @@ def execute_primary_benchmark_loop(
     if not gate.get("authorization_state", {}).get("primary_benchmark_authorized", False):
         raise RuntimeError("PRIMARY_EXECUTION_NOT_AUTHORIZED: Readiness gate indicates primary benchmark execution is NOT authorized.")
 
-    # 3. Verify Execution Inputs & Integrity Locks
+    # 3. Verify Execution Inputs & Integrity Locks (includes threadpool check)
     input_lock_meta = verify_execution_inputs(repo_root, preflight_version=preflight_version, check_git=True)
 
     # 4. Target Directory Non-Overwrite Enforcement
@@ -836,7 +945,7 @@ def execute_primary_benchmark_loop(
     with open(out_dir / "attempt_status.json", "w", encoding="utf-8") as f:
         json.dump(attempt_status, f, indent=2)
 
-    # 7. Execute 360 Conditions
+    # 7. Execute 360 Conditions under threadpool_limits(limits=1)
     schedule = json.loads((out_dir / "run_schedule.json").read_text(encoding="utf-8"))
     resolver = ArtifactResolver(repo_root=repo_root)
 
@@ -846,41 +955,65 @@ def execute_primary_benchmark_loop(
     workload_dir = repo_root / WORKLOAD_DIR_REL_PATH
     condition_summaries: list[dict[str, Any]] = []
 
+    device_load_events: dict[str, dict[str, float]] = {}
+    profiler = ResourceProfiler(device="cpu")
+
     try:
-        for cond_idx, cond in enumerate(schedule, start=1):
-            dev = cond["device"]
-            rate = cond["target_rate_rec_per_sec"]
-            cond_id = cond["condition_id"]
+        with threadpool_limits(limits=1):
+            verify_effective_thread_limits()
 
-            if dev not in workload_cache:
-                raw_path = workload_dir / f"workload_raw_{dev}.npz"
-                npz = np.load(raw_path)
-                workload_cache[dev] = npz["features"]
+            for cond_idx, cond in enumerate(schedule, start=1):
+                dev = cond["device"]
+                rate = cond["target_rate_rec_per_sec"]
+                cond_id = cond["condition_id"]
 
-            if dev != loaded_device:
-                loaded_artifacts = resolver.resolve_device(dev, ae_seed=42)
-                loaded_device = dev
+                if dev not in workload_cache:
+                    raw_path = workload_dir / f"workload_raw_{dev}.npz"
+                    npz = np.load(raw_path)
+                    workload_cache[dev] = npz["features"]
 
-            cond_result = run_primary_condition(
-                condition_id=cond_id,
-                device=dev,
-                load_id=cond["load_id"],
-                target_rate=rate,
-                repetition=cond["repetition"],
-                workload_features=workload_cache[dev],
-                artifacts=loaded_artifacts,
-                duration_s=contract["execution_contract"]["measurement_duration_seconds"],
-                warmup_decisions=contract["execution_contract"]["warmup_decisions_per_condition"],
-                queue_capacity=contract["execution_contract"]["queue_contract"]["queue_capacity"],
-                v=contract["context_contract"]["vulnerability_context_v"],
-                d=contract["context_contract"]["device_importance_d"],
-            )
+                if dev != loaded_device:
+                    # Capture pre-load RSS immediately before loading device runtime artifacts
+                    pre_load_telemetry = profiler.get_current_memory_telemetry()
+                    rss_pre_load_mb = float(pre_load_telemetry.get("rss_mb") or 0.0)
 
-            with open(raw_dir / f"{cond_id}.json", "w", encoding="utf-8") as f:
-                json.dump(cond_result, f, indent=2)
+                    loaded_artifacts = resolver.resolve_device(dev, ae_seed=42)
 
-            summary_entry = {k: v for k, v in cond_result.items() if k not in ["raw_timings", "resource_samples"]}
-            condition_summaries.append(summary_entry)
+                    # Capture post-load RSS after resolving artifacts before condition execution
+                    post_load_telemetry = profiler.get_current_memory_telemetry()
+                    rss_post_load_mb = float(post_load_telemetry.get("rss_mb") or 0.0)
+
+                    device_load_events[dev] = {
+                        "s4_worker_rss_pre_load_mb": rss_pre_load_mb,
+                        "s4_worker_rss_post_load_mb": rss_post_load_mb,
+                    }
+                    loaded_device = dev
+                else:
+                    rss_pre_load_mb = device_load_events[dev]["s4_worker_rss_pre_load_mb"]
+                    rss_post_load_mb = device_load_events[dev]["s4_worker_rss_post_load_mb"]
+
+                cond_result = run_primary_condition(
+                    condition_id=cond_id,
+                    device=dev,
+                    load_id=cond["load_id"],
+                    target_rate=rate,
+                    repetition=cond["repetition"],
+                    workload_features=workload_cache[dev],
+                    artifacts=loaded_artifacts,
+                    duration_s=contract["execution_contract"]["measurement_duration_seconds"],
+                    warmup_decisions=contract["execution_contract"]["warmup_decisions_per_condition"],
+                    queue_capacity=contract["execution_contract"]["queue_contract"]["queue_capacity"],
+                    v=contract["context_contract"]["vulnerability_context_v"],
+                    d=contract["context_contract"]["device_importance_d"],
+                    rss_pre_load_mb=rss_pre_load_mb,
+                    rss_post_load_mb=rss_post_load_mb,
+                )
+
+                with open(raw_dir / f"{cond_id}.json", "w", encoding="utf-8") as f:
+                    json.dump(cond_result, f, indent=2)
+
+                summary_entry = {k: v for k, v in cond_result.items() if k not in ["raw_timings", "resource_samples"]}
+                condition_summaries.append(summary_entry)
 
         # 8. Attempt-Level Aggregate Accounting
         sum_submitted = sum(c["submitted"] for c in condition_summaries)
@@ -1151,7 +1284,7 @@ def main():
     parser.add_argument("--execution-precheck", action="store_true", help="Perform complete pre-execution input integrity lock check")
     parser.add_argument("--execute", action="store_true", help="Execute 360-condition primary benchmark (requires explicit gate authorization)")
     parser.add_argument("--experiment-id", type=str, default=None, help="Experiment identifier (e.g. HN-AISS-R4-20260818-001)")
-    parser.add_argument("--attempt", type=str, default="attempt_001", help="Attempt identifier (default: attempt_001)")
+    parser.add_argument("--attempt", type=str, default="attempt_002", help="Attempt identifier (default: attempt_002)")
     args = parser.parse_args()
 
     repo_root = Path(__file__).resolve().parents[2]
@@ -1168,6 +1301,10 @@ def main():
         print(f"Schedule SHA: {res['schedule_sha256']}")
         print(f"Workload manifest SHA: {res['workload_manifest_sha256']}")
         print(f"Artifact manifest SHA: {res['artifact_manifest_sha256']}")
+        print(f"Effective thread control: {res['effective_thread_control']}")
+        print("Loaded thread pools:")
+        for pool in res["observed_effective_thread_pools"]:
+            print(f"  - {pool.get('internal_api')}: {pool.get('user_api')} num_threads={pool.get('num_threads')}")
         sys.exit(0)
 
     if args.execute:

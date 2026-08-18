@@ -10,6 +10,7 @@ import time
 from pathlib import Path
 import numpy as np
 import pytest
+from threadpoolctl import threadpool_info, threadpool_limits
 
 # Ensure repository root is on sys.path
 repo_root = Path(__file__).resolve().parents[1]
@@ -20,6 +21,7 @@ from homenet_aiss.data.split_manager import FROZEN_BENIGN_COUNTS
 from homenet_aiss.demo.artifact_resolver import ArtifactResolver
 from homenet_aiss.demo.engine import OfflineDecisionEngine
 from scripts.research.run_rq4_primary import (
+    FROZEN_RESULT_REQUIRED_METRIC_FIELDS,
     ContractLoader,
     PhaseAwareResourceSampler,
     S4PipelineEvaluator,
@@ -28,6 +30,8 @@ from scripts.research.run_rq4_primary import (
     generate_balanced_run_schedule,
     run_preflight_verification,
     run_primary_condition,
+    validate_primary_result_schema,
+    verify_effective_thread_limits,
     verify_execution_inputs,
     execute_primary_benchmark_loop,
 )
@@ -115,17 +119,33 @@ def test_schedule_generation_exact_count_and_uniqueness():
         assert dev_counts[dev] == 40
 
 
-def test_thread_environment_controls():
+def test_effective_thread_pool_enforcement():
+    """Verifies that all loaded numerical thread pools report num_threads <= 1."""
     env = enforce_single_thread_controls()
-    assert env["omp_num_threads"] == "1"
-    assert env["openblas_num_threads"] == "1"
-    assert env["mkl_num_threads"] == "1"
-    assert env["torch_threads"] == 1
-    assert env["torch_interop_threads"] == 1
+    assert env["requested_thread_controls"]["OMP_NUM_THREADS"] == "1"
+    assert env["requested_thread_controls"]["OPENBLAS_NUM_THREADS"] == "1"
+    assert env["requested_thread_controls"]["MKL_NUM_THREADS"] == "1"
+    assert env["requested_thread_controls"]["torch_threads"] == 1
+    assert env["requested_thread_controls"]["torch_interop_threads"] == 1
+    assert env["effective_thread_control_status"] == "VERIFIED_ALL_APPLICABLE_POOLS_LE_1"
+
+    pools = threadpool_info()
+    for pool in pools:
+        n_threads = pool.get("num_threads")
+        assert n_threads is not None and n_threads <= 1, f"Pool {pool} exceeded 1 thread"
+
+
+def test_verify_effective_thread_limits_fails_closed(monkeypatch):
+    """Verifies fail-closed behavior when an effective threadpool exceeds 1."""
+    mock_pools = [{"internal_api": "openmp", "user_api": "openmp", "num_threads": 4}]
+    monkeypatch.setattr("scripts.research.run_rq4_primary.threadpool_info", lambda: mock_pools)
+
+    with pytest.raises(RuntimeError, match="PRIMARY_EFFECTIVE_THREAD_CONTROL_VIOLATION"):
+        verify_effective_thread_limits()
 
 
 def test_primary_condition_execution_mechanics_synthetic():
-    """Tests run_primary_condition using a synthetic input array and validates closures."""
+    """Tests run_primary_condition using a synthetic input array and validates closures and schema."""
     resolver = ArtifactResolver()
     artifacts = resolver.resolve_device("Danmini_Doorbell", ae_seed=42)
 
@@ -144,12 +164,18 @@ def test_primary_condition_execution_mechanics_synthetic():
         queue_capacity=50,
         v=1,
         d=1,
+        rss_pre_load_mb=120.5,
+        rss_post_load_mb=135.2,
     )
 
     assert cond_result["status"] == "VALID"
     assert cond_result["submitted"] > 0
     assert cond_result["processed_total"] == cond_result["accepted"]
     assert cond_result["submitted"] == cond_result["accepted"] + cond_result["dropped"]
+    assert cond_result["residual_queue_final"] == 0
+    assert cond_result["s4_worker_rss_pre_load_mb"] == 120.5
+    assert cond_result["s4_worker_rss_post_load_mb"] == 135.2
+    assert cond_result["post_measurement_completions"] == cond_result["completed_during_drain"]
     assert cond_result["accounting_validation"]["disjoint_closure"] is True
     assert cond_result["accounting_validation"]["union_closure"] is True
     assert cond_result["accounting_validation"]["processed_closure"] is True
@@ -157,6 +183,20 @@ def test_primary_condition_execution_mechanics_synthetic():
     assert cond_result["accounting_validation"]["producer_exit_ok"] is True
     assert len(cond_result["raw_timings"]) == cond_result["accepted"]
     assert len(cond_result["resource_samples"]) > 0
+
+    # Validate full frozen schema coverage
+    validate_primary_result_schema(cond_result)
+
+
+def test_primary_result_schema_coverage():
+    """Asserts that all 28 required frozen metric fields are defined in schema validator."""
+    assert len(FROZEN_RESULT_REQUIRED_METRIC_FIELDS) == 28
+    dummy_dict = {k: 0.0 for k in FROZEN_RESULT_REQUIRED_METRIC_FIELDS}
+    validate_primary_result_schema(dummy_dict)
+
+    incomplete = {k: 0.0 for k in FROZEN_RESULT_REQUIRED_METRIC_FIELDS[:-1]}
+    with pytest.raises(ValueError, match="PRIMARY_RESULT_SCHEMA_VIOLATION"):
+        validate_primary_result_schema(incomplete)
 
 
 def test_preflight_verification_report_generation():
@@ -190,6 +230,7 @@ def test_verify_execution_inputs_pass():
     assert len(res["schedule_sha256"]) == 64
     assert len(res["workload_manifest_sha256"]) == 64
     assert len(res["artifact_manifest_sha256"]) == 64
+    assert res["effective_thread_control"] == "VERIFIED_EFFECTIVE_SINGLE_THREAD_ENFORCED"
 
 
 def test_verify_execution_inputs_detects_tampered_manifest():
@@ -383,6 +424,7 @@ def test_no_queue_data_loss_and_saturated_drop_new_accounting():
     assert cond_result["status"] == "VALID"
     assert cond_result["submitted"] == cond_result["accepted"] + cond_result["dropped"]
     assert cond_result["processed_total"] == cond_result["accepted"]
+    assert cond_result["residual_queue_final"] == 0
     assert cond_result["accounting_validation"]["disjoint_closure"] is True
     assert cond_result["accounting_validation"]["union_closure"] is True
     assert cond_result["accounting_validation"]["processed_closure"] is True
