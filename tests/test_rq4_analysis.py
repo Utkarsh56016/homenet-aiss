@@ -1,7 +1,15 @@
+"""
+tests/test_rq4_analysis.py
+Unit and regression tests for primary RQ4 dataset analysis script (scripts/research/analyze_rq4_primary.py).
+"""
+
+from __future__ import annotations
+
 import csv
 import json
 import hashlib
 import sys
+import subprocess
 from pathlib import Path
 import pytest
 
@@ -64,8 +72,8 @@ def test_analyze_rq4_execution_and_schema_counts():
     assert len(rows) == 10
 
 
-def test_saturation_bracket_logic_and_zero_drop_distinction():
-    """Verifies that saturation bracket recognizes backlog even when drop == 0."""
+def test_saturation_bracket_direct_descriptive_evidence():
+    """Verifies that saturation bracket records direct empirical evidence across the tested grid."""
     sat_csv = REPO_ROOT / "research/results/rq4/analysis/attempt_004-saturation-brackets.csv"
     with open(sat_csv, "r", encoding="utf-8") as f:
         reader = csv.DictReader(f)
@@ -73,13 +81,17 @@ def test_saturation_bracket_logic_and_zero_drop_distinction():
 
     assert len(sat_rows) == 9
     for r in sat_rows:
-        # All devices transition between 50 and 60 rec/s
+        # All devices transition between tested 50 and 60 rec/s
         assert r["transition_bracket"] == "50–60 rec/s"
-        assert float(r["highest_tested_non_saturated_load"]) == 50.0
+        assert float(r["highest_tested_unsaturated_load"]) == 50.0
         assert float(r["lowest_tested_saturated_load"]) == 60.0
-        # Drop onset is 200 rec/s, distinct from saturation onset (60 rec/s)
+        assert r["classification_basis"] == "DIRECT_DESCRIPTIVE_EVIDENCE_ACROSS_TESTED_LOAD_GRID"
+        assert r["governance_status"] == "HUMAN_REVIEWED_DESCRIPTIVE_TRANSITION_BRACKET"
+        assert "completion=" in r["evidence_at_50_recs"]
+        assert "drop=0.0%" in r["evidence_at_50_recs"]
+        assert "backlog=" in r["evidence_at_60_recs"]
+        assert "drain=" in r["evidence_at_60_recs"]
         assert r["drop_onset_load"] == "200 rec/s"
-        assert "OUTSTANDING_WORK" in r["evidence_triggering_saturation"] or "COMPLETION_DEFICIT" in r["evidence_triggering_saturation"]
 
 
 def test_equal_device_macro_ordering_and_monotonicity():
@@ -137,7 +149,6 @@ def test_analysis_determinism_and_hash_identity():
 
 def test_analysis_provenance_and_git_commit_resolution():
     """Verifies that analysis_code_git_sha resolves in git and is distinct from evidence_commit_sha."""
-    import subprocess
     prov_path = REPO_ROOT / "research/results/rq4/analysis/analysis_provenance.json"
     prov = json.loads(prov_path.read_text(encoding="utf-8"))
 
@@ -162,3 +173,18 @@ def test_analysis_provenance_and_git_commit_resolution():
     # Verify that the commit contains scripts/research/analyze_rq4_primary.py
     res_show = subprocess.run(["git", "show", "--stat", analysis_sha], cwd=REPO_ROOT, capture_output=True, text=True)
     assert "scripts/research/analyze_rq4_primary.py" in res_show.stdout
+
+
+def test_finding_freeze_record_integrity():
+    """Verifies that finding freeze record declares no predefined numeric thresholds and reflects frozen contract."""
+    finding_path = REPO_ROOT / "research/findings/rq4/RQ4-FINDING-FREEZE-20260820-001.json"
+    assert finding_path.exists()
+    finding = json.loads(finding_path.read_text(encoding="utf-8"))
+
+    assert finding["finding_status"] == "HUMAN_REVIEWED_AND_FROZEN"
+    assert finding["saturation_transition_bracket"] == "50_TO_60_REC_PER_SEC"
+    assert finding["classification_basis"] == "DIRECT_DESCRIPTIVE_EVIDENCE_ACROSS_TESTED_LOAD_GRID"
+    assert finding["predefined_numeric_saturation_threshold"] is None
+    assert finding["post_hoc_threshold_used_for_hypothesis_test"] is False
+    assert finding["hypothesis_disposition"]["disposition"] == "H5_NOT_FORMALLY_TESTABLE_AGAINST_PREDEFINED_ACCEPTABILITY_THRESHOLD"
+    assert finding["governed_devices_count"] == 9

@@ -62,17 +62,17 @@ The table below reports equal-device macro summaries across the 9 devices (each 
 
 In accordance with the frozen bracketed-transition methodology (identifying the highest tested load without saturation indicators and the lowest tested load exhibiting saturation indicators):
 
-| Device | Highest Non-Saturated Load | Lowest Saturated Load | Saturation Transition Bracket | Trigger Evidence | Drop Onset Load |
-|---|---|---|---|---|---|
-| `Danmini_Doorbell` | 50 rec/s | 60 rec/s | **50–60 rec/s** | OUTSTANDING_WORK(20.2); DRAIN_DURATION(0.33s); COMPLETION_DEFICIT(2.0rec/s) | 200 rec/s |
-| `Ecobee_Thermostat` | 50 rec/s | 60 rec/s | **50–60 rec/s** | OUTSTANDING_WORK(37.0); DRAIN_DURATION(0.66s); COMPLETION_DEFICIT(3.7rec/s) | 200 rec/s |
-| `Ennio_Doorbell` | 50 rec/s | 60 rec/s | **50–60 rec/s** | OUTSTANDING_WORK(35.0); DRAIN_DURATION(0.59s); COMPLETION_DEFICIT(3.5rec/s) | 200 rec/s |
-| `Philips_B120N10_Baby_Monitor` | 50 rec/s | 60 rec/s | **50–60 rec/s** | OUTSTANDING_WORK(27.8); DRAIN_DURATION(0.47s); COMPLETION_DEFICIT(2.8rec/s) | 200 rec/s |
-| `Provision_PT_737E_Security_Camera` | 50 rec/s | 60 rec/s | **50–60 rec/s** | OUTSTANDING_WORK(16.0); DRAIN_DURATION(0.28s); COMPLETION_DEFICIT(1.6rec/s) | 200 rec/s |
-| `Provision_PT_838_Security_Camera` | 50 rec/s | 60 rec/s | **50–60 rec/s** | OUTSTANDING_WORK(29.0); DRAIN_DURATION(0.52s); COMPLETION_DEFICIT(2.9rec/s) | 200 rec/s |
-| `Samsung_SNH_1011_N_Webcam` | 50 rec/s | 60 rec/s | **50–60 rec/s** | OUTSTANDING_WORK(12.2); DRAIN_DURATION(0.21s) | 200 rec/s |
-| `SimpleHome_XCS7_1002_WHT_Security_Camera` | 50 rec/s | 60 rec/s | **50–60 rec/s** | OUTSTANDING_WORK(23.8); DRAIN_DURATION(0.41s); COMPLETION_DEFICIT(2.4rec/s) | 200 rec/s |
-| `SimpleHome_XCS7_1003_WHT_Security_Camera` | 50 rec/s | 60 rec/s | **50–60 rec/s** | OUTSTANDING_WORK(27.8); DRAIN_DURATION(0.47s); COMPLETION_DEFICIT(2.8rec/s) | 200 rec/s |
+| Device | Highest Non-Saturated Load | Lowest Saturated Load | Saturation Transition Bracket | Evidence at 50 rec/s | Evidence at 60 rec/s | Drop Onset Load |
+|---|---|---|---|---|---|---|
+| `Danmini_Doorbell` | 50 rec/s | 60 rec/s | **50–60 rec/s** | completion=49.92rec/s; drop=0.0%; backlog=0.80recs; queue_p50=0.30ms; cpu=89.4% | completion=58.08rec/s; drop=0.0%; backlog=20.20recs; drain=0.33s; queue_p50=177.07ms; cpu=99.9% | 200 rec/s |
+| `Ecobee_Thermostat` | 50 rec/s | 60 rec/s | **50–60 rec/s** | completion=49.96rec/s; drop=0.0%; backlog=0.40recs; queue_p50=0.29ms; cpu=88.7% | completion=56.40rec/s; drop=0.0%; backlog=37.00recs; drain=0.66s; queue_p50=308.29ms; cpu=100.2% | 200 rec/s |
+| `Ennio_Doorbell` | 50 rec/s | 60 rec/s | **50–60 rec/s** | completion=50.00rec/s; drop=0.0%; backlog=0.00recs; queue_p50=0.28ms; cpu=87.0% | completion=56.60rec/s; drop=0.0%; backlog=35.00recs; drain=0.59s; queue_p50=324.04ms; cpu=100.5% | 200 rec/s |
+| `Philips_B120N10_Baby_Monitor` | 50 rec/s | 60 rec/s | **50–60 rec/s** | completion=49.98rec/s; drop=0.0%; backlog=0.20recs; queue_p50=0.28ms; cpu=87.8% | completion=57.32rec/s; drop=0.0%; backlog=27.80recs; drain=0.47s; queue_p50=209.78ms; cpu=100.1% | 200 rec/s |
+| `Provision_PT_737E_Security_Camera` | 50 rec/s | 60 rec/s | **50–60 rec/s** | completion=50.00rec/s; drop=0.0%; backlog=0.00recs; queue_p50=0.28ms; cpu=87.3% | completion=58.50rec/s; drop=0.0%; backlog=16.00recs; drain=0.28s; queue_p50=165.78ms; cpu=100.2% | 200 rec/s |
+| `Provision_PT_838_Security_Camera` | 50 rec/s | 60 rec/s | **50–60 rec/s** | completion=49.90rec/s; drop=0.0%; backlog=1.00recs; queue_p50=3.29ms; cpu=89.4% | completion=57.20rec/s; drop=0.0%; backlog=29.00recs; drain=0.52s; queue_p50=304.95ms; cpu=100.1% | 200 rec/s |
+| `Samsung_SNH_1011_N_Webcam` | 50 rec/s | 60 rec/s | **50–60 rec/s** | completion=49.96rec/s; drop=0.0%; backlog=0.40recs; queue_p50=0.29ms; cpu=89.9% | completion=58.88rec/s; drop=0.0%; backlog=12.20recs; drain=0.21s; queue_p50=104.36ms; cpu=102.0% | 200 rec/s |
+| `SimpleHome_XCS7_1002_WHT_Security_Camera` | 50 rec/s | 60 rec/s | **50–60 rec/s** | completion=49.94rec/s; drop=0.0%; backlog=0.60recs; queue_p50=0.27ms; cpu=85.9% | completion=57.72rec/s; drop=0.0%; backlog=23.80recs; drain=0.41s; queue_p50=217.99ms; cpu=99.8% | 200 rec/s |
+| `SimpleHome_XCS7_1003_WHT_Security_Camera` | 50 rec/s | 60 rec/s | **50–60 rec/s** | completion=49.92rec/s; drop=0.0%; backlog=0.80recs; queue_p50=6.06ms; cpu=90.6% | completion=57.32rec/s; drop=0.0%; backlog=27.80recs; drain=0.47s; queue_p50=225.43ms; cpu=100.1% | 200 rec/s |
 
 ---
 

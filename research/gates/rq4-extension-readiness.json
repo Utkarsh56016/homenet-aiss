@@ -1,8 +1,8 @@
 {
   "gate_id": "GATE-RQ4-EXTENSION-READINESS-20260818-001",
-  "record_version": 22,
-  "last_updated_utc": "2026-08-19T18:00:00Z",
-  "gate_status": "RQ4_FINDINGS_REPRODUCED_AWAITING_HUMAN_FREEZE",
+  "record_version": 23,
+  "last_updated_utc": "2026-08-20T00:00:00Z",
+  "gate_status": "RQ4_CLOSED_WITH_FROZEN_FINDINGS",
   "scope": "RQ4_ISOLATED_SYSTEMS_CHARACTERIZATION_EXTENSION",
   "governed_devices_count": 9,
   "governed_devices": [
@@ -24,6 +24,8 @@
   "workload_manifest_sha256": "e09ff35a87fb41783e2f0e02c26de65f822d6128ab37f84ce91999f6cad06e50",
   "artifact_manifest_sha256": "782dd262e92432dc59aaa1618deca74dedace89a4d03aa6bbda3dc0d8ef799e1",
   "schedule_manifest_sha256": "85d1fa7ed90dbc4d22fcd9d7ffe2105f80f6bd4716e67375133a60402e529520",
+  "frozen_finding_id": "RQ4-FINDING-FREEZE-20260820-001",
+  "frozen_finding_path": "research/findings/rq4/RQ4-FINDING-FREEZE-20260820-001.json",
   "pilot_summary": {
     "calibration_status": "CALIBRATED_PILOT_VALIDATED",
     "pilot_attempt_001_status": "INVALID_FOR_METHODOLOGY_CALIBRATION",
@@ -237,6 +239,6 @@
     "rq1_status": "CLOSED_AND_IMMUTABLE",
     "rq2_status": "CLOSED_AND_IMMUTABLE",
     "rq3_status": "DEFERRED",
-    "rq4_status": "RQ4_FINDINGS_REPRODUCED_AWAITING_HUMAN_FREEZE"
+    "rq4_status": "CLOSED_WITH_FROZEN_FINDINGS"
   }
 }

@@ -2,7 +2,7 @@
   "analysis_meta": {
     "experiment_id": "HN-AISS-R4-20260818-001",
     "attempt_id": "attempt_004",
-    "analysis_utc": "2026-08-19T17:59:35.668796+00:00",
+    "analysis_utc": "2026-08-19T18:34:15.783037+00:00",
     "analysis_code_git_sha": "e661904a9df5c1ae34edec5e9d4c52f9009288c1",
     "evidence_commit_sha": "a247d1698fbd84cca533b0c7ac56ba6eb4653109",
     "execution_runner_git_sha": "24ee688fe9cabfd01a9c98e27bcd4148b8b3e541",
@@ -14,84 +14,102 @@
   "saturation_brackets": {
     "Danmini_Doorbell": {
       "device": "Danmini_Doorbell",
-      "highest_tested_non_saturated_load": 50.0,
+      "highest_tested_unsaturated_load": 50.0,
       "lowest_tested_saturated_load": 60.0,
       "transition_bracket": "50\u201360 rec/s",
-      "evidence_triggering_saturation": "OUTSTANDING_WORK(20.2); DRAIN_DURATION(0.33s); COMPLETION_DEFICIT(2.0rec/s)",
+      "classification_basis": "DIRECT_DESCRIPTIVE_EVIDENCE_ACROSS_TESTED_LOAD_GRID",
+      "evidence_at_50_recs": "completion=49.92rec/s; drop=0.0%; backlog=0.80recs; queue_p50=0.30ms; cpu=89.4%",
+      "evidence_at_60_recs": "completion=58.08rec/s; drop=0.0%; backlog=20.20recs; drain=0.33s; queue_p50=177.07ms; cpu=99.9%",
       "drop_onset_load": "200 rec/s",
-      "notes": "Drop onset at 200 rec/s; saturation entered at 60 rec/s"
+      "governance_status": "HUMAN_REVIEWED_DESCRIPTIVE_TRANSITION_BRACKET"
     },
     "Ecobee_Thermostat": {
       "device": "Ecobee_Thermostat",
-      "highest_tested_non_saturated_load": 50.0,
+      "highest_tested_unsaturated_load": 50.0,
       "lowest_tested_saturated_load": 60.0,
       "transition_bracket": "50\u201360 rec/s",
-      "evidence_triggering_saturation": "OUTSTANDING_WORK(37.0); DRAIN_DURATION(0.66s); COMPLETION_DEFICIT(3.7rec/s)",
+      "classification_basis": "DIRECT_DESCRIPTIVE_EVIDENCE_ACROSS_TESTED_LOAD_GRID",
+      "evidence_at_50_recs": "completion=49.96rec/s; drop=0.0%; backlog=0.40recs; queue_p50=0.29ms; cpu=88.7%",
+      "evidence_at_60_recs": "completion=56.40rec/s; drop=0.0%; backlog=37.00recs; drain=0.66s; queue_p50=308.29ms; cpu=100.2%",
       "drop_onset_load": "200 rec/s",
-      "notes": "Drop onset at 200 rec/s; saturation entered at 60 rec/s"
+      "governance_status": "HUMAN_REVIEWED_DESCRIPTIVE_TRANSITION_BRACKET"
     },
     "Ennio_Doorbell": {
       "device": "Ennio_Doorbell",
-      "highest_tested_non_saturated_load": 50.0,
+      "highest_tested_unsaturated_load": 50.0,
       "lowest_tested_saturated_load": 60.0,
       "transition_bracket": "50\u201360 rec/s",
-      "evidence_triggering_saturation": "OUTSTANDING_WORK(35.0); DRAIN_DURATION(0.59s); COMPLETION_DEFICIT(3.5rec/s)",
+      "classification_basis": "DIRECT_DESCRIPTIVE_EVIDENCE_ACROSS_TESTED_LOAD_GRID",
+      "evidence_at_50_recs": "completion=50.00rec/s; drop=0.0%; backlog=0.00recs; queue_p50=0.28ms; cpu=87.0%",
+      "evidence_at_60_recs": "completion=56.60rec/s; drop=0.0%; backlog=35.00recs; drain=0.59s; queue_p50=324.04ms; cpu=100.5%",
       "drop_onset_load": "200 rec/s",
-      "notes": "Drop onset at 200 rec/s; saturation entered at 60 rec/s"
+      "governance_status": "HUMAN_REVIEWED_DESCRIPTIVE_TRANSITION_BRACKET"
     },
     "Philips_B120N10_Baby_Monitor": {
       "device": "Philips_B120N10_Baby_Monitor",
-      "highest_tested_non_saturated_load": 50.0,
+      "highest_tested_unsaturated_load": 50.0,
       "lowest_tested_saturated_load": 60.0,
       "transition_bracket": "50\u201360 rec/s",
-      "evidence_triggering_saturation": "OUTSTANDING_WORK(27.8); DRAIN_DURATION(0.47s); COMPLETION_DEFICIT(2.8rec/s)",
+      "classification_basis": "DIRECT_DESCRIPTIVE_EVIDENCE_ACROSS_TESTED_LOAD_GRID",
+      "evidence_at_50_recs": "completion=49.98rec/s; drop=0.0%; backlog=0.20recs; queue_p50=0.28ms; cpu=87.8%",
+      "evidence_at_60_recs": "completion=57.32rec/s; drop=0.0%; backlog=27.80recs; drain=0.47s; queue_p50=209.78ms; cpu=100.1%",
       "drop_onset_load": "200 rec/s",
-      "notes": "Drop onset at 200 rec/s; saturation entered at 60 rec/s"
+      "governance_status": "HUMAN_REVIEWED_DESCRIPTIVE_TRANSITION_BRACKET"
     },
     "Provision_PT_737E_Security_Camera": {
       "device": "Provision_PT_737E_Security_Camera",
-      "highest_tested_non_saturated_load": 50.0,
+      "highest_tested_unsaturated_load": 50.0,
       "lowest_tested_saturated_load": 60.0,
       "transition_bracket": "50\u201360 rec/s",
-      "evidence_triggering_saturation": "OUTSTANDING_WORK(16.0); DRAIN_DURATION(0.28s); COMPLETION_DEFICIT(1.6rec/s)",
+      "classification_basis": "DIRECT_DESCRIPTIVE_EVIDENCE_ACROSS_TESTED_LOAD_GRID",
+      "evidence_at_50_recs": "completion=50.00rec/s; drop=0.0%; backlog=0.00recs; queue_p50=0.28ms; cpu=87.3%",
+      "evidence_at_60_recs": "completion=58.50rec/s; drop=0.0%; backlog=16.00recs; drain=0.28s; queue_p50=165.78ms; cpu=100.2%",
       "drop_onset_load": "200 rec/s",
-      "notes": "Drop onset at 200 rec/s; saturation entered at 60 rec/s"
+      "governance_status": "HUMAN_REVIEWED_DESCRIPTIVE_TRANSITION_BRACKET"
     },
     "Provision_PT_838_Security_Camera": {
       "device": "Provision_PT_838_Security_Camera",
-      "highest_tested_non_saturated_load": 50.0,
+      "highest_tested_unsaturated_load": 50.0,
       "lowest_tested_saturated_load": 60.0,
       "transition_bracket": "50\u201360 rec/s",
-      "evidence_triggering_saturation": "OUTSTANDING_WORK(29.0); DRAIN_DURATION(0.52s); COMPLETION_DEFICIT(2.9rec/s)",
+      "classification_basis": "DIRECT_DESCRIPTIVE_EVIDENCE_ACROSS_TESTED_LOAD_GRID",
+      "evidence_at_50_recs": "completion=49.90rec/s; drop=0.0%; backlog=1.00recs; queue_p50=3.29ms; cpu=89.4%",
+      "evidence_at_60_recs": "completion=57.20rec/s; drop=0.0%; backlog=29.00recs; drain=0.52s; queue_p50=304.95ms; cpu=100.1%",
       "drop_onset_load": "200 rec/s",
-      "notes": "Drop onset at 200 rec/s; saturation entered at 60 rec/s"
+      "governance_status": "HUMAN_REVIEWED_DESCRIPTIVE_TRANSITION_BRACKET"
     },
     "Samsung_SNH_1011_N_Webcam": {
       "device": "Samsung_SNH_1011_N_Webcam",
-      "highest_tested_non_saturated_load": 50.0,
+      "highest_tested_unsaturated_load": 50.0,
       "lowest_tested_saturated_load": 60.0,
       "transition_bracket": "50\u201360 rec/s",
-      "evidence_triggering_saturation": "OUTSTANDING_WORK(12.2); DRAIN_DURATION(0.21s)",
+      "classification_basis": "DIRECT_DESCRIPTIVE_EVIDENCE_ACROSS_TESTED_LOAD_GRID",
+      "evidence_at_50_recs": "completion=49.96rec/s; drop=0.0%; backlog=0.40recs; queue_p50=0.29ms; cpu=89.9%",
+      "evidence_at_60_recs": "completion=58.88rec/s; drop=0.0%; backlog=12.20recs; drain=0.21s; queue_p50=104.36ms; cpu=102.0%",
       "drop_onset_load": "200 rec/s",
-      "notes": "Drop onset at 200 rec/s; saturation entered at 60 rec/s"
+      "governance_status": "HUMAN_REVIEWED_DESCRIPTIVE_TRANSITION_BRACKET"
     },
     "SimpleHome_XCS7_1002_WHT_Security_Camera": {
       "device": "SimpleHome_XCS7_1002_WHT_Security_Camera",
-      "highest_tested_non_saturated_load": 50.0,
+      "highest_tested_unsaturated_load": 50.0,
       "lowest_tested_saturated_load": 60.0,
       "transition_bracket": "50\u201360 rec/s",
-      "evidence_triggering_saturation": "OUTSTANDING_WORK(23.8); DRAIN_DURATION(0.41s); COMPLETION_DEFICIT(2.4rec/s)",
+      "classification_basis": "DIRECT_DESCRIPTIVE_EVIDENCE_ACROSS_TESTED_LOAD_GRID",
+      "evidence_at_50_recs": "completion=49.94rec/s; drop=0.0%; backlog=0.60recs; queue_p50=0.27ms; cpu=85.9%",
+      "evidence_at_60_recs": "completion=57.72rec/s; drop=0.0%; backlog=23.80recs; drain=0.41s; queue_p50=217.99ms; cpu=99.8%",
       "drop_onset_load": "200 rec/s",
-      "notes": "Drop onset at 200 rec/s; saturation entered at 60 rec/s"
+      "governance_status": "HUMAN_REVIEWED_DESCRIPTIVE_TRANSITION_BRACKET"
     },
     "SimpleHome_XCS7_1003_WHT_Security_Camera": {
       "device": "SimpleHome_XCS7_1003_WHT_Security_Camera",
-      "highest_tested_non_saturated_load": 50.0,
+      "highest_tested_unsaturated_load": 50.0,
       "lowest_tested_saturated_load": 60.0,
       "transition_bracket": "50\u201360 rec/s",
-      "evidence_triggering_saturation": "OUTSTANDING_WORK(27.8); DRAIN_DURATION(0.47s); COMPLETION_DEFICIT(2.8rec/s)",
+      "classification_basis": "DIRECT_DESCRIPTIVE_EVIDENCE_ACROSS_TESTED_LOAD_GRID",
+      "evidence_at_50_recs": "completion=49.92rec/s; drop=0.0%; backlog=0.80recs; queue_p50=6.06ms; cpu=90.6%",
+      "evidence_at_60_recs": "completion=57.32rec/s; drop=0.0%; backlog=27.80recs; drain=0.47s; queue_p50=225.43ms; cpu=100.1%",
       "drop_onset_load": "200 rec/s",
-      "notes": "Drop onset at 200 rec/s; saturation entered at 60 rec/s"
+      "governance_status": "HUMAN_REVIEWED_DESCRIPTIVE_TRANSITION_BRACKET"
     }
   },
   "equal_device_macro": [
