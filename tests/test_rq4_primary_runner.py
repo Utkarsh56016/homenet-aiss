@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import multiprocessing as mp
+import os
 import subprocess
 import sys
 import time
@@ -17,6 +18,7 @@ repo_root = Path(__file__).resolve().parents[1]
 if str(repo_root) not in sys.path:
     sys.path.insert(0, str(repo_root))
 
+from homenet_aiss.benchmarking.resource_profiler import DevelopmentHostFingerprint
 from homenet_aiss.data.split_manager import FROZEN_BENIGN_COUNTS
 from homenet_aiss.demo.artifact_resolver import ArtifactResolver
 from homenet_aiss.demo.engine import OfflineDecisionEngine
@@ -523,3 +525,52 @@ def test_no_queue_data_loss_and_saturated_drop_new_accounting():
     assert cond_result["accounting_validation"]["union_closure"] is True
     assert cond_result["accounting_validation"]["processed_closure"] is True
     assert cond_result["accounting_validation"]["producer_exit_ok"] is True
+
+
+def test_cpu_only_cuda_visible_devices_enforcement(monkeypatch):
+    """Verifies that primary thread controls enforce CUDA_VISIBLE_DEVICES='' and fail closed if non-empty."""
+    enforce_single_thread_controls()
+    assert os.environ.get("CUDA_VISIBLE_DEVICES") == ""
+    verify_effective_thread_limits()
+
+    # Tampering with CUDA_VISIBLE_DEVICES must fail closed
+    monkeypatch.setenv("CUDA_VISIBLE_DEVICES", "0")
+    with pytest.raises(RuntimeError, match="PRIMARY_CPU_ONLY_BACKEND_VIOLATION"):
+        verify_effective_thread_limits()
+
+
+def test_development_host_fingerprint_no_cuda_probe():
+    """Verifies that host fingerprint capture operates in CPU-only mode without probing CUDA driver."""
+    fp = DevelopmentHostFingerprint.capture_fingerprint(repo_root=repo_root)
+    assert fp["exact_required"]["torch_cuda_available"] is False
+    assert fp["exact_required"]["primary_execution_backend"] == "CPU_ONLY_SINGLE_THREAD"
+    assert fp["recorded_context"]["cuda_visibility_policy"] == "CUDA_VISIBLE_DEVICES_EMPTY_FOR_CPU_ONLY_PRIMARY"
+    assert fp["recorded_context"]["cuda_probe_performed"] is False
+    assert fp["recorded_context"]["torch_cuda_version"] is None
+
+
+def test_s4_pipeline_cpu_tensors_and_zero_nvidia_descriptors():
+    """Verifies that S4PipelineEvaluator models execute on CPU and open zero NVIDIA device file descriptors."""
+    resolver = ArtifactResolver(repo_root=repo_root)
+    artifacts = resolver.resolve_device("Danmini_Doorbell", ae_seed=42)
+    evaluator = S4PipelineEvaluator(artifacts)
+
+    # Perform a single flow evaluation
+    synthetic_row = np.random.randn(115).astype(np.float32)
+    res = evaluator.evaluate_single_record(synthetic_row, v=1, d=1)
+    assert "p0" in res and "p1" in res and "p2" in res
+    assert res["c"] in (0, 1)
+
+    # Verify no open /dev/nvidia file descriptors
+    fd_dir = Path("/proc/self/fd")
+    if fd_dir.exists():
+        nvidia_fds = []
+        for fd in fd_dir.iterdir():
+            try:
+                target = os.readlink(fd)
+                if "nvidia" in target:
+                    nvidia_fds.append((fd.name, target))
+            except Exception:
+                pass
+        assert len(nvidia_fds) == 0, f"Found open NVIDIA file descriptors during CPU execution: {nvidia_fds}"
+

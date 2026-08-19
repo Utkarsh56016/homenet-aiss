@@ -17,7 +17,8 @@ from __future__ import annotations
 
 import os
 
-# 1. CRITICAL: Configure single-thread environment variables BEFORE importing numerical libraries
+# 1. CRITICAL: Configure single-thread and CPU-only environment variables BEFORE importing numerical libraries
+os.environ["CUDA_VISIBLE_DEVICES"] = ""
 os.environ["OMP_NUM_THREADS"] = "1"
 os.environ["OPENBLAS_NUM_THREADS"] = "1"
 os.environ["MKL_NUM_THREADS"] = "1"
@@ -141,6 +142,7 @@ def check_git_head_equals_origin_main() -> tuple[bool, str, str]:
 def enforce_single_thread_controls() -> dict[str, Any]:
     """Enforces single-threaded CPU execution controls and records active settings."""
     global GLOBAL_THREADPOOL_LIMITER
+    os.environ["CUDA_VISIBLE_DEVICES"] = ""
     os.environ["OMP_NUM_THREADS"] = "1"
     os.environ["OPENBLAS_NUM_THREADS"] = "1"
     os.environ["MKL_NUM_THREADS"] = "1"
@@ -160,6 +162,7 @@ def enforce_single_thread_controls() -> dict[str, Any]:
 
     return {
         "requested_thread_controls": {
+            "CUDA_VISIBLE_DEVICES": os.environ.get("CUDA_VISIBLE_DEVICES"),
             "OMP_NUM_THREADS": os.environ.get("OMP_NUM_THREADS"),
             "OPENBLAS_NUM_THREADS": os.environ.get("OPENBLAS_NUM_THREADS"),
             "MKL_NUM_THREADS": os.environ.get("MKL_NUM_THREADS"),
@@ -179,7 +182,12 @@ def enforce_single_thread_controls() -> dict[str, Any]:
 
 
 def verify_effective_thread_limits() -> None:
-    """Fail-closed assertion that all loaded numerical thread pools report num_threads <= 1."""
+    """Fail-closed assertion that all loaded numerical thread pools report num_threads <= 1 and CUDA is disabled."""
+    if os.environ.get("CUDA_VISIBLE_DEVICES") != "":
+        raise RuntimeError(
+            f"PRIMARY_CPU_ONLY_BACKEND_VIOLATION: CUDA_VISIBLE_DEVICES must be empty for CPU-only primary execution, got '{os.environ.get('CUDA_VISIBLE_DEVICES')}'"
+        )
+
     torch_threads = torch.get_num_threads()
     torch_interop = torch.get_num_interop_threads()
     if torch_threads > 1 or torch_interop > 1:

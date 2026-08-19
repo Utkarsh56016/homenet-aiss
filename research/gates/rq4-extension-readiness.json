@@ -1,8 +1,8 @@
 {
   "gate_id": "GATE-RQ4-EXTENSION-READINESS-20260818-001",
-  "record_version": 16,
-  "last_updated_utc": "2026-08-19T02:46:00Z",
-  "gate_status": "RQ4_ATTEMPT_003_EXECUTION_AUTHORIZED",
+  "record_version": 17,
+  "last_updated_utc": "2026-08-19T13:38:00Z",
+  "gate_status": "RQ4_ATTEMPT_004_READY_AWAITING_HUMAN_AUTHORIZATION",
   "scope": "RQ4_ISOLATED_SYSTEMS_CHARACTERIZATION_EXTENSION",
   "governed_devices_count": 9,
   "governed_devices": [
@@ -16,7 +16,7 @@
     "SimpleHome_XCS7_1002_WHT_Security_Camera",
     "SimpleHome_XCS7_1003_WHT_Security_Camera"
   ],
-  "candidate_primary_runner_git_sha": "9b80e692c76693b10a8d550468686149fa3aeb09",
+  "candidate_primary_runner_git_sha": "PENDING_COMMIT",
   "execution_primary_runner_git_sha": "PENDING_EXECUTION_COMMIT",
   "active_contract_sha256": "4ccd739e1ce62d180d595dda3cf39b918085ce4c581991bef20028ac82314ef5",
   "preflight_manifest_sha256": "01124b74477c8658244bfa880d847648c4e190da6b926d8b80d53153257938a8",
@@ -77,17 +77,39 @@
     "sha256_manifest_verified": true,
     "evidence_preserved": true
   },
-  "attempt_003_preparation": {
+  "primary_execution_attempt_003": {
+    "experiment_id": "HN-AISS-R4-20260818-001",
+    "attempt_id": "attempt_003",
+    "status": "STARTUP_ABORTED_PRE_SCIENTIFIC_EXECUTION",
+    "primary_inference_status": "NOT_VALID_FOR_PRIMARY_RQ4_INFERENCE",
+    "conditions_expected": 360,
+    "conditions_completed": 0,
+    "scientific_conditions_started": 0,
+    "reason": "OBSERVED_KERNEL_DRIVER_WAIT_DURING_PROCESS_STARTUP_BEFORE_FIRST_RQ4_CONDITION",
+    "diagnostic_classification": "GPU_DRIVER_PATH_ASSOCIATED_STARTUP_HANG",
+    "audit_report_path": "research/audits/rq4/HN-AISS-R4-20260818-001/attempt_003-audit.md",
+    "manuscript_evidence_status": "NOT_MANUSCRIPT_EVIDENCE",
+    "execution_runner_git_sha": "88039d3f16e3a33be17599f5224ca28323afd473",
+    "result_path": "research/results/rq4/primary/HN-AISS-R4-20260818-001/attempt_003",
+    "start_utc": "2026-08-18T21:27:07.000000+00:00",
+    "aborted_utc": "2026-08-19T04:39:00.000000+00:00",
+    "sha256_manifest_verified": true,
+    "evidence_preserved": true
+  },
+  "attempt_004_preparation": {
     "target_experiment_id": "HN-AISS-R4-20260818-001",
-    "prepared_attempt_id": "attempt_003",
-    "status": "AUTHORIZED",
-    "candidate_primary_runner_git_sha": "9b80e692c76693b10a8d550468686149fa3aeb09",
-    "authorized": true
+    "prepared_attempt_id": "attempt_004",
+    "status": "PREPARED_AWAITING_HUMAN_AUTHORIZATION",
+    "candidate_primary_runner_git_sha": "PENDING_COMMIT",
+    "authorized": false,
+    "cpu_only_primary_backend": "VERIFIED",
+    "cuda_visible_devices": "EMPTY",
+    "gpu_driver_required_for_startup": false
   },
   "authorization_state": {
     "draft_contract_frozen": true,
     "pilot_benchmark_authorized": false,
-    "primary_benchmark_authorized": true,
+    "primary_benchmark_authorized": false,
     "manuscript_update_authorized": false,
     "rq1_rq2_modification_authorized": false,
     "rq3_activation_authorized": false
@@ -155,6 +177,6 @@
     "rq1_status": "CLOSED_AND_IMMUTABLE",
     "rq2_status": "CLOSED_AND_IMMUTABLE",
     "rq3_status": "DEFERRED",
-    "rq4_status": "ATTEMPT_003_EXECUTION_AUTHORIZED"
+    "rq4_status": "ATTEMPT_004_READY_AWAITING_HUMAN_AUTHORIZATION"
   }
 }
