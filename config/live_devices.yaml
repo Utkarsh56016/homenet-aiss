@@ -1,27 +1,34 @@
-# HomeNet-AiSS Controlled Testbed Manual Device Mappings
+# HomeNet-AiSS Controlled Testbed Manual Device Mappings (Template)
 #
-# Operators can map physical MAC addresses to friendly names and testbed device classes.
-# Note: Manufacturer hints (OUI) are distinct from operator-assigned device classes.
-# Unknown devices default to UNKNOWN unless mapped here.
+# IMPORTANT NOTICE:
+# This file contains operator-supplied demo mappings only. It is not inferred
+# from OUI and does not establish equivalence to N-BaIoT training-device classes.
+#
+# Boundary Rules:
+#   manufacturer_hint != operator_assigned_device_class != frozen_model_device_class
+#
+# - Unknown devices default to UNKNOWN unless mapped here.
+# - vulnerability_context is a demo operator scenario variable and is NOT
+#   derived from real-world CVE/CVSS assessments.
 
 devices:
-  - mac: "b8:27:eb:11:22:33"
-    friendly_name: "Lab Danmini Doorbell"
-    operator_assigned_device_class: "Danmini_Doorbell"
+  - mac: "02:00:00:00:00:01"
+    friendly_name: "Testbed Smart Doorbell"
+    operator_assigned_device_class: "TESTBED_DOORBELL"
     device_importance: 1
     vulnerability_context: 1
-    notes: "Controlled testbed smart doorbell node"
+    notes: "Controlled testbed smart doorbell node (demo operator mapping)"
 
-  - mac: "24:0a:c4:44:55:66"
-    friendly_name: "Lab Smart Plug (ESP32)"
-    operator_assigned_device_class: "SimpleHome_XCS7_1003_WHT_Security_Camera"
+  - mac: "02:00:00:00:00:02"
+    friendly_name: "Testbed Smart Plug"
+    operator_assigned_device_class: "TESTBED_SMART_PLUG"
     device_importance: 0
     vulnerability_context: 0
-    notes: "Controlled testbed smart plug / secondary appliance"
+    notes: "Controlled testbed smart plug / secondary appliance (demo operator mapping)"
 
-  - mac: "50:c7:bf:aa:bb:cc"
-    friendly_name: "TP-Link Smart Bulb"
-    operator_assigned_device_class: "Ecobee_Thermostat"
+  - mac: "02:00:00:00:00:03"
+    friendly_name: "Testbed Sensor Node"
+    operator_assigned_device_class: "TESTBED_SENSOR_NODE"
     device_importance: 1
     vulnerability_context: 0
-    notes: "Testbed environmental controller"
+    notes: "Controlled testbed sensor controller (demo operator mapping)"

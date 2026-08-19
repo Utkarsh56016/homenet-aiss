@@ -179,10 +179,11 @@ def normalize_mac(mac: str | None) -> str:
 
 
 def get_manufacturer_hint(mac: str) -> str | None:
-    """Lookup manufacturer hint by OUI prefix.
+    """Lookup manufacturer hint by OUI prefix using the local curated table.
 
-    NOTE: Manufacturer hint is heuristic only and MUST NOT be treated as proof of
-    exact device model, N-BaIoT class, firmware version, or vulnerability profile.
+    NOTE: Manufacturer hint is a local static heuristic only (not derived from live IEEE
+    registry queries) and MUST NOT be treated as proof of exact device model, N-BaIoT class,
+    firmware version, or vulnerability profile.
     """
     try:
         norm = normalize_mac(mac)
@@ -207,11 +208,11 @@ class DeviceIdentity(BaseModel):
     last_seen: str = Field(..., description="UTC ISO-8601 timestamp of most recent observation.")
     manufacturer_hint: str | None = Field(
         None,
-        description="Manufacturer name inferred from OUI prefix (heuristic only, not proof of device class).",
+        description="Manufacturer name inferred from local curated OUI table (heuristic only, not proof of device class).",
     )
     operator_assigned_device_class: str | None = Field(
         None,
-        description="Operator assigned device class (e.g. 'Danmini_Doorbell', 'smart_plug'). None indicates UNKNOWN.",
+        description="Operator assigned testbed device class (e.g. 'TESTBED_DOORBELL'). Distinct from manufacturer_hint and frozen_model_device_class. None indicates UNKNOWN.",
     )
     mapping_source: Literal["OBSERVED_DEFAULT", "MANUAL_OPERATOR", "OUI_HINT"] = Field(
         "OBSERVED_DEFAULT",
@@ -227,7 +228,7 @@ class DeviceIdentity(BaseModel):
     )
     vulnerability_context: int | None = Field(
         None,
-        description="Operator-configured demonstration vulnerability context factor (e.g. 0 or 1).",
+        description="Operator-configured demonstration scenario context factor (e.g. 0 or 1). Demonstrative only; NOT derived from CVE/CVSS assessments.",
     )
     status: str = Field("ACTIVE", description="Device lifecycle status in testbed.")
     notes: str | None = Field(None, description="Operator notes or observation annotations.")

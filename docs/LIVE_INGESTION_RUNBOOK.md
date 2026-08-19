@@ -92,29 +92,35 @@ Sniffing requires an explicit network interface. The sniffer will **never** sile
 
 ## 4. Manual Device Configuration (`config/live_devices.yaml`)
 
-Operator mappings provide ground truth for controlled testbed nodes:
+Operator mappings provide demonstration metadata and friendly labels for controlled testbed nodes:
 
 ```yaml
+# This file contains operator-supplied demo mappings only.
+# It is not inferred from OUI and does not establish equivalence to N-BaIoT training-device classes.
 devices:
-  - mac: "b8:27:eb:11:22:33"
-    friendly_name: "Lab Danmini Doorbell"
-    operator_assigned_device_class: "Danmini_Doorbell"
+  - mac: "02:00:00:00:00:01"
+    friendly_name: "Testbed Smart Doorbell"
+    operator_assigned_device_class: "TESTBED_DOORBELL"
     device_importance: 1
     vulnerability_context: 1
-    notes: "Controlled testbed smart doorbell node"
+    notes: "Controlled testbed smart doorbell node (demo operator mapping)"
 
-  - mac: "24:0a:c4:44:55:66"
-    friendly_name: "Lab Smart Plug (ESP32)"
-    operator_assigned_device_class: "SimpleHome_XCS7_1003_WHT_Security_Camera"
+  - mac: "02:00:00:00:00:02"
+    friendly_name: "Testbed Smart Plug"
+    operator_assigned_device_class: "TESTBED_SMART_PLUG"
     device_importance: 0
     vulnerability_context: 0
-    notes: "Controlled testbed smart plug"
+    notes: "Controlled testbed smart plug / secondary appliance (demo operator mapping)"
 ```
 
-### Identity Rules:
-1. `manufacturer_hint`: Derived from IEEE OUI database (e.g. "Raspberry Pi Foundation").
-2. `operator_assigned_device_class`: Specified explicitly by operator.
-3. If no operator mapping exists, device remains `operator_assigned_device_class = None` (`UNKNOWN`) and `mapping_source = "OBSERVED_DEFAULT"`.
+### Identity & Provenance Rules:
+1. **OUI Provenance**: `manufacturer_hint` is derived from a local curated OUI-prefix manufacturer-hint table (heuristic only, not an authoritative IEEE database).
+2. **Model-Class Boundary**:
+   $$\text{manufacturer\_hint} \neq \text{operator\_assigned\_device\_class} \neq \text{frozen\_model\_device\_class}$$
+   - Manufacturer hints do **not** assign device classes.
+   - Operator-assigned device classes do **not** establish equivalence to frozen N-BaIoT model device classes without separate empirical justification in Phase B6.
+3. **Vulnerability Context**: `vulnerability_context` is a demo operator scenario variable and is **not** derived from real-world CVE/CVSS assessments.
+4. **Unknown Fallback**: If no operator mapping exists, device remains `operator_assigned_device_class = None` (`UNKNOWN`) and `mapping_source = "OBSERVED_DEFAULT"`.
 
 ---
 

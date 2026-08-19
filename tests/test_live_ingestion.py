@@ -237,13 +237,15 @@ def test_device_registry_manual_mapping_override(tmp_path):
     registry = DeviceRegistry()
 
     config_content = """
+# This file contains operator-supplied demo mappings only.
+# It is not inferred from OUI and does not establish equivalence to N-BaIoT training-device classes.
 devices:
-  - mac: "b8:27:eb:11:22:33"
-    friendly_name: "Lab Danmini Doorbell"
-    operator_assigned_device_class: "Danmini_Doorbell"
+  - mac: "02:00:00:00:00:01"
+    friendly_name: "Testbed Smart Doorbell"
+    operator_assigned_device_class: "TESTBED_DOORBELL"
     device_importance: 1
     vulnerability_context: 1
-    notes: "Target node"
+    notes: "Controlled testbed smart doorbell node (demo operator mapping)"
 """
     cfg_file = tmp_path / "devices.yaml"
     cfg_file.write_text(config_content, encoding="utf-8")
@@ -253,15 +255,15 @@ devices:
     assert count == 1
 
     # Register observation for the mapped MAC
-    dev = registry.register_observation(mac="B8-27-EB-11-22-33", ip="192.168.1.10")
+    dev = registry.register_observation(mac="02-00-00-00-00-01", ip="192.168.1.10")
     assert dev is not None
-    assert dev.observed_mac == "b8:27:eb:11:22:33"
-    assert dev.friendly_name == "Lab Danmini Doorbell"
-    assert dev.operator_assigned_device_class == "Danmini_Doorbell"
+    assert dev.observed_mac == "02:00:00:00:00:01"
+    assert dev.friendly_name == "Testbed Smart Doorbell"
+    assert dev.operator_assigned_device_class == "TESTBED_DOORBELL"
     assert dev.mapping_source == "MANUAL_OPERATOR"
     assert dev.device_importance == 1
     assert dev.vulnerability_context == 1
-    assert dev.notes == "Target node"
+    assert dev.notes == "Controlled testbed smart doorbell node (demo operator mapping)"
 
 
 def test_unknown_device_remains_unknown():
@@ -272,6 +274,36 @@ def test_unknown_device_remains_unknown():
     assert dev.manufacturer_hint == "Espressif Inc."
     assert dev.operator_assigned_device_class is None  # UNKNOWN
     assert dev.mapping_source == "OBSERVED_DEFAULT"
+
+
+def test_model_class_and_oui_boundary_isolation():
+    """Verify strict separation: manufacturer_hint != operator_assigned_device_class != frozen_model_device_class.
+
+    Also verify OUI lookup is a local static heuristic and does NOT infer CVE/CVSS or N-BaIoT classes.
+    """
+    registry = DeviceRegistry()
+
+    # Case 1: Known OUI vendor (Raspberry Pi), unmapped -> hint present, class is None (UNKNOWN)
+    dev_rpi = registry.register_observation(mac="b8:27:eb:aa:bb:cc", ip="10.0.0.5")
+    assert dev_rpi.manufacturer_hint == "Raspberry Pi Foundation"
+    assert dev_rpi.operator_assigned_device_class is None
+    assert dev_rpi.vulnerability_context is None
+
+    # Case 2: Manual operator mapping does not claim N-BaIoT model class equivalence
+    registry.load_manual_mappings({
+        "devices": [
+            {
+                "mac": "b8:27:eb:aa:bb:cc",
+                "operator_assigned_device_class": "TESTBED_GATEWAY_NODE",
+                "friendly_name": "Testbed Gateway",
+                "vulnerability_context": 0,
+            }
+        ]
+    })
+    dev_updated = registry.get_device("b8:27:eb:aa:bb:cc")
+    assert dev_updated.manufacturer_hint == "Raspberry Pi Foundation"
+    assert dev_updated.operator_assigned_device_class == "TESTBED_GATEWAY_NODE"
+    assert dev_updated.mapping_source == "MANUAL_OPERATOR"
 
 
 # ============================================================================
