@@ -12,7 +12,7 @@
   "workload_manifest_sha256": "e09ff35a87fb41783e2f0e02c26de65f822d6128ab37f84ce91999f6cad06e50",
   "artifact_manifest_sha256": "782dd262e92432dc59aaa1618deca74dedace89a4d03aa6bbda3dc0d8ef799e1",
   "preflight_manifest_sha256": "01124b74477c8658244bfa880d847648c4e190da6b926d8b80d53153257938a8",
-  "analysis_timestamp_utc": "2026-08-19T18:34:15.785704+00:00",
+  "analysis_timestamp_utc": "2026-08-19T18:41:03.757377+00:00",
   "primary_inference_status": "ACCEPTED_PRIMARY_RQ4_RAW_EVIDENCE",
   "provenance_corrections": [
     {
