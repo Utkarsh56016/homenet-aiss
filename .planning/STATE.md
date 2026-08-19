@@ -5,10 +5,10 @@ milestone_name: milestone
 current_phase: 03
 current_phase_name: frozen-baseline-decision-and-evaluation-harness
 status: ready-for-human-completion-review
-stopped_at: RQ4 Primary Attempt 004 Executed and Complete (Full 360 Conditions Valid - Awaiting Independent Post-Run Audit)
-last_updated: "2026-08-19T16:42:00Z"
+stopped_at: RQ4 Primary Attempt 004 Audited & Accepted (Systems Envelope Analysis Complete - Awaiting Human Finding Review)
+last_updated: "2026-08-19T16:55:00Z"
 last_activity: 2026-08-19
-last_activity_desc: Primary attempt 004 successfully completed all 360 conditions with status VALID, 100% verified accounting closures, verified single-thread pool controls, and bit-exact SHA-256 manifest. Awaiting independent post-run audit.
+last_activity_desc: Independent post-execution audit accepted attempt 004 as authoritative primary raw evidence. Completed descriptive statistical analysis, per-device saturation brackets, equal-device macro aggregation, latency/resource envelopes, and H5 disposition analysis.
 progress:
   total_phases: 7
   completed_phases: 4
@@ -23,13 +23,13 @@ progress:
 See: .planning/PROJECT.md (updated 2026-08-14)
 
 **Core value:** Produce defensible, reproducible evidence for whether a contextual detector-consensus-aware response policy reduces unnecessary IoT containment while preserving attack-containment effectiveness on edge-constrained home-network infrastructure.
-**Current focus:** RQ4 Isolated Systems Evaluation Extension (Attempt 004 Complete — Awaiting Independent Audit)
+**Current focus:** RQ4 Isolated Systems Evaluation Extension (Attempt 004 Audited & Accepted — Analysis Complete)
 
 ## Current Position
 
 Phase: 03 (frozen-baseline-decision-and-evaluation-harness) — COMPLETED & CLOSED
-Status: RQ4 PRIMARY ATTEMPT 004 COMPLETE — AWAITING INDEPENDENT AUDIT
-Last activity: 2026-08-19 — Attempt 004 executed 360/360 conditions valid; SHA-256 manifest locked; gate set to RQ4_ATTEMPT_004_COMPLETE_AWAITING_INDEPENDENT_AUDIT
+Status: RQ4 ATTEMPT 004 AUDITED & ACCEPTED — SYSTEMS ANALYSIS COMPLETE — AWAITING HUMAN FINDING REVIEW
+Last activity: 2026-08-19 — Attempt 004 raw evidence accepted; systems characterization tables/figures generated; gate set to RQ4_ATTEMPT_004_AUDIT_ACCEPTED_ANALYSIS_COMPLETE_AWAITING_FINDING_REVIEW
 
 Progress: ░░░░░░░░░░ [██████████] 100% of approved offline research scope
 
@@ -46,19 +46,24 @@ Progress: ░░░░░░░░░░ [██████████] 100% o
   - Attempt 001 raw evidence preserved under sha256 manifest; audited as INVALID_FOR_PRIMARY_RQ4_INFERENCE due to ineffective OpenBLAS thread control.
   - Attempt 002 raw evidence preserved under 169-file sha256 manifest; audited as INCOMPLETE_INTERRUPTED due to external IDE server restart.
   - Attempt 003 raw evidence preserved under 5-file sha256 manifest; audited as STARTUP_ABORTED_PRE_SCIENTIFIC_EXECUTION due to GPU driver kernel wait at startup.
-  - Attempt 004 executed under verified CPU-only single-thread controls:
-    - 360 / 360 conditions completed with `status: "VALID"`.
+  - Attempt 004 raw evidence AUDITED & ACCEPTED under `research/audits/rq4/HN-AISS-R4-20260818-001/attempt_004-audit.md`:
+    - 360 / 360 conditions complete with `status: "VALID"`.
     - Submitted: 247,995 | Accepted: 228,774 | Dropped: 19,221 | Processed: 228,774.
-    - 100% disjoint, union, and processed accounting closures verified across all 360 conditions.
-    - 45 / 45 device load events verified with `effective_thread_control_status == VERIFIED_ALL_APPLICABLE_POOLS_LE_1`.
-    - 370 / 370 entries in `sha256_manifest.json` verified bit-exact.
-    - Results NOT yet accepted: Independent post-execution audit required before manuscript evidence update.
-    - Gate status: `RQ4_ATTEMPT_004_COMPLETE_AWAITING_INDEPENDENT_AUDIT`.
+    - 100% accounting closures and single-thread pool controls verified across all 45 load events.
+    - 370 raw and manifest files verified bit-exact under SHA-256 manifest.
+  - Systems Characterization & Analysis Complete:
+    - Linear unsaturated region: 1.0 to 40.0 rec/s (zero drop, zero backlog, sub-ms queueing, 17.0–17.6 ms service time).
+    - Saturation transition bracket: 50.0 to 60.0 rec/s across all 9 devices.
+    - Saturated completion plateau: 57.2 to 57.8 rec/s single-worker ceiling.
+    - Memory envelope: 578.1 ± 14.5 MB mean RSS (peak 711.0 ± 5.2 MB).
+    - H5 disposition: `H5_NOT_FORMALLY_TESTABLE_AGAINST_PREDEFINED_ACCEPTABILITY_THRESHOLD`.
+    - Gate status: `RQ4_ATTEMPT_004_AUDIT_ACCEPTED_ANALYSIS_COMPLETE_AWAITING_FINDING_REVIEW`.
+    - Manuscript registries untouched (`manuscript_update_authorized: false`).
 
 ## Pending Todos
 
-- Independent post-execution audit of attempt 004.
-- Scientific interpretation and manuscript registry integration upon audit acceptance.
+- Human scientific finding review of attempt 004 analysis report and derived tables.
+- Formal manuscript registry update upon human authorization.
 
 ## Blockers/Concerns
 

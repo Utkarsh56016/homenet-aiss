@@ -258,6 +258,8 @@ function validateRq4Governance(options = {}) {
         'RQ4_ATTEMPT_004_READY_AWAITING_HUMAN_AUTHORIZATION',
         'RQ4_ATTEMPT_004_EXECUTION_AUTHORIZED',
         'RQ4_ATTEMPT_004_COMPLETE_AWAITING_INDEPENDENT_AUDIT',
+        'RQ4_ATTEMPT_004_AUDIT_ACCEPTED_ANALYSIS_COMPLETE_AWAITING_FINDING_REVIEW',
+        'RQ4_ATTEMPT_004_AUDIT_ACCEPTED_ANALYSIS_COMPLETE',
       ];
       if (!allowedStatuses.includes(gate.gate_status)) {
         errors.push(`RQ4 gate_status must be one of ${JSON.stringify(allowedStatuses)}, got '${gate.gate_status}'`);

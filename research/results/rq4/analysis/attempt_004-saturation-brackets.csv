@@ -1,0 +1,10 @@
+device,highest_tested_non_saturated_load,lowest_tested_saturated_load,transition_bracket,evidence_triggering_saturation,drop_onset_load,notes
+Danmini_Doorbell,50.0,60.0,50–60 rec/s,OUTSTANDING_WORK(20.2); DRAIN_DURATION(0.33s); COMPLETION_DEFICIT(2.0rec/s),200 rec/s,Drop onset at 200 rec/s; saturation entered at 60 rec/s
+Ecobee_Thermostat,50.0,60.0,50–60 rec/s,OUTSTANDING_WORK(37.0); DRAIN_DURATION(0.66s); COMPLETION_DEFICIT(3.7rec/s),200 rec/s,Drop onset at 200 rec/s; saturation entered at 60 rec/s
+Ennio_Doorbell,50.0,60.0,50–60 rec/s,OUTSTANDING_WORK(35.0); DRAIN_DURATION(0.59s); COMPLETION_DEFICIT(3.5rec/s),200 rec/s,Drop onset at 200 rec/s; saturation entered at 60 rec/s
+Philips_B120N10_Baby_Monitor,50.0,60.0,50–60 rec/s,OUTSTANDING_WORK(27.8); DRAIN_DURATION(0.47s); COMPLETION_DEFICIT(2.8rec/s),200 rec/s,Drop onset at 200 rec/s; saturation entered at 60 rec/s
+Provision_PT_737E_Security_Camera,50.0,60.0,50–60 rec/s,OUTSTANDING_WORK(16.0); DRAIN_DURATION(0.28s); COMPLETION_DEFICIT(1.6rec/s),200 rec/s,Drop onset at 200 rec/s; saturation entered at 60 rec/s
+Provision_PT_838_Security_Camera,50.0,60.0,50–60 rec/s,OUTSTANDING_WORK(29.0); DRAIN_DURATION(0.52s); COMPLETION_DEFICIT(2.9rec/s),200 rec/s,Drop onset at 200 rec/s; saturation entered at 60 rec/s
+Samsung_SNH_1011_N_Webcam,50.0,60.0,50–60 rec/s,OUTSTANDING_WORK(12.2); DRAIN_DURATION(0.21s),200 rec/s,Drop onset at 200 rec/s; saturation entered at 60 rec/s
+SimpleHome_XCS7_1002_WHT_Security_Camera,50.0,60.0,50–60 rec/s,OUTSTANDING_WORK(23.8); DRAIN_DURATION(0.41s); COMPLETION_DEFICIT(2.4rec/s),200 rec/s,Drop onset at 200 rec/s; saturation entered at 60 rec/s
+SimpleHome_XCS7_1003_WHT_Security_Camera,50.0,60.0,50–60 rec/s,OUTSTANDING_WORK(27.8); DRAIN_DURATION(0.47s); COMPLETION_DEFICIT(2.8rec/s),200 rec/s,Drop onset at 200 rec/s; saturation entered at 60 rec/s

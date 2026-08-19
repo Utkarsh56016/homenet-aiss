@@ -1,0 +1,135 @@
+import csv
+import json
+import hashlib
+import sys
+from pathlib import Path
+import pytest
+
+REPO_ROOT = Path(__file__).resolve().parent.parent
+if str(REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT))
+
+from scripts.research.analyze_rq4_primary import (
+    analyze_rq4,
+    GOVERNED_DEVICES,
+    LOAD_GRID,
+    LOAD_IDS,
+    EXPECTED_CONDITION_COUNT,
+    compute_descriptive_stats,
+)
+
+
+def test_compute_descriptive_stats():
+    vals = [10.0, 20.0, 30.0, 40.0, 50.0]
+    res = compute_descriptive_stats(vals)
+    assert res["mean"] == 30.0
+    assert res["median"] == 30.0
+    assert res["min"] == 10.0
+    assert res["max"] == 50.0
+    assert abs(res["std"] - 15.8113883) < 1e-4
+
+
+def test_analyze_rq4_execution_and_schema_counts():
+    payload = analyze_rq4(REPO_ROOT)
+    assert payload["analysis_meta"]["total_conditions"] == EXPECTED_CONDITION_COUNT
+    assert payload["analysis_meta"]["governed_devices_count"] == 9
+    assert payload["analysis_meta"]["load_points_count"] == 8
+    assert payload["analysis_meta"]["repetitions_count"] == 5
+
+    # Check that CSV files exist and have expected row counts
+    analysis_dir = REPO_ROOT / "research/results/rq4/analysis"
+
+    # Condition metrics CSV: 1 header + 360 rows
+    cond_csv = analysis_dir / "attempt_004-condition-metrics.csv"
+    with open(cond_csv, "r", encoding="utf-8") as f:
+        rows = list(csv.reader(f))
+    assert len(rows) == 361
+
+    # Device summary CSV: 1 header + 72 rows (9 devices x 8 loads)
+    dev_csv = analysis_dir / "attempt_004-device-load-summary.csv"
+    with open(dev_csv, "r", encoding="utf-8") as f:
+        rows = list(csv.reader(f))
+    assert len(rows) == 73
+
+    # Equal-device macro CSV: 1 header + 8 rows
+    macro_csv = analysis_dir / "attempt_004-equal-device-macro.csv"
+    with open(macro_csv, "r", encoding="utf-8") as f:
+        rows = list(csv.reader(f))
+    assert len(rows) == 9
+
+    # Saturation brackets CSV: 1 header + 9 rows
+    sat_csv = analysis_dir / "attempt_004-saturation-brackets.csv"
+    with open(sat_csv, "r", encoding="utf-8") as f:
+        rows = list(csv.reader(f))
+    assert len(rows) == 10
+
+
+def test_saturation_bracket_logic_and_zero_drop_distinction():
+    """Verifies that saturation bracket recognizes backlog even when drop == 0."""
+    sat_csv = REPO_ROOT / "research/results/rq4/analysis/attempt_004-saturation-brackets.csv"
+    with open(sat_csv, "r", encoding="utf-8") as f:
+        reader = csv.DictReader(f)
+        sat_rows = list(reader)
+
+    assert len(sat_rows) == 9
+    for r in sat_rows:
+        # All devices transition between 50 and 60 rec/s
+        assert r["transition_bracket"] == "50–60 rec/s"
+        assert float(r["highest_tested_non_saturated_load"]) == 50.0
+        assert float(r["lowest_tested_saturated_load"]) == 60.0
+        # Drop onset is 200 rec/s, distinct from saturation onset (60 rec/s)
+        assert r["drop_onset_load"] == "200 rec/s"
+        assert "OUTSTANDING_WORK" in r["evidence_triggering_saturation"] or "COMPLETION_DEFICIT" in r["evidence_triggering_saturation"]
+
+
+def test_equal_device_macro_ordering_and_monotonicity():
+    """Verifies that equal-device macro properly averages device means."""
+    macro_csv = REPO_ROOT / "research/results/rq4/analysis/attempt_004-equal-device-macro.csv"
+    with open(macro_csv, "r", encoding="utf-8") as f:
+        reader = csv.DictReader(f)
+        macro_rows = list(reader)
+
+    assert len(macro_rows) == 8
+    target_rates = [float(r["target_offered_rate"]) for r in macro_rows]
+    assert target_rates == [1.0, 20.0, 40.0, 50.0, 60.0, 80.0, 100.0, 200.0]
+
+    # Rates 1, 20, 40, 50 sustain completion equal to offered rate
+    for i in range(4):
+        offered = float(macro_rows[i]["target_offered_rate"])
+        comp = float(macro_rows[i]["macro_completion_rate_mean"])
+        assert abs(offered - comp) < 0.1
+        assert float(macro_rows[i]["macro_drop_rate_mean"]) == 0.0
+
+    # Rates 60, 80, 100, 200 plateau around 57.2 - 57.8 rec/s
+    for i in range(4, 8):
+        comp = float(macro_rows[i]["macro_completion_rate_mean"])
+        assert 56.0 <= comp <= 59.0
+
+
+def test_analysis_determinism_and_hash_identity():
+    """Verifies that repeated execution of analyze_rq4 produces bit-exact identical outputs."""
+    analysis_dir = REPO_ROOT / "research/results/rq4/analysis"
+    target_files = [
+        "attempt_004-condition-metrics.csv",
+        "attempt_004-device-load-summary.csv",
+        "attempt_004-equal-device-macro.csv",
+        "attempt_004-saturation-brackets.csv",
+        "figures/fig_rq4_01_completion_vs_offered.csv",
+        "figures/fig_rq4_02_queue_wait_p99.csv",
+        "figures/fig_rq4_03_input_record_drop_rate.csv",
+        "figures/fig_rq4_04_worker_cpu_mean.csv",
+        "figures/fig_rq4_05_worker_rss.csv",
+        "figures/fig_rq4_06_macro_envelope.csv",
+    ]
+
+    hashes_run1 = {}
+    analyze_rq4(REPO_ROOT)
+    for fname in target_files:
+        hashes_run1[fname] = hashlib.sha256((analysis_dir / fname).read_bytes()).hexdigest()
+
+    hashes_run2 = {}
+    analyze_rq4(REPO_ROOT)
+    for fname in target_files:
+        hashes_run2[fname] = hashlib.sha256((analysis_dir / fname).read_bytes()).hexdigest()
+
+    assert hashes_run1 == hashes_run2

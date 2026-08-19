@@ -1,8 +1,8 @@
 {
   "gate_id": "GATE-RQ4-EXTENSION-READINESS-20260818-001",
-  "record_version": 20,
-  "last_updated_utc": "2026-08-19T16:42:00Z",
-  "gate_status": "RQ4_ATTEMPT_004_COMPLETE_AWAITING_INDEPENDENT_AUDIT",
+  "record_version": 21,
+  "last_updated_utc": "2026-08-19T16:55:00Z",
+  "gate_status": "RQ4_ATTEMPT_004_AUDIT_ACCEPTED_ANALYSIS_COMPLETE_AWAITING_FINDING_REVIEW",
   "scope": "RQ4_ISOLATED_SYSTEMS_CHARACTERIZATION_EXTENSION",
   "governed_devices_count": 9,
   "governed_devices": [
@@ -99,8 +99,11 @@
   "primary_execution_attempt_004": {
     "experiment_id": "HN-AISS-R4-20260818-001",
     "attempt_id": "attempt_004",
-    "status": "COMPLETE_AWAITING_AUDIT",
-    "primary_inference_status": "PENDING_INDEPENDENT_AUDIT",
+    "status": "ACCEPTED_AS_PRIMARY_RQ4_RAW_EVIDENCE",
+    "primary_inference_status": "ACCEPTED_PRIMARY_RQ4_RAW_EVIDENCE",
+    "audit_status": "AUDITED_AND_ACCEPTED",
+    "audit_report_path": "research/audits/rq4/HN-AISS-R4-20260818-001/attempt_004-audit.md",
+    "analysis_path": "research/results/rq4/analysis/attempt_004-analysis.json",
     "conditions_expected": 360,
     "conditions_completed": 360,
     "conditions_valid": 360,
@@ -121,7 +124,7 @@
   "attempt_004_preparation": {
     "target_experiment_id": "HN-AISS-R4-20260818-001",
     "prepared_attempt_id": "attempt_004",
-    "status": "EXECUTED",
+    "status": "AUDITED_AND_ACCEPTED",
     "candidate_primary_runner_git_sha": "0f287192f9a92bb7e3b30a6c8da43c9a445b069f",
     "authorized": false,
     "cpu_only_primary_backend": "VERIFIED",
@@ -224,6 +227,6 @@
     "rq1_status": "CLOSED_AND_IMMUTABLE",
     "rq2_status": "CLOSED_AND_IMMUTABLE",
     "rq3_status": "DEFERRED",
-    "rq4_status": "ATTEMPT_004_COMPLETE_AWAITING_INDEPENDENT_AUDIT"
+    "rq4_status": "ATTEMPT_004_AUDIT_ACCEPTED_ANALYSIS_COMPLETE_AWAITING_FINDING_REVIEW"
   }
 }
