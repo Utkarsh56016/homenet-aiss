@@ -1,11 +1,18 @@
 # RQ4 Primary Systems Characterization — Attempt 004 Analysis Report
 
-**Experiment ID:** `HN-AISS-R4-20260818-001`  
-**Attempt ID:** `attempt_004` (Accepted Primary Raw Dataset)  
-**Execution Commit:** `24ee688fe9cabfd01a9c98e27bcd4148b8b3e541`  
-**Evidence Commit:** `a247d1698fbd84cca533b0c7ac56ba6eb4653109`  
-**Platform:** x86_64 Development Host (AMD Ryzen 5 5600H, Linux 7.1.8-arch1-3)  
-**Execution Backend:** `CPU_ONLY_SINGLE_THREAD` (Single S4 Worker, `limits=1`, `CUDA_VISIBLE_DEVICES=""`)  
+**Experiment ID:** `HN-AISS-R4-20260818-001`
+
+**Attempt ID:** `attempt_004` (Accepted Primary Raw Dataset)
+
+**Execution Commit:** `24ee688fe9cabfd01a9c98e27bcd4148b8b3e541`
+
+**Evidence Commit:** `a247d1698fbd84cca533b0c7ac56ba6eb4653109`
+
+**Analysis Code Commit:** `e661904a9df5c1ae34edec5e9d4c52f9009288c1`
+
+**Platform:** x86_64 Development Host (AMD Ryzen 5 5600H, Linux 7.1.8-arch1-3)
+
+**Execution Backend:** `CPU_ONLY_SINGLE_THREAD` (Single S4 Worker, `limits=1`, `CUDA_VISIBLE_DEVICES=""`)
 
 ---
 

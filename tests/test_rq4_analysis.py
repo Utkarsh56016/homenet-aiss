@@ -133,3 +133,32 @@ def test_analysis_determinism_and_hash_identity():
         hashes_run2[fname] = hashlib.sha256((analysis_dir / fname).read_bytes()).hexdigest()
 
     assert hashes_run1 == hashes_run2
+
+
+def test_analysis_provenance_and_git_commit_resolution():
+    """Verifies that analysis_code_git_sha resolves in git and is distinct from evidence_commit_sha."""
+    import subprocess
+    prov_path = REPO_ROOT / "research/results/rq4/analysis/analysis_provenance.json"
+    prov = json.loads(prov_path.read_text(encoding="utf-8"))
+
+    analysis_sha = prov["analysis_code_git_sha"]
+    evidence_sha = prov["evidence_commit_sha"]
+    runner_sha = prov["execution_runner_git_sha"]
+
+    assert len(analysis_sha) == 40
+    assert len(evidence_sha) == 40
+    assert len(runner_sha) == 40
+
+    # The three identities must be distinct
+    assert analysis_sha != evidence_sha
+    assert analysis_sha != runner_sha
+    assert evidence_sha != runner_sha
+
+    # Verify that analysis_code_git_sha resolves as a commit in git
+    res = subprocess.run(["git", "cat-file", "-t", analysis_sha], cwd=REPO_ROOT, capture_output=True, text=True)
+    assert res.returncode == 0
+    assert res.stdout.strip() == "commit"
+
+    # Verify that the commit contains scripts/research/analyze_rq4_primary.py
+    res_show = subprocess.run(["git", "show", "--stat", analysis_sha], cwd=REPO_ROOT, capture_output=True, text=True)
+    assert "scripts/research/analyze_rq4_primary.py" in res_show.stdout

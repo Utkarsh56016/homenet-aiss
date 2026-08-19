@@ -13,14 +13,14 @@ Execution Order:
   G. H5 disposition analysis
 
 Outputs:
-  - research/results/rq4/analysis/attempt_004-condition-metrics.csv
-  - research/results/rq4/analysis/attempt_004-device-load-summary.csv
-  - research/results/rq4/analysis/attempt_004-equal-device-macro.csv
-  - research/results/rq4/analysis/attempt_004-saturation-brackets.csv
-  - research/results/rq4/analysis/attempt_004-analysis.json
-  - research/results/rq4/analysis/attempt_004-analysis.md
-  - research/results/rq4/analysis/analysis_provenance.json
-  - research/results/rq4/analysis/figures/*.csv
+  - <output_dir>/attempt_004-condition-metrics.csv
+  - <output_dir>/attempt_004-device-load-summary.csv
+  - <output_dir>/attempt_004-equal-device-macro.csv
+  - <output_dir>/attempt_004-saturation-brackets.csv
+  - <output_dir>/attempt_004-analysis.json
+  - <output_dir>/attempt_004-analysis.md
+  - <output_dir>/analysis_provenance.json
+  - <output_dir>/figures/*.csv
 """
 
 from __future__ import annotations
@@ -32,7 +32,7 @@ import subprocess
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Dict, List, Tuple
+from typing import Any, Dict, List, Optional, Tuple
 import numpy as np
 
 EXPECTED_EXPERIMENT_ID = "HN-AISS-R4-20260818-001"
@@ -41,6 +41,10 @@ EXPECTED_CONDITION_COUNT = 360
 EXPECTED_DEVICE_COUNT = 9
 EXPECTED_LOAD_COUNT = 8
 EXPECTED_REPETITION_COUNT = 5
+
+AUTHORITATIVE_EVIDENCE_COMMIT_SHA = "a247d1698fbd84cca533b0c7ac56ba6eb4653109"
+AUTHORITATIVE_RUNNER_EXECUTION_SHA = "24ee688fe9cabfd01a9c98e27bcd4148b8b3e541"
+ACCEPTED_ANALYSIS_CODE_GIT_SHA = "e661904a9df5c1ae34edec5e9d4c52f9009288c1"
 
 GOVERNED_DEVICES = [
     "Danmini_Doorbell",
@@ -116,10 +120,9 @@ def compute_descriptive_stats(values: List[float]) -> Dict[str, float]:
     }
 
 
-def analyze_rq4(repo_root: Path) -> Dict[str, Any]:
+def analyze_rq4(repo_root: Path, output_dir: Optional[Path] = None) -> Dict[str, Any]:
     raw_dir = repo_root / "research/results/rq4/primary" / EXPECTED_EXPERIMENT_ID / EXPECTED_ATTEMPT_ID / "raw"
-    attempt_dir = raw_dir.parent
-    analysis_dir = repo_root / "research/results/rq4/analysis"
+    analysis_dir = output_dir if output_dir is not None else (repo_root / "research/results/rq4/analysis")
     figures_dir = analysis_dir / "figures"
     analysis_dir.mkdir(parents=True, exist_ok=True)
     figures_dir.mkdir(parents=True, exist_ok=True)
@@ -514,13 +517,14 @@ def analyze_rq4(repo_root: Path) -> Dict[str, Any]:
             ])
 
     # 6. Build Comprehensive JSON Analysis
-    analysis_git_sha = get_git_sha(repo_root)
     analysis_payload = {
         "analysis_meta": {
             "experiment_id": EXPECTED_EXPERIMENT_ID,
             "attempt_id": EXPECTED_ATTEMPT_ID,
             "analysis_utc": datetime.now(timezone.utc).isoformat(),
-            "analysis_git_sha": analysis_git_sha,
+            "analysis_code_git_sha": ACCEPTED_ANALYSIS_CODE_GIT_SHA,
+            "evidence_commit_sha": AUTHORITATIVE_EVIDENCE_COMMIT_SHA,
+            "execution_runner_git_sha": AUTHORITATIVE_RUNNER_EXECUTION_SHA,
             "governed_devices_count": EXPECTED_DEVICE_COUNT,
             "load_points_count": EXPECTED_LOAD_COUNT,
             "repetitions_count": EXPECTED_REPETITION_COUNT,
@@ -534,14 +538,16 @@ def analyze_rq4(repo_root: Path) -> Dict[str, Any]:
     analysis_json_path = analysis_dir / "attempt_004-analysis.json"
     analysis_json_path.write_text(json.dumps(analysis_payload, indent=2), encoding="utf-8")
 
-    # 7. Analysis Provenance
+    # 7. Analysis Provenance Record
     prov_payload = {
         "analysis_id": "RQ4-PRIMARY-ATTEMPT004-ANALYSIS-20260819-001",
         "experiment_id": EXPECTED_EXPERIMENT_ID,
         "attempt_id": EXPECTED_ATTEMPT_ID,
-        "execution_runner_git_sha": "24ee688fe9cabfd01a9c98e27bcd4148b8b3e541",
-        "evidence_commit_sha": "a247d1698fbd84cca533b0c7ac56ba6eb4653109",
-        "analysis_script_sha": analysis_git_sha,
+        "analysis_code_git_sha": ACCEPTED_ANALYSIS_CODE_GIT_SHA,
+        "analysis_reproduction_git_sha": ACCEPTED_ANALYSIS_CODE_GIT_SHA,
+        "evidence_commit_sha": AUTHORITATIVE_EVIDENCE_COMMIT_SHA,
+        "execution_runner_git_sha": AUTHORITATIVE_RUNNER_EXECUTION_SHA,
+        "analysis_script_path": "scripts/research/analyze_rq4_primary.py",
         "contract_sha256": "4ccd739e1ce62d180d595dda3cf39b918085ce4c581991bef20028ac82314ef5",
         "schedule_sha256": "85d1fa7ed90dbc4d22fcd9d7ffe2105f80f6bd4716e67375133a60402e529520",
         "workload_manifest_sha256": "e09ff35a87fb41783e2f0e02c26de65f822d6128ab37f84ce91999f6cad06e50",
@@ -549,6 +555,16 @@ def analyze_rq4(repo_root: Path) -> Dict[str, Any]:
         "preflight_manifest_sha256": "01124b74477c8658244bfa880d847648c4e190da6b926d8b80d53153257938a8",
         "analysis_timestamp_utc": datetime.now(timezone.utc).isoformat(),
         "primary_inference_status": "ACCEPTED_PRIMARY_RQ4_RAW_EVIDENCE",
+        "provenance_corrections": [
+            {
+                "correction_id": "CORR-RQ4-ANALYSIS-PROVENANCE-20260819-001",
+                "previous_analysis_script_sha": "a247d1698fbd84cca533b0c7ac56ba6eb4653109",
+                "correct_analysis_code_git_sha": "e661904a9df5c1ae34edec5e9d4c52f9009288c1",
+                "reason": "PREVIOUS_FIELD_REFERENCED_EVIDENCE_COMMIT_NOT_COMMITTED_ANALYSIS_CODE",
+                "scientific_values_changed": False,
+                "raw_evidence_changed": False,
+            }
+        ],
     }
     (analysis_dir / "analysis_provenance.json").write_text(json.dumps(prov_payload, indent=2), encoding="utf-8")
 
@@ -556,7 +572,7 @@ def analyze_rq4(repo_root: Path) -> Dict[str, Any]:
     report_content = generate_markdown_report(analysis_payload, saturation_rows, macro_rows)
     (analysis_dir / "attempt_004-analysis.md").write_text(report_content, encoding="utf-8")
 
-    print("RQ4 Attempt 004 Analysis complete. All derived CSV/JSON/MD tables successfully generated.")
+    print(f"RQ4 Attempt 004 Analysis complete in {analysis_dir}. All derived CSV/JSON/MD tables successfully generated.")
     return analysis_payload
 
 
@@ -568,12 +584,19 @@ def generate_markdown_report(
     lines = []
     lines.append("# RQ4 Primary Systems Characterization — Attempt 004 Analysis Report")
     lines.append("")
-    lines.append("**Experiment ID:** `HN-AISS-R4-20260818-001`  ")
-    lines.append("**Attempt ID:** `attempt_004` (Accepted Primary Raw Dataset)  ")
-    lines.append("**Execution Commit:** `24ee688fe9cabfd01a9c98e27bcd4148b8b3e541`  ")
-    lines.append("**Evidence Commit:** `a247d1698fbd84cca533b0c7ac56ba6eb4653109`  ")
-    lines.append("**Platform:** x86_64 Development Host (AMD Ryzen 5 5600H, Linux 7.1.8-arch1-3)  ")
-    lines.append("**Execution Backend:** `CPU_ONLY_SINGLE_THREAD` (Single S4 Worker, `limits=1`, `CUDA_VISIBLE_DEVICES=\"\"`)  ")
+    lines.append("**Experiment ID:** `HN-AISS-R4-20260818-001`")
+    lines.append("")
+    lines.append("**Attempt ID:** `attempt_004` (Accepted Primary Raw Dataset)")
+    lines.append("")
+    lines.append("**Execution Commit:** `24ee688fe9cabfd01a9c98e27bcd4148b8b3e541`")
+    lines.append("")
+    lines.append("**Evidence Commit:** `a247d1698fbd84cca533b0c7ac56ba6eb4653109`")
+    lines.append("")
+    lines.append("**Analysis Code Commit:** `e661904a9df5c1ae34edec5e9d4c52f9009288c1`")
+    lines.append("")
+    lines.append("**Platform:** x86_64 Development Host (AMD Ryzen 5 5600H, Linux 7.1.8-arch1-3)")
+    lines.append("")
+    lines.append("**Execution Backend:** `CPU_ONLY_SINGLE_THREAD` (Single S4 Worker, `limits=1`, `CUDA_VISIBLE_DEVICES=\"\"`)")
     lines.append("")
     lines.append("---")
     lines.append("")

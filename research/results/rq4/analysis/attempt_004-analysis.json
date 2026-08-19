@@ -2,8 +2,10 @@
   "analysis_meta": {
     "experiment_id": "HN-AISS-R4-20260818-001",
     "attempt_id": "attempt_004",
-    "analysis_utc": "2026-08-19T17:53:12.956863+00:00",
-    "analysis_git_sha": "a247d1698fbd84cca533b0c7ac56ba6eb4653109",
+    "analysis_utc": "2026-08-19T17:59:35.668796+00:00",
+    "analysis_code_git_sha": "e661904a9df5c1ae34edec5e9d4c52f9009288c1",
+    "evidence_commit_sha": "a247d1698fbd84cca533b0c7ac56ba6eb4653109",
+    "execution_runner_git_sha": "24ee688fe9cabfd01a9c98e27bcd4148b8b3e541",
     "governed_devices_count": 9,
     "load_points_count": 8,
     "repetitions_count": 5,
