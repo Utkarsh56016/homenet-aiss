@@ -279,6 +279,17 @@ function validateRq4Governance(options = {}) {
         }
       }
 
+      // Candidate runner SHA verification
+      if (gate.candidate_primary_runner_git_sha) {
+        const cSha = gate.candidate_primary_runner_git_sha;
+        if (gate.gate_status.includes('READY') && cSha.includes('PENDING')) {
+          errors.push(`Gate in status ${gate.gate_status} must not have candidate_primary_runner_git_sha 'PENDING'`);
+        }
+        if (!/^[0-9a-f]{40}$/.test(cSha) && !cSha.includes('PENDING')) {
+          errors.push(`candidate_primary_runner_git_sha must be a 40-character lowercase hex string, got '${cSha}'`);
+        }
+      }
+
       // Verify preflight report and non-null AE hashes
       const preflightDir = path.join(rootDir, 'research/preflight/rq4-primary/preflight_002');
       const artifactManifestPath = path.join(preflightDir, 'device_artifact_manifest.json');

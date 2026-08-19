@@ -542,10 +542,12 @@ def test_cpu_only_cuda_visible_devices_enforcement(monkeypatch):
 def test_development_host_fingerprint_no_cuda_probe():
     """Verifies that host fingerprint capture operates in CPU-only mode without probing CUDA driver."""
     fp = DevelopmentHostFingerprint.capture_fingerprint(repo_root=repo_root)
-    assert fp["exact_required"]["torch_cuda_available"] is False
+    assert fp["exact_required"]["torch_cuda_available"] is None
+    assert fp["exact_required"]["cuda_runtime_status"] == "NOT_PROBED_CPU_ONLY_PRIMARY"
     assert fp["exact_required"]["primary_execution_backend"] == "CPU_ONLY_SINGLE_THREAD"
     assert fp["recorded_context"]["cuda_visibility_policy"] == "CUDA_VISIBLE_DEVICES_EMPTY_FOR_CPU_ONLY_PRIMARY"
     assert fp["recorded_context"]["cuda_probe_performed"] is False
+    assert fp["recorded_context"]["cuda_runtime_status"] == "NOT_PROBED_CPU_ONLY_PRIMARY"
     assert fp["recorded_context"]["torch_cuda_version"] is None
 
 
@@ -573,4 +575,20 @@ def test_s4_pipeline_cpu_tensors_and_zero_nvidia_descriptors():
             except Exception:
                 pass
         assert len(nvidia_fds) == 0, f"Found open NVIDIA file descriptors during CPU execution: {nvidia_fds}"
+
+
+def test_candidate_runner_sha_provenance_and_git_resolution():
+    """Verifies that candidate runner SHA in gate matches the accepted implementation commit and resolves in git."""
+    gate_path = repo_root / "research/gates/rq4-extension-readiness.json"
+    gate = json.loads(gate_path.read_text(encoding="utf-8"))
+    candidate_sha = gate["candidate_primary_runner_git_sha"]
+
+    assert len(candidate_sha) == 40
+    assert candidate_sha == "0f287192f9a92bb7e3b30a6c8da43c9a445b069f"
+
+    # Verify git object resolution
+    res = subprocess.run(["git", "cat-file", "-t", candidate_sha], cwd=repo_root, capture_output=True, text=True)
+    assert res.returncode == 0
+    assert res.stdout.strip() == "commit"
+
 
