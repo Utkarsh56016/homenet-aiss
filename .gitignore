@@ -42,6 +42,8 @@ scripts/*
 !scripts/portability/run_formal_arm64_pass_a.py
 !scripts/audits/
 !scripts/audits/generate_capstone_completion_lock.py
+!scripts/compatibility/
+!scripts/compatibility/verify_frozen_115_schema.py
 
 
 

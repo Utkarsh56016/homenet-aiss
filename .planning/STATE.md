@@ -2,13 +2,13 @@
 gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
-current_phase: B5
-current_phase_name: live-ingestion-and-device-identity
-status: ENGINEERING_INCREMENT_ACCEPTED
-stopped_at: Phase B5 Live Ingestion & Device Identity Completed (Engineering Increment Accepted - Ready for Phase B6)
-last_updated: "2026-08-20T02:30:00.000000+00:00"
+current_phase: B6A
+current_phase_name: live-115-feature-semantic-compatibility-lock
+status: B6A_COMPATIBILITY_INVESTIGATION_COMPLETE
+stopped_at: Phase B6-A Compatibility Lock Finalized (Disposition: B6A_PARTIALLY_COMPATIBLE_REQUIRES_ADAPTER_WORK)
+last_updated: "2026-08-20T02:45:00.000000+00:00"
 last_activity: 2026-08-20
-last_activity_desc: Implemented passive live capture (Scapy AsyncSniffer), packet metadata record, device identity, thread-safe device registry, manual mapping override, structured JSONL capture log, and test suite.
+last_activity_desc: Completed Phase B6-A live 115-feature semantic compatibility investigation. Resolved AfterImage packet-stream incremental damped statistic semantics. Produced compatibility lock, matrix, source log, and reference assessment.
 progress:
   total_phases: 12
   completed_phases: 5
@@ -23,15 +23,15 @@ progress:
 See: .planning/PROJECT.md (updated 2026-08-14)
 
 **Core value:** Produce defensible, reproducible evidence for whether a contextual detector-consensus-aware response policy reduces unnecessary IoT containment while preserving attack-containment effectiveness on edge-constrained home-network infrastructure.
-**Current focus:** Capstone Completion & Live Testbed Demonstration Roadmap (Phase B5 Accepted)
+**Current focus:** Capstone Completion & Live Testbed Demonstration Roadmap (Phase B6-A Compatibility Lock)
 
 ## Current Position
 
-Phase: B5 (live-ingestion-and-device-identity) — COMPLETED
-Status: ENGINEERING_INCREMENT_ACCEPTED
-Last activity: 2026-08-20 — Phase B5 live ingestion and device identity implemented and verified.
+Phase: B6-A (live-115-feature-semantic-compatibility-lock) — INVESTIGATION COMPLETE
+Status: B6A_COMPATIBILITY_INVESTIGATION_COMPLETE (Disposition: B6A_PARTIALLY_COMPATIBLE_REQUIRES_ADAPTER_WORK)
+Last activity: 2026-08-20 — Phase B6-A compatibility investigation completed and locked.
 
-Progress: ░░░░░░░░░░ [██████████] 100% of approved offline research scope; Phase B5 passive ingestion accepted.
+Progress: ░░░░░░░░░░ [██████████] 100% of approved offline research scope; Phase B6-A compatibility locked.
 
 ## Execution State Summary
 
@@ -43,14 +43,16 @@ Progress: ░░░░░░░░░░ [██████████] 100% o
 - [Capstones B1-B3]: B1, B2, B3 ACCEPTED under SIMULATED_OFFLINE action mode.
 - [RQ4 Extension]: Primary Attempt 004 accepted, systems envelope characterized, findings frozen under research/findings/rq4/RQ4-FINDING-FREEZE-20260820-001.json. Gate is RQ4_CLOSED_WITH_FROZEN_FINDINGS.
 - [Capstone Completion Lock (Phase B4 Final)]: ACCEPTED_AND_CLOSED (37 source requirements mapped across Proposal Objectives and PRD FRs/NFRs: 16 verified, 3 not live-validated, 9 design-only, 6 not implemented, 3 deferred).
-- [Phase B5 (Live Ingestion & Device Identity)]:
-  - Status: ENGINEERING_INCREMENT_ACCEPTED.
-  - Deliverables: Scapy AsyncSniffer passive ingestion, deterministic PacketMetadata, DeviceIdentity with OUI lookup separation, thread-safe DeviceRegistry with manual mapping overrides, bounded queue with INGESTION_QUEUE_DROP tracking, structured JSONL CaptureLogger, and rootless test suite.
-  - Scientific boundary: LIVE_115_FEATURE_EXTRACTION = NOT_IMPLEMENTED; LIVE_DETECTOR_INFERENCE = NOT_IMPLEMENTED; NETWORK_ACTUATION = NOT_IMPLEMENTED.
+- [Phase B5 (Live Ingestion & Device Identity)]: ACCEPTED_AND_CLOSED (ENGINEERING_INCREMENT_ACCEPTED).
+- [Phase B6-A (Live 115-Feature Semantic Compatibility Lock)]:
+  - Status: B6A_COMPATIBILITY_INVESTIGATION_COMPLETE.
+  - Disposition: B6A_PARTIALLY_COMPATIBLE_REQUIRES_ADAPTER_WORK.
+  - Key Findings: 115 features are per-packet online damped incremental statistics (AfterImage: MI_dir, H, HH, HH_jit, HpHp across 5 decay lambdas), NOT conventional completed 5-tuple flow records. Phase B5 metadata is sufficient. Recommends clean-room Python/NumPy AfterImage adapter in Phase B6-B validated against reference golden vectors.
+  - Device Boundary: Physical testbed device != frozen N-BaIoT training device classes.
 
 ## Pending Todos
 
-- Phase B6: Live Feature Extraction & Detection Adapter (FlowBuilder 5-tuple aggregation).
+- Phase B6-B: Implement Clean-Room AfterImage Packet Stream Extractor & Golden Fixture Validation.
 
 ## Blockers/Concerns
 

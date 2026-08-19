@@ -14,10 +14,17 @@ This document governs the remaining engineering phases required to deliver the f
 - Does NOT attempt 115-feature extraction.
 - Tests: `tests/test_live_ingestion.py`.
 
-### Phase B6: Live Feature Extraction & Detection Adapter
-- Implement `src/homenet_aiss/ingestion/flow_builder.py` (5-tuple aggregation, state tracking).
-- Implement `src/homenet_aiss/ingestion/feature_adapter.py` bridging real-time flows to model input scaler.
-- Tests: `tests/test_flow_builder.py`.
+### Phase B6-A: Live 115-Feature Semantic Compatibility Lock [COMPLETED & LOCKED]
+- Formal semantic investigation of the frozen 115-feature N-BaIoT model contract.
+- Established per-packet AfterImage incremental damped statistics semantics (5 streams: MI_dir, H, HH, HH_jit, HpHp across 5 lambdas).
+- Ruled out conventional 5-tuple completed flow aggregation as incompatible with frozen model inputs.
+- Disposition: `B6A_PARTIALLY_COMPATIBLE_REQUIRES_ADAPTER_WORK`.
+
+### Phase B6-B: Live Packet Stream Extractor & Detection Adapter [READY]
+- Implement `src/homenet_aiss/ingestion/stream_stats.py` (Damped 1D/2D incremental statistics).
+- Implement `src/homenet_aiss/ingestion/packet_feature_adapter.py` (Per-packet 115-vector generation from `PacketMetadata`).
+- Validate parity against golden reference vectors before connecting to frozen detector inference.
+- Tests: `tests/test_packet_feature_adapter.py`.
 
 ### Phase B7: Safe Network Action Executor
 - Implement `src/homenet_aiss/executor/network_actions.py` (`tc` rate-limiting, `iptables`/`nftables` block/redirect, rollback commands).
