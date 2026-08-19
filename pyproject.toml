@@ -21,6 +21,8 @@ dependencies = [
     "fastapi>=0.110.0",
     "uvicorn>=0.28.0",
     "pydantic>=2.6.0",
+    "scapy>=2.7.0",
+    "pyyaml>=6.0.0",
 ]
 
 [project.optional-dependencies]
@@ -32,6 +34,7 @@ dev = [
 [project.scripts]
 homenet-aiss-demo = "homenet_aiss.demo.cli:main"
 homenet-aiss-api = "homenet_aiss.service.cli:main"
+homenet-aiss-sniffer = "homenet_aiss.ingestion.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]

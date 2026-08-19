@@ -2,18 +2,18 @@
 gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
-current_phase: B4
-current_phase_name: capstone-requirements-completion-lock
-status: ready-for-human-completion-review
-stopped_at: Capstone Requirements Completion Lock Finalized (Audit Finalized - Awaiting Human Acceptance to Authorize Phase B5)
-last_updated: "2026-08-19T20:39:37.036381+00:00"
-last_activity: 2026-08-19
-last_activity_desc: Final Capstone Completion Lock audit. Recomputed dynamic counts (37 source requirements: 16 verified, 3 not live-validated, 9 design-only, 6 not implemented, 3 deferred). Mandatory demo=33, paper=17; scientific scope=20, demo scope=33.
+current_phase: B5
+current_phase_name: live-ingestion-and-device-identity
+status: ENGINEERING_INCREMENT_ACCEPTED
+stopped_at: Phase B5 Live Ingestion & Device Identity Completed (Engineering Increment Accepted - Ready for Phase B6)
+last_updated: "2026-08-20T02:30:00.000000+00:00"
+last_activity: 2026-08-20
+last_activity_desc: Implemented passive live capture (Scapy AsyncSniffer), packet metadata record, device identity, thread-safe device registry, manual mapping override, structured JSONL capture log, and test suite.
 progress:
   total_phases: 12
-  completed_phases: 4
+  completed_phases: 5
   deferred_phases: 2
-  pending_phases: 6
+  pending_phases: 5
 ---
 
 # Project State: HomeNet-AiSS
@@ -23,15 +23,15 @@ progress:
 See: .planning/PROJECT.md (updated 2026-08-14)
 
 **Core value:** Produce defensible, reproducible evidence for whether a contextual detector-consensus-aware response policy reduces unnecessary IoT containment while preserving attack-containment effectiveness on edge-constrained home-network infrastructure.
-**Current focus:** Capstone Completion & Live Testbed Demonstration Roadmap (Phase B4 Corrective Lock)
+**Current focus:** Capstone Completion & Live Testbed Demonstration Roadmap (Phase B5 Accepted)
 
 ## Current Position
 
-Phase: B4 (capstone-requirements-completion-lock) — FINALIZED
-Status: B4_FINAL_AWAITING_HUMAN_ACCEPTANCE — B5_UNAUTHORIZED
-Last activity: 2026-08-19 — Reconciled source requirements (37 total: mandatory demo=33, mandatory paper=17; scientific scope=20, demo scope=33).
+Phase: B5 (live-ingestion-and-device-identity) — COMPLETED
+Status: ENGINEERING_INCREMENT_ACCEPTED
+Last activity: 2026-08-20 — Phase B5 live ingestion and device identity implemented and verified.
 
-Progress: ░░░░░░░░░░ [██████████] 100% of approved offline research scope; live demo roadmap mapped.
+Progress: ░░░░░░░░░░ [██████████] 100% of approved offline research scope; Phase B5 passive ingestion accepted.
 
 ## Execution State Summary
 
@@ -42,18 +42,15 @@ Progress: ░░░░░░░░░░ [██████████] 100% o
 - [RQ3]: RQ3 remains DEFERRED.
 - [Capstones B1-B3]: B1, B2, B3 ACCEPTED under SIMULATED_OFFLINE action mode.
 - [RQ4 Extension]: Primary Attempt 004 accepted, systems envelope characterized, findings frozen under research/findings/rq4/RQ4-FINDING-FREEZE-20260820-001.json. Gate is RQ4_CLOSED_WITH_FROZEN_FINDINGS.
-- [Capstone Completion Lock (Phase B4 Final)]:
-  - 37 source requirements mapped across Proposal Objectives and PRD FRs/NFRs.
-  - Status counts: 16 Implemented & Verified, 3 Implemented Not Live-Validated, 9 Design-Only, 6 Not Implemented, 3 Deferred.
-  - Mandatory before demo: 33 | Mandatory before paper: 17 | Scientific scope: 20 | Demo scope: 33.
-  - Overclaim corrections: SM-01 NOT_MET_AS_WRITTEN at primary q=.01; exact CVE/CVSS NOT_IMPLEMENTED; original weighted risk formula NOT_IMPLEMENTED_AS_WRITTEN; PRD-NFR-SCALE device-count scaling NOT_TESTED; RQ2 REDIRECT not evaluated as primary action; live 115-feature extraction NOT_IMPLEMENTED.
-  - Survey requirement: SURVEY_NOT_REQUIRED_BY_SOURCES recorded as audit finding.
-  - Phase B5 status: B5_UNAUTHORIZED (Awaiting human acceptance).
+- [Capstone Completion Lock (Phase B4 Final)]: ACCEPTED_AND_CLOSED (37 source requirements mapped across Proposal Objectives and PRD FRs/NFRs: 16 verified, 3 not live-validated, 9 design-only, 6 not implemented, 3 deferred).
+- [Phase B5 (Live Ingestion & Device Identity)]:
+  - Status: ENGINEERING_INCREMENT_ACCEPTED.
+  - Deliverables: Scapy AsyncSniffer passive ingestion, deterministic PacketMetadata, DeviceIdentity with OUI lookup separation, thread-safe DeviceRegistry with manual mapping overrides, bounded queue with INGESTION_QUEUE_DROP tracking, structured JSONL CaptureLogger, and rootless test suite.
+  - Scientific boundary: LIVE_115_FEATURE_EXTRACTION = NOT_IMPLEMENTED; LIVE_DETECTOR_INFERENCE = NOT_IMPLEMENTED; NETWORK_ACTUATION = NOT_IMPLEMENTED.
 
 ## Pending Todos
 
-- Human review and acceptance of Phase B4 corrective audit.
-- Human authorization to initiate Phase B5 (Live Ingestion & Device Discovery).
+- Phase B6: Live Feature Extraction & Detection Adapter (FlowBuilder 5-tuple aggregation).
 
 ## Blockers/Concerns
 

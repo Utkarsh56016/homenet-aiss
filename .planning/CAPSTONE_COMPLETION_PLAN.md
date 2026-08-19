@@ -9,7 +9,7 @@ This document governs the remaining engineering phases required to deliver the f
 - Reconciled conflicts (Consensus vs Confidence, Firewall vs VLAN, x86_64 vs Jetson, RQ3 boundary).
 - Produced completion lock matrix and dependency plan.
 
-### Phase B5: Live Ingestion & Device Identity [UNAUTHORIZED - READY]
+### Phase B5: Live Ingestion & Device Identity [COMPLETED - ENGINEERING INCREMENT ACCEPTED]
 - Scope strictly limited to: passive packet capture (`scapy.AsyncSniffer`), packet metadata/timestamps, interface lifecycle, passive device identity (ARP/DHCP sniffing + OUI lookup), manual device mapping overrides, and capture logging.
 - Does NOT attempt 115-feature extraction.
 - Tests: `tests/test_live_ingestion.py`.

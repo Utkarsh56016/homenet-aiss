@@ -1,0 +1,37 @@
+"""HomeNet-AiSS passive live network ingestion and device identity layer."""
+
+from homenet_aiss.ingestion.capture_log import CaptureLogger
+from homenet_aiss.ingestion.device_identity import (
+    DeviceIdentity,
+    get_manufacturer_hint,
+    normalize_mac,
+)
+from homenet_aiss.ingestion.device_registry import DeviceRegistry
+from homenet_aiss.ingestion.packet_types import (
+    CaptureEvent,
+    CaptureSessionRecord,
+    PacketMetadata,
+    get_utc_timestamp_iso,
+)
+from homenet_aiss.ingestion.sniffer import (
+    LiveSniffer,
+    PacketParser,
+    generate_session_id,
+    list_available_interfaces,
+)
+
+__all__ = [
+    "CaptureEvent",
+    "CaptureLogger",
+    "CaptureSessionRecord",
+    "DeviceIdentity",
+    "DeviceRegistry",
+    "LiveSniffer",
+    "PacketMetadata",
+    "PacketParser",
+    "generate_session_id",
+    "get_manufacturer_hint",
+    "get_utc_timestamp_iso",
+    "list_available_interfaces",
+    "normalize_mac",
+]

@@ -1,0 +1,27 @@
+# HomeNet-AiSS Controlled Testbed Manual Device Mappings
+#
+# Operators can map physical MAC addresses to friendly names and testbed device classes.
+# Note: Manufacturer hints (OUI) are distinct from operator-assigned device classes.
+# Unknown devices default to UNKNOWN unless mapped here.
+
+devices:
+  - mac: "b8:27:eb:11:22:33"
+    friendly_name: "Lab Danmini Doorbell"
+    operator_assigned_device_class: "Danmini_Doorbell"
+    device_importance: 1
+    vulnerability_context: 1
+    notes: "Controlled testbed smart doorbell node"
+
+  - mac: "24:0a:c4:44:55:66"
+    friendly_name: "Lab Smart Plug (ESP32)"
+    operator_assigned_device_class: "SimpleHome_XCS7_1003_WHT_Security_Camera"
+    device_importance: 0
+    vulnerability_context: 0
+    notes: "Controlled testbed smart plug / secondary appliance"
+
+  - mac: "50:c7:bf:aa:bb:cc"
+    friendly_name: "TP-Link Smart Bulb"
+    operator_assigned_device_class: "Ecobee_Thermostat"
+    device_importance: 1
+    vulnerability_context: 0
+    notes: "Testbed environmental controller"
