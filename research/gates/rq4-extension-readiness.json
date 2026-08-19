@@ -1,8 +1,8 @@
 {
   "gate_id": "GATE-RQ4-EXTENSION-READINESS-20260818-001",
-  "record_version": 18,
-  "last_updated_utc": "2026-08-19T15:02:00Z",
-  "gate_status": "RQ4_ATTEMPT_004_READY_AWAITING_HUMAN_AUTHORIZATION",
+  "record_version": 19,
+  "last_updated_utc": "2026-08-19T15:08:00Z",
+  "gate_status": "RQ4_ATTEMPT_004_EXECUTION_AUTHORIZED",
   "scope": "RQ4_ISOLATED_SYSTEMS_CHARACTERIZATION_EXTENSION",
   "governed_devices_count": 9,
   "governed_devices": [
@@ -99,9 +99,9 @@
   "attempt_004_preparation": {
     "target_experiment_id": "HN-AISS-R4-20260818-001",
     "prepared_attempt_id": "attempt_004",
-    "status": "PREPARED_AWAITING_HUMAN_AUTHORIZATION",
+    "status": "AUTHORIZED",
     "candidate_primary_runner_git_sha": "0f287192f9a92bb7e3b30a6c8da43c9a445b069f",
-    "authorized": false,
+    "authorized": true,
     "cpu_only_primary_backend": "VERIFIED",
     "cuda_visible_devices": "EMPTY",
     "gpu_driver_required_for_startup": false
@@ -109,7 +109,7 @@
   "authorization_state": {
     "draft_contract_frozen": true,
     "pilot_benchmark_authorized": false,
-    "primary_benchmark_authorized": false,
+    "primary_benchmark_authorized": true,
     "manuscript_update_authorized": false,
     "rq1_rq2_modification_authorized": false,
     "rq3_activation_authorized": false
@@ -160,6 +160,23 @@
       "authorized_preflight_manifest_sha256": "01124b74477c8658244bfa880d847648c4e190da6b926d8b80d53153257938a8",
       "accepted_candidate_runner_sha": "9b80e692c76693b10a8d550468686149fa3aeb09",
       "authorized_utc": "2026-08-18T21:15:00Z"
+    },
+    {
+      "decision_id": "HUMAN-AUTH-RQ4-PRIMARY-ATTEMPT-004-20260819-001",
+      "decision": "AUTHORIZE_FROZEN_RQ4_FULL_PRIMARY_ATTEMPT_004",
+      "experiment_id": "HN-AISS-R4-20260818-001",
+      "attempt": "attempt_004",
+      "authorization_scope": "EXACT_EXISTING_FROZEN_RQ4_CONTRACT_AND_FULL_360_CONDITION_SCHEDULE_ONLY",
+      "contract_id": "CONTRACT-RQ4-SYSTEMS-EVALUATION-20260818-001",
+      "contract_record_version": 3,
+      "amendment_id": "AMEND-RQ4-PREEXEC-20260818-001",
+      "authorized_contract_sha256": "4ccd739e1ce62d180d595dda3cf39b918085ce4c581991bef20028ac82314ef5",
+      "authorized_schedule_sha256": "85d1fa7ed90dbc4d22fcd9d7ffe2105f80f6bd4716e67375133a60402e529520",
+      "authorized_workload_manifest_sha256": "e09ff35a87fb41783e2f0e02c26de65f822d6128ab37f84ce91999f6cad06e50",
+      "authorized_artifact_manifest_sha256": "782dd262e92432dc59aaa1618deca74dedace89a4d03aa6bbda3dc0d8ef799e1",
+      "authorized_preflight_manifest_sha256": "01124b74477c8658244bfa880d847648c4e190da6b926d8b80d53153257938a8",
+      "accepted_candidate_runner_sha": "0f287192f9a92bb7e3b30a6c8da43c9a445b069f",
+      "authorized_utc": "2026-08-19T15:08:00Z"
     }
   ],
   "authorization_metadata_corrections": [
@@ -185,6 +202,6 @@
     "rq1_status": "CLOSED_AND_IMMUTABLE",
     "rq2_status": "CLOSED_AND_IMMUTABLE",
     "rq3_status": "DEFERRED",
-    "rq4_status": "ATTEMPT_004_READY_AWAITING_HUMAN_AUTHORIZATION"
+    "rq4_status": "ATTEMPT_004_EXECUTION_AUTHORIZED"
   }
 }
