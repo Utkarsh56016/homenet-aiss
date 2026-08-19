@@ -40,6 +40,8 @@ scripts/*
 !scripts/portability/run_arm64_compatibility.py
 !scripts/portability/generate_x86_portability_reference.py
 !scripts/portability/run_formal_arm64_pass_a.py
+!scripts/audits/
+!scripts/audits/generate_capstone_completion_lock.py
 
 
 

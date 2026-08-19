@@ -4,14 +4,14 @@ This document governs the remaining engineering phases required to deliver the f
 
 ## Phased Implementation Roadmap
 
-### Phase B4: Capstone Requirements Completion Lock [COMPLETED]
+### Phase B4: Capstone Requirements Completion Lock [COMPLETED - CORRECTED]
 - Comprehensive audit of Proposal, PRD, Architecture, and Roadmap against codebase.
 - Reconciled conflicts (Consensus vs Confidence, Firewall vs VLAN, x86_64 vs Jetson, RQ3 boundary).
 - Produced completion lock matrix and dependency plan.
 
-### Phase B5: Live Ingestion & Device Identity
-- Implement `src/homenet_aiss/ingestion/sniffer.py` using `scapy.AsyncSniffer` on target interface.
-- Implement `src/homenet_aiss/ingestion/device_discovery.py` (passive ARP/DHCP sniffer + OUI manufacturer lookup).
+### Phase B5: Live Ingestion & Device Identity [UNAUTHORIZED - READY]
+- Scope strictly limited to: passive packet capture (`scapy.AsyncSniffer`), packet metadata/timestamps, interface lifecycle, passive device identity (ARP/DHCP sniffing + OUI lookup), manual device mapping overrides, and capture logging.
+- Does NOT attempt 115-feature extraction.
 - Tests: `tests/test_live_ingestion.py`.
 
 ### Phase B6: Live Feature Extraction & Detection Adapter
@@ -36,7 +36,7 @@ This document governs the remaining engineering phases required to deliver the f
 - Tests: `tests/test_live_service_integration.py`.
 
 ### Phase B10: Full Controlled-Device Rehearsal
-- Conduct end-to-end rehearsal on 2-4 testbed devices (benign monitoring -> attack injection -> consensus alert -> firewall drop -> honeypot session -> rollback).
+- Conduct end-to-end rehearsal on 2-4 testbed devices.
 - Capture demo evidence log (`HN-AISS-DEMO-<YYYYMMDD>-001`).
 
 ### Phase B11: Final Demo Evidence Lock
