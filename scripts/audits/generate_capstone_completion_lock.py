@@ -44,6 +44,8 @@ REQUIREMENTS_MATRIX: List[Dict[str, Any]] = [
             "research/results/rq1-integrated-finding.md"
         ],
         "current_status": "IMPLEMENTED_AND_VERIFIED",
+        "original_requirement_fulfillment": "MET_AS_WRITTEN",
+        "refined_governed_design_status": "IMPLEMENTED_AND_VERIFIED",
         "original_success_metric_status": "MET_AS_WRITTEN",
         "required_before_final_paper": True,
         "required_before_final_live_demo": True,
@@ -75,6 +77,8 @@ REQUIREMENTS_MATRIX: List[Dict[str, Any]] = [
             "research/results/rq1-resource-characterization.md"
         ],
         "current_status": "IMPLEMENTED_AND_VERIFIED",
+        "original_requirement_fulfillment": "MET_AS_WRITTEN",
+        "refined_governed_design_status": "IMPLEMENTED_AND_VERIFIED",
         "original_success_metric_status": "MET_AS_WRITTEN",
         "required_before_final_paper": True,
         "required_before_final_live_demo": True,
@@ -105,6 +109,8 @@ REQUIREMENTS_MATRIX: List[Dict[str, Any]] = [
             "research/gates/rq1-gate-closure.json"
         ],
         "current_status": "IMPLEMENTED_AND_VERIFIED",
+        "original_requirement_fulfillment": "NOT_IMPLEMENTED_AS_WRITTEN",
+        "refined_governed_design_status": "IMPLEMENTED_AND_VERIFIED",
         "original_success_metric_status": "NOT_MET_AS_WRITTEN",
         "required_before_final_paper": True,
         "required_before_final_live_demo": True,
@@ -128,6 +134,8 @@ REQUIREMENTS_MATRIX: List[Dict[str, Any]] = [
         "current_implementation_files": [],
         "current_validation_files": [],
         "current_status": "NOT_IMPLEMENTED",
+        "original_requirement_fulfillment": "NOT_IMPLEMENTED_AS_WRITTEN",
+        "refined_governed_design_status": "NOT_APPLICABLE",
         "original_success_metric_status": "NOT_TESTED",
         "required_before_final_paper": False,
         "required_before_final_live_demo": True,
@@ -162,12 +170,14 @@ REQUIREMENTS_MATRIX: List[Dict[str, Any]] = [
             "research/gates/rq2-gate-closure.json"
         ],
         "current_status": "IMPLEMENTED_AND_VERIFIED",
-        "original_success_metric_status": "MET_WITH_REFINED_TERMINOLOGY",
+        "original_requirement_fulfillment": "SCIENTIFICALLY_SUPERSEDED",
+        "refined_governed_design_status": "IMPLEMENTED_AND_VERIFIED",
+        "original_success_metric_status": "SCIENTIFICALLY_SUPERSEDED",
         "required_before_final_paper": True,
         "required_before_final_live_demo": True,
         "deferral_permitted": "no",
         "deferral_rationale": None,
-        "research_claim_impact": "In governed RQ2, contextual risk is formulated via binary contextual vulnerability V, device-importance D, and joint risk state R = V + D, interacting with anomaly state A and consensus C. The linear formula R = alpha*A + beta*V + gamma*D was scientifically refined.",
+        "research_claim_impact": "Original Proposal multi-factor weighted fusion (R = alpha*A + beta*V + gamma*D) is SCIENTIFICALLY_SUPERSEDED. Governed RQ2 contextual policy (binary V, D; R = V + D; A as primary IF anomaly; C = detector agreement) is IMPLEMENTED_AND_VERIFIED under controlled contexts.",
         "demo_impact": "Decision engine computes composite contextual state for live flows.",
         "next_engineering_phase": "B5 / B9",
         "acceptance_criteria": "Contextual risk engine evaluates V, D, and A without uncalibrated ad-hoc heuristics.",
@@ -185,6 +195,8 @@ REQUIREMENTS_MATRIX: List[Dict[str, Any]] = [
         "current_implementation_files": [],
         "current_validation_files": [],
         "current_status": "NOT_IMPLEMENTED",
+        "original_requirement_fulfillment": "NOT_IMPLEMENTED_AS_WRITTEN",
+        "refined_governed_design_status": "NOT_APPLICABLE",
         "original_success_metric_status": "SCIENTIFICALLY_SUPERSEDED",
         "required_before_final_paper": False,
         "required_before_final_live_demo": True,
@@ -215,6 +227,8 @@ REQUIREMENTS_MATRIX: List[Dict[str, Any]] = [
             "research/gates/rq2-gate-closure.json"
         ],
         "current_status": "IMPLEMENTED_AND_VERIFIED",
+        "original_requirement_fulfillment": "MET_AS_WRITTEN",
+        "refined_governed_design_status": "IMPLEMENTED_AND_VERIFIED",
         "original_success_metric_status": "MET_AS_WRITTEN",
         "required_before_final_paper": True,
         "required_before_final_live_demo": True,
@@ -250,13 +264,15 @@ REQUIREMENTS_MATRIX: List[Dict[str, Any]] = [
             "research/gates/rq2-gate-closure.json"
         ],
         "current_status": "IMPLEMENTED_AND_VERIFIED",
+        "original_requirement_fulfillment": "SCIENTIFICALLY_SUPERSEDED",
+        "refined_governed_design_status": "IMPLEMENTED_AND_VERIFIED",
         "original_success_metric_status": "MET_WITH_REFINED_TERMINOLOGY",
         "required_before_final_paper": True,
         "required_before_final_live_demo": True,
         "deferral_permitted": "no",
         "deferral_rationale": None,
-        "research_claim_impact": "Refined subjective 'confidence' to objective 'detector consensus / model agreement (|IF - AE| concordant flag)'. Four tiers implemented.",
-        "demo_impact": "Decision service dispatches 4 response tiers.",
+        "research_claim_impact": "Refined subjective 'confidence' to objective detector consensus (|IF - AE| concordant flag). PolicyAction defines MONITOR, RATE_LIMIT, BLOCK_CONTAIN; REDIRECT is reserved. Governed RQ2 evaluated MONITOR, RATE_LIMIT, BLOCK_CONTAIN only (REDIRECT_RQ2_EXPERIMENTAL_STATUS: NOT_EVALUATED_AS_PRIMARY_RQ2_ACTION). REDIRECT_LIVE_DEMO_STATUS: PENDING_B8_B9.",
+        "demo_impact": "Decision service dispatches MONITOR/RATE_LIMIT/BLOCK_CONTAIN; REDIRECT pending B8/B9.",
         "next_engineering_phase": "B7 / B9",
         "acceptance_criteria": "Decision matrix evaluates tier deterministically.",
         "primary_classification": "ORIGINAL_COMMITMENT_REQUIRED_FOR_CAPSTONE"
@@ -279,6 +295,8 @@ REQUIREMENTS_MATRIX: List[Dict[str, Any]] = [
             "research/gates/rq2-gate-closure.json"
         ],
         "current_status": "IMPLEMENTED_AND_VERIFIED",
+        "original_requirement_fulfillment": "MET_AS_WRITTEN",
+        "refined_governed_design_status": "IMPLEMENTED_AND_VERIFIED",
         "original_success_metric_status": "MET_AS_WRITTEN",
         "required_before_final_paper": True,
         "required_before_final_live_demo": True,
@@ -306,6 +324,8 @@ REQUIREMENTS_MATRIX: List[Dict[str, Any]] = [
         "current_implementation_files": [],
         "current_validation_files": [],
         "current_status": "DESIGN_ONLY",
+        "original_requirement_fulfillment": "NOT_IMPLEMENTED_AS_WRITTEN",
+        "refined_governed_design_status": "DESIGN_ONLY",
         "original_success_metric_status": "NOT_TESTED",
         "required_before_final_paper": False,
         "required_before_final_live_demo": True,
@@ -329,6 +349,8 @@ REQUIREMENTS_MATRIX: List[Dict[str, Any]] = [
         "current_implementation_files": [],
         "current_validation_files": [],
         "current_status": "DESIGN_ONLY",
+        "original_requirement_fulfillment": "NOT_IMPLEMENTED_AS_WRITTEN",
+        "refined_governed_design_status": "DESIGN_ONLY",
         "original_success_metric_status": "NOT_TESTED",
         "required_before_final_paper": False,
         "required_before_final_live_demo": True,
@@ -352,6 +374,8 @@ REQUIREMENTS_MATRIX: List[Dict[str, Any]] = [
         "current_implementation_files": [],
         "current_validation_files": [],
         "current_status": "DESIGN_ONLY",
+        "original_requirement_fulfillment": "NOT_IMPLEMENTED_AS_WRITTEN",
+        "refined_governed_design_status": "DESIGN_ONLY",
         "original_success_metric_status": "NOT_TESTED",
         "required_before_final_paper": False,
         "required_before_final_live_demo": True,
@@ -380,6 +404,8 @@ REQUIREMENTS_MATRIX: List[Dict[str, Any]] = [
             "research/gates/safety-rq3-readiness.json"
         ],
         "current_status": "DEFERRED_BY_RESEARCH_GOVERNANCE",
+        "original_requirement_fulfillment": "DEFERRED",
+        "refined_governed_design_status": "DEFERRED_BY_RESEARCH_GOVERNANCE",
         "original_success_metric_status": "DEFERRED",
         "required_before_final_paper": False,
         "required_before_final_live_demo": False,
@@ -405,6 +431,8 @@ REQUIREMENTS_MATRIX: List[Dict[str, Any]] = [
             "research/adaptation/rq3-disposition.json"
         ],
         "current_status": "DEFERRED_BY_RESEARCH_GOVERNANCE",
+        "original_requirement_fulfillment": "DEFERRED",
+        "refined_governed_design_status": "DEFERRED_BY_RESEARCH_GOVERNANCE",
         "original_success_metric_status": "DEFERRED",
         "required_before_final_paper": False,
         "required_before_final_live_demo": False,
@@ -432,6 +460,8 @@ REQUIREMENTS_MATRIX: List[Dict[str, Any]] = [
         "current_implementation_files": [],
         "current_validation_files": [],
         "current_status": "NOT_IMPLEMENTED",
+        "original_requirement_fulfillment": "NOT_IMPLEMENTED_AS_WRITTEN",
+        "refined_governed_design_status": "NOT_APPLICABLE",
         "original_success_metric_status": "NOT_TESTED",
         "required_before_final_paper": False,
         "required_before_final_live_demo": True,
@@ -455,6 +485,8 @@ REQUIREMENTS_MATRIX: List[Dict[str, Any]] = [
         "current_implementation_files": [],
         "current_validation_files": [],
         "current_status": "NOT_IMPLEMENTED",
+        "original_requirement_fulfillment": "NOT_IMPLEMENTED_AS_WRITTEN",
+        "refined_governed_design_status": "NOT_APPLICABLE",
         "original_success_metric_status": "NOT_TESTED",
         "required_before_final_paper": False,
         "required_before_final_live_demo": True,
@@ -482,6 +514,8 @@ REQUIREMENTS_MATRIX: List[Dict[str, Any]] = [
             "tests/test_service_and_api.py"
         ],
         "current_status": "IMPLEMENTED_NOT_LIVE_VALIDATED",
+        "original_requirement_fulfillment": "PARTIALLY_IMPLEMENTED_AS_WRITTEN",
+        "refined_governed_design_status": "IMPLEMENTED_NOT_LIVE_VALIDATED",
         "original_success_metric_status": "NOT_TESTED",
         "required_before_final_paper": False,
         "required_before_final_live_demo": True,
@@ -512,6 +546,8 @@ REQUIREMENTS_MATRIX: List[Dict[str, Any]] = [
             "research/results/rq1-integrated-finding.md"
         ],
         "current_status": "IMPLEMENTED_AND_VERIFIED",
+        "original_requirement_fulfillment": "MET_AS_WRITTEN",
+        "refined_governed_design_status": "IMPLEMENTED_AND_VERIFIED",
         "original_success_metric_status": "MET_AS_WRITTEN",
         "required_before_final_paper": True,
         "required_before_final_live_demo": True,
@@ -541,6 +577,8 @@ REQUIREMENTS_MATRIX: List[Dict[str, Any]] = [
             "tests/test_rq2_detector_adapter.py"
         ],
         "current_status": "IMPLEMENTED_AND_VERIFIED",
+        "original_requirement_fulfillment": "MET_AS_WRITTEN",
+        "refined_governed_design_status": "IMPLEMENTED_AND_VERIFIED",
         "original_success_metric_status": "MET_AS_WRITTEN",
         "required_before_final_paper": True,
         "required_before_final_live_demo": True,
@@ -570,6 +608,8 @@ REQUIREMENTS_MATRIX: List[Dict[str, Any]] = [
             "tests/test_service_and_api.py"
         ],
         "current_status": "IMPLEMENTED_AND_VERIFIED",
+        "original_requirement_fulfillment": "MET_AS_WRITTEN",
+        "refined_governed_design_status": "IMPLEMENTED_AND_VERIFIED",
         "original_success_metric_status": "MET_AS_WRITTEN",
         "required_before_final_paper": True,
         "required_before_final_live_demo": True,
@@ -590,20 +630,18 @@ REQUIREMENTS_MATRIX: List[Dict[str, Any]] = [
         "original_req_type": "CVE_INTEGRATION",
         "scientific_req": False,
         "capstone_demo_req": True,
-        "current_implementation_files": [
-            "src/homenet_aiss/policies/context.py"
-        ],
-        "current_validation_files": [
-            "tests/test_rq2_policy_primitives.py"
-        ],
-        "current_status": "IMPLEMENTED_NOT_LIVE_VALIDATED",
-        "original_success_metric_status": "MET_WITH_REFINED_TERMINOLOGY",
+        "current_implementation_files": [],
+        "current_validation_files": [],
+        "current_status": "NOT_IMPLEMENTED",
+        "original_requirement_fulfillment": "NOT_IMPLEMENTED_AS_WRITTEN",
+        "refined_governed_design_status": "VENDOR_OR_CLASS_HEURISTIC_DEMO_ONLY",
+        "original_success_metric_status": "SCIENTIFICALLY_SUPERSEDED",
         "required_before_final_paper": False,
         "required_before_final_live_demo": True,
         "deferral_permitted": "no",
         "deferral_rationale": None,
-        "research_claim_impact": "Exact CVE matching is NOT implemented; vendor/device-class vulnerability weight mapping is used.",
-        "demo_impact": "Static/cached vulnerability map assigns V score.",
+        "research_claim_impact": "EXACT_DEVICE_CVE_CVSS: NOT_IMPLEMENTED. CONTROLLED_RQ2_CONTEXT_V: IMPLEMENTED_AND_VERIFIED_FOR_EXPERIMENT (context.py binary V for governed scenarios). VENDOR_OR_CLASS_HEURISTIC: DEMO_CONTEXT_ONLY (static operator table, not live CVE/CVSS retrieval).",
+        "demo_impact": "Demo may use static vendor/class V mapping; exact CVE/CVSS retrieval is out of scope.",
         "next_engineering_phase": "B5",
         "acceptance_criteria": "Vulnerability ratings loaded from local mapping table.",
         "primary_classification": "DEMO_REQUIRED"
@@ -626,12 +664,14 @@ REQUIREMENTS_MATRIX: List[Dict[str, Any]] = [
             "tests/test_rq2_policy_metrics.py"
         ],
         "current_status": "IMPLEMENTED_AND_VERIFIED",
-        "original_success_metric_status": "MET_WITH_REFINED_TERMINOLOGY",
+        "original_requirement_fulfillment": "NOT_IMPLEMENTED_AS_WRITTEN",
+        "refined_governed_design_status": "IMPLEMENTED_AND_VERIFIED",
+        "original_success_metric_status": "SCIENTIFICALLY_SUPERSEDED",
         "required_before_final_paper": True,
         "required_before_final_live_demo": True,
         "deferral_permitted": "no",
         "deferral_rationale": None,
-        "research_claim_impact": "Formally governed under RQ2 contextual policy formulation.",
+        "research_claim_impact": "Original PRD formula R = alpha*A + beta*V + gamma*D is NOT_IMPLEMENTED_AS_WRITTEN. Governed RQ2 uses binary V, D; A as primary IF anomaly; R = V + D; C = detector agreement — validated without claiming the original weighted formula was experimentally validated.",
         "demo_impact": "Risk engine emits composite state.",
         "next_engineering_phase": "B5 / B9",
         "acceptance_criteria": "Evaluator computes contextual risk.",
@@ -653,6 +693,8 @@ REQUIREMENTS_MATRIX: List[Dict[str, Any]] = [
             "tests/test_consensus_ensembles.py"
         ],
         "current_status": "IMPLEMENTED_AND_VERIFIED",
+        "original_requirement_fulfillment": "SCIENTIFICALLY_SUPERSEDED",
+        "refined_governed_design_status": "IMPLEMENTED_AND_VERIFIED",
         "original_success_metric_status": "MET_WITH_REFINED_TERMINOLOGY",
         "required_before_final_paper": True,
         "required_before_final_live_demo": True,
@@ -682,13 +724,15 @@ REQUIREMENTS_MATRIX: List[Dict[str, Any]] = [
             "tests/test_service_and_api.py"
         ],
         "current_status": "IMPLEMENTED_AND_VERIFIED",
-        "original_success_metric_status": "MET_AS_WRITTEN",
+        "original_requirement_fulfillment": "PARTIALLY_IMPLEMENTED_AS_WRITTEN",
+        "refined_governed_design_status": "IMPLEMENTED_AND_VERIFIED",
+        "original_success_metric_status": "NOT_MET_AS_WRITTEN",
         "required_before_final_paper": True,
         "required_before_final_live_demo": True,
         "deferral_permitted": "no",
         "deferral_rationale": None,
-        "research_claim_impact": "All 4 tiers validated.",
-        "demo_impact": "Tiers dispatched to action layer.",
+        "research_claim_impact": "PolicyAction implements MONITOR, RATE_LIMIT, BLOCK_CONTAIN; REDIRECT is reserved. Governed RQ2 evaluated three tiers only (REDIRECT_RQ2_EXPERIMENTAL_STATUS: NOT_EVALUATED_AS_PRIMARY_RQ2_ACTION). REDIRECT_LIVE_DEMO_STATUS: PENDING_B8_B9. Do not claim all four tiers were validated in RQ2.",
+        "demo_impact": "MONITOR/RATE_LIMIT/BLOCK_CONTAIN dispatched; REDIRECT pending B8/B9 honeypot actuation.",
         "next_engineering_phase": "B7",
         "acceptance_criteria": "Deterministic tier assignment.",
         "primary_classification": "ORIGINAL_COMMITMENT_REQUIRED_FOR_CAPSTONE"
@@ -705,6 +749,8 @@ REQUIREMENTS_MATRIX: List[Dict[str, Any]] = [
         "current_implementation_files": [],
         "current_validation_files": [],
         "current_status": "NOT_IMPLEMENTED",
+        "original_requirement_fulfillment": "NOT_IMPLEMENTED_AS_WRITTEN",
+        "refined_governed_design_status": "DESIGN_ONLY",
         "original_success_metric_status": "MET_WITH_REFINED_TERMINOLOGY",
         "required_before_final_paper": False,
         "required_before_final_live_demo": True,
@@ -732,6 +778,8 @@ REQUIREMENTS_MATRIX: List[Dict[str, Any]] = [
             "tests/test_service_and_api.py"
         ],
         "current_status": "IMPLEMENTED_AND_VERIFIED",
+        "original_requirement_fulfillment": "MET_AS_WRITTEN",
+        "refined_governed_design_status": "IMPLEMENTED_AND_VERIFIED",
         "original_success_metric_status": "MET_AS_WRITTEN",
         "required_before_final_paper": True,
         "required_before_final_live_demo": True,
@@ -755,6 +803,8 @@ REQUIREMENTS_MATRIX: List[Dict[str, Any]] = [
         "current_implementation_files": [],
         "current_validation_files": [],
         "current_status": "DESIGN_ONLY",
+        "original_requirement_fulfillment": "NOT_IMPLEMENTED_AS_WRITTEN",
+        "refined_governed_design_status": "DESIGN_ONLY",
         "original_success_metric_status": "NOT_TESTED",
         "required_before_final_paper": False,
         "required_before_final_live_demo": True,
@@ -778,6 +828,8 @@ REQUIREMENTS_MATRIX: List[Dict[str, Any]] = [
         "current_implementation_files": [],
         "current_validation_files": [],
         "current_status": "DESIGN_ONLY",
+        "original_requirement_fulfillment": "NOT_IMPLEMENTED_AS_WRITTEN",
+        "refined_governed_design_status": "DESIGN_ONLY",
         "original_success_metric_status": "NOT_TESTED",
         "required_before_final_paper": False,
         "required_before_final_live_demo": True,
@@ -801,6 +853,8 @@ REQUIREMENTS_MATRIX: List[Dict[str, Any]] = [
         "current_implementation_files": [],
         "current_validation_files": [],
         "current_status": "DESIGN_ONLY",
+        "original_requirement_fulfillment": "NOT_IMPLEMENTED_AS_WRITTEN",
+        "refined_governed_design_status": "DESIGN_ONLY",
         "original_success_metric_status": "NOT_TESTED",
         "required_before_final_paper": False,
         "required_before_final_live_demo": True,
@@ -824,6 +878,8 @@ REQUIREMENTS_MATRIX: List[Dict[str, Any]] = [
         "current_implementation_files": [],
         "current_validation_files": [],
         "current_status": "DESIGN_ONLY",
+        "original_requirement_fulfillment": "NOT_IMPLEMENTED_AS_WRITTEN",
+        "refined_governed_design_status": "DESIGN_ONLY",
         "original_success_metric_status": "NOT_TESTED",
         "required_before_final_paper": False,
         "required_before_final_live_demo": True,
@@ -852,6 +908,8 @@ REQUIREMENTS_MATRIX: List[Dict[str, Any]] = [
             "research/gates/safety-rq3-readiness.json"
         ],
         "current_status": "DEFERRED_BY_RESEARCH_GOVERNANCE",
+        "original_requirement_fulfillment": "DEFERRED",
+        "refined_governed_design_status": "DEFERRED_BY_RESEARCH_GOVERNANCE",
         "original_success_metric_status": "DEFERRED",
         "required_before_final_paper": False,
         "required_before_final_live_demo": False,
@@ -875,6 +933,8 @@ REQUIREMENTS_MATRIX: List[Dict[str, Any]] = [
         "current_implementation_files": [],
         "current_validation_files": [],
         "current_status": "DESIGN_ONLY",
+        "original_requirement_fulfillment": "NOT_IMPLEMENTED_AS_WRITTEN",
+        "refined_governed_design_status": "DESIGN_ONLY",
         "original_success_metric_status": "NOT_TESTED",
         "required_before_final_paper": False,
         "required_before_final_live_demo": False,
@@ -907,6 +967,8 @@ REQUIREMENTS_MATRIX: List[Dict[str, Any]] = [
             "research/findings/rq4/RQ4-FINDING-FREEZE-20260820-001.json"
         ],
         "current_status": "IMPLEMENTED_NOT_LIVE_VALIDATED",
+        "original_requirement_fulfillment": "PARTIALLY_IMPLEMENTED_AS_WRITTEN",
+        "refined_governed_design_status": "IMPLEMENTED_NOT_LIVE_VALIDATED",
         "original_success_metric_status": "MET_WITH_REFINED_TERMINOLOGY",
         "required_before_final_paper": True,
         "required_before_final_live_demo": True,
@@ -933,16 +995,18 @@ REQUIREMENTS_MATRIX: List[Dict[str, Any]] = [
         "current_validation_files": [
             "research/results/rq4/analysis/attempt_004-device-load-summary.csv"
         ],
-        "current_status": "IMPLEMENTED_AND_VERIFIED",
-        "original_success_metric_status": "MET_AS_WRITTEN",
+        "current_status": "IMPLEMENTED_NOT_LIVE_VALIDATED",
+        "original_requirement_fulfillment": "PARTIALLY_IMPLEMENTED_AS_WRITTEN",
+        "refined_governed_design_status": "IMPLEMENTED_NOT_LIVE_VALIDATED",
+        "original_success_metric_status": "NOT_TESTED",
         "required_before_final_paper": True,
         "required_before_final_live_demo": True,
         "deferral_permitted": "no",
         "deferral_rationale": None,
-        "research_claim_impact": "9 device classes verified; memory RSS bounded at 578.1 MB.",
-        "demo_impact": "Supports arbitrary testbed device registration.",
+        "research_claim_impact": "Nine governed device classes were evaluated via RQ4 record-rate load characterization with bounded worker-process RSS. Device-count linear scaling to 30+ simultaneously active physical devices was not tested.",
+        "demo_impact": "Supports testbed device registration; 30+ concurrent active device scaling not validated.",
         "next_engineering_phase": "B5",
-        "acceptance_criteria": "Handles registered testbed devices with linear memory footprint.",
+        "acceptance_criteria": "Nine device classes characterized; 30+ simultaneous active device linear scaling remains untested.",
         "primary_classification": "ORIGINAL_COMMITMENT_REQUIRED_FOR_CAPSTONE"
     },
     {
@@ -961,6 +1025,8 @@ REQUIREMENTS_MATRIX: List[Dict[str, Any]] = [
             "tests/test_service_and_api.py"
         ],
         "current_status": "IMPLEMENTED_AND_VERIFIED",
+        "original_requirement_fulfillment": "MET_AS_WRITTEN",
+        "refined_governed_design_status": "IMPLEMENTED_AND_VERIFIED",
         "original_success_metric_status": "MET_AS_WRITTEN",
         "required_before_final_paper": False,
         "required_before_final_live_demo": True,
@@ -984,6 +1050,8 @@ REQUIREMENTS_MATRIX: List[Dict[str, Any]] = [
         "current_implementation_files": [],
         "current_validation_files": [],
         "current_status": "DESIGN_ONLY",
+        "original_requirement_fulfillment": "NOT_IMPLEMENTED_AS_WRITTEN",
+        "refined_governed_design_status": "DESIGN_ONLY",
         "original_success_metric_status": "NOT_TESTED",
         "required_before_final_paper": False,
         "required_before_final_live_demo": True,
@@ -1014,6 +1082,8 @@ REQUIREMENTS_MATRIX: List[Dict[str, Any]] = [
             "tests/test_service_and_api.py"
         ],
         "current_status": "IMPLEMENTED_AND_VERIFIED",
+        "original_requirement_fulfillment": "MET_AS_WRITTEN",
+        "refined_governed_design_status": "IMPLEMENTED_AND_VERIFIED",
         "original_success_metric_status": "MET_AS_WRITTEN",
         "required_before_final_paper": True,
         "required_before_final_live_demo": True,
@@ -1104,22 +1174,34 @@ def generate_traceability_matrix_artifacts():
     status_counts: Dict[str, int] = {}
     class_counts: Dict[str, int] = {}
     metric_status_counts: Dict[str, int] = {}
+    fulfillment_counts: Dict[str, int] = {}
+    refined_status_counts: Dict[str, int] = {}
     mandatory_demo_count = 0
     mandatory_paper_count = 0
+    scientific_count = 0
+    capstone_demo_count = 0
 
     for r in REQUIREMENTS_MATRIX:
         st = r["current_status"]
         cl = r["primary_classification"]
         ms = r["original_success_metric_status"]
+        of = r["original_requirement_fulfillment"]
+        rs = r["refined_governed_design_status"]
 
         status_counts[st] = status_counts.get(st, 0) + 1
         class_counts[cl] = class_counts.get(cl, 0) + 1
         metric_status_counts[ms] = metric_status_counts.get(ms, 0) + 1
+        fulfillment_counts[of] = fulfillment_counts.get(of, 0) + 1
+        refined_status_counts[rs] = refined_status_counts.get(rs, 0) + 1
 
-        if r["capstone_demo_req"]:
+        if r["required_before_final_live_demo"]:
             mandatory_demo_count += 1
-        if r["scientific_req"]:
+        if r["required_before_final_paper"]:
             mandatory_paper_count += 1
+        if r["scientific_req"]:
+            scientific_count += 1
+        if r["capstone_demo_req"]:
+            capstone_demo_count += 1
 
     audit_payload = {
         "audit_meta": {
@@ -1127,8 +1209,8 @@ def generate_traceability_matrix_artifacts():
             "audit_version": "2.0-CORRECTED",
             "timestamp_utc": datetime.now(timezone.utc).isoformat(),
             "target_milestone": "v1.0 Capstone Final Submission & Live Demo",
-            "git_head": "fc4b31685235f9dcd15a2d8b137176072cec3d5e",
-            "b4_governance_status": "B4_CORRECTED_AWAITING_HUMAN_ACCEPTANCE",
+            "git_head": "37f01c875b48f49dffa6ee3666e873fdf775dda5",
+            "b4_governance_status": "B4_FINAL_AWAITING_HUMAN_ACCEPTANCE",
             "b5_authorization_status": "B5_UNAUTHORIZED",
             "survey_requirement_status": "SURVEY_NOT_REQUIRED_BY_SOURCES",
             "hardware_jetson_status": "DEFERRED_HARDWARE_UNAVAILABLE_ARM64_PORTABLE",
@@ -1139,8 +1221,12 @@ def generate_traceability_matrix_artifacts():
             "status_breakdown": status_counts,
             "classification_breakdown": class_counts,
             "success_metric_status_breakdown": metric_status_counts,
+            "original_fulfillment_breakdown": fulfillment_counts,
+            "refined_governed_status_breakdown": refined_status_counts,
             "mandatory_before_live_demo": mandatory_demo_count,
             "mandatory_before_final_paper": mandatory_paper_count,
+            "scientific_requirement_count": scientific_count,
+            "capstone_demo_requirement_count": capstone_demo_count,
         },
         "requirements_matrix": REQUIREMENTS_MATRIX,
         "audit_findings": AUDIT_FINDINGS,
@@ -1157,8 +1243,8 @@ def generate_traceability_matrix_artifacts():
     md_lines.append("")
     md_lines.append("**Audit ID:** `AUDIT-CAPSTONE-COMPLETION-LOCK-20260820-002`")
     md_lines.append(f"**Date (UTC):** `{audit_payload['audit_meta']['timestamp_utc'][:10]}`")
-    md_lines.append("**Governing Baseline Commit:** `fc4b31685235f9dcd15a2d8b137176072cec3d5e`")
-    md_lines.append("**Status:** `B4_CORRECTED_AWAITING_HUMAN_ACCEPTANCE` | `B5_UNAUTHORIZED`")
+    md_lines.append("**Governing Baseline Commit:** `37f01c875b48f49dffa6ee3666e873fdf775dda5`")
+    md_lines.append("**Status:** `B4_FINAL_AWAITING_HUMAN_ACCEPTANCE` | `B5_UNAUTHORIZED`")
     md_lines.append("")
     md_lines.append("---")
     md_lines.append("")
@@ -1171,8 +1257,18 @@ def generate_traceability_matrix_artifacts():
     md_lines.append(f"- **Not Implemented (Live Sniffer / Live Flow Extractor / Live Actuation):** `{status_counts.get('NOT_IMPLEMENTED', 0)}`")
     md_lines.append(f"- **Deferred by Research Governance (RQ3 Autonomous Retraining):** `{status_counts.get('DEFERRED_BY_RESEARCH_GOVERNANCE', 0)}`")
     md_lines.append("")
-    md_lines.append(f"- **Mandatory Before Live Demo:** `{mandatory_demo_count}`")
-    md_lines.append(f"- **Mandatory Before Final Paper:** `{mandatory_paper_count}`")
+    md_lines.append(f"- **Mandatory Before Live Demo:** `{mandatory_demo_count}` (required_before_final_live_demo)")
+    md_lines.append(f"- **Mandatory Before Final Paper:** `{mandatory_paper_count}` (required_before_final_paper)")
+    md_lines.append(f"- **Scientific Scope Count:** `{scientific_count}` (scientific_req)")
+    md_lines.append(f"- **Capstone Demo Scope Count:** `{capstone_demo_count}` (capstone_demo_req)")
+    md_lines.append("")
+    md_lines.append("### Original Fulfillment Breakdown")
+    for of, cnt in fulfillment_counts.items():
+        md_lines.append(f"- `{of}`: `{cnt}`")
+    md_lines.append("")
+    md_lines.append("### Refined Governed Design Status Breakdown")
+    for rs, cnt in refined_status_counts.items():
+        md_lines.append(f"- `{rs}`: `{cnt}`")
     md_lines.append("")
     md_lines.append("### Success Metric Reconciliation Breakdown")
     for ms, cnt in metric_status_counts.items():
@@ -1214,10 +1310,11 @@ def generate_traceability_matrix_artifacts():
     md_lines.append("  - **Governed H1 Disposition:** `H1_NOT_SUPPORTED`.")
     md_lines.append(r"- **Reconciliation:** The original success metric ($\ge 85\%$ TPR with $<10\%$ FPR) is marked `NOT_MET_AS_WRITTEN_AT_PRIMARY_OPERATING_POINT`. Research claims do NOT cherry-pick secondary $q=0.05$ sensitivities to claim the original metric was met.")
     md_lines.append("")
-    md_lines.append("### 4.2 RQ2 Risk-Fusion & Significance Truth")
+    md_lines.append("### 4.2 RQ2 Risk-Fusion, Response-Action Boundary & Significance Truth")
     md_lines.append("- **Governed RQ2 Implementation:** Evaluated controlled contextual policies where $A$ is the primary IF anomaly state, $V$ and $D$ are binary contextual variables, joint risk state is $R = V + D$, and $C$ is detector agreement (|IF - AE| concordant flag).")
-    md_lines.append("- **Proposal Formula:** $R = \\alpha A + \\beta V + \\gamma D$ is documented as `ORIGINAL_COMMITMENT`, while the governed contextual policy is `SCIENTIFICALLY_REFINED_IMPLEMENTATION`.")
-    md_lines.append("- **Statistical Wording:** Governed RQ2 observed a consistent reduction in unnecessary containment under controlled policy contexts (mean $\\Delta UCR = -0.00321694 \\pm 0.00003822$, $\\Delta ACR = 0 \\pm 0$). Claims of 'statistically significant reduction' are strictly excluded.")
+    md_lines.append("- **Proposal Formula:** $R = \\alpha A + \\beta V + \\gamma D$ is documented as `ORIGINAL_COMMITMENT` with `original_requirement_fulfillment = NOT_IMPLEMENTED_AS_WRITTEN`; governed contextual policy is `refined_governed_design_status = IMPLEMENTED_AND_VERIFIED`.")
+    md_lines.append("- **Response Actions:** Code defines MONITOR, RATE_LIMIT, BLOCK_CONTAIN; REDIRECT is reserved. Governed RQ2 evaluated MONITOR, RATE_LIMIT, BLOCK_CONTAIN only (`REDIRECT_RQ2_EXPERIMENTAL_STATUS: NOT_EVALUATED_AS_PRIMARY_RQ2_ACTION`). `REDIRECT_LIVE_DEMO_STATUS: PENDING_B8_B9`. BLOCK_CONTAIN denotes host firewall DROP, not VLAN isolation.")
+    md_lines.append("- **Statistical Wording:** RQ2 observed a consistent reduction in unnecessary containment under governed controlled contexts (mean $\\Delta UCR = -0.00321694 \\pm 0.00003822$, $\\Delta ACR = 0 \\pm 0$). Claims of statistical significance, non-inferiority, or equivalence are excluded.")
     md_lines.append("")
     md_lines.append("### 4.3 115-Feature Extractor Status")
     md_lines.append("- **Status:** `LIVE_115_FEATURE_EXTRACTION = NOT_IMPLEMENTED`")
@@ -1312,10 +1409,10 @@ def generate_traceability_matrix_artifacts():
     state_lines.append("current_phase: B4")
     state_lines.append("current_phase_name: capstone-requirements-completion-lock")
     state_lines.append("status: ready-for-human-completion-review")
-    state_lines.append("stopped_at: Capstone Requirements Completion Lock Corrected (Audit Finalized - Awaiting Human Acceptance to Authorize Phase B5)")
+    state_lines.append("stopped_at: Capstone Requirements Completion Lock Finalized (Audit Finalized - Awaiting Human Acceptance to Authorize Phase B5)")
     state_lines.append(f"last_updated: \"{audit_payload['audit_meta']['timestamp_utc']}\"")
     state_lines.append(f"last_activity: {audit_payload['audit_meta']['timestamp_utc'][:10]}")
-    state_lines.append(f"last_activity_desc: Corrected Capstone Completion Lock audit. Recomputed dynamic counts ({total_reqs} source requirements: {status_counts.get('IMPLEMENTED_AND_VERIFIED', 0)} verified, {status_counts.get('IMPLEMENTED_NOT_LIVE_VALIDATED', 0)} not live-validated, {status_counts.get('DESIGN_ONLY', 0)} design-only, {status_counts.get('NOT_IMPLEMENTED', 0)} not implemented, {status_counts.get('DEFERRED_BY_RESEARCH_GOVERNANCE', 0)} deferred). Removed scientific overclaims.")
+    state_lines.append(f"last_activity_desc: Final Capstone Completion Lock audit. Recomputed dynamic counts ({total_reqs} source requirements: {status_counts.get('IMPLEMENTED_AND_VERIFIED', 0)} verified, {status_counts.get('IMPLEMENTED_NOT_LIVE_VALIDATED', 0)} not live-validated, {status_counts.get('DESIGN_ONLY', 0)} design-only, {status_counts.get('NOT_IMPLEMENTED', 0)} not implemented, {status_counts.get('DEFERRED_BY_RESEARCH_GOVERNANCE', 0)} deferred). Mandatory demo={mandatory_demo_count}, paper={mandatory_paper_count}; scientific scope={scientific_count}, demo scope={capstone_demo_count}.")
     state_lines.append("progress:")
     state_lines.append("  total_phases: 12")
     state_lines.append("  completed_phases: 4")
@@ -1334,9 +1431,9 @@ def generate_traceability_matrix_artifacts():
     state_lines.append("")
     state_lines.append("## Current Position")
     state_lines.append("")
-    state_lines.append("Phase: B4 (capstone-requirements-completion-lock) — CORRECTED & FINALIZED")
-    state_lines.append("Status: B4_CORRECTED_AWAITING_HUMAN_ACCEPTANCE — B5_UNAUTHORIZED")
-    state_lines.append(f"Last activity: {audit_payload['audit_meta']['timestamp_utc'][:10]} — Reconciled source requirements ({total_reqs} total: {mandatory_demo_count} demo-required, {mandatory_paper_count} paper-required). Removed scientific overclaims.")
+    state_lines.append("Phase: B4 (capstone-requirements-completion-lock) — FINALIZED")
+    state_lines.append("Status: B4_FINAL_AWAITING_HUMAN_ACCEPTANCE — B5_UNAUTHORIZED")
+    state_lines.append(f"Last activity: {audit_payload['audit_meta']['timestamp_utc'][:10]} — Reconciled source requirements ({total_reqs} total: mandatory demo={mandatory_demo_count}, mandatory paper={mandatory_paper_count}; scientific scope={scientific_count}, demo scope={capstone_demo_count}).")
     state_lines.append("")
     state_lines.append("Progress: ░░░░░░░░░░ [██████████] 100% of approved offline research scope; live demo roadmap mapped.")
     state_lines.append("")
@@ -1349,11 +1446,11 @@ def generate_traceability_matrix_artifacts():
     state_lines.append("- [RQ3]: RQ3 remains DEFERRED.")
     state_lines.append("- [Capstones B1-B3]: B1, B2, B3 ACCEPTED under SIMULATED_OFFLINE action mode.")
     state_lines.append("- [RQ4 Extension]: Primary Attempt 004 accepted, systems envelope characterized, findings frozen under research/findings/rq4/RQ4-FINDING-FREEZE-20260820-001.json. Gate is RQ4_CLOSED_WITH_FROZEN_FINDINGS.")
-    state_lines.append(f"- [Capstone Completion Lock (Phase B4 Corrected)]:")
+    state_lines.append(f"- [Capstone Completion Lock (Phase B4 Final)]:")
     state_lines.append(f"  - {total_reqs} source requirements mapped across Proposal Objectives and PRD FRs/NFRs.")
     state_lines.append(f"  - Status counts: {status_counts.get('IMPLEMENTED_AND_VERIFIED', 0)} Implemented & Verified, {status_counts.get('IMPLEMENTED_NOT_LIVE_VALIDATED', 0)} Implemented Not Live-Validated, {status_counts.get('DESIGN_ONLY', 0)} Design-Only, {status_counts.get('NOT_IMPLEMENTED', 0)} Not Implemented, {status_counts.get('DEFERRED_BY_RESEARCH_GOVERNANCE', 0)} Deferred.")
-    state_lines.append(f"  - Mandatory before demo: {mandatory_demo_count} | Mandatory before paper: {mandatory_paper_count}.")
-    state_lines.append("  - Overclaim corrections: SM-01 explicitly marked NOT_MET_AS_WRITTEN at primary q=.01; RQ2 risk-fusion distinguished from Proposal formula; statistical significance claim removed; live 115-feature extraction marked NOT_IMPLEMENTED.")
+    state_lines.append(f"  - Mandatory before demo: {mandatory_demo_count} | Mandatory before paper: {mandatory_paper_count} | Scientific scope: {scientific_count} | Demo scope: {capstone_demo_count}.")
+    state_lines.append("  - Overclaim corrections: SM-01 NOT_MET_AS_WRITTEN at primary q=.01; exact CVE/CVSS NOT_IMPLEMENTED; original weighted risk formula NOT_IMPLEMENTED_AS_WRITTEN; PRD-NFR-SCALE device-count scaling NOT_TESTED; RQ2 REDIRECT not evaluated as primary action; live 115-feature extraction NOT_IMPLEMENTED.")
     state_lines.append("  - Survey requirement: SURVEY_NOT_REQUIRED_BY_SOURCES recorded as audit finding.")
     state_lines.append("  - Phase B5 status: B5_UNAUTHORIZED (Awaiting human acceptance).")
     state_lines.append("")
@@ -1385,6 +1482,8 @@ def generate_traceability_matrix_artifacts():
     print(f"Success Metric Breakdown: {metric_status_counts}")
     print(f"Mandatory Before Live Demo: {mandatory_demo_count}")
     print(f"Mandatory Before Final Paper: {mandatory_paper_count}")
+    print(f"Scientific Requirement Count: {scientific_count}")
+    print(f"Capstone Demo Requirement Count: {capstone_demo_count}")
 
 if __name__ == "__main__":
     generate_traceability_matrix_artifacts()

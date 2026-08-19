@@ -2,29 +2,46 @@
 
 **Audit ID:** `AUDIT-CAPSTONE-COMPLETION-LOCK-20260820-002`
 **Date (UTC):** `2026-08-19`
-**Governing Baseline Commit:** `fc4b31685235f9dcd15a2d8b137176072cec3d5e`
-**Status:** `B4_CORRECTED_AWAITING_HUMAN_ACCEPTANCE` | `B5_UNAUTHORIZED`
+**Governing Baseline Commit:** `37f01c875b48f49dffa6ee3666e873fdf775dda5`
+**Status:** `B4_FINAL_AWAITING_HUMAN_ACCEPTANCE` | `B5_UNAUTHORIZED`
 
 ---
 
 ## 1. Executive Summary & Dynamically Reconciled Statistics
 
 - **Total Source Requirements Audited:** `37` (Actual Proposal & PRD requirements only)
-- **Implemented & Verified (Code + Evidence):** `17`
+- **Implemented & Verified (Code + Evidence):** `16`
 - **Implemented (Needs Live Testbed Adapter):** `3`
 - **Design-Only (Live Data Plane / Actuation / Honeypot):** `9`
-- **Not Implemented (Live Sniffer / Live Flow Extractor / Live Actuation):** `5`
+- **Not Implemented (Live Sniffer / Live Flow Extractor / Live Actuation):** `6`
 - **Deferred by Research Governance (RQ3 Autonomous Retraining):** `3`
 
-- **Mandatory Before Live Demo:** `33`
-- **Mandatory Before Final Paper:** `20`
+- **Mandatory Before Live Demo:** `33` (required_before_final_live_demo)
+- **Mandatory Before Final Paper:** `17` (required_before_final_paper)
+- **Scientific Scope Count:** `20` (scientific_req)
+- **Capstone Demo Scope Count:** `33` (capstone_demo_req)
+
+### Original Fulfillment Breakdown
+- `MET_AS_WRITTEN`: `10`
+- `NOT_IMPLEMENTED_AS_WRITTEN`: `17`
+- `SCIENTIFICALLY_SUPERSEDED`: `3`
+- `DEFERRED`: `3`
+- `PARTIALLY_IMPLEMENTED_AS_WRITTEN`: `4`
+
+### Refined Governed Design Status Breakdown
+- `IMPLEMENTED_AND_VERIFIED`: `16`
+- `NOT_APPLICABLE`: `4`
+- `DESIGN_ONLY`: `10`
+- `DEFERRED_BY_RESEARCH_GOVERNANCE`: `3`
+- `IMPLEMENTED_NOT_LIVE_VALIDATED`: `3`
+- `VENDOR_OR_CLASS_HEURISTIC_DEMO_ONLY`: `1`
 
 ### Success Metric Reconciliation Breakdown
-- `MET_AS_WRITTEN`: `12`
-- `NOT_MET_AS_WRITTEN`: `1`
-- `NOT_TESTED`: `13`
-- `MET_WITH_REFINED_TERMINOLOGY`: `7`
-- `SCIENTIFICALLY_SUPERSEDED`: `1`
+- `MET_AS_WRITTEN`: `10`
+- `NOT_MET_AS_WRITTEN`: `2`
+- `NOT_TESTED`: `14`
+- `SCIENTIFICALLY_SUPERSEDED`: `4`
+- `MET_WITH_REFINED_TERMINOLOGY`: `4`
 - `DEFERRED`: `3`
 
 ---
@@ -50,7 +67,7 @@
 | `PROP-OBJ-1B` | HomeNet_AiSS_Capstone_Proposal_final (8).pdf (Section 5 (Objectives)) | Employ unsupervised learning with parallel Isolation Forest ... | `IMPLEMENTED_AND_VERIFIED` | `ORIGINAL_COMMITMENT_REQUIRED_FOR_CAPSTONE` | `MET_AS_WRITTEN` | YES | YES | **B6 (Live feature/detection adapter)** |
 | `PROP-OBJ-1C` | HomeNet_AiSS_Capstone_Proposal_final (8).pdf (Section 5 (Objectives)) | Demonstrate that the module detects injected anomalies with ... | `IMPLEMENTED_AND_VERIFIED` | `RESEARCH_REQUIRED` | `NOT_MET_AS_WRITTEN` | YES | YES | **B6 / B10** |
 | `PROP-OBJ-1D` | HomeNet_AiSS_Capstone_Proposal_final (8).pdf (Section 5 (Objectives)) | Demonstrate anomaly detection on a physical/controlled live ... | `NOT_IMPLEMENTED` | `DEMO_REQUIRED` | `NOT_TESTED` | YES | NO | **B5 / B6 / B10** |
-| `PROP-OBJ-2A` | HomeNet_AiSS_Capstone_Proposal_final (8).pdf (Section 5 (Objectives)) | Develop a multi-factor risk-fusion engine that quantitativel... | `IMPLEMENTED_AND_VERIFIED` | `ORIGINAL_COMMITMENT_REQUIRED_FOR_CAPSTONE` | `MET_WITH_REFINED_TERMINOLOGY` | YES | YES | **B5 / B9** |
+| `PROP-OBJ-2A` | HomeNet_AiSS_Capstone_Proposal_final (8).pdf (Section 5 (Objectives)) | Develop a multi-factor risk-fusion engine that quantitativel... | `IMPLEMENTED_AND_VERIFIED` | `ORIGINAL_COMMITMENT_REQUIRED_FOR_CAPSTONE` | `SCIENTIFICALLY_SUPERSEDED` | YES | YES | **B5 / B9** |
 | `PROP-OBJ-2B` | HomeNet_AiSS_Capstone_Proposal_final (8).pdf (Section 5 (Objectives)) | Incorporate device-specific CVE severity ratings directly re... | `NOT_IMPLEMENTED` | `DEMO_REQUIRED` | `SCIENTIFICALLY_SUPERSEDED` | YES | NO | **B5 (Live ingestion + device identity)** |
 | `PROP-OBJ-2C` | HomeNet_AiSS_Capstone_Proposal_final (8).pdf (Section 5 (Objectives)) | Validate the scoring formulation against at least three docu... | `IMPLEMENTED_AND_VERIFIED` | `RESEARCH_REQUIRED` | `MET_AS_WRITTEN` | YES | YES | **B10 (Controlled rehearsal)** |
 | `PROP-OBJ-3A` | HomeNet_AiSS_Capstone_Proposal_final (8).pdf (Section 5 (Objectives)) | Implement a confidence-aware decision engine that maps compu... | `IMPLEMENTED_AND_VERIFIED` | `ORIGINAL_COMMITMENT_REQUIRED_FOR_CAPSTONE` | `MET_WITH_REFINED_TERMINOLOGY` | YES | YES | **B7 / B9** |
@@ -66,10 +83,10 @@
 | `PRD-FR-04` | HomeNet-AiSS_PRD.md (Section 6 (Functional Requirements)) | The system SHALL train per-device baseline models using Isol... | `IMPLEMENTED_AND_VERIFIED` | `ORIGINAL_COMMITMENT_REQUIRED_FOR_CAPSTONE` | `MET_AS_WRITTEN` | YES | YES | **B6** |
 | `PRD-FR-05` | HomeNet-AiSS_PRD.md (Section 6 (Functional Requirements)) | The system SHALL score each incoming flow against its device... | `IMPLEMENTED_AND_VERIFIED` | `ORIGINAL_COMMITMENT_REQUIRED_FOR_CAPSTONE` | `MET_AS_WRITTEN` | YES | YES | **B6** |
 | `PRD-FR-06` | HomeNet-AiSS_PRD.md (Section 6 (Functional Requirements)) | The system SHALL flag flows exceeding a configurable anomaly... | `IMPLEMENTED_AND_VERIFIED` | `ORIGINAL_COMMITMENT_REQUIRED_FOR_CAPSTONE` | `MET_AS_WRITTEN` | YES | YES | **B6 / B9** |
-| `PRD-FR-07` | HomeNet-AiSS_PRD.md (Section 6 (Functional Requirements)) | The system SHALL retrieve CVE/CVSS severity scores associate... | `IMPLEMENTED_NOT_LIVE_VALIDATED` | `DEMO_REQUIRED` | `MET_WITH_REFINED_TERMINOLOGY` | YES | NO | **B5** |
-| `PRD-FR-08` | HomeNet-AiSS_PRD.md (Section 6 (Functional Requirements)) | The system SHALL compute composite risk score R = alpha*A + ... | `IMPLEMENTED_AND_VERIFIED` | `ORIGINAL_COMMITMENT_REQUIRED_FOR_CAPSTONE` | `MET_WITH_REFINED_TERMINOLOGY` | YES | YES | **B5 / B9** |
+| `PRD-FR-07` | HomeNet-AiSS_PRD.md (Section 6 (Functional Requirements)) | The system SHALL retrieve CVE/CVSS severity scores associate... | `NOT_IMPLEMENTED` | `DEMO_REQUIRED` | `SCIENTIFICALLY_SUPERSEDED` | YES | NO | **B5** |
+| `PRD-FR-08` | HomeNet-AiSS_PRD.md (Section 6 (Functional Requirements)) | The system SHALL compute composite risk score R = alpha*A + ... | `IMPLEMENTED_AND_VERIFIED` | `ORIGINAL_COMMITMENT_REQUIRED_FOR_CAPSTONE` | `SCIENTIFICALLY_SUPERSEDED` | YES | YES | **B5 / B9** |
 | `PRD-FR-09` | HomeNet-AiSS_PRD.md (Section 6 (Functional Requirements)) | The system SHALL compute a confidence estimate per detection... | `IMPLEMENTED_AND_VERIFIED` | `ORIGINAL_COMMITMENT_REQUIRED_FOR_CAPSTONE` | `MET_WITH_REFINED_TERMINOLOGY` | YES | YES | **B9** |
-| `PRD-FR-10` | HomeNet-AiSS_PRD.md (Section 6 (Functional Requirements)) | The system SHALL map each (R, confidence) pair to exactly on... | `IMPLEMENTED_AND_VERIFIED` | `ORIGINAL_COMMITMENT_REQUIRED_FOR_CAPSTONE` | `MET_AS_WRITTEN` | YES | YES | **B7** |
+| `PRD-FR-10` | HomeNet-AiSS_PRD.md (Section 6 (Functional Requirements)) | The system SHALL map each (R, confidence) pair to exactly on... | `IMPLEMENTED_AND_VERIFIED` | `ORIGINAL_COMMITMENT_REQUIRED_FOR_CAPSTONE` | `NOT_MET_AS_WRITTEN` | YES | YES | **B7** |
 | `PRD-FR-11` | HomeNet-AiSS_PRD.md (Section 6 (Functional Requirements)) | The system SHALL execute VLAN reassignment and rate-limiting... | `NOT_IMPLEMENTED` | `DEMO_REQUIRED` | `MET_WITH_REFINED_TERMINOLOGY` | YES | NO | **B7 (Safe action executor)** |
 | `PRD-FR-12` | HomeNet-AiSS_PRD.md (Section 6 (Functional Requirements)) | The system SHALL log all executed actions with timestamp, tr... | `IMPLEMENTED_AND_VERIFIED` | `ORIGINAL_COMMITMENT_REQUIRED_FOR_CAPSTONE` | `MET_AS_WRITTEN` | YES | YES | **B9** |
 | `PRD-FR-13` | HomeNet-AiSS_PRD.md (Section 6 (Functional Requirements)) | The system SHALL operate a minimum of two honeypot profiles ... | `DESIGN_ONLY` | `DEMO_REQUIRED` | `NOT_TESTED` | YES | NO | **B8 (Honeypot + redirect)** |
@@ -79,7 +96,7 @@
 | `PRD-FR-17` | HomeNet-AiSS_PRD.md (Section 6 (Functional Requirements)) | The system SHALL retrain anomaly detection models at configu... | `DEFERRED_BY_RESEARCH_GOVERNANCE` | `DEFERRED_WITH_JUSTIFICATION` | `DEFERRED` | NO | YES | **B8** |
 | `PRD-FR-18` | HomeNet-AiSS_PRD.md (Section 6 (Functional Requirements)) | The system SHALL replace active baseline models with retrain... | `DESIGN_ONLY` | `OPTIONAL_PRODUCTIZATION` | `NOT_TESTED` | NO | NO | **B6** |
 | `PRD-NFR-PERF` | HomeNet-AiSS_PRD.md (Section 7 (Non-Functional Requirements)) | Real-time flow scoring latency must not introduce perceptibl... | `IMPLEMENTED_NOT_LIVE_VALIDATED` | `RESEARCH_REQUIRED` | `MET_WITH_REFINED_TERMINOLOGY` | YES | YES | **B6 / B10** |
-| `PRD-NFR-SCALE` | HomeNet-AiSS_PRD.md (Section 7 (Non-Functional Requirements)) | Must handle heterogeneous device inventories of typical home... | `IMPLEMENTED_AND_VERIFIED` | `ORIGINAL_COMMITMENT_REQUIRED_FOR_CAPSTONE` | `MET_AS_WRITTEN` | YES | YES | **B5** |
+| `PRD-NFR-SCALE` | HomeNet-AiSS_PRD.md (Section 7 (Non-Functional Requirements)) | Must handle heterogeneous device inventories of typical home... | `IMPLEMENTED_NOT_LIVE_VALIDATED` | `ORIGINAL_COMMITMENT_REQUIRED_FOR_CAPSTONE` | `NOT_TESTED` | YES | YES | **B5** |
 | `PRD-NFR-REL` | HomeNet-AiSS_PRD.md (Section 7 (Non-Functional Requirements)) | System must continue passive monitoring even if the action/d... | `IMPLEMENTED_AND_VERIFIED` | `DEMO_REQUIRED` | `MET_AS_WRITTEN` | YES | NO | **B7** |
 | `PRD-NFR-SEC` | HomeNet-AiSS_PRD.md (Section 7 (Non-Functional Requirements)) | Honeypot environment must be network-isolated; no path from ... | `DESIGN_ONLY` | `DEMO_REQUIRED` | `NOT_TESTED` | YES | NO | **B8** |
 | `PRD-NFR-EXPL` | HomeNet-AiSS_PRD.md (Section 7 (Non-Functional Requirements)) | All automated response decisions must be logged with trigger... | `IMPLEMENTED_AND_VERIFIED` | `ORIGINAL_COMMITMENT_REQUIRED_FOR_CAPSTONE` | `MET_AS_WRITTEN` | YES | YES | **B9** |
@@ -97,10 +114,11 @@
   - **Governed H1 Disposition:** `H1_NOT_SUPPORTED`.
 - **Reconciliation:** The original success metric ($\ge 85\%$ TPR with $<10\%$ FPR) is marked `NOT_MET_AS_WRITTEN_AT_PRIMARY_OPERATING_POINT`. Research claims do NOT cherry-pick secondary $q=0.05$ sensitivities to claim the original metric was met.
 
-### 4.2 RQ2 Risk-Fusion & Significance Truth
+### 4.2 RQ2 Risk-Fusion, Response-Action Boundary & Significance Truth
 - **Governed RQ2 Implementation:** Evaluated controlled contextual policies where $A$ is the primary IF anomaly state, $V$ and $D$ are binary contextual variables, joint risk state is $R = V + D$, and $C$ is detector agreement (|IF - AE| concordant flag).
-- **Proposal Formula:** $R = \alpha A + \beta V + \gamma D$ is documented as `ORIGINAL_COMMITMENT`, while the governed contextual policy is `SCIENTIFICALLY_REFINED_IMPLEMENTATION`.
-- **Statistical Wording:** Governed RQ2 observed a consistent reduction in unnecessary containment under controlled policy contexts (mean $\Delta UCR = -0.00321694 \pm 0.00003822$, $\Delta ACR = 0 \pm 0$). Claims of 'statistically significant reduction' are strictly excluded.
+- **Proposal Formula:** $R = \alpha A + \beta V + \gamma D$ is documented as `ORIGINAL_COMMITMENT` with `original_requirement_fulfillment = NOT_IMPLEMENTED_AS_WRITTEN`; governed contextual policy is `refined_governed_design_status = IMPLEMENTED_AND_VERIFIED`.
+- **Response Actions:** Code defines MONITOR, RATE_LIMIT, BLOCK_CONTAIN; REDIRECT is reserved. Governed RQ2 evaluated MONITOR, RATE_LIMIT, BLOCK_CONTAIN only (`REDIRECT_RQ2_EXPERIMENTAL_STATUS: NOT_EVALUATED_AS_PRIMARY_RQ2_ACTION`). `REDIRECT_LIVE_DEMO_STATUS: PENDING_B8_B9`. BLOCK_CONTAIN denotes host firewall DROP, not VLAN isolation.
+- **Statistical Wording:** RQ2 observed a consistent reduction in unnecessary containment under governed controlled contexts (mean $\Delta UCR = -0.00321694 \pm 0.00003822$, $\Delta ACR = 0 \pm 0$). Claims of statistical significance, non-inferiority, or equivalence are excluded.
 
 ### 4.3 115-Feature Extractor Status
 - **Status:** `LIVE_115_FEATURE_EXTRACTION = NOT_IMPLEMENTED`
