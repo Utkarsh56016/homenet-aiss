@@ -107,6 +107,54 @@ function validateStaticManuscript() {
     });
   });
 
+  // 5. Validate Overleaf Transfer Package (self-contained sn-article.tex)
+  const overleafArticle = path.join(repoRoot, 'manuscript', 'overleaf-package', 'sn-article.tex');
+  const overleafBib = path.join(repoRoot, 'manuscript', 'overleaf-package', 'sn-bibliography.bib');
+  if (fs.existsSync(overleafArticle)) {
+    const ovContent = fs.readFileSync(overleafArticle, 'utf8');
+
+    // Check brace balance in assembled document
+    let ovOpen = (ovContent.match(/\{/g) || []).length;
+    let ovClose = (ovContent.match(/\}/g) || []).length;
+    if (ovOpen !== ovClose) {
+      errors.push(`overleaf-package/sn-article.tex: Brace mismatch (open: ${ovOpen}, close: ${ovClose})`);
+    }
+
+    // Ensure no relative repo draft paths
+    if (ovContent.includes('../research/manuscript-evidence/drafts/')) {
+      errors.push('overleaf-package/sn-article.tex: Contains unresolved repo-relative draft input paths');
+    }
+
+    // Check all required section headings exist
+    const requiredSections = [
+      'Introduction',
+      'Related Work',
+      'Dataset and Experimental Setup',
+      'HomeNet-AiSS System Architecture and Design',
+      'Experimental Methodology',
+      'Experimental Results',
+      'Discussion',
+      'Limitations, Threats to Validity',
+      'Conclusion and Future Directions'
+    ];
+    requiredSections.forEach(sec => {
+      if (!ovContent.includes(`\\section{${sec}`) && !ovContent.includes(`\\section{${sec.split(',')[0]}`)) {
+        errors.push(`overleaf-package/sn-article.tex: Missing required section '${sec}'`);
+      }
+    });
+
+    // Check abstract presence
+    if (!ovContent.includes('\\abstract{')) {
+      errors.push('overleaf-package/sn-article.tex: Missing \\abstract{...} environment');
+    }
+  } else {
+    errors.push('Missing manuscript/overleaf-package/sn-article.tex');
+  }
+
+  if (!fs.existsSync(overleafBib)) {
+    errors.push('Missing manuscript/overleaf-package/sn-bibliography.bib');
+  }
+
   return {
     valid: errors.length === 0,
     errors,

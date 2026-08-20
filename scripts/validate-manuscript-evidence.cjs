@@ -182,7 +182,8 @@ function validateManuscriptEvidence() {
   const matrix = readJson('paper-assembly-readiness-matrix.json');
   const validGlobalStatuses = [
     'MANUSCRIPT_EVIDENCE_CORRECTED_AND_READY_FOR_EXTERNAL_REVIEW',
-    'MANUSCRIPT_COMPLETE_AND_READY_FOR_OVERLEAF_SYNC'
+    'MANUSCRIPT_COMPLETE_AND_READY_FOR_OVERLEAF_SYNC',
+    'MANUSCRIPT_CONTENT_SCIENTIFICALLY_REVIEWED_READY_FOR_OVERLEAF_INTEGRATION'
   ];
   if (!validGlobalStatuses.includes(matrix.global_status)) {
     errors.push(`paper-assembly-readiness-matrix.json: invalid global_status ${matrix.global_status}`);

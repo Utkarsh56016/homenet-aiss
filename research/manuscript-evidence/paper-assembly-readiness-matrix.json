@@ -2,7 +2,7 @@
   "matrix_id": "PAPER-ASSEMBLY-READINESS-20260820",
   "record_kind": "manuscript_assembly_readiness_matrix",
   "schema_version": "1.0.0",
-  "global_status": "MANUSCRIPT_COMPLETE_AND_READY_FOR_OVERLEAF_SYNC",
+  "global_status": "MANUSCRIPT_CONTENT_SCIENTIFICALLY_REVIEWED_READY_FOR_OVERLEAF_INTEGRATION",
   "allowed_states": [
     "SKELETON",
     "WAITING_EVIDENCE",

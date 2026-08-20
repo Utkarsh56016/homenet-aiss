@@ -1,5 +1,5 @@
 % =========================================================================
-% Block D01–D02: System Design — HomeNet-AiSS Architecture (Pass M12 Corrected)
+% Block D01–D02: System Design — HomeNet-AiSS Architecture (Pass M12 Corrected Lock)
 % Source Evidence: architecture_fixed.md, src/homenet_aiss/, B5/B6 engineering evidence
 % Governance Status: SCIENTIFIC_REVIEWED (Repository-Side Audit Complete)
 % =========================================================================
@@ -10,7 +10,11 @@ HomeNet-AiSS is designed as a modular, edge-oriented security framework for resi
 
 The framework architecturally separates into three primary operational and engineering components: (i) the Passive Ingestion and Device Registry Layer, (ii) the Dual Anomaly Detection Pipeline, and (iii) the Contextual Consensus-Gated Decision Engine.
 
-% [Figure F1: System Architecture diagram to be inserted during Overleaf typesetting — Source: figure-registry.json#F1]
+\begin{figure}[htbp]
+\centering
+\input{../research/manuscript-evidence/figures/fig1_system_architecture.tex}
+\caption{HomeNet-AiSS architecture and evaluated system boundary. The governed scientific experiments operate on precomputed 115-feature vectors; the current live ingestion component terminates before the unresolved exact packet-to-115-feature compatibility boundary.}\label{fig:system_architecture}
+\end{figure}
 
 \subsection{System Overview and Operational Decomposition}\label{subsec:system_overview}
 
@@ -18,16 +22,19 @@ To maintain strict scientific transparency, we explicitly delineate between the 
 
 \begin{enumerate}
     \item \textbf{Offline Scientific Evaluation Pipeline:} In the governed empirical experiments, the system processes precomputed 115-dimensional statistical feature vectors derived from the benchmark corpus. Standardized vectors pass through train-only median imputation and $z$-score standardization (\texttt{StandardScaler}), followed by parallel anomaly scoring under frozen Isolation Forest (IF) and Autoencoder (AE) models. Discrete inter-model consensus ($C$) is extracted, and the decision engine executes contextual response policies ($P_0, P_1, P_2$) against simulated device context ($V, D$).
-    \item \textbf{Current Live Engineering Components:} The repository's live ingestion increment implements passive packet capture, extracting packet metadata, session statistics, and local device registry mappings without network mutation. In parallel, a clean-room implementation of AfterImage stream-statistic extraction is maintained for primitive mathematical compatibility. Full live packet-to-115-feature extraction and end-to-end live detector inference remain an active engineering compatibility boundary and are not evaluated as a completed scientific result.
+    \item \textbf{Current Live Engineering Components:} The repository's live ingestion increment implements passive packet capture, extracting packet metadata, session statistics, and local device registry mappings without network mutation. In parallel, a clean-room implementation of statistical primitives following the pinned AfterImage reference is maintained for primitive mathematical compatibility. Full live packet-to-115-feature extraction and end-to-end live detector inference remain an active engineering compatibility boundary and are not evaluated as a completed scientific result.
 \end{enumerate}
 
 \subsection{Edge Anomaly Detection Pipeline}\label{subsec:edge_detection_pipeline}
 
 The anomaly detection subsystem relies on lightweight, per-device normality models trained exclusively on benign traffic partitions:
 \begin{itemize}
-    \item \textbf{Tree-Based Partitioning:} An Isolation Forest ensemble ($100$ isolation trees) isolates anomalies via recursive random feature space partitioning. Anomaly scores represent standardized average path lengths.
-    \item \textbf{Neural Reconstruction:} A shallow PyTorch Autoencoder (bottleneck dimension compressing input vectors) reconstructs expected normality patterns. Anomaly scores represent Mean Squared Error (MSE) reconstruction loss.
-    \item \textbf{Quantile Threshold Calibration:} Decision thresholds are calibrated out-of-sample on the benign validation partition at pre-registered quantiles ($q = 0.01$ primary operating point, $q = 0.05$ secondary), ensuring explicit, reproducible false-positive control.
+    \item \textbf{Tree-Based Partitioning:} An Isolation Forest ensemble ($100$ isolation trees) isolates anomalies via recursive random feature partitioning. The implemented score contract defines anomaly severity as $S_{\text{IF}}(x) = -\texttt{score\_samples}(x)$, where higher values correspond to greater anomaly severity.
+    \item \textbf{Neural Reconstruction:} A shallow PyTorch Autoencoder reconstructs expected normality patterns. The implemented score contract defines anomaly severity as the sample Mean Squared Error (MSE) across the 115 retained features:
+    \begin{equation}
+        S_{\text{AE}}(x) = \frac{1}{115} \sum_{j=1}^{115} (x_j - \hat{x}_j)^2.
+    \end{equation}
+    \item \textbf{Validation-Derived Quantile Thresholds:} Decision thresholds were derived independently for each governed device from benign validation scores at $q = 0.01$ (primary operating threshold) and $q = 0.05$ (secondary operating threshold). We emphasize that validation-derived thresholds provide pre-registered operational cutoffs rather than mathematical guarantees of exact out-of-sample false-positive rates.
 \end{itemize}
 
 \subsection{Contextual Decision and Mitigation Engine}\label{subsec:contextual_decision_engine}
@@ -60,8 +67,8 @@ Device identity is managed via a local JSON registry containing verified attribu
 
 \subsection{Clean-Room Feature Extraction and Compatibility Boundary}\label{subsec:compatibility_boundary}
 
-To explore live edge feasibility, the repository implements clean-room stream-statistic extraction following the 115-dimensional AfterImage feature formulation across five decay factors $\Lambda \in \{5, 3, 1, 0.1, 0.01\}$ (corresponding to approximate effective history windows of 100\,ms, 500\,ms, 1.5\,s, 10\,s, and 1\,min across packet count, mean, variance, covariance, and correlation metrics).
+To explore live edge feasibility, the repository implements a clean-room statistical primitive engine following the pinned AfterImage reference semantics across the governed decay factors $\Lambda \in \{5, 3, 1, 0.1, 0.01\}$. The frozen N-BaIoT schema contains 115 columns across \texttt{MI\_dir}, \texttt{H}, \texttt{HH}, \texttt{HH\_jit}, and \texttt{HpHp} feature groups, but complete live packet-to-115 routing has not yet been validated.
 
 Mathematical parity of primitive update operators was formally verified against the reference implementation (\texttt{ymirsky/Kitsune-py}, commit \texttt{28a654b}): across 86 sequential event states and 674 scalar metric comparisons (Attempt~002), our implementation achieved numerical equivalence to the pinned upstream AfterImage reference under the predeclared tolerances ($\text{rtol}=10^{-12}, \text{atol}=10^{-12}$, maximum observed absolute error $1.455 \times 10^{-11}$, maximum relative error $3.619 \times 10^{-14}$), with some primitive quantities bit-exact.
 
-However, we explicitly delineate the current engineering boundary: full end-to-end transformation from raw live packet streams to exact 115-dimensional N-BaIoT feature vectors remains an active engineering boundary due to unresolved upstream capture-versioning details (\texttt{N\_BAIOT\_EXACT\_EXTRACTOR\_VERSION} and historical standard-deviation versus variance field mappings). Consequently, live feature extraction is documented strictly as an engineering compatibility status rather than a completed scientific evaluation result.
+However, we explicitly delineate the current engineering boundary: full end-to-end transformation from raw live packet streams to exact 115-dimensional N-BaIoT feature vectors remains an active engineering boundary due to unresolved upstream capture-versioning details (\texttt{N\_BAIOT\_EXACT\_EXTRACTOR\_VERSION} and historical standard-deviation versus variance field mappings \texttt{HH\_HPHP\_STD\_VS_VAR\_SEMANTIC}). Consequently, live feature extraction is documented strictly as an engineering compatibility status rather than a completed scientific evaluation result.

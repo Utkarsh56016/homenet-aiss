@@ -7,16 +7,17 @@
     {
       "figure_id": "F1",
       "intended_section": "HomeNet-AiSS Design / System Architecture",
-      "caption": "HomeNet-AiSS system architecture showing ingress stream processing, per-device anomaly scoring (Isolation Forest and Autoencoder), uncalibrated detector consensus gating, contextual response policy engine (P0, P1, P2), and evidence persistence boundary.",
+      "caption": "HomeNet-AiSS architecture and evaluated system boundary. The governed scientific experiments operate on precomputed 115-feature vectors; the current live ingestion component terminates before the unresolved exact packet-to-115-feature compatibility boundary.",
       "source_evidence": [
         "research/contracts/rq2-policy-evaluation-contract.json",
         "src/homenet_aiss/policies/evaluator.py"
       ],
-      "generation_script": "scripts/generate_manuscript_figures.py",
+      "source_file": "research/manuscript-evidence/figures/fig1_system_architecture.tex",
+      "generation_method": "LaTeX TikZ Native Diagram",
       "axes_or_encoding": "Block diagram illustrating dataflow: Traffic Input -> Preprocessing -> Parallel Detectors (IF, AE) -> Discrete Consensus C in {0,1} -> Risk Fusion R = V + D -> Response Policy Selection -> Action Output -> Evidence Ledger",
       "scientific_interpretation": "Illustrates the exact evaluation topology, clear separation between detection and policy logic, and the isolated decision boundary.",
       "prohibited_interpretation": "Must not depict live network packet sniffing or kernel iptables actuation as empirical testbed components.",
-      "status": "FIGURE_REQUIRED"
+      "status": "READY_FOR_TYPESETTING"
     },
     {
       "figure_id": "F2",
