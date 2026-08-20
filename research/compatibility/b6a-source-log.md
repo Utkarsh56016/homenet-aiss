@@ -1,76 +1,92 @@
-# HomeNet-AiSS — Phase B6-A Source & Provenance Log
-**Authoritative Citations, Repositories, and Methodology Evidence for 115-Feature N-BaIoT Schema**
+# HomeNet-AiSS — Phase B6-A Source & Provenance Log (CORRECTED)
+**CORRECTIVE REVIEW 2026-08-20 — Authoritative Citations with Exact Commit SHAs**
 
 ---
 
-## 1. Primary Academic Sources
+> [!CAUTION]
+> This log supersedes the original B6-A source log. Kitsune reference implementation and N-BaIoT dataset generator are now explicitly separated as distinct evidence sources.
 
-### Source 1: N-BaIoT Original Dataset and Architecture Paper
+---
+
+## 1. Reference Implementation — Kitsune-py (NOT directly N-BaIoT generator)
+
+### Source 1a: Kitsune-py / AfterImage.py
+- **Repository**: `https://github.com/ymirsky/Kitsune-py`
+- **File**: `AfterImage.py`
+- **Commit inspected**: `28a654b5813936380d264c0934136efda672174a`
+- **Commit message**: "Fixed Radius bug: now squaring the dimensions"
+- **Commit date**: 2020-08-28
+- **License**: MIT
+- **Evidence type**: `KITSUNE_REFERENCE_IMPLEMENTATION`
+- **Relevant classes/functions**:
+  - `incStat.__init__`: `CF1=0, CF2=0, w=1e-20, lastTimestamp=init_time`
+  - `incStat.processDecay`: applies `factor = 2^(-Lambda * timeDiff)` only when `timeDiff > 0`
+  - `incStat.insert`: applies `processDecay` then `CF1+=v; CF2+=v**2; w+=1`
+  - `incStat.allstats_1D`: returns `[w, mean, var]` (NOT std)
+  - `incStat.getHeaders_1D`: returns `["weight", "mean", "std"]` (header says std, returns var)
+  - `incStat.radius`: `sqrt(self.var()**2 + sum(incS.var()**2 for incS in other_incStats))`
+  - `incStat_cov.__init__`: `CF3=0, w3=1e-20, lastRes=[0,0]`
+  - `incStat_cov.update_cov`: residual-product accumulator using `lastRes`
+  - `incStat_cov.cov`: `CF3 / w3`
+  - `incStat_cov.pcc`: `cov() / (std_0 * std_1)` or `0`
+- **Critical notes**:
+  - Radius was buggy before this commit (was NOT squaring variances). N-BaIoT 2018 dataset predates this fix.
+  - This is the Kitsune reference implementation, not the confirmed N-BaIoT dataset generation script.
+
+### Source 1b: Kitsune-py / netStat.py
+- **Repository**: `https://github.com/ymirsky/Kitsune-py`
+- **File**: `netStat.py`
+- **Commit inspected**: `f3cef35c8aff2ca1e6d96bc56fd3901576f73bb0`
+- **Commit message**: "Fixed 'AfterImage.py' not found error"
+- **Evidence type**: `KITSUNE_REFERENCE_IMPLEMENTATION`
+- **Key facts confirmed**:
+  - `Lambdas` default: `[5, 3, 1, .1, .01]`
+  - Hstat block is **COMMENTED OUT** → `updateGetStats` returns `MIstat + HHstat + HHstat_jit + HpHpstat` = 100 features.
+  - `HHstat` uses `HT_H.update_get_1D2D_Stats(srcIP, dstIP, ...)`.
+  - `HH_jit` uses `HT_jit.update_get_1D_Stats(srcIP+dstIP, ..., isTypeDiff=True)`.
+  - `HpHp` ARP special case: keys = `srcMAC` / `dstMAC`.
+  - `HpHp` non-ARP: keys = `srcIP + srcProtocol` / `dstIP + dstProtocol` (string concat).
+
+---
+
+## 2. N-BaIoT Dataset — Specific Extractor Evidence
+
+### Source 2a: UCI N-BaIoT Dataset
+- **Title**: Detection of IoT Botnet Attacks N-BaIoT
+- **Authors**: Yair Meidan, Michael Bohadana, Asaf Shabtai, Yuval Elovici
+- **Year**: 2018
+- **Repository URI / DOI**: `10.24432/C5RC8J`
+- **Evidence type**: `N_BAIOT_DATASET_RECORD`
+- **Facts established from UCI data**:
+  - 115 continuous float64 feature columns confirmed.
+  - Column ordering: `MI_dir_*` (15), `H_*` (15), `HH_*` (35), `HH_jit_*` (15), `HpHp_*` (35).
+  - 1D column name suffix: `_variance` (MI_dir, H, HH_jit).
+  - 2D first column suffix (3rd per 7-stat block): `_std` (HH, HpHp).
+  - Header SHA-256 digest: `5ca9a48b31986f98463a7b163c3a262f32cdaaf75059b20fb19b4aa55c547983`.
+
+### Source 2b: N-BaIoT-Specific Extraction Code
+- **Status**: `N_BAIOT_EXACT_EXTRACTOR_VERSION = UNRESOLVED`
+- No public commit tag or release corresponding to the 2018 N-BaIoT dataset generation has been confirmed.
+- The current Kitsune-py master does not produce 115 features (Hstat is commented out).
+- The radius bug fix (2020-08-28) post-dates the N-BaIoT dataset (2018).
+- **Impact**: Radius formula in training data may differ from current reference.
+
+---
+
+## 3. Primary Academic Sources
+
+### Source 3a: N-BaIoT Paper
 - **Title**: N-BaIoT: Network-Based Detection of IoT Botnet Attacks Using Deep Autoencoders
-- **Authors**: Yair Meidan, Michael Bohadana, Yael Mathov, Yisroel Mirsky, Asaf Shabtai, Dominik Breitenbacher, Yuval Elovici
+- **Authors**: Yair Meidan et al.
 - **Year**: 2018
-- **Venue**: IEEE Pervasive Computing (Vol. 17, No. 3, pp. 12-22) / arXiv:1805.03409
-- **DOI**: [10.1109/MPRV.2018.03367731](https://doi.org/10.1109/MPRV.2018.03367731) | [arXiv:1805.03409](https://arxiv.org/abs/1805.03409)
-- **Source Type**: Peer-reviewed journal paper & preprint
-- **Exact Semantic Claims Supported**:
-  1. Identifies the 115-feature extraction methodology using online incremental statistics over packet streams.
-  2. Defines the 5 stream scopes: Host MAC-IP (`MI_dir`), Host IP (`H`), Host-to-Host (`HH`), Host-to-Host Jitter (`HH_jit`), and Socket-to-Socket (`HpHp`).
-  3. Defines the 5 exponential decay time windows: $\lambda \in \{5, 3, 1, 0.1, 0.01\}$ corresponding to approximate half-lives (100ms, 500ms, 1.5s, 10s, 100s).
-  4. Confirms that features are extracted **per packet arrival** (not per completed flow session).
-  5. Establishes the 9 commercial IoT devices monitored (Danmini Doorbell, Ecobee Thermostat, Ennio Doorbell, Philips B120N10 Baby Monitor, Provision PT 737E Security Camera, Provision PT 838 Security Camera, Samsung SNH 1011 N Webcam, SimpleHome XCS7 1002 WHT Security Camera, SimpleHome XCS7 1003 WHT Security Camera).
+- **DOI**: `10.1109/MPRV.2018.03367731` | arXiv:1805.03409
+- **Evidence type**: `N_BAIOT_PAPER`
+- **Claims supported**: Feature extraction methodology via AfterImage; 5 stream families; 5 decay lambdas; per-packet online statistics.
 
----
-
-### Source 2: Kitsune Framework & AfterImage Feature Extractor Paper
+### Source 3b: Kitsune Paper
 - **Title**: Kitsune: An Ensemble of Autoencoders for Online Network Intrusion Detection
-- **Authors**: Yisroel Mirsky, Tomer Doitshman, Yuval Elovici, Asaf Shabtai
+- **Authors**: Yisroel Mirsky et al.
 - **Year**: 2018
-- **Venue**: Network and Distributed System Security Symposium (NDSS 2018)
-- **DOI / URL**: [10.14722/ndss.2018.23204](https://dx.doi.org/10.14722/ndss.2018.23204) | [arXiv:1802.09089](https://arxiv.org/abs/1802.09089)
-- **Source Type**: Peer-reviewed conference paper (NDSS)
-- **Exact Semantic Claims Supported**:
-  1. Detailed mathematical derivation of the **AfterImage** damped incremental statistics framework (`incStat`).
-  2. Formulates the exponential decay equation: $\delta = 2^{-\lambda \Delta t}$ applied to running weight, linear sum, squared sum, and cross-products.
-  3. Formulates the incremental 1D stream updates for weight $w$, mean $\mu$, and sample variance $\sigma^2$.
-  4. Formulates the incremental 2D stream updates for covariance $cov(x,y)$, magnitude $\sqrt{\mu_x^2 + \mu_y^2}$, radius $\sqrt{\sigma_x^2 + \sigma_y^2}$, and Pearson correlation coefficient (PCC) $pcc = \frac{cov(x,y)}{\sigma_x \sigma_y}$.
-  5. Formulates inter-arrival packet time tracking ($\Delta t$) for channel jitter statistics (`HH_jit`).
-  6. Demonstrates feasibility on embedded network gateways (e.g. Raspberry Pi).
-
----
-
-## 2. Authoritative Dataset Repositories & Implementations
-
-### Source 3: UCI Machine Learning Repository — N-BaIoT Dataset
-- **Dataset Title**: Detection of IoT Botnet Attacks N-BaIoT
-- **Principal Investigators**: Yair Meidan, Michael Bohadana, Asaf Shabtai, Yuval Elovici
-- **Year**: 2018
-- **Repository URI / DOI**: [10.24432/C5RC8J](https://doi.org/10.24432/C5RC8J)
-- **Source Type**: Curated public dataset repository
-- **Exact Semantic Claims Supported**:
-  1. Contains 115 continuous numeric feature columns across all 90 CSV files (9 benign, 81 attack).
-  2. Confirms header column naming convention (`MI_dir_L5_weight`, ..., `HpHp_L0.01_pcc`).
-  3. Governs the SHA-256 header hash (`5ca9a48b31986f98463a7b163c3a262f32cdaaf75059b20fb19b4aa55c547983`).
-  4. Confirms that CSV records represent sequential per-packet feature observations without raw packet payload or raw timestamp headers embedded in the CSV rows.
-
----
-
-### Source 4: Official Kitsune-py / AfterImage Open Source Repository
-- **Repository**: [https://github.com/ymirsky/Kitsune-py](https://github.com/ymirsky/Kitsune-py)
-- **Author**: Yisroel Mirsky
-- **License**: MIT License
-- **Key Modules Inspected**:
-  - `AfterImage.py` / `netStat.py` (Packet metadata parsing and channel demultiplexing)
-  - `incStat.py` (1D and 2D incremental damped statistic tracking classes `incStat` and `incStat_2D`)
-- **Exact Semantic Claims Supported**:
-  1. State keys:
-     - `MI_dir`: Key is string concatenation `srcMAC + srcIP`.
-     - `H`: Key is string `srcIP`.
-     - `HH`: Key is string concatenation `srcIP + dstIP`.
-     - `HH_jit`: Key is string concatenation `srcIP + dstIP`, value is $\Delta t = t_{\text{curr}} - t_{\text{prev}}$.
-     - `HpHp`: Key is string concatenation `srcIP + srcPort + dstIP + dstPort`.
-  2. Handling of Non-IP / ARP traffic:
-     - For ARP: `srcIP` and `dstIP` are extracted from ARP payload (`psrc`, `pdst`); transport ports default to empty/0.
-  3. Initialization:
-     - First packet in a stream initializes $w = 1$, $\mu = v$, $\sigma^2 = 0$, $t_{\text{last}} = t$.
-     - Jitter for first packet in a channel defaults to $0$.
-     - Pearson correlation coefficient defaults to $0$ when $\sigma_x \cdot \sigma_y = 0$.
+- **DOI**: `10.14722/ndss.2018.23204` | arXiv:1802.09089
+- **Evidence type**: `KITSUNE_PAPER`
+- **Claims supported**: AfterImage framework mathematical derivations; incStat/incStat_cov algorithms.
