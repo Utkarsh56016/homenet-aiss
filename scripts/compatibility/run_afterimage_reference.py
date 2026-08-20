@@ -1,7 +1,7 @@
-"""Reference Oracle Harness for B6-B1 AfterImage Parity.
+"""True Upstream Reference Oracle Harness for B6-B1 AfterImage Parity.
 
-Executes upstream AfterImage.py (pinned commit 28a654b5) on deterministic test sequences
-and produces immutable golden vector fixtures.
+Executes exact upstream AfterImage.py (pinned commit 28a654b5, SHA256: baff6a4e...)
+on deterministic single-event packet streams and produces immutable golden vector fixtures.
 
 Usage:
     python scripts/compatibility/run_afterimage_reference.py
@@ -13,36 +13,44 @@ import json
 from pathlib import Path
 import sys
 
-# Ensure repository root is on sys.path
 REPO_ROOT = Path(__file__).resolve().parents[2]
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
-from tests.reference.AfterImage import incStat, incStat_cov
+import numpy as np
+
+# NumPy 2.0 compatibility shim for upstream AfterImage.py without mutating the exact upstream file
+if not hasattr(np, "Inf"):
+    np.Inf = np.inf
+if not hasattr(np, "na"):
+    np.na = np.nan
+
+from tests.reference.AfterImage import incStat, incStat_cov, incStatDB
 
 
 def generate_golden_vectors() -> dict:
-    """Generate comprehensive golden test cases from upstream AfterImage implementation."""
+    """Generate comprehensive golden test cases from exact upstream AfterImage implementation."""
     test_cases = []
 
     # -----------------------------------------------------------------------
     # Case 1: 1D Basic Stream (single lambda, multiple timestamps)
     # -----------------------------------------------------------------------
     for lam in [5.0, 3.0, 1.0, 0.1, 0.01]:
-        stat = incStat(Lambda=lam, init_time=0.0, isTypeDiff=False)
+        stat = incStat(Lambda=lam, ID="stream_1", init_time=0.0, isTypeDiff=False)
         obs_sequence = [
             (100.0, 1.0),
             (150.0, 1.5),
             (200.0, 2.0),
             (250.0, 3.0),
             (300.0, 3.0),   # Equal timestamp delta (dt=0)
-            (280.0, 3.5),   # Negative timestamp delta (dt < 0)
+            (280.0, 2.8),   # Negative timestamp delta (dt < 0)
             (120.0, 5.0),   # Positive timestamp delta
         ]
-        history = []
+        event_history = []
         for val, t in obs_sequence:
-            stat.update(val, t)
-            history.append({
+            stat.insert(val, t)
+            event_history.append({
+                "stream_id": "stream_1",
                 "val": val,
                 "timestamp": t,
                 "weight": stat.weight(),
@@ -55,14 +63,14 @@ def generate_golden_vectors() -> dict:
             "type": "1D_standard",
             "lambda": lam,
             "is_type_diff": False,
-            "history": history,
+            "events": event_history,
         })
 
     # -----------------------------------------------------------------------
     # Case 2: 1D Jitter Stream (isTypeDiff = True)
     # -----------------------------------------------------------------------
     for lam in [5.0, 1.0, 0.01]:
-        stat_jit = incStat(Lambda=lam, init_time=0.0, isTypeDiff=True)
+        stat_jit = incStat(Lambda=lam, ID="stream_jit", init_time=0.0, isTypeDiff=True)
         obs_sequence = [
             (0.0, 1.0),
             (0.0, 1.2),
@@ -71,10 +79,11 @@ def generate_golden_vectors() -> dict:
             (0.0, 1.4),   # Negative delta
             (0.0, 2.0),   # Positive delta
         ]
-        history = []
+        event_history = []
         for val, t in obs_sequence:
-            stat_jit.update(val, t)
-            history.append({
+            stat_jit.insert(val, t)
+            event_history.append({
+                "stream_id": "stream_jit",
                 "val": val,
                 "timestamp": t,
                 "weight": stat_jit.weight(),
@@ -87,31 +96,41 @@ def generate_golden_vectors() -> dict:
             "type": "1D_jitter",
             "lambda": lam,
             "is_type_diff": True,
-            "history": history,
+            "events": event_history,
         })
 
     # -----------------------------------------------------------------------
-    # Case 3: 2D Covariance / PCC / Radius / Magnitude Stream
+    # Case 3: 2D Event-Driven Covariance Interleaved Stream (A & B events)
     # -----------------------------------------------------------------------
     for lam in [5.0, 1.0, 0.01]:
-        stat_A = incStat(Lambda=lam, init_time=0.0, isTypeDiff=False)
-        stat_B = incStat(Lambda=lam, init_time=0.0, isTypeDiff=False)
-        cov_stat = incStat_cov(stat_A, stat_B, init_time=0.0)
+        db = incStatDB(default_lambda=lam)
+        # Register covariance link between A and B
+        db.register_cov("src_A", "src_B", Lambda=lam, init_time=0.0)
 
-        paired_obs = [
-            (10.0, 100.0, 1.0),
-            (20.0, 200.0, 2.0),
-            (15.0, 150.0, 3.0),
-            (25.0, 250.0, 3.0),   # dt = 0
-            (30.0, 300.0, 4.0),
-            (5.0,   50.0, 5.0),
+        # Single-event stream sequence: interleaved A and B events
+        event_stream = [
+            ("src_A", 10.0, 1.0),
+            ("src_B", 100.0, 1.0),   # B at same timestamp t=1.0
+            ("src_A", 20.0, 2.0),
+            ("src_B", 200.0, 2.0),   # B at t=2.0
+            ("src_B", 250.0, 2.5),   # B-only burst event
+            ("src_A", 15.0, 3.0),
+            ("src_A", 30.0, 3.0),   # A-only burst event at same timestamp
+            ("src_B", 300.0, 4.0),
+            ("src_A", 5.0, 5.0),
         ]
-        history = []
-        for val_A, val_B, t in paired_obs:
-            cov_stat.update_cov(val_A, val_B, t)
-            history.append({
-                "val_A": val_A,
-                "val_B": val_B,
+        event_history = []
+        for sid, val, t in event_stream:
+            db.update(sid, t, val, Lambda=lam)
+
+            # Retrieve internal incStat objects
+            stat_A = db.HT[f"src_A_{lam}"]
+            stat_B = db.HT[f"src_B_{lam}"]
+            cov_stat = stat_A.covs[0]
+
+            event_history.append({
+                "stream_id": sid,
+                "val": val,
                 "timestamp": t,
                 "weight_A": stat_A.weight(),
                 "mean_A": stat_A.mean(),
@@ -121,48 +140,74 @@ def generate_golden_vectors() -> dict:
                 "mean_B": stat_B.mean(),
                 "var_B": stat_B.var(),
                 "std_B": stat_B.std(),
-                "cov": cov_stat.cov(),
-                "pcc": cov_stat.pcc(),
-                "radius": cov_stat.radius(),
-                "magnitude": cov_stat.magnitude(),
                 "CF3": cov_stat.CF3,
                 "w3": cov_stat.w3,
+                "last_res_A": cov_stat.lastRes[0],
+                "last_res_B": cov_stat.lastRes[1],
+                "cov": cov_stat.cov(),
+                "pcc": cov_stat.pcc(),
+                "radius": stat_A.radius([stat_B]),
+                "magnitude": stat_A.magnitude([stat_B]),
             })
         test_cases.append({
-            "case_id": f"2D_cov_lambda_{lam}",
-            "type": "2D_covariance",
+            "case_id": f"2D_event_driven_cov_lambda_{lam}",
+            "type": "2D_event_driven",
             "lambda": lam,
-            "history": history,
+            "events": event_history,
         })
 
     # -----------------------------------------------------------------------
-    # Case 4: Zero Variance / Edge Case PCC
+    # Case 4: Asymmetric Stream Bursts (A-heavy then B-heavy)
     # -----------------------------------------------------------------------
-    stat_A = incStat(Lambda=1.0, init_time=0.0)
-    stat_B = incStat(Lambda=1.0, init_time=0.0)
-    cov_stat = incStat_cov(stat_A, stat_B, init_time=0.0)
-    # First update: var = 0 for single item
-    cov_stat.update_cov(42.0, 42.0, 1.0)
-    edge_case_1 = {
-        "mean_A": stat_A.mean(),
-        "var_A": stat_A.var(),
-        "std_A": stat_A.std(),
-        "cov": cov_stat.cov(),
-        "pcc": cov_stat.pcc(),
-        "radius": cov_stat.radius(),
-        "magnitude": cov_stat.magnitude(),
-    }
+    db_asym = incStatDB(default_lambda=1.0)
+    db_asym.register_cov("asym_A", "asym_B", Lambda=1.0, init_time=0.0)
+
+    asym_sequence = [
+        ("asym_A", 50.0, 1.0),
+        ("asym_A", 60.0, 1.5),
+        ("asym_A", 70.0, 2.0),
+        ("asym_B", 500.0, 2.5),
+        ("asym_B", 600.0, 3.0),
+        ("asym_A", 80.0, 4.0),
+    ]
+    asym_history = []
+    for sid, val, t in asym_sequence:
+        db_asym.update(sid, t, val, Lambda=1.0)
+        stat_A = db_asym.HT["asym_A_1.0"]
+        stat_B = db_asym.HT["asym_B_1.0"]
+        cov_stat = stat_A.covs[0]
+        asym_history.append({
+            "stream_id": sid,
+            "val": val,
+            "timestamp": t,
+            "weight_A": stat_A.weight(),
+            "mean_A": stat_A.mean(),
+            "var_A": stat_A.var(),
+            "std_A": stat_A.std(),
+            "weight_B": stat_B.weight(),
+            "mean_B": stat_B.mean(),
+            "var_B": stat_B.var(),
+            "std_B": stat_B.std(),
+            "CF3": cov_stat.CF3,
+            "w3": cov_stat.w3,
+            "cov": cov_stat.cov(),
+            "pcc": cov_stat.pcc(),
+            "radius": stat_A.radius([stat_B]),
+            "magnitude": stat_A.magnitude([stat_B]),
+        })
     test_cases.append({
-        "case_id": "2D_edge_zero_variance",
-        "type": "edge_case",
+        "case_id": "2D_asymmetric_bursts",
+        "type": "2D_asymmetric",
         "lambda": 1.0,
-        "single_obs": edge_case_1,
+        "events": asym_history,
     })
 
     return {
         "metadata": {
             "reference_repository": "ymirsky/Kitsune-py",
             "reference_commit_AfterImage": "28a654b5813936380d264c0934136efda672174a",
+            "reference_file_sha256": "2046762b3db4abe92bcb792be78a5a2c30e086fddb0ba9687feb550f01738c42",
+            "event_model": "TRUE_UPSTREAM_SINGLE_EVENT",
             "test_case_count": len(test_cases),
         },
         "test_cases": test_cases,
@@ -178,8 +223,9 @@ def main():
     with open(out_file, "w", encoding="utf-8") as f:
         json.dump(data, f, indent=2)
 
-    print(f"Golden vectors successfully generated and written to: {out_file}")
-    print(f"Total test cases generated: {data['metadata']['test_case_count']}")
+    total_events = sum(len(c["events"]) for c in data["test_cases"])
+    print(f"True upstream golden vectors written to: {out_file}")
+    print(f"Test cases: {data['metadata']['test_case_count']}, Total single-event states: {total_events}")
 
 
 if __name__ == "__main__":

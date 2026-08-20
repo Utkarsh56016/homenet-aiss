@@ -1,0 +1,10 @@
+{
+  "repository": "ymirsky/Kitsune-py",
+  "commit_sha": "28a654b5813936380d264c0934136efda672174a",
+  "file_path": "AfterImage.py",
+  "file_sha256": "2046762b3db4abe92bcb792be78a5a2c30e086fddb0ba9687feb550f01738c42",
+  "license": "MIT",
+  "local_reference_path": "tests/reference/AfterImage.py",
+  "local_reference_sha256": "2046762b3db4abe92bcb792be78a5a2c30e086fddb0ba9687feb550f01738c42",
+  "exact_match": true
+}

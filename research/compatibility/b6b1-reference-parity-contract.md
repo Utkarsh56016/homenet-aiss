@@ -5,16 +5,19 @@ This document establishes the governed reference parity contract for the clean-r
 
 - **Phase**: B6-B1 (Clean-Room AfterImage Core + Independent Reference Oracle)
 - **Status**: **`B6B1_AFTERIMAGE_CORE_REFERENCE_PARITY_ACCEPTED`**
+- **Attempt**: Attempt 002 (Attempt 001 marked `INVALID_REFERENCE_ORACLE` in [`b6b1-attempt-history.md`](file:///home/mishaz/Documents/homenet-aiss/research/compatibility/b6b1-attempt-history.md))
 - **B6-B2 Authorization**: **`NOT_AUTHORIZED`**
 - **Live Detector Inference**: **`NOT_AUTHORIZED`**
 
 ---
 
-## 2. Governed Reference Baseline
+## 2. Governed Reference Baseline & Source Integrity
 - **Upstream Repository**: `ymirsky/Kitsune-py`
 - **AfterImage.py Commit**: [`28a654b5813936380d264c0934136efda672174a`](https://github.com/ymirsky/Kitsune-py/blob/28a654b5813936380d264c0934136efda672174a/AfterImage.py)
 - **netStat.py Commit**: [`f3cef35c8aff2ca1e6d96bc56fd3901576f73bb0`](https://github.com/ymirsky/Kitsune-py/blob/f3cef35c8aff2ca1e6d96bc56fd3901576f73bb0/netStat.py)
-- **Oracle Harness**: [`scripts/compatibility/run_afterimage_reference.py`](file:///home/mishaz/Documents/homenet-aiss/scripts/compatibility/run_afterimage_reference.py) executing pinned reference copy [`tests/reference/AfterImage.py`](file:///home/mishaz/Documents/homenet-aiss/tests/reference/AfterImage.py).
+- **Upstream File SHA256**: `2046762b3db4abe92bcb792be78a5a2c30e086fddb0ba9687feb550f01738c42`
+- **Integrity Manifest**: [`research/compatibility/b6b1-upstream-reference-integrity.json`](file:///home/mishaz/Documents/homenet-aiss/research/compatibility/b6b1-upstream-reference-integrity.json)
+- **Oracle Harness**: [`scripts/compatibility/run_afterimage_reference.py`](file:///home/mishaz/Documents/homenet-aiss/scripts/compatibility/run_afterimage_reference.py) executing exact upstream source copy [`tests/reference/AfterImage.py`](file:///home/mishaz/Documents/homenet-aiss/tests/reference/AfterImage.py).
 
 ---
 
@@ -25,7 +28,7 @@ This document establishes the governed reference parity contract for the clean-r
 
 ---
 
-## 4. Evaluated Primitives & Equations
+## 4. Evaluated Event-Driven Primitives & Equations
 
 ### 4.1 1D Damped Statistics (`DampedStat1D`)
 - **Initialization**: $CF_1 = 0.0, CF_2 = 0.0, w = 10^{-20}, t_{\text{last}} = t_{\text{init}}$
@@ -40,16 +43,18 @@ This document establishes the governed reference parity contract for the clean-r
   - $\text{variance} = \left| \frac{CF_2}{w} - \text{mean}^2 \right|$
   - $\text{std} = \sqrt{\text{variance}}$
 
-### 4.2 2D Damped Covariance & Derived Statistics (`DampedCovariance`)
-- **Initialization**: $CF_3 = 0.0, w_3 = 10^{-20}, t_{\text{last},CF3} = t_{\text{init}}$
-- **Residual Covariance Update**:
-  $$\text{factor} = 2^{-\lambda \Delta t} \quad (\text{if } \Delta t > 0)$$
-  $$CF_3 \gets CF_3 \cdot \text{factor}, \quad w_3 \gets w_3 \cdot \text{factor}$$
-  $$\text{res}_A = v_A - \mu_{A,\text{new}}, \quad \text{res}_B = v_B - \mu_{B,\text{old}}$$
-  $$CF_3 \gets CF_3 + \text{res}_A \cdot \text{res}_B, \quad w_3 \gets w_3 + 1$$
+### 4.2 2D Event-Driven Residual Covariance (`DampedCovariance`)
+- **Initialization**: $CF_3 = 0.0, w_3 = 10^{-20}, t_{\text{last\_cf3}} = t_{\text{init}}, \text{lastRes} = [0, 0]$
+- **Event Update (`update_cov(stream_id, v, t)`)**:
+  When stream $\text{inc} \in \{0, 1\}$ emits event $(v, t)$:
+  1. Decay opposite stream: `other_stat.process_decay(t)`
+  2. Decay covariance accumulator: $\text{factor} = 2^{-\lambda_{\text{inc}} \Delta t}$ if $\Delta t_{\text{cf3}} > 0$; $CF_3 \gets CF_3 \cdot \text{factor}, w_3 \gets w_3 \cdot \text{factor}, \text{lastRes}[\text{inc}] \gets \text{lastRes}[\text{inc}] \cdot \text{factor}, t_{\text{last\_cf3}} \gets t$
+  3. Compute residual: $\text{res} = v - \text{mean}_{\text{inc,new}}$
+  4. Compute residual product: $\text{resid} = \text{res} \cdot \text{lastRes}[\text{other\_inc}]$
+  5. Update: $CF_3 \gets CF_3 + \text{resid}, w_3 \gets w_3 + 1, \text{lastRes}[\text{inc}] \gets \text{res}$
 - **Derived Outputs**:
   - $\text{covariance} = \frac{CF_3}{w_3}$
-  - $\text{PCC} = \frac{\text{covariance}}{\text{std}_A \cdot \text{std}_B}$ if $\text{std}_A \cdot \text{std}_B > 0$ else $0.0$
+  - $\text{PCC} = \frac{\text{covariance}}{\text{std}_A \cdot \text{std}_B}$ if $\text{std}_A \cdot \text{std}_B \ne 0$ else $0.0$
   - $\text{radius} = \sqrt{\text{var}_A^2 + \text{var}_B^2}$
   - $\text{magnitude} = \sqrt{\text{mean}_A^2 + \text{mean}_B^2}$
 
