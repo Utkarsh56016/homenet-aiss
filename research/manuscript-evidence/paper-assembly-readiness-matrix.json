@@ -1,168 +1,258 @@
 {
-  "matrix_id": "PAPER-ASSEMBLY-READINESS-20260818",
+  "matrix_id": "PAPER-ASSEMBLY-READINESS-20260820",
   "record_kind": "manuscript_assembly_readiness_matrix",
   "schema_version": "1.0.0",
   "global_status": "MANUSCRIPT_EVIDENCE_CORRECTED_AND_READY_FOR_EXTERNAL_REVIEW",
-  "sections": [
+  "allowed_states": [
+    "SKELETON",
+    "WAITING_EVIDENCE",
+    "EVIDENCE_READY",
+    "DRAFTED",
+    "SCIENTIFIC_REVIEWED",
+    "OVERLEAF_SYNCED",
+    "FROZEN"
+  ],
+  "total_blocks": 30,
+  "blocks": [
     {
-      "section_name": "Abstract",
-      "evidence_status": "EVIDENCE_READY",
-      "literature_status": "NOT_REQUIRED",
-      "numerical_evidence_status": "FROZEN_VERIFIED",
-      "figure_table_status": "NOT_APPLICABLE",
-      "claim_registry_status": "TRACEABLE_READY",
+      "block_id": "A01",
+      "block_name": "Introduction — problem/motivation",
+      "status": "EVIDENCE_READY",
+      "governing_evidence": ["section-evidence-packs.md#pack-a", "literature-readiness-audit.json"],
+      "ready_for_drafting": true,
+      "blocking_issue": "NONE"
+    },
+    {
+      "block_id": "A02",
+      "block_name": "Introduction — gap/RQs/contributions",
+      "status": "EVIDENCE_READY",
+      "governing_evidence": ["section-evidence-packs.md#pack-a", "claim-registry.json"],
+      "ready_for_drafting": true,
+      "blocking_issue": "NONE"
+    },
+    {
+      "block_id": "B01",
+      "block_name": "Related Work — lightweight IoT anomaly detection",
+      "status": "EVIDENCE_READY",
+      "governing_evidence": ["literature-readiness-audit.json (P-0002, P-0003)"],
+      "ready_for_drafting": true,
+      "blocking_issue": "NONE"
+    },
+    {
+      "block_id": "B02",
+      "block_name": "Related Work — Isolation Forest / AE",
+      "status": "EVIDENCE_READY",
+      "governing_evidence": ["literature-readiness-audit.json (P-0001, P-0004, P-0005)"],
+      "ready_for_drafting": true,
+      "blocking_issue": "NONE"
+    },
+    {
+      "block_id": "B03",
+      "block_name": "Related Work — ensembles/model agreement",
+      "status": "WAITING_EVIDENCE",
+      "governing_evidence": ["literature-readiness-audit.json (P-0021, P-0022)"],
       "ready_for_drafting": false,
-      "blocking_issue": "Academic standard: Abstract drafting occurs after all body sections are assembled."
+      "blocking_issue": "Requires primary BibTeX / DOI verification for model agreement and ensemble disagreement literature."
     },
     {
-      "section_name": "Introduction",
-      "evidence_status": "EVIDENCE_READY",
-      "literature_status": "VERIFIED_READY",
-      "numerical_evidence_status": "FROZEN_VERIFIED",
-      "figure_table_status": "REGISTERED_READY",
-      "claim_registry_status": "TRACEABLE_READY",
-      "ready_for_drafting": true,
-      "blocking_issue": "NONE"
-    },
-    {
-      "section_name": "Related Work",
-      "evidence_status": "EVIDENCE_READY",
-      "literature_status": "EVIDENCE_REQUIRED",
-      "numerical_evidence_status": "NOT_APPLICABLE",
-      "figure_table_status": "NOT_APPLICABLE",
-      "claim_registry_status": "TRACEABLE_READY",
+      "block_id": "B04",
+      "block_name": "Related Work — contextual response/risk",
+      "status": "WAITING_EVIDENCE",
+      "governing_evidence": ["literature-readiness-audit.json (P-0012 to P-0020)"],
       "ready_for_drafting": false,
-      "blocking_issue": "External BibTeX and primary DOI verification required for candidate records P-0012 through P-0033 before LaTeX compilation."
+      "blocking_issue": "Requires primary BibTeX / DOI verification for contextual access control / risk policy literature."
     },
     {
-      "section_name": "Datasets and Traffic Sources",
-      "evidence_status": "EVIDENCE_READY",
-      "literature_status": "VERIFIED_READY",
-      "numerical_evidence_status": "FROZEN_VERIFIED",
-      "figure_table_status": "REGISTERED_READY",
-      "claim_registry_status": "TRACEABLE_READY",
+      "block_id": "B05",
+      "block_name": "Related Work — deception/adaptation",
+      "status": "WAITING_EVIDENCE",
+      "governing_evidence": ["literature-readiness-audit.json (P-0023 to P-0033)"],
+      "ready_for_drafting": false,
+      "blocking_issue": "Requires primary BibTeX / DOI verification for honeypot and adaptive defense literature."
+    },
+    {
+      "block_id": "B06",
+      "block_name": "Related Work — edge/resource constraints",
+      "status": "EVIDENCE_READY",
+      "governing_evidence": ["literature-readiness-audit.json (P-0004, P-0005)"],
       "ready_for_drafting": true,
       "blocking_issue": "NONE"
     },
     {
-      "section_name": "System Architecture / Implementation Reality",
-      "evidence_status": "EVIDENCE_READY",
-      "literature_status": "NOT_REQUIRED",
-      "numerical_evidence_status": "NOT_APPLICABLE",
-      "figure_table_status": "REGISTERED_READY",
-      "claim_registry_status": "TRACEABLE_READY",
+      "block_id": "C01",
+      "block_name": "Dataset and traffic source",
+      "status": "EVIDENCE_READY",
+      "governing_evidence": ["research/contracts/dataset-registry.json", "table-registry.json#T2"],
       "ready_for_drafting": true,
       "blocking_issue": "NONE"
     },
     {
-      "section_name": "System Formulation and Notation",
-      "evidence_status": "EVIDENCE_READY",
-      "literature_status": "NOT_REQUIRED",
-      "numerical_evidence_status": "FROZEN_VERIFIED",
-      "figure_table_status": "REGISTERED_READY",
-      "claim_registry_status": "TRACEABLE_READY",
+      "block_id": "C02",
+      "block_name": "Data splitting/leakage controls",
+      "status": "EVIDENCE_READY",
+      "governing_evidence": ["research/contracts/split-leakage-contract.json", "figure-registry.json#F3"],
       "ready_for_drafting": true,
       "blocking_issue": "NONE"
     },
     {
-      "section_name": "Methodology — Data & Preprocessing",
-      "evidence_status": "EVIDENCE_READY",
-      "literature_status": "VERIFIED_READY",
-      "numerical_evidence_status": "FROZEN_VERIFIED",
-      "figure_table_status": "REGISTERED_READY",
-      "claim_registry_status": "TRACEABLE_READY",
+      "block_id": "C03",
+      "block_name": "Preprocessing",
+      "status": "EVIDENCE_READY",
+      "governing_evidence": ["research/contracts/feature-public-live-contract.json", "table-registry.json#T3"],
       "ready_for_drafting": true,
       "blocking_issue": "NONE"
     },
     {
-      "section_name": "Methodology — RQ1 Detection & Resource Profiling",
-      "evidence_status": "EVIDENCE_READY",
-      "literature_status": "VERIFIED_READY",
-      "numerical_evidence_status": "FROZEN_VERIFIED",
-      "figure_table_status": "REGISTERED_READY",
-      "claim_registry_status": "TRACEABLE_READY",
+      "block_id": "D01",
+      "block_name": "System architecture",
+      "status": "EVIDENCE_READY",
+      "governing_evidence": ["figure-registry.json#F1", "src/homenet_aiss/policies/evaluator.py"],
       "ready_for_drafting": true,
       "blocking_issue": "NONE"
     },
     {
-      "section_name": "Methodology — RQ2 Policy Evaluation & Statistical Protocol",
-      "evidence_status": "EVIDENCE_READY",
-      "literature_status": "VERIFIED_READY",
-      "numerical_evidence_status": "FROZEN_VERIFIED",
-      "figure_table_status": "REGISTERED_READY",
-      "claim_registry_status": "TRACEABLE_READY",
+      "block_id": "D02",
+      "block_name": "Threat/decision model",
+      "status": "EVIDENCE_READY",
+      "governing_evidence": ["research/contracts/rq2-policy-evaluation-contract.json", "figure-registry.json#F2"],
       "ready_for_drafting": true,
       "blocking_issue": "NONE"
     },
     {
-      "section_name": "Results — RQ1 Anomaly Detection Trade-offs",
-      "evidence_status": "EVIDENCE_READY",
-      "literature_status": "NOT_REQUIRED",
-      "numerical_evidence_status": "FROZEN_VERIFIED",
-      "figure_table_status": "REGISTERED_READY",
-      "claim_registry_status": "TRACEABLE_READY",
+      "block_id": "E01",
+      "block_name": "RQ1 detector methodology",
+      "status": "EVIDENCE_READY",
+      "governing_evidence": ["research/contracts/model-threshold-policy-contract.json", "table-registry.json#T4"],
       "ready_for_drafting": true,
       "blocking_issue": "NONE"
     },
     {
-      "section_name": "Results — RQ1 Resource Profiling",
-      "evidence_status": "EVIDENCE_READY",
-      "literature_status": "NOT_REQUIRED",
-      "numerical_evidence_status": "FROZEN_VERIFIED",
-      "figure_table_status": "REGISTERED_READY",
-      "claim_registry_status": "TRACEABLE_READY",
+      "block_id": "E02",
+      "block_name": "RQ2 response-policy methodology",
+      "status": "EVIDENCE_READY",
+      "governing_evidence": ["research/contracts/rq2-policy-evaluation-contract.json", "table-registry.json#T5"],
       "ready_for_drafting": true,
       "blocking_issue": "NONE"
     },
     {
-      "section_name": "Results — ARM64 Portability",
-      "evidence_status": "EVIDENCE_READY",
-      "literature_status": "NOT_REQUIRED",
-      "numerical_evidence_status": "FROZEN_VERIFIED",
-      "figure_table_status": "REGISTERED_READY",
-      "claim_registry_status": "TRACEABLE_READY",
+      "block_id": "E03",
+      "block_name": "RQ4 systems methodology",
+      "status": "EVIDENCE_READY",
+      "governing_evidence": ["research/contracts/rq4-systems-evaluation-contract.json", "research/gates/rq4-extension-readiness.json"],
       "ready_for_drafting": true,
       "blocking_issue": "NONE"
     },
     {
-      "section_name": "Results — RQ2 Policy Evaluation",
-      "evidence_status": "EVIDENCE_READY",
-      "literature_status": "NOT_REQUIRED",
-      "numerical_evidence_status": "FROZEN_VERIFIED",
-      "figure_table_status": "REGISTERED_READY",
-      "claim_registry_status": "TRACEABLE_READY",
+      "block_id": "E04",
+      "block_name": "Reproducibility protocol",
+      "status": "EVIDENCE_READY",
+      "governing_evidence": ["research/gates/gate-register.json", "figure-registry.json#F6"],
       "ready_for_drafting": true,
       "blocking_issue": "NONE"
     },
     {
-      "section_name": "Results — Policy Rule Latency",
-      "evidence_status": "EVIDENCE_READY",
-      "literature_status": "NOT_REQUIRED",
-      "numerical_evidence_status": "FROZEN_VERIFIED",
-      "figure_table_status": "REGISTERED_READY",
-      "claim_registry_status": "TRACEABLE_READY",
+      "block_id": "F01",
+      "block_name": "RQ1 detection results",
+      "status": "EVIDENCE_READY",
+      "governing_evidence": ["research/gates/rq1-gate-closure.json", "table-registry.json#T6", "figure-registry.json#F4"],
       "ready_for_drafting": true,
       "blocking_issue": "NONE"
     },
     {
-      "section_name": "Discussion and Limitations",
-      "evidence_status": "EVIDENCE_READY",
-      "literature_status": "VERIFIED_READY",
-      "numerical_evidence_status": "FROZEN_VERIFIED",
-      "figure_table_status": "REGISTERED_READY",
-      "claim_registry_status": "TRACEABLE_READY",
+      "block_id": "F02",
+      "block_name": "RQ1 resource results",
+      "status": "EVIDENCE_READY",
+      "governing_evidence": ["research/results/rq1-resource-summary.csv", "table-registry.json#T7", "figure-registry.json#F5"],
       "ready_for_drafting": true,
       "blocking_issue": "NONE"
     },
     {
-      "section_name": "Conclusion and Future Work",
-      "evidence_status": "EVIDENCE_READY",
-      "literature_status": "NOT_REQUIRED",
-      "numerical_evidence_status": "FROZEN_VERIFIED",
-      "figure_table_status": "NOT_APPLICABLE",
-      "claim_registry_status": "TRACEABLE_READY",
+      "block_id": "F03",
+      "block_name": "RQ2 policy results",
+      "status": "EVIDENCE_READY",
+      "governing_evidence": ["research/gates/rq2-gate-closure.json", "table-registry.json#T8", "figure-registry.json#F6"],
       "ready_for_drafting": true,
       "blocking_issue": "NONE"
+    },
+    {
+      "block_id": "F04",
+      "block_name": "RQ4 system-envelope results",
+      "status": "EVIDENCE_READY",
+      "governing_evidence": ["research/findings/rq4/RQ4-FINDING-FREEZE-20260820-001.json", "table-registry.json#T9", "figure-registry.json#F7", "figure-registry.json#F8"],
+      "ready_for_drafting": true,
+      "blocking_issue": "NONE"
+    },
+    {
+      "block_id": "G01",
+      "block_name": "Cross-RQ discussion",
+      "status": "EVIDENCE_READY",
+      "governing_evidence": ["claim-registry.json", "table-registry.json#T10"],
+      "ready_for_drafting": true,
+      "blocking_issue": "NONE"
+    },
+    {
+      "block_id": "G02",
+      "block_name": "Negative-result interpretation",
+      "status": "EVIDENCE_READY",
+      "governing_evidence": ["claim-registry.json#CLM-RQ1-B", "claim-registry.json#CLM-RQ1-C"],
+      "ready_for_drafting": true,
+      "blocking_issue": "NONE"
+    },
+    {
+      "block_id": "G03",
+      "block_name": "Practical system interpretation",
+      "status": "EVIDENCE_READY",
+      "governing_evidence": ["claim-registry.json#CLM-RQ4-A", "claim-registry.json#CLM-COMPAT-A"],
+      "ready_for_drafting": true,
+      "blocking_issue": "NONE"
+    },
+    {
+      "block_id": "H01",
+      "block_name": "Limitations",
+      "status": "EVIDENCE_READY",
+      "governing_evidence": ["section-evidence-packs.md#pack-n", "table-registry.json#T10"],
+      "ready_for_drafting": true,
+      "blocking_issue": "NONE"
+    },
+    {
+      "block_id": "H02",
+      "block_name": "Threats to validity",
+      "status": "EVIDENCE_READY",
+      "governing_evidence": ["section-evidence-packs.md#pack-n"],
+      "ready_for_drafting": true,
+      "blocking_issue": "NONE"
+    },
+    {
+      "block_id": "H03",
+      "block_name": "Deferred work",
+      "status": "EVIDENCE_READY",
+      "governing_evidence": ["claim-registry.json#CLM-DEFER-A", "research/gates/research-scope-completion-decision.json"],
+      "ready_for_drafting": true,
+      "blocking_issue": "NONE"
+    },
+    {
+      "block_id": "I01",
+      "block_name": "Conclusion",
+      "status": "WAITING_EVIDENCE",
+      "governing_evidence": ["claim-registry.json"],
+      "ready_for_drafting": false,
+      "blocking_issue": "Academic standard: Conclusion drafting occurs after Results and Discussion prose sections are reviewed and established."
+    },
+    {
+      "block_id": "I02",
+      "block_name": "Future directions",
+      "status": "WAITING_EVIDENCE",
+      "governing_evidence": ["section-evidence-packs.md#pack-p"],
+      "ready_for_drafting": false,
+      "blocking_issue": "Drafted in conjunction with Conclusion after Discussion review."
+    },
+    {
+      "block_id": "J01",
+      "block_name": "Abstract",
+      "status": "WAITING_EVIDENCE",
+      "governing_evidence": ["claim-registry.json"],
+      "ready_for_drafting": false,
+      "blocking_issue": "Academic standard: Abstract is drafted last after all body sections are assembled."
     }
   ]
 }

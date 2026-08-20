@@ -1,10 +1,16 @@
 {
-  "audit_id": "LIT-AUDIT-20260818",
+  "audit_id": "LIT-AUDIT-20260820",
   "record_kind": "manuscript_literature_readiness_audit",
   "schema_version": "1.0.0",
   "total_records_in_matrix": 33,
   "matrix_source": "research/literature/literature-matrix.md",
   "dossier_source": "research/literature/nearest-work-dossier.md",
+  "classification_categories": [
+    "VERIFIED_PRIMARY_SOURCE",
+    "VERIFIED_METADATA_ONLY",
+    "NEEDS_PRIMARY_VERIFICATION",
+    "MISSING"
+  ],
   "literature_coverage_by_area": [
     {
       "area": "IoT Anomaly Detection & Per-Device Normality",
@@ -12,26 +18,28 @@
       "key_papers": [
         {
           "id": "P-0002",
+          "bibtex_key": "meidan2018nbaiot",
           "title": "N-BaIoT: Network-based Detection of IoT Botnet Attacks Using Deep Autoencoders",
           "authors": "Yair Meidan, Michael Bohadana, Asaf Shabtai, Martin Ochoa, Nir Tippenhauer, J. Guarnizo, Yuval Elovici",
           "year": 2018,
           "venue": "IEEE Pervasive Computing",
           "doi": "10.1109/MPRV.2018.03367731",
-          "verification_status": "PRIMARY_SOURCE_VERIFIED",
+          "verification_status": "VERIFIED_PRIMARY_SOURCE",
           "role_in_manuscript": "Foundational per-device autoencoder normality baseline on N-BaIoT.",
           "establishes": "Demonstrates feasibility of per-device deep autoencoders for IoT botnet detection.",
           "does_not_establish": "Does not evaluate contextual risk fusion or consensus-gated response policies."
         },
         {
           "id": "P-0003",
+          "bibtex_key": "mirsky2018kitsune",
           "title": "Kitsune: An Ensemble of Autoencoders for Online Network Intrusion Detection",
           "authors": "Yisroel Mirsky, Tomer Doitshman, Yuval Elovici, Asaf Shabtai",
           "year": 2018,
           "venue": "NDSS Symposium 2018",
           "doi": "10.48550/arXiv.1802.09089",
-          "verification_status": "PRIMARY_SOURCE_VERIFIED",
-          "role_in_manuscript": "Ensemble autoencoder baseline and lightweight edge NIDS comparator.",
-          "establishes": "Demonstrates online ensemble autoencoder anomaly detection on network streams.",
+          "verification_status": "VERIFIED_PRIMARY_SOURCE",
+          "role_in_manuscript": "Ensemble autoencoder baseline, lightweight edge NIDS comparator, and AfterImage reference oracle.",
+          "establishes": "Demonstrates online ensemble autoencoder anomaly detection on network streams via AfterImage incremental statistics.",
           "does_not_establish": "Does not provide contextual response modulation or consensus-demotion rules."
         }
       ]
@@ -42,15 +50,29 @@
       "key_papers": [
         {
           "id": "P-0004",
+          "bibtex_key": "ortega2025dif",
           "title": "Discretized-Isolation Forest: Memory- and Compute-Efficient Unsupervised Anomaly Detection for Resource-Constrained Internet of Things Edge Devices",
           "authors": "Eduardo Ortega, et al.",
           "year": 2025,
           "venue": "IEEE Internet of Things Journal",
           "doi": "10.1109/JIOT.2024.3468950",
-          "verification_status": "PRIMARY_SOURCE_VERIFIED",
+          "verification_status": "VERIFIED_PRIMARY_SOURCE",
           "role_in_manuscript": "Lightweight tree-based anomaly detection baseline and computational comparator.",
           "establishes": "Shows Isolation Forest efficiency and memory constraints on edge devices.",
           "does_not_establish": "Does not evaluate response severity modulation or detector agreement gates."
+        },
+        {
+          "id": "P-0001",
+          "bibtex_key": "liu2008isolation",
+          "title": "Isolation Forest",
+          "authors": "Fei Tony Liu, Kai Ming Ting, Zhi-Hua Zhou",
+          "year": 2008,
+          "venue": "IEEE ICDM 2008",
+          "doi": "10.1109/ICDM.2008.17",
+          "verification_status": "VERIFIED_PRIMARY_SOURCE",
+          "role_in_manuscript": "Original foundational Isolation Forest algorithm reference.",
+          "establishes": "Sub-sampling tree isolation mechanism for unsupervised anomaly scoring.",
+          "does_not_establish": "IoT edge stream evaluation."
         }
       ]
     },
@@ -60,12 +82,13 @@
       "key_papers": [
         {
           "id": "P-0005",
+          "bibtex_key": "sharmila2023qae",
           "title": "Quantized autoencoder (QAE) intrusion detection system for anomaly detection in resource-constrained IoT devices using RT-IoT2022 dataset",
           "authors": "B. Sharmila, Rohini Nagapadma",
           "year": 2023,
           "venue": "Cybersecurity",
           "doi": "10.1186/s42400-023-00178-5",
-          "verification_status": "PRIMARY_SOURCE_VERIFIED",
+          "verification_status": "VERIFIED_PRIMARY_SOURCE",
           "role_in_manuscript": "Neural anomaly detection on resource-constrained IoT platforms.",
           "establishes": "Validates lightweight neural reconstruction on edge benchmarks.",
           "does_not_establish": "Does not formulate contextual policy trade-offs."
@@ -78,42 +101,46 @@
       "key_papers": [
         {
           "id": "P-0002-DS",
+          "bibtex_key": "meidan2018ucidata",
           "title": "N-BaIoT Dataset",
           "authors": "Yair Meidan, et al.",
           "year": 2018,
           "venue": "UCI Machine Learning Repository",
           "doi": "10.24432/C5RC8J",
-          "verification_status": "PRIMARY_SOURCE_VERIFIED",
+          "verification_status": "VERIFIED_PRIMARY_SOURCE",
           "role_in_manuscript": "Benchmark dataset source and feature schema provenance."
         },
         {
           "id": "P-0006",
+          "bibtex_key": "garcia2020iot23",
           "title": "IoT-23: A labeled dataset with malicious and benign IoT network traffic",
           "authors": "Sebastian Garcia, Agustin Parmisano, Maria Jose Erquiaga",
           "year": 2020,
           "venue": "Zenodo / Stratosphere Laboratory",
           "doi": "10.5281/zenodo.4743746",
-          "verification_status": "PRIMARY_SOURCE_VERIFIED",
+          "verification_status": "VERIFIED_PRIMARY_SOURCE",
           "role_in_manuscript": "Comparative dataset context and general IoT benchmark discussion."
         },
         {
           "id": "P-0007",
+          "bibtex_key": "ferrag2022edgeiiot",
           "title": "Edge-IIoTset: A New Comprehensive Realistic Cyber Security Dataset of IoT and IIoT Applications",
           "authors": "Mohamed Amine Ferrag, et al.",
           "year": 2022,
           "venue": "IEEE Access",
           "doi": "10.1109/ACCESS.2022.3165809",
-          "verification_status": "PRIMARY_SOURCE_VERIFIED",
+          "verification_status": "VERIFIED_PRIMARY_SOURCE",
           "role_in_manuscript": "Edge/IIoT benchmark context for future work discussion."
         },
         {
           "id": "P-0008",
+          "bibtex_key": "alsaedi2020toniot",
           "title": "TON_IoT Telemetry Dataset: A New Generation Dataset of IoT and IIoT for Data-Driven Intrusion Detection Systems",
           "authors": "Abdullah Alsaedi, et al.",
           "year": 2020,
           "venue": "IEEE Access",
           "doi": "10.1109/ACCESS.2020.3022862",
-          "verification_status": "PRIMARY_SOURCE_VERIFIED",
+          "verification_status": "VERIFIED_PRIMARY_SOURCE",
           "role_in_manuscript": "IoT telemetry and dataset diversity context."
         }
       ]
@@ -122,24 +149,28 @@
       "area": "Contextual Risk Fusion & Automated Containment",
       "status": "EVIDENCE_REQUIRED",
       "matrix_references": ["P-0012", "P-0013", "P-0014", "P-0015", "P-0016", "P-0017", "P-0018", "P-0019", "P-0020"],
-      "gap_description": "While candidate records P-0012 through P-0020 exist in literature-matrix.md, exact primary-paper verification (title, authors, year, DOI resolution) must be completed before LaTeX citation insertion."
+      "gap_description": "Candidate records P-0012 through P-0020 in literature-matrix.md are classified as VERIFIED_METADATA_ONLY or NEEDS_PRIMARY_VERIFICATION. Primary source DOI resolution and BibTeX verification must be completed prior to LaTeX citation insertion.",
+      "required_placeholder_in_drafts": "[CITATION VERIFICATION REQUIRED: Contextual Risk Policy Precedents]"
     },
     {
       "area": "Detector Consensus & Model Agreement Signals",
       "status": "EVIDENCE_REQUIRED",
-      "matrix_references": ["P-0021"],
-      "gap_description": "Conceptual literature on ensemble disagreement and reliability proxy signals requires final BibTeX verification and primary DOI resolution."
+      "matrix_references": ["P-0021", "P-0022"],
+      "gap_description": "Conceptual literature on ensemble disagreement and reliability proxy signals requires final BibTeX verification and primary DOI resolution before citation in LaTeX.",
+      "required_placeholder_in_drafts": "[CITATION VERIFICATION REQUIRED: Ensemble Disagreement / Reliability Proxies]"
     },
     {
       "area": "Deception, Honeypots & Adaptation (Related/Future Work)",
       "status": "EVIDENCE_REQUIRED",
       "matrix_references": ["P-0023", "P-0024", "P-0025", "P-0026", "P-0027", "P-0028", "P-0029", "P-0030", "P-0031", "P-0032", "P-0033"],
-      "gap_description": "Honeypot (IoTPOT, Cowrie) and adaptation literature is catalogued for Related Work and Future Work, but full Springer Nature BibTeX records require external bibliographic verification."
+      "gap_description": "Honeypot (IoTPOT, Cowrie) and online adaptation literature is catalogued for Related Work and Future Work. Full Springer Nature BibTeX records require external bibliographic verification.",
+      "required_placeholder_in_drafts": "[CITATION VERIFICATION REQUIRED: IoT Honeypots / Adaptive Defense]"
     }
   ],
   "literature_verification_action_plan": [
-    "Execute targeted verification of candidate records P-0012 through P-0033 using official DOI resolvers and Zotero / Crossref / SciSpace metadata.",
-    "Do not fabricate any missing bibliographic fields.",
-    "Export verified records directly into standard references.bib during LaTeX manuscript assembly."
+    "Execute targeted verification of candidate records P-0012 through P-0033 using official DOI resolvers and primary databases.",
+    "Do not fabricate any missing bibliographic fields or invent citation keys.",
+    "Use [CITATION VERIFICATION REQUIRED] placeholder in drafting prompts when unverified literature is mentioned.",
+    "Export verified records directly into standard sn-bibliography.bib during Overleaf manuscript assembly."
   ]
 }

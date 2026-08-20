@@ -4,6 +4,7 @@ const path = require('path');
 
 const repoRoot = path.resolve(__dirname, '..');
 const evidenceDir = path.join(repoRoot, 'research', 'manuscript-evidence');
+const promptsDir = path.join(evidenceDir, 'claude-prompts');
 
 function readJson(filename) {
   const filePath = path.join(evidenceDir, filename);
@@ -44,89 +45,181 @@ function validateManuscriptEvidence() {
     errors.push('evidence-registry.json: dataset split counts mismatch frozen authoritative values');
   }
 
-  // 2. Validate Table Registry
+  // 2. Validate RQ1 Master Registry Summary
+  const rq1Summary = master.frozen_evidence_summary.rq1;
+  if (rq1Summary.h1_status !== 'NOT_SUPPORTED') {
+    errors.push('evidence-registry.json: RQ1 H1 status must be NOT_SUPPORTED');
+  }
+  if (rq1Summary.primary_q01.ae_macro_tpr !== 0.7207 || rq1Summary.primary_q01.ae_macro_fpr !== 0.0097 ||
+      rq1Summary.primary_q01.or_macro_fpr !== 0.0162 || rq1Summary.primary_q01.if_macro_fpr !== 0.0088) {
+    errors.push('evidence-registry.json: RQ1 primary q=0.01 values do not match frozen values');
+  }
+
+  // 3. Validate RQ4 Master Registry Summary
+  const rq4Summary = master.frozen_evidence_summary.rq4;
+  if (!rq4Summary || rq4Summary.gate_status !== 'RQ4_CLOSED_WITH_FROZEN_FINDINGS') {
+    errors.push('evidence-registry.json: RQ4 gate_status must be RQ4_CLOSED_WITH_FROZEN_FINDINGS');
+  }
+  if (rq4Summary.h5_status !== 'H5_NOT_FORMALLY_TESTABLE_AGAINST_PREDEFINED_ACCEPTABILITY_THRESHOLD') {
+    errors.push('evidence-registry.json: RQ4 H5 status must be H5_NOT_FORMALLY_TESTABLE_AGAINST_PREDEFINED_ACCEPTABILITY_THRESHOLD');
+  }
+  if (rq4Summary.accounting.submitted !== 247995 || rq4Summary.accounting.accepted_processed !== 228774 ||
+      rq4Summary.accounting.dropped !== 19221 || rq4Summary.accounting.residual !== 0) {
+    errors.push('evidence-registry.json: RQ4 accounting does not match frozen values (247995/228774/19221/0)');
+  }
+
+  // 4. Validate Table Registry
   const tables = readJson('table-registry.json');
   if (tables.total_tables !== 10 || tables.tables.length !== 10) {
     errors.push(`table-registry.json: expected 10 tables, found ${tables.tables.length}`);
   }
 
   const t1 = tables.tables.find(t => t.table_id === 'T1');
-  if (!t1 || t1.population_summary.benign_train_rows !== 333556 || t1.population_summary.total_final_evaluation_rows !== 6617867) {
-    errors.push('table-registry.json: T1 population summary does not match frozen values');
+  if (!t1 || t1.intended_section !== 'Related Work') {
+    errors.push('table-registry.json: T1 must be Related Work comparison table');
   }
 
   const t2 = tables.tables.find(t => t.table_id === 'T2');
-  if (!t2 || t2.detector_specifications.isolation_forest.max_samples !== 'auto' ||
-      t2.detector_specifications.autoencoder.batch_size !== 256 ||
-      t2.detector_specifications.autoencoder.max_epochs !== 100) {
-    errors.push('table-registry.json: T2 detector specifications do not match frozen contract');
+  if (!t2 || t2.population_summary.benign_train_rows !== 333556 || t2.population_summary.total_final_evaluation_rows !== 6617867) {
+    errors.push('table-registry.json: T2 population summary does not match frozen values');
   }
 
   const t3 = tables.tables.find(t => t.table_id === 'T3');
-  if (!t3 || t3.empirical_values.AE.macro_tpr !== 0.7207 || t3.empirical_values.OR.macro_fpr !== 0.0162 ||
-      t3.empirical_values.AND.macro_fpr !== 0.0023 || t3.empirical_values.IF.macro_fpr !== 0.0088) {
-    errors.push('table-registry.json: T3 RQ1 primary q=0.01 values do not match frozen values');
+  if (!t3 || t3.preprocessing_specifications.features_retained !== 115 ||
+      !t3.preprocessing_specifications.normalization.includes('StandardScaler')) {
+    errors.push('table-registry.json: T3 preprocessing specifications do not match frozen contract');
   }
 
   const t4 = tables.tables.find(t => t.table_id === 'T4');
-  if (!t4 || t4.empirical_values.IF.macro_f1 !== 0.731297 || t4.empirical_values.OR.macro_fpr !== 0.0841) {
-    errors.push('table-registry.json: T4 RQ1 secondary q=0.05 values do not match frozen values');
+  if (!t4 || t4.detector_specifications.isolation_forest.max_samples !== 'auto' ||
+      t4.detector_specifications.autoencoder.batch_size !== 256 ||
+      t4.detector_specifications.autoencoder.max_epochs !== 100) {
+    errors.push('table-registry.json: T4 detector specifications do not match frozen contract');
   }
 
   const t5 = tables.tables.find(t => t.table_id === 'T5');
-  const expectedBatches = [1, 16, 64, 256, 1024];
-  expectedBatches.forEach(b => {
-    if (!t5.throughput_rows_per_sec[`batch_${b}`]) {
-      errors.push(`table-registry.json: T5 missing batch size ${b}`);
-    }
-  });
+  if (!t5 || !t5.policy_definitions.P0 || !t5.policy_definitions.P1 || !t5.policy_definitions.P2) {
+    errors.push('table-registry.json: T5 policy definitions do not match frozen contract');
+  }
 
   const t6 = tables.tables.find(t => t.table_id === 'T6');
-  if (!t6 || t6.fixture_details.fixture_shape !== '100 x 115' || t6.fixture_details.pass_status !== 'ARM64_PASS_A_BIT_EXACT_ON_TESTED_FIXTURE') {
-    errors.push('table-registry.json: T6 ARM64 fixture details do not match frozen contract');
+  if (!t6 || t6.empirical_values_q01.AE.macro_tpr !== 0.7207 || t6.empirical_values_q01.OR.macro_fpr !== 0.0162 ||
+      t6.empirical_values_q01.AND.macro_fpr !== 0.0023 || t6.empirical_values_q01.IF.macro_fpr !== 0.0088 ||
+      t6.empirical_values_q05.IF.macro_f1 !== 0.731297 || t6.empirical_values_q05.OR.macro_fpr !== 0.0841) {
+    errors.push('table-registry.json: T6 RQ1 primary/secondary values do not match frozen values');
+  }
+
+  const t7 = tables.tables.find(t => t.table_id === 'T7');
+  const expectedBatches = [1, 16, 64, 256, 1024];
+  expectedBatches.forEach(b => {
+    if (!t7.throughput_rows_per_sec[`batch_${b}`]) {
+      errors.push(`table-registry.json: T7 missing batch size ${b}`);
+    }
+  });
+  if (!t7 || t7.arm64_portability.pass_status !== 'ARM64_PASS_A_BIT_EXACT_ON_TESTED_FIXTURE') {
+    errors.push('table-registry.json: T7 ARM64 portability status does not match frozen contract');
   }
 
   const t8 = tables.tables.find(t => t.table_id === 'T8');
-  if (!t8 || Math.abs(t8.statistical_summary.cross_seed_mean - (-0.0032169365237775817)) > 1e-12) {
-    errors.push('table-registry.json: T8 Delta_UCR mean does not match frozen value');
+  if (!t8 || Math.abs(t8.statistical_summary.delta_ucr.cross_seed_mean - (-0.0032169365237775817)) > 1e-12 ||
+      t8.statistical_summary.delta_acr.cross_seed_mean !== 0.0) {
+    errors.push('table-registry.json: T8 Delta_UCR / Delta_ACR mean does not match frozen values');
   }
 
   const t9 = tables.tables.find(t => t.table_id === 'T9');
-  if (!t9 || t9.metric_summaries.delta_acr.cross_seed_mean !== 0.0 || t9.metric_summaries.combined_acs !== 'NOT_DEFINED') {
-    errors.push('table-registry.json: T9 Delta_ACR or combined ACS does not match frozen contract');
+  if (!t9 || t9.workload_characteristics.total_accounting.submitted !== 247995 ||
+      t9.workload_characteristics.total_accounting.dropped !== 19221) {
+    errors.push('table-registry.json: T9 RQ4 workload characteristics do not match frozen values');
   }
 
-  // 3. Validate Figure Registry
+  const t10 = tables.tables.find(t => t.table_id === 'T10');
+  if (!t10 || !t10.governance_scope_matrix || t10.governance_scope_matrix.length < 5) {
+    errors.push('table-registry.json: T10 governance scope matrix missing required entries');
+  }
+
+  // 5. Validate Figure Registry
   const figures = readJson('figure-registry.json');
-  if (figures.total_figures !== 6 || figures.figures.length !== 6) {
-    errors.push(`figure-registry.json: expected 6 figures, found ${figures.figures.length}`);
+  if (figures.total_figures !== 8 || figures.figures.length !== 8) {
+    errors.push(`figure-registry.json: expected 8 figures, found ${figures.figures.length}`);
   }
 
-  // 4. Validate Claims & Prohibitions
+  // 6. Validate Claims & Prohibitions
   const claims = readJson('claim-registry.json');
-  if (claims.total_claims !== 8 || claims.claims.length !== 8) {
-    errors.push(`claim-registry.json: expected 8 claims, found ${claims.claims.length}`);
+  if (claims.total_claims !== 15 || claims.claims.length !== 15) {
+    errors.push(`claim-registry.json: expected 15 claims, found ${claims.claims.length}`);
   }
+
+  const requiredClaimIds = [
+    'CLM-RQ1-A', 'CLM-RQ1-B', 'CLM-RQ1-C', 'CLM-RQ1-D',
+    'CLM-RQ2-A', 'CLM-RQ2-B', 'CLM-RQ2-C',
+    'CLM-RQ4-A', 'CLM-RQ4-B', 'CLM-RQ4-C', 'CLM-RQ4-D', 'CLM-RQ4-E',
+    'CLM-PORT-A', 'CLM-DEFER-A', 'CLM-COMPAT-A'
+  ];
+  requiredClaimIds.forEach(id => {
+    if (!claims.claims.some(c => c.claim_id === id)) {
+      errors.push(`claim-registry.json: missing required claim ID '${id}'`);
+    }
+  });
 
   const prohibitions = readJson('prohibited-claim-register.json');
-  if (prohibitions.total_prohibitions !== 12) {
-    errors.push(`prohibited-claim-register.json: expected 12 prohibitions, found ${prohibitions.total_prohibitions}`);
+  if (prohibitions.total_prohibitions !== 17 || prohibitions.prohibitions.length !== 17) {
+    errors.push(`prohibited-claim-register.json: expected 17 prohibitions, found ${prohibitions.prohibitions.length}`);
   }
 
-  // 5. Validate Literature Audit
+  // 7. Validate Literature Audit
   const litAudit = readJson('literature-readiness-audit.json');
   const requiredGaps = litAudit.literature_coverage_by_area.filter(a => a.status === 'EVIDENCE_REQUIRED');
   if (requiredGaps.length === 0) {
     errors.push('literature-readiness-audit.json: must identify areas requiring external verification (EVIDENCE_REQUIRED)');
   }
 
-  // 6. Validate Readiness Matrix
+  // 8. Validate Readiness Matrix
   const matrix = readJson('paper-assembly-readiness-matrix.json');
   if (matrix.global_status !== 'MANUSCRIPT_EVIDENCE_CORRECTED_AND_READY_FOR_EXTERNAL_REVIEW') {
     errors.push(`paper-assembly-readiness-matrix.json: invalid global_status ${matrix.global_status}`);
   }
+  if (matrix.total_blocks !== 30 || matrix.blocks.length !== 30) {
+    errors.push(`paper-assembly-readiness-matrix.json: expected 30 blocks, found ${matrix.blocks.length}`);
+  }
+  const abstractBlock = matrix.blocks.find(b => b.block_id === 'J01');
+  if (!abstractBlock || abstractBlock.status !== 'WAITING_EVIDENCE' || abstractBlock.ready_for_drafting !== false) {
+    errors.push('paper-assembly-readiness-matrix.json: Abstract (J01) must be WAITING_EVIDENCE and ready_for_drafting false');
+  }
+  const conclusionBlock = matrix.blocks.find(b => b.block_id === 'I01');
+  if (!conclusionBlock || conclusionBlock.status !== 'WAITING_EVIDENCE' || conclusionBlock.ready_for_drafting !== false) {
+    errors.push('paper-assembly-readiness-matrix.json: Conclusion (I01) must be WAITING_EVIDENCE and ready_for_drafting false');
+  }
 
-  // 7. Check Prohibited Phrases in Positive Claims & Section Packs
+  // 9. Validate Claude Prompt Packs (01 through 10)
+  const expectedPrompts = [
+    '01-rq1-results.md',
+    '02-rq1-resource-results.md',
+    '03-rq2-results.md',
+    '04-rq4-results.md',
+    '05-dataset-methodology.md',
+    '06-rq1-methodology.md',
+    '07-rq2-methodology.md',
+    '08-rq4-methodology.md',
+    '09-reproducibility.md',
+    '10-limitations-threats.md'
+  ];
+
+  expectedPrompts.forEach(p => {
+    const promptPath = path.join(promptsDir, p);
+    if (!fs.existsSync(promptPath)) {
+      errors.push(`claude-prompts: missing expected prompt file '${p}'`);
+    } else {
+      const pText = fs.readFileSync(promptPath, 'utf8');
+      if (!pText.includes('You are an academic writing and LaTeX drafting engine only')) {
+        errors.push(`claude-prompts/${p}: missing mandatory zero-invention guard`);
+      }
+      if (!pText.includes('[EVIDENCE REQUIRED]')) {
+        errors.push(`claude-prompts/${p}: missing required '[EVIDENCE REQUIRED]' instruction`);
+      }
+    }
+  });
+
+  // 10. Check Prohibited Phrases in Positive Claims & Section Packs
   const packsText = readText('section-evidence-packs.md');
   const claimsText = JSON.stringify(claims.claims.map(c => c.claim_text));
 
@@ -149,7 +242,7 @@ function validateManuscriptEvidence() {
     }
   });
 
-  // 8. Validate Required Frozen RQ2 Summary Schema & Values
+  // 11. Validate Required Frozen RQ2 Summary Schema & Values
   const rq2Summary = master.frozen_evidence_summary.rq2;
   const requiredRq2Fields = [
     'policy_experiment',
@@ -216,7 +309,7 @@ function validateManuscriptEvidence() {
     errors.push('Found prohibited formulation: 119 ns described as mean latency difference instead of median difference');
   }
 
-  // 9. Validate Split Terminology (must be source-order contiguous, not temporal split)
+  // 12. Validate Split Terminology (must be source-order contiguous, not temporal split)
   if (/\btemporal\s+split\b/i.test(packsText) || /\btemporal\s+contiguous\b/i.test(packsText)) {
     errors.push('section-evidence-packs.md contains unsupported "temporal split" or "temporal contiguous" phrasing');
   }

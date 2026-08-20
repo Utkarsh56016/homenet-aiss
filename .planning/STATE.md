@@ -50,6 +50,7 @@ Progress: ░░░░░░░░░░ [██████████] 100% o
   - Reference Baseline: ymirsky/Kitsune-py commit 28a654b5 (AfterImage.py) / f3cef35c (netStat.py).
   - Parity Result: 432/432 primitive comparisons BIT_EXACT (max abs/rel error = 0.0 vs oracle at rtol=1e-12, atol=1e-12).
   - B6-B2 Authorization: NOT_AUTHORIZED (full 115-vector packet adapter and detector inference remain pending authorization).
+- [Manuscript Fast-Track (PAPER-PASS-FINAL-01)]: PAPER_PASS_FINAL_01_EVIDENCE_AND_PROMPTS_READY (Reconciled all registries, 10 reproducible tables T1-T10, 8 figures F1-F8, 15 claims, 17 prohibitions, 30 blocks, 10 constrained Claude prompt packs; status MANUSCRIPT_IN_PREPARATION).
 
 ## Pending Todos
 

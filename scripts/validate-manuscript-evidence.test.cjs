@@ -67,3 +67,39 @@ test('verifies all required frozen RQ2 summary fields exist with exact values', 
   assert.equal(rq2.delta_acr_mean, 0.0, 'delta_acr_mean must be 0.0');
   assert.equal(rq2.delta_acr_sample_sd, 0.0, 'delta_acr_sample_sd must be 0.0');
 });
+
+test('verifies frozen RQ4 summary values and accounting', () => {
+  const repoRoot = path.resolve(__dirname, '..');
+  const master = JSON.parse(fs.readFileSync(path.join(repoRoot, 'research', 'manuscript-evidence', 'evidence-registry.json'), 'utf8'));
+  const rq4 = master.frozen_evidence_summary.rq4;
+
+  assert.equal(rq4.gate_status, 'RQ4_CLOSED_WITH_FROZEN_FINDINGS');
+  assert.equal(rq4.h5_status, 'H5_NOT_FORMALLY_TESTABLE_AGAINST_PREDEFINED_ACCEPTABILITY_THRESHOLD');
+  assert.equal(rq4.accounting.submitted, 247995);
+  assert.equal(rq4.accounting.accepted_processed, 228774);
+  assert.equal(rq4.accounting.dropped, 19221);
+  assert.equal(rq4.accounting.residual, 0);
+});
+
+test('verifies Claude prompt packs exist with mandatory zero-invention guard', () => {
+  const repoRoot = path.resolve(__dirname, '..');
+  const promptsDir = path.join(repoRoot, 'research', 'manuscript-evidence', 'claude-prompts');
+  const expected = [
+    '01-rq1-results.md',
+    '02-rq1-resource-results.md',
+    '03-rq2-results.md',
+    '04-rq4-results.md',
+    '05-dataset-methodology.md',
+    '06-rq1-methodology.md',
+    '07-rq2-methodology.md',
+    '08-rq4-methodology.md',
+    '09-reproducibility.md',
+    '10-limitations-threats.md'
+  ];
+
+  expected.forEach(p => {
+    const text = fs.readFileSync(path.join(promptsDir, p), 'utf8');
+    assert.ok(text.includes('You are an academic writing and LaTeX drafting engine only'), `${p} must include zero-invention system instruction`);
+    assert.ok(text.includes('[EVIDENCE REQUIRED]'), `${p} must include [EVIDENCE REQUIRED] instruction`);
+  });
+});

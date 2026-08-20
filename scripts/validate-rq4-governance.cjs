@@ -317,9 +317,18 @@ function validateRq4Governance(options = {}) {
     }
   }
 
-  // 6. Verify Manuscript Registries have not been modified
+  // 6. Verify Manuscript Evidence Registry consistency with RQ4 lifecycle
   if (evidence) {
-    if (evidence.frozen_evidence_summary?.rq4 !== undefined) {
+    let isClosed = false;
+    if (fs.existsSync(gatePath)) {
+      try {
+        const gate = JSON.parse(fs.readFileSync(gatePath, 'utf8'));
+        isClosed = gate.gate_status === 'RQ4_CLOSED_WITH_FROZEN_FINDINGS' || gate.gate_status === 'RQ4_FINDINGS_FROZEN';
+      } catch (e) {
+        // ignore JSON parse error here as it is handled above
+      }
+    }
+    if (!isClosed && evidence.frozen_evidence_summary?.rq4 !== undefined) {
       errors.push("Manuscript evidence registry must not contain 'rq4' before primary benchmark execution");
     }
   }
