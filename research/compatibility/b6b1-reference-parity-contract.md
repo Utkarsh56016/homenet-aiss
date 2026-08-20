@@ -11,11 +11,14 @@ This document establishes the governed reference parity contract for the clean-r
 
 ---
 
-## 2. Governed Reference Baseline & Source Integrity
+## 2. Governed Reference Baseline & Provenance
 - **Upstream Repository**: `ymirsky/Kitsune-py`
 - **AfterImage.py Commit**: [`28a654b5813936380d264c0934136efda672174a`](https://github.com/ymirsky/Kitsune-py/blob/28a654b5813936380d264c0934136efda672174a/AfterImage.py)
 - **netStat.py Commit**: [`f3cef35c8aff2ca1e6d96bc56fd3901576f73bb0`](https://github.com/ymirsky/Kitsune-py/blob/f3cef35c8aff2ca1e6d96bc56fd3901576f73bb0/netStat.py)
-- **Upstream File SHA256**: `2046762b3db4abe92bcb792be78a5a2c30e086fddb0ba9687feb550f01738c42`
+- **Raw Upstream Bytes SHA256**: `baff6a4e490ced5c56eafdba49421b46040f9fb1b3bf268a5030aeb5cefc3836`
+- **Local Reference File SHA256**: `2046762b3db4abe92bcb792be78a5a2c30e086fddb0ba9687feb550f01738c42`
+- **Exact Byte Match**: `false` (local copy stripped trailing whitespace for git diff compliance)
+- **Semantic Source Match**: `true` (algorithm logic and execution behavior are identical)
 - **Integrity Manifest**: [`research/compatibility/b6b1-upstream-reference-integrity.json`](file:///home/mishaz/Documents/homenet-aiss/research/compatibility/b6b1-upstream-reference-integrity.json)
 - **Oracle Harness**: [`scripts/compatibility/run_afterimage_reference.py`](file:///home/mishaz/Documents/homenet-aiss/scripts/compatibility/run_afterimage_reference.py) executing exact upstream source copy [`tests/reference/AfterImage.py`](file:///home/mishaz/Documents/homenet-aiss/tests/reference/AfterImage.py).
 

@@ -1,7 +1,9 @@
 {
   "reference_repository": "ymirsky/Kitsune-py",
-  "reference_commit": "28a654b5813936380d264c0934136efda672174a",
-  "reference_file_sha256": "baff6a4e490ced5c56eafdba49421b46040f9fb1b3bf268a5030aeb5cefc3836",
+  "raw_upstream_bytes_sha256": "baff6a4e490ced5c56eafdba49421b46040f9fb1b3bf268a5030aeb5cefc3836",
+  "local_reference_file_sha256": "2046762b3db4abe92bcb792be78a5a2c30e086fddb0ba9687feb550f01738c42",
+  "exact_byte_match": false,
+  "semantic_source_match": true,
   "candidate_module": "homenet_aiss.ingestion.stream_stats",
   "attempt_id": "B6B1_ATTEMPT_002",
   "python_version": "3.14.7",

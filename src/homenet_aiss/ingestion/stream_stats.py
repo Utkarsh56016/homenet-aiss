@@ -5,7 +5,7 @@ strictly adhering to the governed AfterImage event-driven reference semantics lo
 
 Reference Baseline:
 - Repository: ymirsky/Kitsune-py
-- AfterImage.py commit: 28a654b5813936380d264c0934136efda672174a (SHA256: baff6a4e490ced5c56eafdba49421b46040f9fb1b3bf268a5030aeb5cefc3836)
+- AfterImage.py commit: 28a654b5813936380d264c0934136efda672174a (raw_upstream_sha256: baff6a4e..., local_normalized_sha256: 2046762b...)
 - netStat.py commit: f3cef35c8aff2ca1e6d96bc56fd3901576f73bb0
 
 NOTICE: Clean-room implementation — does NOT import upstream codebase files.

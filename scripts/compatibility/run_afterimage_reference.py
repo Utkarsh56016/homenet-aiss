@@ -206,7 +206,10 @@ def generate_golden_vectors() -> dict:
         "metadata": {
             "reference_repository": "ymirsky/Kitsune-py",
             "reference_commit_AfterImage": "28a654b5813936380d264c0934136efda672174a",
-            "reference_file_sha256": "2046762b3db4abe92bcb792be78a5a2c30e086fddb0ba9687feb550f01738c42",
+            "raw_upstream_bytes_sha256": "baff6a4e490ced5c56eafdba49421b46040f9fb1b3bf268a5030aeb5cefc3836",
+            "local_reference_file_sha256": "2046762b3db4abe92bcb792be78a5a2c30e086fddb0ba9687feb550f01738c42",
+            "exact_byte_match": False,
+            "semantic_source_match": True,
             "event_model": "TRUE_UPSTREAM_SINGLE_EVENT",
             "test_case_count": len(test_cases),
         },

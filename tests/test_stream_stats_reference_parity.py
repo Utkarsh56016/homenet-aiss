@@ -39,18 +39,21 @@ PREDECLARED_ATOL = 1e-12
 
 
 def test_upstream_source_integrity():
-    """Verify that local tests/reference/AfterImage.py matches the pinned upstream SHA256."""
+    """Verify that local tests/reference/AfterImage.py matches the pinned upstream SHA256 manifest."""
     assert INTEGRITY_PATH.is_file(), f"Integrity manifest missing at {INTEGRITY_PATH}"
     with open(INTEGRITY_PATH, "r", encoding="utf-8") as f:
         manifest = json.load(f)
 
     assert REF_FILE_PATH.is_file(), f"Local reference file missing at {REF_FILE_PATH}"
-    actual_sha = hashlib.sha256(REF_FILE_PATH.read_bytes()).hexdigest()
+    actual_local_sha = hashlib.sha256(REF_FILE_PATH.read_bytes()).hexdigest()
 
-    assert actual_sha == manifest["file_sha256"], (
-        f"Local reference AfterImage.py SHA256 mismatch! Expected {manifest['file_sha256']}, got {actual_sha}"
+    assert actual_local_sha == manifest["local_reference_file_sha256"], (
+        f"Local reference AfterImage.py SHA256 mismatch! Expected {manifest['local_reference_file_sha256']}, got {actual_local_sha}"
     )
-    assert manifest["exact_match"] is True
+    assert manifest["raw_upstream_bytes_sha256"] == "baff6a4e490ced5c56eafdba49421b46040f9fb1b3bf268a5030aeb5cefc3836"
+    assert manifest["local_reference_file_sha256"] == "2046762b3db4abe92bcb792be78a5a2c30e086fddb0ba9687feb550f01738c42"
+    assert manifest["exact_byte_match"] is False
+    assert manifest["semantic_source_match"] is True
 
 
 def test_fixture_exists_and_valid():
@@ -169,8 +172,10 @@ def test_event_driven_reference_parity_and_record_results():
     # Record Attempt 2 results artifact
     results_data = {
         "reference_repository": "ymirsky/Kitsune-py",
-        "reference_commit": "28a654b5813936380d264c0934136efda672174a",
-        "reference_file_sha256": "baff6a4e490ced5c56eafdba49421b46040f9fb1b3bf268a5030aeb5cefc3836",
+        "raw_upstream_bytes_sha256": "baff6a4e490ced5c56eafdba49421b46040f9fb1b3bf268a5030aeb5cefc3836",
+        "local_reference_file_sha256": "2046762b3db4abe92bcb792be78a5a2c30e086fddb0ba9687feb550f01738c42",
+        "exact_byte_match": False,
+        "semantic_source_match": True,
         "candidate_module": "homenet_aiss.ingestion.stream_stats",
         "attempt_id": "B6B1_ATTEMPT_002",
         "python_version": platform.python_version(),
