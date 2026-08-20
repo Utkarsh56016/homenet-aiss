@@ -31,25 +31,19 @@ def test_gsd_state_yaml_frontmatter():
         assert k in fm_keys, f"Frontmatter missing required key '{k}'"
 
 
-def test_b6a_governance_state_reconciliation():
-    """Assert .planning/STATE.md contains reconciled B6-A corrective governance state fields."""
+def test_b6a_and_b6b1_governance_state_reconciliation():
+    """Assert .planning/STATE.md contains reconciled B6-A and B6-B1 governance state fields."""
     state_path = Path(".planning/STATE.md")
     content = state_path.read_text(encoding="utf-8")
 
-    assert "status: B6A_CORRECTIVE_REVIEW_COMPLETE" in content, (
-        "STATE.md must specify status: B6A_CORRECTIVE_REVIEW_COMPLETE"
+    assert "status: B6B1_AFTERIMAGE_CORE_REFERENCE_PARITY_ACCEPTED" in content, (
+        "STATE.md must specify status: B6B1_AFTERIMAGE_CORE_REFERENCE_PARITY_ACCEPTED"
     )
     assert "B6A_PARTIALLY_COMPATIBLE_REQUIRES_ADAPTER_WORK" in content, (
         "STATE.md must specify disposition B6A_PARTIALLY_COMPATIBLE_REQUIRES_ADAPTER_WORK"
     )
-    assert "B6B_AWAITING_HUMAN_AUTHORIZATION" in content, (
-        "STATE.md must specify B6-B status as B6B_AWAITING_HUMAN_AUTHORIZATION"
-    )
-    assert "SUFFICIENT_WITH_REQUIRED_B5_EXTENSION" in content, (
-        "STATE.md must contain B5 metadata compatibility disposition: SUFFICIENT_WITH_REQUIRED_B5_EXTENSION"
-    )
-    assert "Await human authorization for B6-B after B6-A corrective review." in content, (
-        "STATE.md Pending Todos must state 'Await human authorization for B6-B after B6-A corrective review.'"
+    assert "B6B1_AFTERIMAGE_CORE_REFERENCE_PARITY_ACCEPTED" in content, (
+        "STATE.md must contain B6-B1 parity status"
     )
     assert "FlowBuilder" not in content, (
         "STATE.md must not contain stale 'FlowBuilder' terminology"

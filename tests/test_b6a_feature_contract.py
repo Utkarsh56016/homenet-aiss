@@ -273,14 +273,13 @@ def test_b6a_lock_document_corrected_structure():
         assert item in text, f"Lock document missing required content: {item!r}"
 
 
-def test_no_b6b_implementation_exists():
-    """B6-B source files must NOT exist — B6-B is awaiting human authorization."""
+def test_no_b6b2_adapter_or_live_inference_exists():
+    """B6-B2 packet feature adapter files must NOT exist — B6-B2 is awaiting human authorization."""
     forbidden_paths = [
-        REPO_ROOT / "src" / "homenet_aiss" / "ingestion" / "stream_stats.py",
         REPO_ROOT / "src" / "homenet_aiss" / "ingestion" / "packet_feature_adapter.py",
         REPO_ROOT / "tests" / "test_packet_feature_adapter.py",
     ]
     for p in forbidden_paths:
         assert not p.exists(), (
-            f"B6-B implementation file must NOT exist (B6-B is awaiting human authorization): {p}"
+            f"B6-B2 implementation file must NOT exist (B6-B2 is awaiting human authorization): {p}"
         )

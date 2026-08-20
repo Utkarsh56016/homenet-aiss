@@ -1,0 +1,30 @@
+{
+  "reference_repository": "ymirsky/Kitsune-py",
+  "reference_commit": "28a654b5813936380d264c0934136efda672174a",
+  "candidate_module": "homenet_aiss.ingestion.stream_stats",
+  "python_version": "3.14.7",
+  "numpy_version": "2.5.2",
+  "platform": "Linux-7.1.8-arch1-3-x86_64-with-glibc2.44",
+  "predeclared_rtol": 1e-12,
+  "predeclared_atol": 1e-12,
+  "test_case_count": 12,
+  "comparison_count": 432,
+  "max_absolute_error": 0.0,
+  "max_relative_error": 0.0,
+  "per_primitive_status": {
+    "1D_weight": "BIT_EXACT",
+    "1D_mean": "BIT_EXACT",
+    "1D_variance": "BIT_EXACT",
+    "1D_std": "BIT_EXACT",
+    "1D_jitter": "BIT_EXACT",
+    "2D_covariance": "BIT_EXACT",
+    "2D_pcc": "BIT_EXACT",
+    "2D_radius": "BIT_EXACT",
+    "2D_magnitude": "BIT_EXACT"
+  },
+  "overall_status": "B6B1_AFTERIMAGE_CORE_REFERENCE_PARITY_ACCEPTED",
+  "unresolved_items_preserved": {
+    "N_BAIOT_EXACT_EXTRACTOR_VERSION": "UNRESOLVED",
+    "HH_HPHP_STD_VS_VAR_SEMANTIC": "UNRESOLVED"
+  }
+}
