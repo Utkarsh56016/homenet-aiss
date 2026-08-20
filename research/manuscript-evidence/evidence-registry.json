@@ -16,7 +16,8 @@
     "literature_readiness_audit": "research/manuscript-evidence/literature-readiness-audit.json",
     "paper_assembly_readiness_matrix": "research/manuscript-evidence/paper-assembly-readiness-matrix.json",
     "manuscript_assembly_plan": "research/manuscript-evidence/manuscript-assembly-plan.md",
-    "title_candidates": "research/manuscript-evidence/title-candidates.md"
+    "title_candidates": "research/manuscript-evidence/title-candidates.md",
+    "paper_workflow_role_amendment": "research/manuscript-evidence/paper-workflow-role-amendment.json"
   },
   "frozen_evidence_summary": {
     "dataset": {

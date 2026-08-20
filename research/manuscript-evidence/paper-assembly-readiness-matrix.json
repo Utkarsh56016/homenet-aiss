@@ -153,10 +153,16 @@
     {
       "block_id": "F01",
       "block_name": "RQ1 detection results",
-      "status": "EVIDENCE_READY",
-      "governing_evidence": ["research/gates/rq1-gate-closure.json", "table-registry.json#T6", "figure-registry.json#F4"],
-      "ready_for_drafting": true,
-      "blocking_issue": "NONE"
+      "status": "SCIENTIFIC_REVIEWED",
+      "governing_evidence": [
+        "research/gates/rq1-gate-closure.json",
+        "table-registry.json#T6",
+        "figure-registry.json#F4",
+        "research/manuscript-evidence/drafts/M1-rq1-results.tex",
+        "research/manuscript-evidence/reviews/M1-rq1-results-audit.json"
+      ],
+      "ready_for_drafting": false,
+      "blocking_issue": "NONE (Drafted and audited; ready for Overleaf sync)"
     },
     {
       "block_id": "F02",

@@ -1,12 +1,13 @@
 # HomeNet-AiSS Paper Writing Workflow
 
-**Project:** HomeNet-AiSS  
-**Purpose:** Define the exact workflow for writing the research paper in parallel with literature review, implementation, experiments, and statistical analysis.  
-**Manuscript platform:** Shared Overleaf project provided by the supervisor  
-**Writing engine:** Claude Free tier, used only for constrained prose/LaTeX drafting  
-**Research/evidence control:** HomeNet-AiSS GitHub repository + verified literature + experiment artifacts  
-**Reference structure:** *ED-ViTTL: Ensemble Vision Transformer and Transfer Learning Approach for Brain Tumor Classification* (Thakur et al., 2025), used as a **structural/style reference only**, not as methodological authority.  
-**Status:** Living workflow; update when the research roadmap or manuscript requirements change.
+**Project:** HomeNet-AiSS
+**Purpose:** Define the exact workflow for writing the research paper in parallel with literature review, implementation, experiments, and statistical analysis.
+**Manuscript platform:** Shared Overleaf project provided by the supervisor
+**Drafting & Audit engine:** Antigravity (operating under strict evidence-constrained drafting and explicit source-backed self-audit)
+**Research/evidence control:** HomeNet-AiSS GitHub repository + verified literature + experiment artifacts
+**Workflow Amendment:** `PAPER-WORKFLOW-AMENDMENT-20260820-001` (Human authorized tool-role reallocation)
+**Reference structure:** *ED-ViTTL: Ensemble Vision Transformer and Transfer Learning Approach for Brain Tumor Classification* (Thakur et al., 2025), used as a **structural/style reference only**, not as methodological authority.
+**Status:** Living workflow; updated 2026-08-20 under human workflow decision.
 
 ---
 
@@ -38,18 +39,20 @@ Build something
     -> ask an LLM to invent the research story
 ```
 
-Use this workflow instead:
+Use this amended workflow instead:
 
 ```text
-Research decision
+Research decision / Frozen evidence
     -> evidence pack
-    -> constrained writing prompt
-    -> LaTeX draft
-    -> scientific review
-    -> Overleaf
+    -> Antigravity manuscript-block draft
+    -> Antigravity source-backed scientific audit
+    -> correction
+    -> local non-canonical LaTeX staging
+    -> Overleaf sync
+    -> final human/supervisor review
 ```
 
-Claude is a **writing engine**, not a research authority. It is allowed to transform supplied evidence into academic prose and LaTeX. It is not allowed to invent missing evidence, citations, statistics, novelty claims, implementation details, datasets, numbers, or conclusions.
+Antigravity operates as a **strictly constrained drafting and evidence-audit engine**, not a research authority. It is allowed to transform supplied evidence into academic prose and LaTeX. It is not allowed to invent missing evidence, citations, statistics, novelty claims, implementation details, datasets, numbers, or conclusions.
 
 ---
 
@@ -85,50 +88,22 @@ Use verified literature for:
 - methodological precedent,
 - discussion relative to prior work.
 
-Important scientific claims must trace to primary papers, official standards, or trusted dataset documentation. Plugin summaries are discovery aids, not final evidence.
+Important scientific claims must trace to primary papers, official standards, or trusted dataset documentation. Summaries are discovery aids, not final evidence.
 
-### 2.3 ChatGPT - research and scientific review layer
+### 2.3 Antigravity - unified drafting, LaTeX formatting, and scientific audit layer
 
-Use ChatGPT for:
+Under `PAPER-WORKFLOW-AMENDMENT-20260820-001`, Antigravity executes the complete repository-side manuscript preparation loop:
 
-- defining the evidence required for a block,
-- checking whether a block is ready to write,
-- building compact evidence packs for Claude,
-- checking claims against the research roadmap and repository,
-- detecting methodology drift,
-- checking terminology,
-- checking whether conclusions exceed evidence,
-- reviewing Claude drafts before they enter Overleaf,
-- analysis of experiment outputs and statistics.
+- compiling and verifying section evidence packs from frozen artifacts,
+- drafting exactly one manuscript block at a time from supplied evidence,
+- formatting blocks into valid Springer Nature-compatible LaTeX,
+- conducting an explicit, sentence-by-sentence source-backed scientific audit against frozen findings,
+- correcting any unsupported or overstrong phrasing,
+- maintaining local non-canonical staging and updating evidence matrices.
 
-### 2.4 Codex + GSD - implementation and experiment layer
+Antigravity does not invent citations, fabricate numbers, or soften negative results.
 
-Use Codex/GSD for:
-
-- implementation,
-- tests,
-- reproducibility tooling,
-- experiment harnesses,
-- configuration files,
-- experiment execution support,
-- result export,
-- repository maintenance.
-
-Codex must not silently redefine the scientific methodology.
-
-### 2.5 Claude Free - constrained academic writing engine
-
-Use Claude for:
-
-- converting a supplied evidence pack into polished academic prose,
-- formatting a block as valid LaTeX,
-- improving coherence and transitions,
-- restructuring supplied material without changing its meaning,
-- generating section text from **only** the evidence provided.
-
-Do not use Claude as a literature search engine, citation generator, result generator, or source of scientific facts.
-
-### 2.6 Overleaf - manuscript source of record
+### 2.4 Overleaf - manuscript source of record
 
 The supervisor-shared Overleaf project is the canonical manuscript workspace.
 
