@@ -180,19 +180,23 @@ function validateManuscriptEvidence() {
 
   // 8. Validate Readiness Matrix
   const matrix = readJson('paper-assembly-readiness-matrix.json');
-  if (matrix.global_status !== 'MANUSCRIPT_EVIDENCE_CORRECTED_AND_READY_FOR_EXTERNAL_REVIEW') {
+  const validGlobalStatuses = [
+    'MANUSCRIPT_EVIDENCE_CORRECTED_AND_READY_FOR_EXTERNAL_REVIEW',
+    'MANUSCRIPT_COMPLETE_AND_READY_FOR_OVERLEAF_SYNC'
+  ];
+  if (!validGlobalStatuses.includes(matrix.global_status)) {
     errors.push(`paper-assembly-readiness-matrix.json: invalid global_status ${matrix.global_status}`);
   }
   if (matrix.total_blocks !== 30 || matrix.blocks.length !== 30) {
     errors.push(`paper-assembly-readiness-matrix.json: expected 30 blocks, found ${matrix.blocks.length}`);
   }
   const abstractBlock = matrix.blocks.find(b => b.block_id === 'J01');
-  if (!abstractBlock || abstractBlock.status !== 'WAITING_EVIDENCE' || abstractBlock.ready_for_drafting !== false) {
-    errors.push('paper-assembly-readiness-matrix.json: Abstract (J01) must be WAITING_EVIDENCE and ready_for_drafting false');
+  if (!abstractBlock || !['WAITING_EVIDENCE', 'SCIENTIFIC_REVIEWED'].includes(abstractBlock.status) || abstractBlock.ready_for_drafting !== false) {
+    errors.push('paper-assembly-readiness-matrix.json: Abstract (J01) must be WAITING_EVIDENCE or SCIENTIFIC_REVIEWED and ready_for_drafting false');
   }
   const conclusionBlock = matrix.blocks.find(b => b.block_id === 'I01');
-  if (!conclusionBlock || conclusionBlock.status !== 'WAITING_EVIDENCE' || conclusionBlock.ready_for_drafting !== false) {
-    errors.push('paper-assembly-readiness-matrix.json: Conclusion (I01) must be WAITING_EVIDENCE and ready_for_drafting false');
+  if (!conclusionBlock || !['WAITING_EVIDENCE', 'SCIENTIFIC_REVIEWED'].includes(conclusionBlock.status) || conclusionBlock.ready_for_drafting !== false) {
+    errors.push('paper-assembly-readiness-matrix.json: Conclusion (I01) must be WAITING_EVIDENCE or SCIENTIFIC_REVIEWED and ready_for_drafting false');
   }
 
   // 9. Validate Claude Prompt Packs (01 through 10)

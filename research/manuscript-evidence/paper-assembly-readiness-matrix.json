@@ -2,7 +2,7 @@
   "matrix_id": "PAPER-ASSEMBLY-READINESS-20260820",
   "record_kind": "manuscript_assembly_readiness_matrix",
   "schema_version": "1.0.0",
-  "global_status": "MANUSCRIPT_EVIDENCE_CORRECTED_AND_READY_FOR_EXTERNAL_REVIEW",
+  "global_status": "MANUSCRIPT_COMPLETE_AND_READY_FOR_OVERLEAF_SYNC",
   "allowed_states": [
     "SKELETON",
     "WAITING_EVIDENCE",
@@ -375,26 +375,39 @@
     {
       "block_id": "I01",
       "block_name": "Conclusion",
-      "status": "WAITING_EVIDENCE",
-      "governing_evidence": ["claim-registry.json"],
+      "status": "SCIENTIFIC_REVIEWED",
+      "governing_evidence": [
+        "claim-registry.json",
+        "section-evidence-packs.md#pack-i",
+        "research/manuscript-evidence/drafts/M16-conclusion.tex",
+        "research/manuscript-evidence/reviews/M16-conclusion-audit.json"
+      ],
       "ready_for_drafting": false,
-      "blocking_issue": "Academic standard: Conclusion drafting occurs after Results and Discussion prose sections are reviewed and established."
+      "blocking_issue": "NONE (Drafted and audited; ready for Overleaf sync)"
     },
     {
       "block_id": "I02",
       "block_name": "Future directions",
-      "status": "WAITING_EVIDENCE",
-      "governing_evidence": ["section-evidence-packs.md#pack-p"],
+      "status": "SCIENTIFIC_REVIEWED",
+      "governing_evidence": [
+        "section-evidence-packs.md#pack-p",
+        "research/manuscript-evidence/drafts/M16-conclusion.tex",
+        "research/manuscript-evidence/reviews/M16-conclusion-audit.json"
+      ],
       "ready_for_drafting": false,
-      "blocking_issue": "Drafted in conjunction with Conclusion after Discussion review."
+      "blocking_issue": "NONE (Drafted and audited; ready for Overleaf sync)"
     },
     {
       "block_id": "J01",
       "block_name": "Abstract",
-      "status": "WAITING_EVIDENCE",
-      "governing_evidence": ["claim-registry.json"],
+      "status": "SCIENTIFIC_REVIEWED",
+      "governing_evidence": [
+        "claim-registry.json",
+        "research/manuscript-evidence/drafts/M17-abstract.tex",
+        "research/manuscript-evidence/reviews/M17-abstract-audit.json"
+      ],
       "ready_for_drafting": false,
-      "blocking_issue": "Academic standard: Abstract is drafted last after all body sections are assembled."
+      "blocking_issue": "NONE (Drafted and audited; ready for Overleaf sync)"
     }
   ]
 }

@@ -86,6 +86,27 @@ function validateStaticManuscript() {
     }
   }
 
+  // 4. Check for Stale Numeric Values and Unsafe Claims across all drafts
+  const stalePatterns = [
+    { pattern: /\b0\.0032\b/, name: 'Stale AND FPR 0.0032 (expected 0.0023)' },
+    { pattern: /\b0\.3340\b/, name: 'Stale AND F1 0.3340 (expected 0.283247)' },
+    { pattern: /Isolation Forest[^.\n]*FPR[^.\n]*0\.0097/i, name: 'Stale IF FPR 0.0097 (expected 0.0088)' },
+    { pattern: /\bL\s*=\s*50\b/, name: 'Stale bootstrap block length L=50 (expected L=100)' },
+    { pattern: /\bB\s*=\s*(?:1000|1,000)\b/, name: 'Stale bootstrap replication count B=1000 (expected B=2000)' },
+    { pattern: /\b1,000,000\s+(?:timed|scalar|policy|evaluat)/i, name: 'Stale 1,000,000 evaluation count (expected 100,000)' }
+  ];
+
+  draftFiles.forEach(file => {
+    const filePath = path.join(draftsDir, file);
+    const content = fs.readFileSync(filePath, 'utf8');
+
+    stalePatterns.forEach(({ pattern, name }) => {
+      if (pattern.test(content)) {
+        errors.push(`${file}: Detected ${name}`);
+      }
+    });
+  });
+
   return {
     valid: errors.length === 0,
     errors,

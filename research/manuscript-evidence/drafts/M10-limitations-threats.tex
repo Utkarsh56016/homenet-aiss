@@ -50,7 +50,7 @@ Jetson Bench & --- & DEFERRED & DEFERRED\_HARDWARE & Physical Jetson hardware un
     \item \textbf{Portability versus Hardware Benchmarking:} ARM64 verification establishes userspace numerical portability on a governed $100 \times 115$ validation fixture. It does not establish physical execution performance on embedded NVIDIA Jetson platforms, which remains formally deferred due to hardware unavailability (\texttt{DEFERRED\_HARDWARE\_UNAVAILABLE}).
     \item \textbf{Decision Core Boundary:} The S4 systems benchmark evaluates the integrated preprocessing, inference, consensus, and policy decision core under synthetic queue replay. It intentionally excludes physical packet capture, live 115-feature extraction, database transactions, and network switch actuation.
     \item \textbf{Synthetic Input Drop vs. Network Packet Loss:} The $\text{DROP\_NEW}$ metric reflects queue buffer overflow within the Python decision core under severe synthetic overload; it does not correspond to physical Ethernet or Wi-Fi packet drop.
-    \item \textbf{Live Feature Extraction Parity:} While mathematical primitive parity for clean-room stream statistics has been verified in software, end-to-end line-rate packet ingestion remains an active engineering boundary.
+    \item \textbf{Live Feature Extraction Parity:} While mathematical primitive parity for clean-room stream statistics has been verified in software, end-to-end live packet ingestion and feature transformation remain an active engineering boundary.
 \end{enumerate}
 
 \subsection{Formally Deferred Research Scope}\label{subsec:deferred_scope}

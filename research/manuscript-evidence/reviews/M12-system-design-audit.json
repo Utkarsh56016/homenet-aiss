@@ -1,11 +1,11 @@
 {
-  "audit_id": "M12-SYSTEM-DESIGN-AUDIT-20260820-001",
+  "audit_id": "M12-SYSTEM-DESIGN-AUDIT-20260820-002",
   "record_kind": "manuscript_block_scientific_audit",
   "schema_version": "1.0.0",
   "audited_block_id": "D01-D02",
   "target_section": "Section 4: HomeNet-AiSS System Architecture and Design",
   "draft_file": "research/manuscript-evidence/drafts/M12-system-design.tex",
-  "audited_git_sha": "6391c8184c2310930eb44940d19ab0caf2081171",
+  "audited_git_sha": "e21a85b53a740072f63afd951ba693643fcd471a",
   "governing_contracts": [
     "research/contracts/rq2-policy-evaluation-contract.json",
     "research/contracts/feature-public-live-contract.json",
@@ -13,11 +13,19 @@
   ],
   "audit_date": "2026-08-20",
   "audit_disposition": "PASS",
+  "correction_tags": [
+    "LIVE_PIPELINE_BOUNDARY_CORRECTION",
+    "SCAPY_ASYNC_SNIFFER_B5_ALIGNMENT",
+    "DEVICE_REGISTRY_ATTRIBUTES_CORRECTION",
+    "ACTUATION_SEMANTIC_SEPARATION",
+    "AFTERIMAGE_LAMBDA_DECAY_TERMINOLOGY_CORRECTION",
+    "AFTERIMAGE_NUMERICAL_EQUIVALENCE_WORDING_CORRECTION"
+  ],
   "audited_claims": [
     {
       "claim_id": "M12-CLM-01",
       "claim_type": "DESIGN",
-      "sentence_text": "Figure 1 illustrates the architectural decomposition of HomeNet-AiSS, comprising three core subsystems: (i) the Passive Ingestion and Device Registry Layer, (ii) the Dual Anomaly Detection Pipeline, and (iii) the Contextual Consensus-Gated Decision Engine.",
+      "sentence_text": "The framework architecturally separates into three primary operational and engineering components: (i) the Passive Ingestion and Device Registry Layer, (ii) the Dual Anomaly Detection Pipeline, and (iii) the Contextual Consensus-Gated Decision Engine.",
       "evidence_source": "docs/architecture_fixed.md",
       "metric_evaluated": "Architectural subsystem decomposition",
       "status": "PASS"
@@ -25,23 +33,23 @@
     {
       "claim_id": "M12-CLM-02",
       "claim_type": "DESIGN",
-      "sentence_text": "The empirical findings reported for Research Questions 1, 2, and 4 operate strictly on standardized 115-dimensional statistical feature vectors derived from the benchmark corpus... The live engineering pipeline incorporates passive libpcap-based packet ingestion...",
+      "sentence_text": "In the governed empirical experiments, the system processes precomputed 115-dimensional statistical feature vectors... The live ingestion increment currently produces packet metadata and device identity records; exact packet-to-frozen-115-feature routing remains under compatibility work.",
       "evidence_source": "research/contracts/feature-public-live-contract.json",
-      "metric_evaluated": "Separation of offline scientific pipeline from live engineering pipeline",
+      "metric_evaluated": "Separation of offline scientific pipeline from live engineering components",
       "status": "PASS"
     },
     {
       "claim_id": "M12-CLM-03",
       "claim_type": "DESIGN",
-      "sentence_text": "The decision engine evaluates a state tuple (A, V, D, C)... C = I(y_hat_IF = y_hat_AE)... Consensus serves as an uncalibrated reliability proxy... BLOCK_CONTAIN does not implement physical or virtual 802.1Q VLAN network reconfiguration.",
+      "sentence_text": "The governed policy emits semantic actions (MONITOR, RATE_LIMIT, BLOCK_CONTAIN). Live network enforcement is a later engineering phase and was not part of the evaluated RQ evidence.",
       "evidence_source": "research/contracts/rq2-policy-evaluation-contract.json",
-      "metric_evaluated": "Contextual policy suite formulation, uncalibrated consensus constraint, and firewall containment semantics",
+      "metric_evaluated": "Separation of policy semantic actions from live actuation implementation",
       "status": "PASS"
     },
     {
       "claim_id": "M12-CLM-04",
       "claim_type": "IMPLEMENTED",
-      "sentence_text": "Mathematical parity of primitive update operators was formally verified against the reference implementation (ymirsky/Kitsune-py, commit 28a654b): across 86 sequential event states and 674 scalar metric comparisons, our implementation achieved bit-exact numerical agreement within tight floating-point tolerances (rtol=1e-12, atol=1e-12, maximum observed relative error 3.62e-14)... full end-to-end transformation... remains an active engineering boundary.",
+      "sentence_text": "Across 86 sequential event states and 674 scalar metric comparisons (Attempt 002), our implementation achieved numerical equivalence to the pinned upstream AfterImage reference under the predeclared tolerances (rtol=1e-12, atol=1e-12, maximum observed absolute error 1.455e-11, maximum relative error 3.619e-14), with some primitive quantities bit-exact... live feature extraction is documented strictly as an engineering compatibility status.",
       "evidence_source": "research/contracts/feature-public-live-contract.json",
       "metric_evaluated": "B6-B1 AfterImage primitive parity verification and live extractor engineering boundary",
       "status": "PASS"
@@ -51,7 +59,8 @@
     "no_vlan_isolation_claims": true,
     "no_calibrated_confidence_claims": true,
     "no_live_inference_overreach": true,
-    "no_agentic_ai_claims": true
+    "no_agentic_ai_claims": true,
+    "no_unproven_actuation_claims": true
   },
-  "overall_audit_summary": "Block M12 passes source-backed scientific audit. Architectural subsystems, offline vs live pipeline distinctions, contextual policy rules, and feature extraction engineering boundaries align with repository contracts."
+  "overall_audit_summary": "Block M12 passes source-backed scientific audit. Live engineering boundaries, Scapy B5 capture implementation, verified registry attributes, AfterImage decay factors, and numerical equivalence wording are strictly accurate."
 }

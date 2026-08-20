@@ -10,7 +10,7 @@ To address Research Question 1, we implement two complementary lightweight unsup
 
 \subsubsection{Isolation Forest (IF)}
 
-Isolation Forest isolates anomalous data instances by recursively partitioning randomly selected features. We configure the tree ensemble with 100 base estimators ($n_{\text{estimators}} = 100$), sub-sampling size set to $\min(256, N)$ ($\text{max\_samples} = \text{'auto'}$), full feature sampling ($\text{max\_features} = 1.0$), without bootstrap replacement ($\text{bootstrap} = \text{False}$), and automatic contamination estimation ($\text{contamination} = \text{'auto'}$). 
+Isolation Forest isolates anomalous data instances by recursively partitioning randomly selected features. We configure the tree ensemble with 100 base estimators ($n_{\text{estimators}} = 100$), sub-sampling size set to $\min(256, N)$ ($\text{max\_samples} = \text{'auto'}$), full feature sampling ($\text{max\_features} = 1.0$), without bootstrap replacement ($\text{bootstrap} = \text{False}$), and automatic contamination estimation ($\text{contamination} = \text{'auto'}$).
 
 For an incoming 115-dimensional standardized feature vector $x \in \mathbb{R}^{115}$, the continuous anomaly score $S_{\text{IF}}(x)$ is defined as the negated path-length decision function:
 \begin{equation}

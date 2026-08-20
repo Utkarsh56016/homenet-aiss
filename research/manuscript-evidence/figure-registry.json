@@ -16,7 +16,7 @@
       "axes_or_encoding": "Block diagram illustrating dataflow: Traffic Input -> Preprocessing -> Parallel Detectors (IF, AE) -> Discrete Consensus C in {0,1} -> Risk Fusion R = V + D -> Response Policy Selection -> Action Output -> Evidence Ledger",
       "scientific_interpretation": "Illustrates the exact evaluation topology, clear separation between detection and policy logic, and the isolated decision boundary.",
       "prohibited_interpretation": "Must not depict live network packet sniffing or kernel iptables actuation as empirical testbed components.",
-      "status": "EVIDENCE_READY"
+      "status": "FIGURE_REQUIRED"
     },
     {
       "figure_id": "F2",
