@@ -168,9 +168,14 @@ function validateManuscriptEvidence() {
 
   // 7. Validate Literature Audit
   const litAudit = readJson('literature-readiness-audit.json');
-  const requiredGaps = litAudit.literature_coverage_by_area.filter(a => a.status === 'EVIDENCE_REQUIRED');
-  if (requiredGaps.length === 0) {
-    errors.push('literature-readiness-audit.json: must identify areas requiring external verification (EVIDENCE_REQUIRED)');
+  if (!Array.isArray(litAudit.literature_coverage_by_area) || litAudit.literature_coverage_by_area.length === 0) {
+    errors.push('literature-readiness-audit.json: literature_coverage_by_area must be a non-empty array');
+  }
+  if (typeof litAudit.verified_doi_count !== 'number' || litAudit.verified_doi_count < 20) {
+    errors.push('literature-readiness-audit.json: verified_doi_count must be >= 20');
+  }
+  if (!litAudit.literature_block_readiness || !litAudit.literature_block_readiness.B01) {
+    errors.push('literature-readiness-audit.json: missing literature_block_readiness for B01-B06');
   }
 
   // 8. Validate Readiness Matrix

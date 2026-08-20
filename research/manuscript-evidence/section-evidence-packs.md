@@ -54,7 +54,7 @@
 ## Block B01–B06: Related Work Suite
 
 - **BLOCK IDS:** `B01` (Lightweight Anomaly Detection), `B02` (Isolation Forest & Autoencoders), `B03` (Ensembles & Model Agreement), `B04` (Contextual Response & Risk), `B05` (Deception & Adaptation), `B06` (Edge Constraints).
-- **READINESS STATE:** `B01, B02, B06`: `EVIDENCE_READY`; `B03, B04, B05`: `WAITING_EVIDENCE` (Requires external BibTeX DOI verification).
+- **READINESS STATE:** `B01–B06`: `EVIDENCE_READY` (Verified primary source DOIs locked in `verified-bibliography.bib` and `related-work-gap-matrix.md`).
 - **PURPOSE:** Position HomeNet-AiSS relative to foundational and nearest literature across anomaly detection, decision policies, and edge resource constraints.
 - **ALLOWED CLAIMS:**
   - `[LITERATURE]` Meidan et al. (2018) established per-device autoencoders on N-BaIoT for Mirai/BASHLITE detection (`meidan2018nbaiot`).

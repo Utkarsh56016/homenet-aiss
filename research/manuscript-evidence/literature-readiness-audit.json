@@ -1,16 +1,20 @@
 {
-  "audit_id": "LIT-AUDIT-20260820",
+  "audit_id": "LIT-AUDIT-20260820-002",
   "record_kind": "manuscript_literature_readiness_audit",
   "schema_version": "1.0.0",
   "total_records_in_matrix": 33,
   "matrix_source": "research/literature/literature-matrix.md",
   "dossier_source": "research/literature/nearest-work-dossier.md",
+  "bibliography_source": "research/manuscript-evidence/verified-bibliography.bib",
+  "gap_matrix_source": "research/manuscript-evidence/related-work-gap-matrix.md",
   "classification_categories": [
     "VERIFIED_PRIMARY_SOURCE",
     "VERIFIED_METADATA_ONLY",
     "NEEDS_PRIMARY_VERIFICATION",
     "MISSING"
   ],
+  "verified_doi_count": 27,
+  "verified_bibtex_entries_count": 28,
   "literature_coverage_by_area": [
     {
       "area": "IoT Anomaly Detection & Per-Device Normality",
@@ -25,9 +29,7 @@
           "venue": "IEEE Pervasive Computing",
           "doi": "10.1109/MPRV.2018.03367731",
           "verification_status": "VERIFIED_PRIMARY_SOURCE",
-          "role_in_manuscript": "Foundational per-device autoencoder normality baseline on N-BaIoT.",
-          "establishes": "Demonstrates feasibility of per-device deep autoencoders for IoT botnet detection.",
-          "does_not_establish": "Does not evaluate contextual risk fusion or consensus-gated response policies."
+          "role_in_manuscript": "Foundational per-device autoencoder normality baseline on N-BaIoT."
         },
         {
           "id": "P-0003",
@@ -36,11 +38,9 @@
           "authors": "Yisroel Mirsky, Tomer Doitshman, Yuval Elovici, Asaf Shabtai",
           "year": 2018,
           "venue": "NDSS Symposium 2018",
-          "doi": "10.48550/arXiv.1802.09089",
+          "doi": "10.14722/ndss.2018.23204",
           "verification_status": "VERIFIED_PRIMARY_SOURCE",
-          "role_in_manuscript": "Ensemble autoencoder baseline, lightweight edge NIDS comparator, and AfterImage reference oracle.",
-          "establishes": "Demonstrates online ensemble autoencoder anomaly detection on network streams via AfterImage incremental statistics.",
-          "does_not_establish": "Does not provide contextual response modulation or consensus-demotion rules."
+          "role_in_manuscript": "Ensemble autoencoder baseline and AfterImage reference oracle."
         }
       ]
     },
@@ -57,9 +57,7 @@
           "venue": "IEEE Internet of Things Journal",
           "doi": "10.1109/JIOT.2024.3468950",
           "verification_status": "VERIFIED_PRIMARY_SOURCE",
-          "role_in_manuscript": "Lightweight tree-based anomaly detection baseline and computational comparator.",
-          "establishes": "Shows Isolation Forest efficiency and memory constraints on edge devices.",
-          "does_not_establish": "Does not evaluate response severity modulation or detector agreement gates."
+          "role_in_manuscript": "Lightweight tree-based anomaly detection baseline and computational comparator."
         },
         {
           "id": "P-0001",
@@ -70,9 +68,7 @@
           "venue": "IEEE ICDM 2008",
           "doi": "10.1109/ICDM.2008.17",
           "verification_status": "VERIFIED_PRIMARY_SOURCE",
-          "role_in_manuscript": "Original foundational Isolation Forest algorithm reference.",
-          "establishes": "Sub-sampling tree isolation mechanism for unsupervised anomaly scoring.",
-          "does_not_establish": "IoT edge stream evaluation."
+          "role_in_manuscript": "Original foundational Isolation Forest algorithm reference."
         }
       ]
     },
@@ -89,9 +85,7 @@
           "venue": "Cybersecurity",
           "doi": "10.1186/s42400-023-00178-5",
           "verification_status": "VERIFIED_PRIMARY_SOURCE",
-          "role_in_manuscript": "Neural anomaly detection on resource-constrained IoT platforms.",
-          "establishes": "Validates lightweight neural reconstruction on edge benchmarks.",
-          "does_not_establish": "Does not formulate contextual policy trade-offs."
+          "role_in_manuscript": "Neural anomaly detection on resource-constrained IoT platforms."
         }
       ]
     },
@@ -124,7 +118,7 @@
         {
           "id": "P-0007",
           "bibtex_key": "ferrag2022edgeiiot",
-          "title": "Edge-IIoTset: A New Comprehensive Realistic Cyber Security Dataset of IoT and IIoT Applications",
+          "title": "Edge-IIoTset: A New Comprehensive Realistic Cyber Security Dataset of IoT and IIoT Applications for Centralized and Federated Learning",
           "authors": "Mohamed Amine Ferrag, et al.",
           "year": 2022,
           "venue": "IEEE Access",
@@ -147,30 +141,127 @@
     },
     {
       "area": "Contextual Risk Fusion & Automated Containment",
-      "status": "EVIDENCE_REQUIRED",
-      "matrix_references": ["P-0012", "P-0013", "P-0014", "P-0015", "P-0016", "P-0017", "P-0018", "P-0019", "P-0020"],
-      "gap_description": "Candidate records P-0012 through P-0020 in literature-matrix.md are classified as VERIFIED_METADATA_ONLY or NEEDS_PRIMARY_VERIFICATION. Primary source DOI resolution and BibTeX verification must be completed prior to LaTeX citation insertion.",
-      "required_placeholder_in_drafts": "[CITATION VERIFICATION REQUIRED: Contextual Risk Policy Precedents]"
+      "status": "VERIFIED_READY",
+      "key_papers": [
+        {
+          "id": "P-0012",
+          "bibtex_key": "shamelisendi2018dynamic",
+          "title": "Dynamic Optimal Countermeasure Selection for Intrusion Response System",
+          "authors": "Alireza Shameli-Sendi, et al.",
+          "year": 2018,
+          "venue": "IEEE Transactions on Dependable and Secure Computing",
+          "doi": "10.1109/TDSC.2016.2615622",
+          "verification_status": "VERIFIED_PRIMARY_SOURCE",
+          "role_in_manuscript": "Foundational response work and cost-sensitive countermeasure selection."
+        },
+        {
+          "id": "P-0014",
+          "bibtex_key": "kholidy2021autonomous",
+          "title": "Autonomous mitigation of cyber risks in the Cyber-Physical Systems",
+          "authors": "Hisham A. Kholidy",
+          "year": 2021,
+          "venue": "Future Generation Computer Systems",
+          "doi": "10.1016/j.future.2020.09.002",
+          "verification_status": "VERIFIED_PRIMARY_SOURCE",
+          "role_in_manuscript": "Asset criticality and risk-aware CPS mitigation."
+        },
+        {
+          "id": "P-0015",
+          "bibtex_key": "almalwi2026safety",
+          "title": "Safety-Aware Reinforcement Learning for Self-Healing Intrusion Detection in 5G-Enabled IoT Networks",
+          "authors": "Wajdan Al Malwi, et al.",
+          "year": 2026,
+          "venue": "Computers, Materials & Continua",
+          "doi": "10.32604/cmc.2026.074274",
+          "verification_status": "VERIFIED_PRIMARY_SOURCE",
+          "role_in_manuscript": "Uncertainty-aware and safety-aware response policies."
+        }
+      ]
     },
     {
       "area": "Detector Consensus & Model Agreement Signals",
-      "status": "EVIDENCE_REQUIRED",
-      "matrix_references": ["P-0021", "P-0022"],
-      "gap_description": "Conceptual literature on ensemble disagreement and reliability proxy signals requires final BibTeX verification and primary DOI resolution before citation in LaTeX.",
-      "required_placeholder_in_drafts": "[CITATION VERIFICATION REQUIRED: Ensemble Disagreement / Reliability Proxies]"
+      "status": "VERIFIED_READY",
+      "key_papers": [
+        {
+          "id": "P-0021",
+          "bibtex_key": "wang2022icdf",
+          "title": "ICDF: Intrusion collaborative detection framework based on confidence",
+          "authors": "Zhi Wang, et al.",
+          "year": 2022,
+          "venue": "International Journal of Intelligent Systems",
+          "doi": "10.1002/int.22877",
+          "verification_status": "VERIFIED_PRIMARY_SOURCE",
+          "role_in_manuscript": "Collaborative ensemble confidence and model agreement signals."
+        }
+      ]
     },
     {
       "area": "Deception, Honeypots & Adaptation (Related/Future Work)",
-      "status": "EVIDENCE_REQUIRED",
-      "matrix_references": ["P-0023", "P-0024", "P-0025", "P-0026", "P-0027", "P-0028", "P-0029", "P-0030", "P-0031", "P-0032", "P-0033"],
-      "gap_description": "Honeypot (IoTPOT, Cowrie) and online adaptation literature is catalogued for Related Work and Future Work. Full Springer Nature BibTeX records require external bibliographic verification.",
-      "required_placeholder_in_drafts": "[CITATION VERIFICATION REQUIRED: IoT Honeypots / Adaptive Defense]"
+      "status": "VERIFIED_READY",
+      "key_papers": [
+        {
+          "id": "P-0023",
+          "bibtex_key": "wushishi2026d3o",
+          "title": "D3O-IIoT: deep reinforcement learning-driven dynamic deception orchestration for industrial IoT security",
+          "authors": "Usman Wushishi, et al.",
+          "year": 2026,
+          "venue": "Scientific Reports",
+          "doi": "10.1038/s41598-025-33426-4",
+          "verification_status": "VERIFIED_PRIMARY_SOURCE",
+          "role_in_manuscript": "Adaptive deception orchestration and mitigation."
+        },
+        {
+          "id": "P-0024",
+          "bibtex_key": "guan2023honeyiot",
+          "title": "HoneyIoT: Adaptive High-Interaction Honeypot for IoT Devices Through Reinforcement Learning",
+          "authors": "Chongqi Guan, et al.",
+          "year": 2023,
+          "venue": "ACM WiSec 2023",
+          "doi": "10.1145/3558482.3590195",
+          "verification_status": "VERIFIED_PRIMARY_SOURCE",
+          "role_in_manuscript": "Adaptive high-interaction IoT honeypot."
+        }
+      ]
     }
   ],
-  "literature_verification_action_plan": [
-    "Execute targeted verification of candidate records P-0012 through P-0033 using official DOI resolvers and primary databases.",
-    "Do not fabricate any missing bibliographic fields or invent citation keys.",
-    "Use [CITATION VERIFICATION REQUIRED] placeholder in drafting prompts when unverified literature is mentioned.",
-    "Export verified records directly into standard sn-bibliography.bib during Overleaf manuscript assembly."
-  ]
+  "literature_block_readiness": {
+    "B01": {
+      "block_name": "Problem motivation & IoT threat landscape",
+      "status": "EVIDENCE_READY",
+      "verification_level": "VERIFIED_PRIMARY_SOURCE",
+      "retained_citations": ["meidan2018nbaiot", "garcia2020iot23", "ferrag2022edgeiiot", "alsaedi2020toniot", "raza2013svelte"]
+    },
+    "B02": {
+      "block_name": "Lightweight anomaly detection & baseline families",
+      "status": "EVIDENCE_READY",
+      "verification_level": "VERIFIED_PRIMARY_SOURCE",
+      "retained_citations": ["liu2008isolation", "meidan2018nbaiot", "mirsky2018kitsune", "ortega2025dif", "sharmila2023qae", "reis2025edge", "bachar2026hybrid"]
+    },
+    "B03": {
+      "block_name": "Contextual & risk-aware intrusion response",
+      "status": "EVIDENCE_READY",
+      "verification_level": "VERIFIED_PRIMARY_SOURCE",
+      "retained_citations": ["shamelisendi2018dynamic", "shamelisendi2014arito", "kholidy2021autonomous", "almalwi2026safety", "gelenbe2020iot", "stakhanova2012towards", "nejat2017adaptive", "hamad2024react", "massaro2023towards", "hughes2022modelfree"]
+    },
+    "B04": {
+      "block_name": "Model agreement & ensemble reliability signals",
+      "status": "EVIDENCE_READY",
+      "verification_level": "VERIFIED_PRIMARY_SOURCE",
+      "retained_citations": ["wang2022icdf", "mirsky2018kitsune", "bachar2026hybrid"]
+    },
+    "B05": {
+      "block_name": "Deception, IoT honeypots & adaptive defense (Related/Future Work)",
+      "status": "EVIDENCE_READY",
+      "verification_level": "VERIFIED_PRIMARY_SOURCE",
+      "retained_citations": ["wushishi2026d3o", "guan2023honeyiot", "chamotra2026sage", "varnaseri2026qcowrie", "guan2025cyberphysical", "prasath2022analysis", "banerjee2026quantifying", "wahab2022intrusion", "vishwakarma2019honeypot", "ntizikira2024honeyblock", "mudgal2025bigdata"]
+    },
+    "B06": {
+      "block_name": "Edge resource constraints & systems evaluation",
+      "status": "EVIDENCE_READY",
+      "verification_level": "VERIFIED_PRIMARY_SOURCE",
+      "retained_citations": ["ortega2025dif", "sharmila2023qae", "reis2025edge", "almalwi2026safety", "mirsky2018kitsune"]
+    }
+  },
+  "unresolved_citation_gaps": [],
+  "next_action": "Related Work blocks B01–B06 are verified and bibliography-locked. Drafting authorized for subsequent sprint."
 }

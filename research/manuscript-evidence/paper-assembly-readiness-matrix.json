@@ -34,7 +34,7 @@
       "block_id": "B01",
       "block_name": "Related Work — lightweight IoT anomaly detection",
       "status": "EVIDENCE_READY",
-      "governing_evidence": ["literature-readiness-audit.json (P-0002, P-0003)"],
+      "governing_evidence": ["literature-readiness-audit.json", "verified-bibliography.bib"],
       "ready_for_drafting": true,
       "blocking_issue": "NONE"
     },
@@ -42,39 +42,39 @@
       "block_id": "B02",
       "block_name": "Related Work — Isolation Forest / AE",
       "status": "EVIDENCE_READY",
-      "governing_evidence": ["literature-readiness-audit.json (P-0001, P-0004, P-0005)"],
+      "governing_evidence": ["literature-readiness-audit.json", "verified-bibliography.bib"],
       "ready_for_drafting": true,
       "blocking_issue": "NONE"
     },
     {
       "block_id": "B03",
       "block_name": "Related Work — ensembles/model agreement",
-      "status": "WAITING_EVIDENCE",
-      "governing_evidence": ["literature-readiness-audit.json (P-0021, P-0022)"],
-      "ready_for_drafting": false,
-      "blocking_issue": "Requires primary BibTeX / DOI verification for model agreement and ensemble disagreement literature."
+      "status": "EVIDENCE_READY",
+      "governing_evidence": ["literature-readiness-audit.json", "verified-bibliography.bib", "related-work-gap-matrix.md"],
+      "ready_for_drafting": true,
+      "blocking_issue": "NONE"
     },
     {
       "block_id": "B04",
       "block_name": "Related Work — contextual response/risk",
-      "status": "WAITING_EVIDENCE",
-      "governing_evidence": ["literature-readiness-audit.json (P-0012 to P-0020)"],
-      "ready_for_drafting": false,
-      "blocking_issue": "Requires primary BibTeX / DOI verification for contextual access control / risk policy literature."
+      "status": "EVIDENCE_READY",
+      "governing_evidence": ["literature-readiness-audit.json", "verified-bibliography.bib", "related-work-gap-matrix.md"],
+      "ready_for_drafting": true,
+      "blocking_issue": "NONE"
     },
     {
       "block_id": "B05",
       "block_name": "Related Work — deception/adaptation",
-      "status": "WAITING_EVIDENCE",
-      "governing_evidence": ["literature-readiness-audit.json (P-0023 to P-0033)"],
-      "ready_for_drafting": false,
-      "blocking_issue": "Requires primary BibTeX / DOI verification for honeypot and adaptive defense literature."
+      "status": "EVIDENCE_READY",
+      "governing_evidence": ["literature-readiness-audit.json", "verified-bibliography.bib", "related-work-gap-matrix.md"],
+      "ready_for_drafting": true,
+      "blocking_issue": "NONE"
     },
     {
       "block_id": "B06",
       "block_name": "Related Work — edge/resource constraints",
       "status": "EVIDENCE_READY",
-      "governing_evidence": ["literature-readiness-audit.json (P-0004, P-0005)"],
+      "governing_evidence": ["literature-readiness-audit.json", "verified-bibliography.bib"],
       "ready_for_drafting": true,
       "blocking_issue": "NONE"
     },
