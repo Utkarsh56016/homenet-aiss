@@ -13,8 +13,8 @@
     "NEEDS_PRIMARY_VERIFICATION",
     "MISSING"
   ],
-  "verified_doi_count": 27,
-  "verified_bibtex_entries_count": 28,
+  "verified_doi_count": 33,
+  "verified_bibtex_entries_count": 35,
   "literature_coverage_by_area": [
     {
       "area": "IoT Anomaly Detection & Per-Device Normality",

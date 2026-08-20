@@ -31,6 +31,7 @@ scripts/*
 !scripts/validate-phase0-contract.test.cjs
 !scripts/validate-manuscript-evidence.cjs
 !scripts/validate-manuscript-evidence.test.cjs
+!scripts/validate-manuscript-static.cjs
 !scripts/validate-rq4-governance.cjs
 !scripts/validate-rq4-governance.test.cjs
 !scripts/research/
