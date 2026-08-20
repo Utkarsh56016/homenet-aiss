@@ -4,11 +4,11 @@ milestone: v1.0
 milestone_name: milestone
 current_phase: B6A
 current_phase_name: live-115-feature-semantic-compatibility-lock
-status: B6A_COMPATIBILITY_INVESTIGATION_COMPLETE
-stopped_at: Phase B6-A Compatibility Lock Finalized (Disposition: B6A_PARTIALLY_COMPATIBLE_REQUIRES_ADAPTER_WORK)
-last_updated: "2026-08-20T02:45:00.000000+00:00"
+status: B6A_CORRECTIVE_REVIEW_COMPLETE
+stopped_at: Phase B6-A Corrective Semantic Lock Finalized (Disposition: B6A_PARTIALLY_COMPATIBLE_REQUIRES_ADAPTER_WORK; B6-B Awaiting Human Authorization)
+last_updated: "2026-08-20T18:50:00.000000+00:00"
 last_activity: 2026-08-20
-last_activity_desc: Completed Phase B6-A live 115-feature semantic compatibility investigation. Resolved AfterImage packet-stream incremental damped statistic semantics. Produced compatibility lock, matrix, source log, and reference assessment.
+last_activity_desc: Reconciled B6-A corrective semantic lock governance state. Status B6A_CORRECTIVE_REVIEW_COMPLETE, disposition B6A_PARTIALLY_COMPATIBLE_REQUIRES_ADAPTER_WORK, B6-B status B6B_AWAITING_HUMAN_AUTHORIZATION.
 progress:
   total_phases: 12
   completed_phases: 5
@@ -23,15 +23,15 @@ progress:
 See: .planning/PROJECT.md (updated 2026-08-14)
 
 **Core value:** Produce defensible, reproducible evidence for whether a contextual detector-consensus-aware response policy reduces unnecessary IoT containment while preserving attack-containment effectiveness on edge-constrained home-network infrastructure.
-**Current focus:** Capstone Completion & Live Testbed Demonstration Roadmap (Phase B6-A Compatibility Lock)
+**Current focus:** Capstone Completion & Live Testbed Demonstration Roadmap (Phase B6-A Corrective Semantic Lock)
 
 ## Current Position
 
-Phase: B6-A (live-115-feature-semantic-compatibility-lock) — INVESTIGATION COMPLETE
-Status: B6A_COMPATIBILITY_INVESTIGATION_COMPLETE (Disposition: B6A_PARTIALLY_COMPATIBLE_REQUIRES_ADAPTER_WORK)
-Last activity: 2026-08-20 — Phase B6-A compatibility investigation completed and locked.
+Phase: B6-A (live-115-feature-semantic-compatibility-lock) — CORRECTIVE REVIEW COMPLETE
+Status: B6A_CORRECTIVE_REVIEW_COMPLETE (Disposition: B6A_PARTIALLY_COMPATIBLE_REQUIRES_ADAPTER_WORK; B6-B: B6B_AWAITING_HUMAN_AUTHORIZATION)
+Last activity: 2026-08-20 — Phase B6-A corrective semantic compatibility review completed and locked.
 
-Progress: ░░░░░░░░░░ [██████████] 100% of approved offline research scope; Phase B6-A compatibility locked.
+Progress: ░░░░░░░░░░ [██████████] 100% of approved offline research scope; Phase B6-A corrective review locked.
 
 ## Execution State Summary
 
@@ -45,19 +45,23 @@ Progress: ░░░░░░░░░░ [██████████] 100% o
 - [Capstone Completion Lock (Phase B4 Final)]: ACCEPTED_AND_CLOSED (37 source requirements mapped across Proposal Objectives and PRD FRs/NFRs: 16 verified, 3 not live-validated, 9 design-only, 6 not implemented, 3 deferred).
 - [Phase B5 (Live Ingestion & Device Identity)]: ACCEPTED_AND_CLOSED (ENGINEERING_INCREMENT_ACCEPTED).
 - [Phase B6-A (Live 115-Feature Semantic Compatibility Lock)]:
-  - Status: B6A_COMPATIBILITY_INVESTIGATION_COMPLETE.
+  - Status: B6A_CORRECTIVE_REVIEW_COMPLETE.
   - Disposition: B6A_PARTIALLY_COMPATIBLE_REQUIRES_ADAPTER_WORK.
-  - Key Findings: 115 features are per-packet online damped incremental statistics (AfterImage: MI_dir, H, HH, HH_jit, HpHp across 5 decay lambdas), NOT conventional completed 5-tuple flow records. Phase B5 metadata is sufficient. Recommends clean-room Python/NumPy AfterImage adapter in Phase B6-B validated against reference golden vectors.
+  - B6-B Authorization: B6B_AWAITING_HUMAN_AUTHORIZATION.
+  - Governed Frozen Family Counts: MI_dir = 15, H = 15, HH = 35, HH_jit = 15, HpHp = 35 (Total = 115). Status distribution: 90 VERIFIED_AFTERIMAGE_REFERENCE, 15 INFERRED_FROM_SCHEMA_AND_REFERENCE (H family), 10 UNRESOLVED (HH/HpHp std-vs-var 1D stats).
+  - Key Findings: 115 features are per-packet online damped incremental statistics (AfterImage: MI_dir, H, HH, HH_jit, HpHp across 5 decay lambdas), NOT conventional completed 5-tuple flow records.
+  - B5 Metadata Assessment: B5 metadata compatibility disposition: SUFFICIENT_WITH_REQUIRED_B5_EXTENSION. PacketMetadata fields (timestamp_utc, src_mac, dst_mac, src_ip, dst_ip, protocol, src_port, dst_port, packet_length) are FIELD_ALREADY_PRESENT in B5; timestamp nanosecond/microsecond conversion and L2/L4 ordering are adapter-level precision/transformation concerns rather than B5 schema changes.
   - Device Boundary: Physical testbed device != frozen N-BaIoT training device classes.
+  - Golden Fixture Requirement: Independent reference oracle execution against pcap required before B6-B candidate validation.
 
 ## Pending Todos
 
-- Phase B6-B: Implement Clean-Room AfterImage Packet Stream Extractor & Golden Fixture Validation.
+- Await human authorization for B6-B after B6-A corrective review.
 
 ## Blockers/Concerns
 
 - [Physical Jetson] Physical hardware validation remains DEFERRED_HARDWARE_UNAVAILABLE. Live demo will execute on verified x86 host.
-- [115-Feature Extractor] Live demo requires real-time FlowBuilder adapter in Phase B6 to bridge live packets to model input dimensions.
+- [115-Feature Extractor] Live demo requires AfterImage-equivalent per-packet stream-statistics adapter in Phase B6 to bridge live packets to frozen model input dimensions (B6-B implementation awaiting human authorization).
 
 ## Deferred Items
 
