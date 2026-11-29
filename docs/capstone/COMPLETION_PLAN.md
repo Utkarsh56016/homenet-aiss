@@ -1,3 +1,9 @@
+# Sprint completion status — 2026-11-29
+
+Offline core acceptance is supported by the saved browser evidence, isolated regression, targeted failure tests, trusted-artifact preflight and installed-wheel smoke documented in `TEST_EVIDENCE.md`. The synthetic OOD generator remains gated and no governed sample was generated. PCAP replay is independent of ML; B6-B2, real enforcement and physical Jetson validation remain separately blocked or untested. Continue only through the review package and authorized controlled-testbed milestones.
+
+## Earlier plans (historical)
+
 # Capstone completion plan
 
 Discuss: the requested program defines the scope; existing research and safety gates remain controlling. Execute in dependency order; acceptance is not a research finding. Preserve experiment evidence and pre-existing manuscript changes. Record commands and outcomes in test evidence before declaring each increment accepted.

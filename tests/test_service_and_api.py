@@ -447,3 +447,16 @@ def test_unavailable_database_reports_failed_recording_and_recovers(isolated_ser
     monkeypatch.setattr(store, '_get_connection', original)
     assert client.get('/health').json()['status'] == 'HEALTHY'
     assert store.list_failures()[1] == 0
+
+
+def test_concurrent_real_demo_requests_commit_independent_traces(isolated_service, sample_feature_list):
+    from concurrent.futures import ThreadPoolExecutor
+    req = DecisionRequest(device_name='Danmini_Doorbell', features=sample_feature_list,
+                          schema_header_sha256=VALID_HASH, persist=True)
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        responses = list(pool.map(lambda _: isolated_service.evaluate_and_record(req), range(4)))
+    ids = {response.event_id for response in responses}
+    assert len(ids) == 4
+    assert isolated_service.event_store.count_events() == 4
+    for event_id in ids:
+        assert isolated_service.event_store.list_stages(event_id)[1] == 6

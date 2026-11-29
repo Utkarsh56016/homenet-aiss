@@ -1,3 +1,16 @@
+# Sprint acceptance — 2026-11-29
+
+- **DRY_RUN_CORE_ACCEPTED:** accepted for the tested offline engineering scope. The actual browser harness passed benign inference, stages, durable policy simulation and idempotency, filtering, keyboard activation, controlled SQLite failure/recovery, degraded/recovered status, restart and viewport checks; it saved the indexed screenshots. The panel launcher and non-editable wheel were exercised; isolated regression and targeted tests passed. See `TEST_EVIDENCE.md` for exact scope and commands.
+- **ANOMALY_INFERENCE_DEMO_ACCEPTED: BLOCKED.** The non-test OOD protocol remains unapproved and unexecuted; policy simulation is hypothetical.
+- **CONTROLLED_LIVE_CAPTURE_ACCEPTED: NOT REVALIDATED THIS SPRINT.** B5's prior engineering acceptance is separate from a fresh controlled-live test.
+- **B6_B2_LIVE_INFERENCE_ACCEPTED: BLOCKED.** No packet-to-115-feature inference adapter was implemented.
+- **NETWORK_ENFORCEMENT_ACCEPTED: NOT TESTED.** Actions remain simulated.
+- **JETSON_HARDWARE_ACCEPTED: NOT TESTED.** No physical Jetson measurements exist in this sprint.
+
+This is engineering acceptance only; frozen RQ1/RQ2/RQ4 findings and the RQ3 deferral are unchanged. Remaining limitations include no full reproducible dependency lock, no real live IDS, and no production enforcement. See `CONTROLLED_NETWORK_READINESS.md` and `RESEARCH_GATE_REVIEW_PACKAGE.md`.
+
+## Earlier assessments (historical)
+
 # Release-candidate verdict — 2026-11-29
 
 - **DRY_RUN_CORE_ACCEPTED: NOT YET ACCEPTED.** The 274-test isolated regression, clean-wheel service replay and restart passed; required saved screenshots and the full browser/recovery acceptance matrix remain incomplete.

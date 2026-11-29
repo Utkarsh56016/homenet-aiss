@@ -517,7 +517,7 @@
         fetch("/v1/failures?limit=1").then(r => { if (!r.ok) throw new Error("Failure history unavailable"); return r.json(); }),
       ]);
       const failure = failuresResp.items[0];
-      document.getElementById("pipeline-failure-status").textContent = failure ? `LATEST FAILURE: ${failure.failure_stage} · last confirmed ${failure.last_confirmed_stage} · ${failure.correlation_id}` : "FAILURES: none recorded";
+      document.getElementById("pipeline-failure-status").textContent = failure ? `LATEST FAILURE (RECORDED): ${failure.failure_stage} · last confirmed ${failure.last_confirmed_stage} · ${failure.correlation_id}` : "FAILURES: none recorded";
 
       state.events = eventsResp.items || [];
 

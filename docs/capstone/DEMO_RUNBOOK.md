@@ -1,3 +1,28 @@
+# Panel runbook — tested offline demonstration
+
+## Prerequisites and startup
+
+Use a trusted checkout with the tracked contracts and fixture plus the original hash-matched Danmini seed-42 artifacts; see the root README for recovery. Use the recorded x86 Python environment and scikit-learn 1.9.0. Install the project with `python -m pip install -e '.[dev,browser]'` (the browser extra is needed only to reproduce browser tests). For a non-editable wheel, set `HOMENET_AISS_RESOURCE_ROOT` to the trusted checkout. This is not a complete dependency lock or a Jetson compatibility claim.
+
+```sh
+export HOMENET_AISS_RESOURCE_ROOT=/absolute/path/to/trusted/checkout
+homenet-aiss-panel --port 8000 --db-path /tmp/homenet-panel-demo.sqlite3
+```
+
+The launcher fails closed if the fixture, device artifacts, scikit-learn version, configuration or SQLite preflight fails. It binds loopback and prints `OFFLINE_DEMO` and `SIMULATED_OFFLINE`. Open `http://127.0.0.1:8000/`. For checks without starting a server, add `--check-only`.
+
+## Panel sequence
+
+1. Select **Run demo decision** and row 0. The fixture is `FIXTURE-DEMO-DANMINI-10-20260818:row:0`. Show genuine IF and AE scores, frozen thresholds, decisions, agreement, context and P0/P1/P2.
+2. Inspect the event ID, input hash and six stages through the simulated action receipt. The receipt is not a network rule.
+3. Select **Policy Simulation**. IF=1 and AE=0 are explicitly hypothetical; no detector or score is invented, and the simulation is stored separately.
+4. For a controlled, non-network failure demonstration, submit an invalid fixture row to the loopback API: `curl -i -H 'Content-Type: application/json' -d '{"row_index":999}' http://127.0.0.1:8000/v1/demo/run`. Show the failure correlation and last confirmed stage in the dashboard. Submit a valid replay to show recovery. `X-Failure-Recorded: false` means the DB could not record the failure.
+5. Stop the server with Ctrl+C. The selected DB remains for restart and can be removed later by the operator if it is disposable. If the UI or network is unavailable, use `python -m homenet_aiss.demo --device Danmini_Doorbell --input "$HOMENET_AISS_RESOURCE_ROOT/fixtures/demo/danmini_validation_sample_10.csv" --limit 1` for the verified offline CLI fallback.
+
+PCAP replay is independent observation only; no live packet-to-feature inference, approved anomaly inference, real enforcement or physical Jetson result is claimed. See `CONTROLLED_NETWORK_READINESS.md` for the future testbed gate.
+
+## Earlier runbook details (historical)
+
 # Current offline demo instructions — 2026-11-29
 
 Use a trusted checkout with the manifest, fixture and hash-verified frozen artifacts. See the root README for recovery. The tested non-editable wheel requires `HOMENET_AISS_RESOURCE_ROOT` pointing at that checkout; install with the x86 Python 3.14 scikit-learn constraint in `docs/capstone/demo-constraints-py314-x86.txt`. This constraint is not a complete lock and does not establish Jetson support.

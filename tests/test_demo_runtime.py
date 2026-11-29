@@ -267,3 +267,14 @@ def test_artifact_resolver_unsupported_device_and_seed_fails():
         resolver.resolve_device("Unknown_IoT_Device")
     with pytest.raises(ValueError, match="Unsupported AE seed"):
         resolver.resolve_device("Danmini_Doorbell", ae_seed=999)
+
+
+def test_artifact_resolver_rejects_modified_freeze_manifest_before_loading(tmp_path):
+    import shutil
+    from homenet_aiss.core.errors import ArtifactIntegrityError
+    manifest = tmp_path / 'research/contracts/track-a-freeze-manifest.json'
+    manifest.parent.mkdir(parents=True)
+    shutil.copyfile('research/contracts/track-a-freeze-manifest.json', manifest)
+    manifest.write_bytes(manifest.read_bytes() + b' ')
+    with pytest.raises(ArtifactIntegrityError, match='manifest SHA-256 mismatch'):
+        ArtifactResolver(tmp_path)

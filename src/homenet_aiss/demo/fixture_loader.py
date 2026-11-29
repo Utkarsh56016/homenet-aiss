@@ -53,8 +53,10 @@ class DemoFixtureLoader:
             raise FileNotFoundError(f"Fixture manifest not found at '{manifest_path}'")
 
         try:
-            with open(manifest_path, "r", encoding="utf-8") as f:
-                manifest = json.load(f)
+            manifest_bytes = manifest_path.read_bytes()
+            if hashlib.sha256(manifest_bytes).hexdigest() != "88c4dd87762af8aa19a7a2f5f63ce683390b480723096c39cab60ddd726f7fab":
+                raise ValueError("Demo fixture manifest SHA-256 mismatch")
+            manifest = json.loads(manifest_bytes)
         except Exception as err:
             raise ValueError(f"Failed to parse fixture manifest JSON: {err}") from err
 

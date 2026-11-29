@@ -31,9 +31,14 @@ dev = [
     "httpx>=0.27.0",
 ]
 
+browser = [
+    "playwright==1.65.2",
+]
+
 [project.scripts]
 homenet-aiss-demo = "homenet_aiss.demo.cli:main"
 homenet-aiss-api = "homenet_aiss.service.cli:main"
+homenet-aiss-panel = "homenet_aiss.service.panel_cli:main"
 homenet-aiss-sniffer = "homenet_aiss.ingestion.cli:main"
 
 [tool.setuptools.packages.find]

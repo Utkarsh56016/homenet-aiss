@@ -1,3 +1,11 @@
+# Current system status — 2026-11-29 sprint
+
+**DRY_RUN_CORE_ACCEPTED** for the tested offline engineering scope: real frozen-model benign replay, six correlated stages, persistent hypothetical policy simulation, simulated action receipt, controlled failure/recovery, browser evidence and panel launcher passed the checks in `TEST_EVIDENCE.md`. This acceptance does not establish research or live-network claims.
+
+**ANOMALY_INFERENCE_DEMO_ACCEPTED: BLOCKED** pending review and approved execution of the non-test synthetic OOD protocol. The prepared generator refuses to access the fixture without a matching human authorization gate. **CONTROLLED_LIVE_CAPTURE_ACCEPTED: NOT REVALIDATED** this sprint. **B6_B2_LIVE_INFERENCE_ACCEPTED: BLOCKED**, **NETWORK_ENFORCEMENT_ACCEPTED: NOT TESTED**, and **JETSON_HARDWARE_ACCEPTED: NOT TESTED**. The independent PCAP replay outputs packet metadata only and performs no model inference.
+
+## Earlier status snapshots (historical)
+
 # Current release-candidate status — 2026-11-29
 
 **DRY_RUN_CORE_ACCEPTED: NOT YET ACCEPTED.** A clean non-editable wheel and benign offline replay, durable hypothetical simulations, six correlated completion stages and failure/restart paths were verified. Browser screenshots have not been saved, and the full required browser, failure and wheel acceptance matrix is incomplete. The latest results are in `TEST_EVIDENCE.md`. No synthetic OOD execution or live enforcement is authorized.

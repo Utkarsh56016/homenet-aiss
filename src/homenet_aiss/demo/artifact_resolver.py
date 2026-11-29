@@ -70,8 +70,11 @@ class ArtifactResolver:
         if not self.manifest_path.is_file():
             raise ArtifactIntegrityError(f"Track A freeze manifest not found: {self.manifest_path}")
 
-        with open(self.manifest_path, "r", encoding="utf-8") as f:
-            self.freeze_manifest: dict[str, Any] = json.load(f)
+        manifest_bytes = self.manifest_path.read_bytes()
+        expected_manifest = "747f96f1064872c5d6fcae8bab35b2b8e05ddeebcbc1d108a256550130b2c85b"
+        if hashlib.sha256(manifest_bytes).hexdigest() != expected_manifest:
+            raise ArtifactIntegrityError("Track A freeze manifest SHA-256 mismatch")
+        self.freeze_manifest: dict[str, Any] = json.loads(manifest_bytes)
 
     def _verify_sha256(self, file_path: Path, expected_sha256: str) -> None:
         """Verifies file integrity against expected SHA-256 digest."""

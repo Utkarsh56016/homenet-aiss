@@ -528,3 +528,28 @@ body {
 @media (max-width: 600px) {
   .filter-row > * { min-width: 0; }
 }
+
+@media (max-width: 600px) {
+  .section-label, .metric-lbl, .device-meta, .stage-title, .stat-row,
+  .policy-col .p-name, .policy-col .p-sub, .final-action-title,
+  .simulated-note, .event-table, .sse-bar, .form-label, .modal-title,
+  .hdr-stat, .badge, .empty-desc { font-size: 12px; }
+  .btn-sm, .select-sm { font-size: 13px; min-height: 36px; }
+  .event-table { min-width: 750px; }
+}
+/* Keep both filters and long device names visible in narrow sidebars. */
+.filter-row > .select-sm { flex: 1 1 0; width: 0; min-width: 0; }
+.device-top { gap: 8px; }
+.device-name { min-width: 0; overflow-wrap: anywhere; }
+.device-top .badge { flex-shrink: 0; }
+/* Keep diagnostic labels readable on projector and laptop displays. */
+.section-label, .metric-lbl, .device-meta, .stage-title, .stat-row,
+.policy-col .p-name, .policy-col .p-sub, .final-action-title,
+.simulated-note, .event-table, .sse-bar, .form-label, .modal-title,
+.hdr-stat, .badge, .empty-desc { font-size: 11px; }
+@media (max-width: 600px) {
+  .section-label, .metric-lbl, .device-meta, .stage-title, .stat-row,
+  .policy-col .p-name, .policy-col .p-sub, .final-action-title,
+  .simulated-note, .event-table, .sse-bar, .form-label, .modal-title,
+  .hdr-stat, .badge, .empty-desc { font-size: 12px; }
+}

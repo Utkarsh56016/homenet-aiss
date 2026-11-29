@@ -18,6 +18,11 @@ progress:
 
 # Project State: HomeNet-AiSS
 
+## Current offline engineering acceptance (2026-11-29)
+
+DRY_RUN_CORE_ACCEPTED for the tested offline engineering scope; evidence and independent gate status are recorded in `docs/capstone/FINAL_CAPSTONE_READINESS.md` and `TEST_EVIDENCE.md`. Synthetic OOD remains unapproved, B6-B2 remains NOT_AUTHORIZED, and no live enforcement or Jetson performance claim is made.
+
+
 ## Project Reference
 
 See: .planning/PROJECT.md (updated 2026-08-14)

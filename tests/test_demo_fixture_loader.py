@@ -104,3 +104,13 @@ def test_api_demo_run_fixture_provenance_and_source_identifier(tmp_path):
         json={"device_name": "Samsung_SNH_1011_N_Webcam", "row_index": 0},
     )
     assert bad_dev_resp.status_code == 422
+
+
+def test_fixture_rejects_modified_manifest_even_when_csv_exists(tmp_path):
+    import shutil
+    src = Path('fixtures/demo')
+    shutil.copytree(src, tmp_path / 'demo')
+    manifest = tmp_path / 'demo/fixture-manifest.json'
+    manifest.write_text(manifest.read_text() + ' ', encoding='utf-8')
+    with pytest.raises(ValueError, match='manifest SHA-256 mismatch'):
+        DemoFixtureLoader(tmp_path / 'demo').load()
