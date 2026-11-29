@@ -13,3 +13,7 @@ Discuss: the requested program defines the scope; existing research and safety g
 | G | Inventory real Jetson and measure latency, throughput, resources and loss | Physical-board results only; x86/QEMU is not Jetson performance. | Hardware/environment logs; board unavailable until confirmed. |
 
 Each increment requires relevant unit/integration and negative-path checks, exact command results, scoped diff review, and a scoped commit and push when verified. A failed or blocked gate is recorded rather than marked complete.
+
+## Dry-run follow-up (2026-11-29)
+
+Artifact recovery, a nested simulated receipt, and initial responsive styling have been implemented and checked. They do not close Increment A or B: independently reproducible pinned dependencies, approved anomalous replay, separate correlated stage events and complete browser/error-path acceptance remain. See `SYSTEM_STATUS.md` and `TEST_EVIDENCE.md` for observed results. Do not advance B6-B2 without its explicit research gate.

@@ -16,3 +16,13 @@ homenet-aiss-api --host 127.0.0.1 --port 8000
 ```
 
 Open `http://127.0.0.1:8000/` for the offline console. See [demo runtime](docs/demo-runtime.md), [service](docs/application-service.md), [web console](docs/web-console.md), and [live ingestion](docs/LIVE_INGESTION_RUNBOOK.md). Live packet capture is separate from inference. A validated live 115-feature adapter is not available; the B6-B2 research gate remains closed. RQ3 adaptation and physical Jetson benchmarking remain deferred. See the [implementation audit](docs/capstone/CURRENT_IMPLEMENTATION_AUDIT.md) for evidence and limitations.
+
+To recover one device and seed from a trusted extracted `attempt_001` directory without deserializing it:
+
+```sh
+python -m homenet_aiss.demo.recover_artifacts /path/to/trusted/attempt_001 --device Danmini_Doorbell --seed 42
+```
+
+The command verifies the frozen manifest and each source file against its SHA-256, refuses to overwrite a different existing destination, and copies only the three required files. Re-run it for other approved devices/seeds. A hash establishes identity against the tracked manifest, not the trustworthiness of pickle files or the manifest's origin; use a trusted repository and archive. Model loading occurs only when the demo runs.
+
+The current service expects a repository checkout with contracts and fixtures and must be installed **editable** from that checkout; a non-editable wheel alone cannot locate those files. Frozen scikit-learn pickle compatibility depends on the original library version; the local model reports scikit-learn 1.9.0, while a fresh unconstrained resolution selected 1.9.1 and warned about version incompatibility. Match the original recorded environment before relying on results.

@@ -112,6 +112,8 @@
     inspDemotionBanner: document.getElementById('insp-demotion-banner'),
     demotionText: document.getElementById('demotion-text'),
     inspFinalAction: document.getElementById('insp-final-action'),
+    receiptStatus: document.getElementById('receipt-status'),
+    provReceipt: document.getElementById('prov-receipt'),
 
     // Provenance
     provEventId: document.getElementById('prov-event-id'),
@@ -315,6 +317,8 @@
       dom.inspP2Action.textContent = '--';
       dom.inspP2Sev.textContent = '--';
       dom.inspDemotionBanner.style.display = 'none';
+      dom.receiptStatus.textContent = 'RECEIPT UNAVAILABLE';
+      dom.provReceipt.textContent = '--';
       dom.inspFinalAction.textContent = 'NO ACTION';
       dom.inspFinalAction.className = 'action-indicator';
       dom.provEventId.textContent = '--';
@@ -389,6 +393,9 @@
     const finalAct = ev.final_action || 'NO ACTION';
     dom.inspFinalAction.textContent = finalAct;
     dom.inspFinalAction.className = `action-indicator ${formatActionClass(finalAct)}`;
+
+    dom.receiptStatus.textContent = ev.action_receipt?.status === 'SIMULATED' ? 'RECEIPT: SIMULATED' : 'RECEIPT UNAVAILABLE';
+    dom.provReceipt.textContent = ev.action_receipt?.action_id || '--';
 
     // Provenance
     dom.provEventId.textContent = ev.event_id || '--';

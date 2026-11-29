@@ -325,18 +325,21 @@ def test_verify_execution_inputs_pass():
     assert res["effective_thread_control"] == "VERIFIED_EFFECTIVE_SINGLE_THREAD_ENFORCED"
 
 
-def test_verify_execution_inputs_detects_tampered_manifest():
-    sha_manifest_path = repo_root / "research/preflight/rq4-primary/preflight_002/sha256_manifest.json"
-    original = sha_manifest_path.read_text(encoding="utf-8")
-    try:
-        data = json.loads(original)
-        data["run_schedule_360.json"] = "0000000000000000000000000000000000000000000000000000000000000000"
-        sha_manifest_path.write_text(json.dumps(data, indent=2), encoding="utf-8")
+def test_verify_execution_inputs_detects_tampered_manifest(tmp_path, monkeypatch):
+    import shutil
 
-        with pytest.raises(ValueError, match="Preflight SHA mismatch"):
-            verify_execution_inputs(repo_root, preflight_version="preflight_002", check_git=False)
-    finally:
-        sha_manifest_path.write_text(original, encoding="utf-8")
+    source = repo_root / "research/preflight/rq4-primary/preflight_002"
+    target = tmp_path / "research/preflight/rq4-primary/preflight_002"
+    shutil.copytree(source, target)
+    sha_manifest_path = target / "sha256_manifest.json"
+    data = json.loads(sha_manifest_path.read_text(encoding="utf-8"))
+    data["run_schedule_360.json"] = "0" * 64
+    sha_manifest_path.write_text(json.dumps(data, indent=2), encoding="utf-8")
+    # The separate contract test covers the real contract and gate; this test
+    # isolates preflight hash validation from the frozen repository files.
+    monkeypatch.setattr(ContractLoader, "load_and_verify", lambda root: {})
+    with pytest.raises(ValueError, match="Preflight SHA mismatch"):
+        verify_execution_inputs(tmp_path, preflight_version="preflight_002", check_git=False)
 
 
 def test_atomic_producer_exact_offered_counts_and_half_open_boundary():

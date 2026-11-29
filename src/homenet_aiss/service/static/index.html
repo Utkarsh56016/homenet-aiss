@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>HomeNet-AiSS — IoT Security Decision Console</title>
-  <link rel="stylesheet" href="/static/app.css">
+  <link rel="stylesheet" href="/static/app.css?v=3">
 </head>
 <body>
   <!-- Header -->
@@ -190,7 +190,7 @@
               <span class="final-action-title">FINAL SIMULATED ACTION:</span>
               <span class="action-indicator" id="insp-final-action">NO ACTION</span>
             </div>
-            <div class="simulated-note">SIMULATED_OFFLINE (Zero network enforcement, iptables, or live capture hooks)</div>
+            <div class="simulated-note"><span id="receipt-status">RECEIPT UNAVAILABLE</span> · SIMULATED_OFFLINE (Zero network enforcement, iptables, or live capture hooks)</div>
           </div>
         </div>
       </div>
@@ -202,6 +202,7 @@
           <div class="section-label">EVENT PROVENANCE</div>
           <div class="stat-row"><span class="k">EVENT ID:</span><span class="v" id="prov-event-id" style="font-size:9px;">--</span></div>
           <div class="stat-row"><span class="k">CREATED UTC:</span><span class="v" id="prov-created">--</span></div>
+          <div class="stat-row"><span class="k">ACTION RECEIPT:</span><span class="v" id="prov-receipt">--</span></div>
           <div class="stat-row"><span class="k">SOURCE ID:</span><span class="v" id="prov-source" style="font-size:8.5px;">--</span></div>
           <div class="stat-row"><span class="k">SCHEMA HASH:</span><span class="v" id="prov-schema-hash" style="font-size:9px;">5ca9a48b3198...</span></div>
           <div class="stat-row"><span class="k">SERIALIZATION:</span><span class="v" id="prov-serial" style="font-size:8px;">FLOAT64_C_ORDER_V1</span></div>
@@ -316,6 +317,6 @@
     </div>
   </div>
 
-  <script src="/static/app.js"></script>
+  <script src="/static/app.js?v=2"></script>
 </body>
 </html>

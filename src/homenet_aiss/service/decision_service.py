@@ -21,6 +21,7 @@ from homenet_aiss.demo.artifact_resolver import (
     GOVERNED_DEVICES,
 )
 from homenet_aiss.demo.engine import OfflineDecisionEngine
+from homenet_aiss.service.action_simulator import simulate_action
 from homenet_aiss.service.config import ApplicationConfig
 from homenet_aiss.service.event_store import EventStore, SQLiteEventStore
 from homenet_aiss.service.schemas import (
@@ -121,6 +122,7 @@ class DecisionService:
                 "canonical_input_hash_algo": "SHA256",
                 "canonical_input_serialization": "FLOAT64_C_ORDER_FROZEN_115_SCHEMA_V1",
                 **base_record,
+                "action_receipt": simulate_action(event_id, request.device_name, base_record["final_action"]),
             }
             try:
                 self.event_store.append_event(event_record)
@@ -149,6 +151,7 @@ class DecisionService:
                 "canonical_input_hash_algo": "SHA256",
                 "canonical_input_serialization": "FLOAT64_C_ORDER_FROZEN_115_SCHEMA_V1",
                 **base_record,
+                "action_receipt": simulate_action(decision_run_id, request.device_name, base_record["final_action"]),
             }
             return DecisionResponse(
                 event_id=None,

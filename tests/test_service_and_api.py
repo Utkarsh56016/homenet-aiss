@@ -170,6 +170,9 @@ def test_persist_true_returns_event_id_and_stores_row(isolated_service, sample_f
     stored = isolated_service.get_event(resp.event_id)
     assert stored is not None
     assert stored["event_id"] == resp.event_id
+    assert stored["action_receipt"]["source_decision_id"] == resp.event_id
+    assert stored["action_receipt"]["status"] == "SIMULATED"
+    assert stored["action_receipt"]["requested_action"] == stored["final_action"]
 
 
 def test_persist_false_semantics(isolated_service, sample_feature_list):
