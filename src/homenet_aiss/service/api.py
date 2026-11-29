@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import logging
+import uuid
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, List, Optional
 
@@ -50,6 +52,11 @@ def create_app(service: DecisionService | None = None) -> FastAPI:
 
     @app.exception_handler(RequestValidationError)
     async def validation_exception_handler(request: Request, exc: RequestValidationError):
+        headers = {}
+        if request.url.path in {"/v1/decisions", "/v1/demo/run"}:
+            correlation = "HN-AISS-INVALID-" + uuid.uuid4().hex
+            recorded = app_service.record_failure(correlation, "NONE", "REQUEST_VALIDATION")
+            headers = {"X-Correlation-ID": correlation, "X-Failure-Recorded": str(recorded).lower()}
         sanitized_details = [
             {
                 "loc": [str(x) for x in err.get("loc", [])],
@@ -60,6 +67,7 @@ def create_app(service: DecisionService | None = None) -> FastAPI:
         ]
         return JSONResponse(
             status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            headers=headers,
             content={
                 "error": "RequestValidationError",
                 "message": "Invalid request schema or parameters",
@@ -106,6 +114,15 @@ def create_app(service: DecisionService | None = None) -> FastAPI:
             "<!DOCTYPE html><html><body><h3>HomeNet-AiSS API Active</h3><p>Console assets not installed.</p></body></html>"
         )
 
+    def failure_headers(err: Exception) -> dict[str, str]:
+        correlation = getattr(err, "correlation_id", None)
+        if correlation is None:
+            correlation = "HN-AISS-INVALID-" + uuid.uuid4().hex
+            recorded = app_service.record_failure(correlation, "NONE", "INPUT_PREPARATION")
+        else:
+            recorded = getattr(err, "failure_recorded", False)
+        return {"X-Correlation-ID": correlation, "X-Failure-Recorded": str(recorded).lower()}
+
     # --- API Routes ---
 
     @app.get(
@@ -133,7 +150,12 @@ def create_app(service: DecisionService | None = None) -> FastAPI:
         """Evaluate hypothetical decisions without loading models or claiming inference."""
         from homenet_aiss.policies.evaluator import evaluate_p0, evaluate_p1, evaluate_p2
         agreement = int(req.if_decision == req.ae_decision)
-        return {"mode": "POLICY_SIMULATION", "input_source": "HYPOTHETICAL",
+        if req.idempotency_key and not req.persist:
+            raise ValueError("idempotency_key requires persist=true")
+        run_id = "HN-AISS-POLICY-" + uuid.uuid4().hex
+        record = {"mode": "POLICY_SIMULATION", "input_source": "HYPOTHETICAL",
+                "simulation_id": run_id, "correlation_id": "HN-AISS-SIMTRACE-" + uuid.uuid4().hex,
+                "created_at_utc": datetime.now(timezone.utc).isoformat(),
                 "model_scores": None, "action_mode": "SIMULATED_OFFLINE",
                 "if_decision": req.if_decision, "ae_decision": req.ae_decision,
                 "agreement": agreement, "vulnerability": req.vulnerability,
@@ -141,7 +163,23 @@ def create_app(service: DecisionService | None = None) -> FastAPI:
                 "policy_decisions": {"P0": evaluate_p0(req.if_decision).name,
                     "P1": evaluate_p1(req.if_decision, req.vulnerability, req.importance).name,
                     "P2": evaluate_p2(req.if_decision, req.vulnerability, req.importance, agreement).name},
-                "persisted": False}
+                "persisted": req.persist}
+        if req.persist:
+            inputs = req.model_dump(exclude={"idempotency_key", "persist"})
+            return app_service.event_store.save_simulation(record, inputs, req.idempotency_key)
+        return record
+
+    @app.get("/v1/demo/policy-simulations", tags=["Events"])
+    def list_policy_simulations(correlation_id: str | None = None,
+                                limit: int = Query(50, ge=1, le=500), offset: int = Query(0, ge=0)):
+        items, total = app_service.event_store.list_simulations(correlation_id, limit, offset)
+        return {"items": items, "total_count": total, "limit": limit, "offset": offset}
+
+    @app.get("/v1/failures", tags=["Events"])
+    def list_failures(correlation_id: str | None = None,
+                      limit: int = Query(50, ge=1, le=500), offset: int = Query(0, ge=0)):
+        items, total = app_service.event_store.list_failures(correlation_id, limit, offset)
+        return {"items": items, "total_count": total, "limit": limit, "offset": offset}
 
     @app.get("/v1/stages", tags=["Events"])
     def list_stages(correlation_id: str | None = None, stage: str | None = None,
@@ -195,12 +233,13 @@ def create_app(service: DecisionService | None = None) -> FastAPI:
         try:
             return app_service.evaluate_and_record(req)
         except ValueError as err:
-            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(err)) from err
+            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(err), headers=failure_headers(err)) from err
         except Exception as err:
             logger.exception("Decision evaluation failed")
             raise HTTPException(
                 status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
                 detail="Demonstration decision evaluation failed internally.",
+                headers=failure_headers(err),
             ) from err
 
     @app.post(
@@ -234,12 +273,13 @@ def create_app(service: DecisionService | None = None) -> FastAPI:
             )
             return app_service.evaluate_and_record(decision_req)
         except ValueError as err:
-            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(err)) from err
+            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(err), headers=failure_headers(err)) from err
         except Exception as err:
             logger.exception("Demo fixture run failed")
             raise HTTPException(
                 status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
                 detail="Demonstration evaluation on built-in fixture failed.",
+                headers=failure_headers(err),
             ) from err
 
     @app.get(

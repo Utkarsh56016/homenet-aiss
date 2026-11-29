@@ -145,3 +145,30 @@ def test_stage_history_api_filters_and_pages(api_client):
     assert stages.json()['total_count'] == 6
     assert [s['stage'] for s in stages.json()['items']] == ['DETECTION', 'POLICY_DECISION']
     assert api_client.get('/v1/stages', params={'stage': 'ACTION_EXECUTED'}).status_code == 400
+
+
+def test_policy_simulation_durable_idempotent_and_separate(api_client):
+    payload = {'if_decision': 1, 'ae_decision': 0, 'vulnerability': 1, 'importance': 1,
+               'persist': True, 'idempotency_key': 'repeat-1'}
+    first = api_client.post('/v1/demo/policy-simulation', json=payload)
+    assert first.status_code == 200
+    record = first.json()
+    assert record['persisted'] is True and record['model_scores'] is None
+    assert record['mode'] == 'POLICY_SIMULATION'
+    assert api_client.post('/v1/demo/policy-simulation', json=payload).json() == record
+    assert api_client.post('/v1/demo/policy-simulation', json={**payload, 'importance': 0}).status_code == 400
+    page = api_client.get('/v1/demo/policy-simulations', params={'correlation_id': record['correlation_id'], 'limit': 1}).json()
+    assert page['total_count'] == 1 and page['items'][0] == record
+    assert api_client.get('/v1/events').json()['total_count'] == 0
+    assert api_client.get('/v1/stages').json()['total_count'] == 0
+
+
+def test_invalid_request_creates_sanitized_failure(api_client):
+    response = api_client.post('/v1/demo/run', json={'row_index': 999})
+    assert response.status_code == 422
+    failures = api_client.get('/v1/failures').json()
+    assert failures['total_count'] == 1
+    failure = failures['items'][0]
+    assert failure['status'] == 'FAILED' and failure['last_confirmed_stage'] == 'NONE'
+    assert failure['failure_stage'] == 'REQUEST_VALIDATION'
+    assert 'traceback' not in str(failure).lower()

@@ -1,6 +1,7 @@
 """Running-service smoke test; uses temporary SQLite and the supplied frozen archive."""
 import os
 import socket
+import sqlite3
 import subprocess
 import sys
 import time
@@ -40,7 +41,7 @@ def test_offline_service_restart_and_correlated_events(tmp_path):
     process = start()
     try:
         sim = httpx.post(base + '/v1/demo/policy-simulation', json={'if_decision': 1, 'ae_decision': 0,
-                         'vulnerability': 1, 'importance': 1}).json()
+                         'vulnerability': 1, 'importance': 1, 'persist': True, 'idempotency_key': 'acceptance-1'}).json()
         assert sim['mode'] == 'POLICY_SIMULATION' and sim['model_scores'] is None
         response = httpx.post(base + '/v1/demo/run', json={'row_index': 0, 'persist': True}, timeout=30)
         assert response.status_code == 200, response.text
@@ -52,12 +53,25 @@ def test_offline_service_restart_and_correlated_events(tmp_path):
         assert stages['total_count'] == 6
         assert stages['items'][-1]['stage'] == 'ACTION_SIMULATED'
         assert httpx.post(base + '/v1/demo/policy-simulation', json={'if_decision': 9}).status_code == 422
+        with sqlite3.connect(db) as connection:
+            connection.execute("CREATE TRIGGER reject_decision BEFORE INSERT ON demo_events BEGIN SELECT RAISE(ABORT, 'test'); END")
+        failed = httpx.post(base + '/v1/demo/run', json={'row_index': 0, 'persist': True}, timeout=30)
+        assert failed.status_code == 500
+        failures = httpx.get(base + '/v1/failures').json()
+        assert failures['total_count'] == 1
+        assert failures['items'][0]['failure_stage'] == 'PERSISTENCE'
+        assert httpx.get(base + '/v1/events').json()['total_count'] == 1
+        with sqlite3.connect(db) as connection:
+            connection.execute('DROP TRIGGER reject_decision')
+        assert httpx.post(base + '/v1/demo/run', json={'row_index': 1, 'persist': True}, timeout=30).status_code == 200
     finally:
         process.terminate()
         process.wait(timeout=15)
     process = start()
     try:
         assert httpx.get(base + '/v1/events/' + event_id).status_code == 200
+        assert httpx.get(base + '/v1/demo/policy-simulations', params={'correlation_id': sim['correlation_id']}).json()['total_count'] == 1
+        assert httpx.get(base + '/v1/failures').json()['total_count'] == 1
         assert httpx.get(base + '/v1/stages', params={'correlation_id': event_id}).json()['total_count'] == 6
     finally:
         process.terminate()

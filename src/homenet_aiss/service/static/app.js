@@ -13,11 +13,11 @@
     try {
       const response = await fetch('/v1/demo/policy-simulation', {
         method: 'POST', headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify({if_decision: 1, ae_decision: 0, vulnerability: 1, importance: 1})
+        body: JSON.stringify({if_decision: 1, ae_decision: 0, vulnerability: 1, importance: 1, persist: true})
       });
       if (!response.ok) throw new Error('Policy simulation failed');
       const result = await response.json();
-      output.textContent = `POLICY_SIMULATION — hypothetical IF=1, AE=0, V=1, D=1; no model inference or scores. P0 ${result.policy_decisions.P0} · P1 ${result.policy_decisions.P1} · P2 ${result.policy_decisions.P2}. No network enforcement.`;
+      output.textContent = `POLICY_SIMULATION — hypothetical IF=1, AE=0, V=1, D=1; no model inference or scores. P0 ${result.policy_decisions.P0} · P1 ${result.policy_decisions.P1} · P2 ${result.policy_decisions.P2}. Stored hypothetical simulation; no network enforcement.`;
     } catch (_) { output.textContent = 'POLICY_SIMULATION unavailable — no result recorded.'; }
   });
 
@@ -308,6 +308,7 @@
 
   function renderSelectedEvent(ev) {
     if (!ev) {
+      state.selectedEvent = null;
       dom.inspEventId.textContent = 'NO EVENT SELECTED';
       dom.inspDeviceName.textContent = '';
       dom.barSelectedEvent.textContent = 'NONE';
@@ -502,14 +503,22 @@
 
   // --- Main Refresh Logic ---
 
+  let refreshInProgress = false;
   async function refreshData() {
+    if (refreshInProgress) return;
+    refreshInProgress = true;
+    let healthReachable = false;
     try {
-      const [health, eventsResp] = await Promise.all([
-        api.getHealth(),
-        api.listEvents(state.filterDevice, state.filterAction),
-      ]);
-
+      const health = await api.getHealth();
+      healthReachable = true;
       renderHealth(health);
+      const [eventsResp, failuresResp] = await Promise.all([
+        api.listEvents(state.filterDevice, state.filterAction),
+        fetch("/v1/failures?limit=1").then(r => { if (!r.ok) throw new Error("Failure history unavailable"); return r.json(); }),
+      ]);
+      const failure = failuresResp.items[0];
+      document.getElementById("pipeline-failure-status").textContent = failure ? `LATEST FAILURE: ${failure.failure_stage} · last confirmed ${failure.last_confirmed_stage} · ${failure.correlation_id}` : "FAILURES: none recorded";
+
       state.events = eventsResp.items || [];
 
       renderOverviewMetrics(state.events, eventsResp.total_count);
@@ -531,12 +540,22 @@
       } else {
         renderSelectedEvent(null);
       }
+      const selected = state.selectedEvent?.event_id;
+      const stageEl = document.getElementById('prov-stages');
+      if (selected) {
+        const response = await fetch(`/v1/stages?correlation_id=${encodeURIComponent(selected)}&limit=6`);
+        if (!response.ok) throw new Error('Stage history unavailable');
+        const history = await response.json();
+        stageEl.textContent = history.items.length ? history.items.map(item => item.stage).join(' → ') : 'NOT AVAILABLE FOR LEGACY EVENT';
+      } else { stageEl.textContent = '--'; }
     } catch (err) {
       console.error('Error polling dashboard telemetry:', err);
-      dom.statusDot.className = 'dot offline';
-      dom.statusText.textContent = 'OFFLINE';
-      dom.barApiStatus.textContent = 'API OFFLINE';
-    }
+      dom.statusDot.className = healthReachable ? 'dot degraded' : 'dot offline';
+      dom.statusText.textContent = healthReachable ? 'DEGRADED' : 'OFFLINE';
+      dom.barApiStatus.textContent = healthReachable ? 'CONNECTED (DATA UNAVAILABLE)' : 'API OFFLINE';
+      dom.barStoreStatus.textContent = 'UNAVAILABLE';
+      document.getElementById('pipeline-failure-status').textContent = 'FAILURE HISTORY: unavailable';
+    } finally { refreshInProgress = false; }
   }
 
   // --- Initialization ---

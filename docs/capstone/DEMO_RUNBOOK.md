@@ -16,3 +16,9 @@ The service defaults to loopback and offline simulation. It does not connect cap
 Select **POLICY SIMULATION** for a fixed hypothetical IF=1, AE=0, V=1, D=1 comparison. It displays P0 BLOCK_CONTAIN, P1 BLOCK_CONTAIN, P2 RATE_LIMIT; no model scores, model inference, persisted event, or network enforcement are involved. For a real offline replay, query `/v1/stages?correlation_id=<event_id>` for six separately identified completion records. Old events have no generated stage history.
 
 For a non-editable wheel, set `HOMENET_AISS_RESOURCE_ROOT` to the trusted checkout containing frozen contracts, fixture and recovered artifacts. For the tested x86 Python 3.14 environment, `docs/capstone/demo-constraints-py314-x86.txt` constrains scikit-learn to 1.9.0; this is not a complete lock or hardware qualification.
+
+## Durable hypothetical simulation and failures
+
+The dashboard policy button stores a hypothetical simulation separately from real inference. The API also accepts `POST /v1/demo/policy-simulation` with `persist: true` and an optional `idempotency_key`; an identical retry returns the same record, while reuse with different inputs is rejected. `GET /v1/demo/policy-simulations` and `GET /v1/failures` support `correlation_id`, `limit` and `offset`. Failure responses for decision requests include `X-Correlation-ID` and `X-Failure-Recorded`; `false` means storage was unavailable and no durable failure record is promised.
+
+For example, an observed benign decision was `HN-AISS-DEMO-20261129123727-a1d33d07`; an observed invalid-request failure was `HN-AISS-INVALID-e6f28bc828c04ed49883579cc5563405`. These examples were created in a temporary demo database, not research evidence. New runs generate different IDs. The six-stage history represents a committed successful decision; failure records are separate and identify the last in-memory confirmed stage.

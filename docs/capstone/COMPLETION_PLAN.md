@@ -24,3 +24,7 @@ Artifact recovery, a nested simulated receipt, and initial responsive styling ha
 2. Add independently identified, correlated stage records to SQLite in the same transaction as each successful legacy decision; expose bounded filtered history and retain legacy rows. Test duplicate, rollback, restart and error paths. Record any stages not reached as absent rather than inventing success.
 3. Investigate explicit resource-root configuration and observed model-library compatibility for wheel installs. Verify installed static assets and a clean isolated environment without moving frozen evidence.
 4. Exercise real service startup, replay, simulation and restart with temporary data; verify desktop/tablet/mobile in a browser and preserve screenshots where supported. Record exact commands and unresolved failures before acceptance.
+
+## Dry-run closure increment (2026-11-29)
+
+The hypothetical policy run now has optional dedicated SQLite persistence, an idempotency key, independent IDs and bounded filtered history. Validation and processing failures use a separate sanitized failure log; a failed success transaction cannot commit partial decisions or completion stages. Test fixture corruption, unavailable databases and restart behavior without touching historical research data. Remaining acceptance work includes saved browser screenshots, comprehensive keyboard/filter/degraded browser verification and full wheel-installed service acceptance; do not mark scientific anomaly inference or B6-B2 authorized.

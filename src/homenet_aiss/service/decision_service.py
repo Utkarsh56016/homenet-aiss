@@ -69,8 +69,32 @@ class DecisionService:
             return self._artifact_cache[cache_key]
 
     def evaluate_and_record(self, request: DecisionRequest) -> DecisionResponse:
-        """Evaluates a decision request through the frozen engine and conditionally persists the event."""
+        """Track failures independently of the atomic successful decision transaction."""
+        correlation = f"HN-AISS-DEMO-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8]}"
+        progress = {"last_confirmed_stage": "NONE", "failure_stage": "ARTIFACT_RESOLUTION"}
+        try:
+            return self._evaluate_and_record(request, correlation, progress)
+        except Exception as err:
+            recorded = self.record_failure(correlation, progress["last_confirmed_stage"], progress["failure_stage"])
+            setattr(err, "correlation_id", correlation)
+            setattr(err, "failure_recorded", recorded)
+            raise
+
+    def record_failure(self, correlation: str, last_stage: str, failure_stage: str) -> bool:
+        record = {"event_id": "HN-AISS-FAIL-" + uuid.uuid4().hex, "correlation_id": correlation,
+                  "created_at_utc": datetime.now(timezone.utc).isoformat(), "status": "FAILED",
+                  "mode": "OFFLINE_REPLAY", "failure_stage": failure_stage,
+                  "last_confirmed_stage": last_stage, "message": "Pipeline failed; no decision was committed."}
+        try:
+            self.event_store.append_failure(record)
+            return True
+        except Exception:
+            logger.exception("Failure record could not be persisted for correlation %s", correlation)
+            return False
+
+    def _evaluate_and_record(self, request: DecisionRequest, correlation: str, progress: dict[str, str]) -> DecisionResponse:
         artifacts = self.get_artifacts(request.device_name, request.ae_seed)
+        progress.update(last_confirmed_stage="ARTIFACT_RESOLUTION", failure_stage="VALIDATION")
 
         # 1. Resolve context scores
         if request.context_preset == "CTX_LOW":
@@ -94,6 +118,8 @@ class DecisionService:
         df_input = pd.DataFrame(raw_array, columns=canonical_names)
         input_hash = compute_canonical_feature_hash(raw_array)
 
+        progress.update(last_confirmed_stage="VALIDATION", failure_stage="DETECTION_POLICY")
+
         # 3. Evaluate decision via frozen B1 engine
         engine = OfflineDecisionEngine(artifacts=artifacts)
         records = engine.evaluate(
@@ -105,13 +131,14 @@ class DecisionService:
             row_offset=0,
         )
         base_record = records[0]
+        progress.update(last_confirmed_stage="POLICY_DECISION", failure_stage="ACTION_SIMULATION")
 
         now_utc = datetime.now(timezone.utc).isoformat()
         decision_run_id = f"HN-AISS-RUN-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8]}"
 
         # 4. Handle persistence semantics
         if request.persist:
-            event_id = f"HN-AISS-DEMO-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8]}"
+            event_id = correlation
             event_record: dict[str, Any] = {
                 "event_id": event_id,
                 "created_at_utc": now_utc,
@@ -124,6 +151,7 @@ class DecisionService:
                 **base_record,
                 "action_receipt": simulate_action(event_id, request.device_name, base_record["final_action"]),
             }
+            progress.update(last_confirmed_stage="ACTION_SIMULATED", failure_stage="PERSISTENCE")
             try:
                 self.event_store.append_event(event_record)
                 logger.info("Persisted demo event '%s' (action=%s)", event_id, base_record["final_action"])

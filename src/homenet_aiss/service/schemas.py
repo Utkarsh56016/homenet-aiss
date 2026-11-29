@@ -20,6 +20,8 @@ class PolicySimulationRequest(BaseModel):
     ae_decision: StrictInt = Field(ge=0, le=1)
     vulnerability: StrictInt = Field(ge=0, le=1)
     importance: StrictInt = Field(ge=0, le=1)
+    persist: bool = False
+    idempotency_key: str | None = Field(default=None, min_length=1, max_length=128, pattern=r"^[A-Za-z0-9._:-]+$")
 
 
 class DecisionRequest(BaseModel):

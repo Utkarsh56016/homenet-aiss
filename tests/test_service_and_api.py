@@ -398,3 +398,52 @@ def test_stage_history_correlation_restart_and_atomic_rollback(isolated_service,
         isolated_service.evaluate_and_record(req)
     assert store.count_events() == 1
     assert store.list_stages()[1] == 6
+
+
+def test_artifact_failure_records_last_stage_without_decision(isolated_service, sample_feature_list, monkeypatch):
+    def fail(*args, **kwargs):
+        raise RuntimeError('private path must never appear in failure API')
+    monkeypatch.setattr(isolated_service, 'get_artifacts', fail)
+    req = DecisionRequest(device_name='Danmini_Doorbell', features=sample_feature_list,
+                          schema_header_sha256=VALID_HASH, persist=True)
+    with pytest.raises(RuntimeError):
+        isolated_service.evaluate_and_record(req)
+    failures, count = isolated_service.event_store.list_failures()
+    assert count == 1 and failures[0]['failure_stage'] == 'ARTIFACT_RESOLUTION'
+    assert failures[0]['last_confirmed_stage'] == 'NONE'
+    assert 'private path' not in str(failures)
+    assert isolated_service.event_store.count_events() == 0
+
+
+def test_detector_and_action_failures_leave_no_committed_decision(isolated_service, sample_feature_list, monkeypatch):
+    import homenet_aiss.service.decision_service as module
+    req = DecisionRequest(device_name='Danmini_Doorbell', features=sample_feature_list,
+                          schema_header_sha256=VALID_HASH, persist=True)
+    original = module.OfflineDecisionEngine.evaluate
+    monkeypatch.setattr(module.OfflineDecisionEngine, 'evaluate', lambda *args, **kwargs: (_ for _ in ()).throw(RuntimeError('detector')))
+    with pytest.raises(RuntimeError):
+        isolated_service.evaluate_and_record(req)
+    failure = isolated_service.event_store.list_failures()[0][0]
+    assert failure['last_confirmed_stage'] == 'VALIDATION' and failure['failure_stage'] == 'DETECTION_POLICY'
+    monkeypatch.setattr(module.OfflineDecisionEngine, 'evaluate', original)
+    monkeypatch.setattr(module, 'simulate_action', lambda *args, **kwargs: (_ for _ in ()).throw(RuntimeError('action')))
+    with pytest.raises(RuntimeError):
+        isolated_service.evaluate_and_record(req)
+    failures, total = isolated_service.event_store.list_failures()
+    assert total == 2 and failures[0]['failure_stage'] == 'ACTION_SIMULATION'
+    assert failures[0]['last_confirmed_stage'] == 'POLICY_DECISION'
+    assert isolated_service.event_store.count_events() == 0
+
+
+def test_unavailable_database_reports_failed_recording_and_recovers(isolated_service, monkeypatch):
+    store = isolated_service.event_store
+    original = store._get_connection
+    monkeypatch.setattr(store, '_get_connection', lambda: (_ for _ in ()).throw(OSError('unavailable')))
+    client = TestClient(create_app(service=isolated_service))
+    response = client.post('/v1/demo/run', json={'row_index': 999})
+    assert response.status_code == 422
+    assert response.headers['x-failure-recorded'] == 'false'
+    assert client.get('/health').json()['status'] == 'DEGRADED'
+    monkeypatch.setattr(store, '_get_connection', original)
+    assert client.get('/health').json()['status'] == 'HEALTHY'
+    assert store.list_failures()[1] == 0

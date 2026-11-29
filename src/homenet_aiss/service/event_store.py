@@ -92,6 +92,14 @@ class SQLiteEventStore(EventStore):
                 UNIQUE(correlation_id, stage_index)
             )""")
             conn.execute("CREATE INDEX IF NOT EXISTS idx_stages_correlation ON pipeline_stages(correlation_id, stage_index)")
+            conn.execute("""CREATE TABLE IF NOT EXISTS policy_simulations (
+                simulation_id TEXT PRIMARY KEY, correlation_id TEXT NOT NULL UNIQUE,
+                idempotency_key TEXT UNIQUE, request_json TEXT NOT NULL, created_at_utc TEXT NOT NULL,
+                record_json TEXT NOT NULL)""")
+            conn.execute("""CREATE TABLE IF NOT EXISTS pipeline_failures (
+                event_id TEXT PRIMARY KEY, correlation_id TEXT NOT NULL, created_at_utc TEXT NOT NULL,
+                failure_stage TEXT NOT NULL, record_json TEXT NOT NULL)""")
+
             conn.execute(
                 "CREATE INDEX IF NOT EXISTS idx_demo_events_created ON demo_events (created_at_utc);"
             )
@@ -195,6 +203,50 @@ class SQLiteEventStore(EventStore):
                 raise ValueError(f"Event with ID '{event_id}' already exists: {err}") from err
 
         return event_id
+
+    def save_simulation(self, record: dict[str, Any], request: dict[str, Any], key: str | None) -> dict[str, Any]:
+        """Persist an isolated hypothetical run, or return the identical idempotent run."""
+        request_json = json.dumps(request, sort_keys=True)
+        with self._get_connection() as conn:
+            conn.execute("BEGIN IMMEDIATE")
+            if key:
+                row = conn.execute("SELECT request_json, record_json FROM policy_simulations WHERE idempotency_key = ?", (key,)).fetchone()
+                if row:
+                    if row["request_json"] != request_json:
+                        raise ValueError("Idempotency key already used with different inputs")
+                    return json.loads(row["record_json"])
+            conn.execute("INSERT INTO policy_simulations VALUES (?, ?, ?, ?, ?, ?)",
+                         (record["simulation_id"], record["correlation_id"], key, request_json,
+                          record["created_at_utc"], json.dumps(record, sort_keys=True)))
+        return record
+
+    def list_simulations(self, correlation_id: str | None = None, limit: int = 50, offset: int = 0):
+        if not 1 <= limit <= 500 or offset < 0:
+            raise ValueError("Invalid simulation pagination")
+        where = " WHERE correlation_id = ?" if correlation_id else ""
+        args = [correlation_id] if correlation_id else []
+        with self._get_connection() as conn:
+            total = conn.execute("SELECT COUNT(*) FROM policy_simulations" + where, args).fetchone()[0]
+            rows = conn.execute("SELECT record_json FROM policy_simulations" + where +
+                                " ORDER BY created_at_utc DESC, simulation_id DESC LIMIT ? OFFSET ?", [*args, limit, offset]).fetchall()
+        return [json.loads(row[0]) for row in rows], total
+
+    def append_failure(self, record: dict[str, Any]) -> None:
+        with self._get_connection() as conn:
+            conn.execute("INSERT INTO pipeline_failures VALUES (?, ?, ?, ?, ?)",
+                         (record["event_id"], record["correlation_id"], record["created_at_utc"],
+                          record["failure_stage"], json.dumps(record, sort_keys=True)))
+
+    def list_failures(self, correlation_id: str | None = None, limit: int = 50, offset: int = 0):
+        if not 1 <= limit <= 500 or offset < 0:
+            raise ValueError("Invalid failure pagination")
+        where = " WHERE correlation_id = ?" if correlation_id else ""
+        args = [correlation_id] if correlation_id else []
+        with self._get_connection() as conn:
+            total = conn.execute("SELECT COUNT(*) FROM pipeline_failures" + where, args).fetchone()[0]
+            rows = conn.execute("SELECT record_json FROM pipeline_failures" + where +
+                                " ORDER BY created_at_utc DESC, event_id DESC LIMIT ? OFFSET ?", [*args, limit, offset]).fetchall()
+        return [json.loads(row[0]) for row in rows], total
 
     def list_stages(self, correlation_id: str | None = None, stage: str | None = None,
                     limit: int = 100, offset: int = 0) -> tuple[list[dict[str, Any]], int]:
@@ -305,6 +357,9 @@ class SQLiteEventStore(EventStore):
             with self._get_connection() as conn:
                 cursor = conn.execute("SELECT COUNT(*) AS total FROM demo_events;")
                 count = cursor.fetchone()["total"]
+                # Acquire a write transaction without modifying persistent data.
+                conn.execute("BEGIN IMMEDIATE")
+                conn.rollback()
             return {
                 "status": "HEALTHY",
                 "backend": "sqlite",

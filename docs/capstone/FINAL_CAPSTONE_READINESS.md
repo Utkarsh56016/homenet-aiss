@@ -7,3 +7,10 @@
 ## Latest dry-run closure assessment
 
 **NOT YET MET.** Real benign inference, atomic correlated completion events, a transient policy simulation and a wheel with an explicit resource root were verified. The synthetic protocol remains unapproved and unexecuted; failed/partial stage records, durable policy simulations, comprehensive running-service failure recovery and saved browser screenshots are not complete. Browser viewport checks and the safe focused regression set are recorded in `TEST_EVIDENCE.md`.
+
+## Two-level decision after closure increment
+
+- **DRY_RUN_CORE_ACCEPTED: NOT YET ACCEPTED.** Benign inference, successful stage history, durable hypothetical policy simulation and independent failure logging are implemented and tested. The required saved browser screenshots, complete browser failure/restart/keyboard/filter checks, and full wheel-installed service acceptance remain open. Current work is an engineering increment, not final acceptance.
+- **ANOMALY_INFERENCE_DEMO_ACCEPTED: BLOCKED.** The non-test synthetic OOD protocol is proposed only; its required research review and real inference have not occurred. It must not be presented as attack traffic.
+
+B6-B2 live feature integration and real enforcement are not authorized. Frozen scientific findings remain unchanged.
