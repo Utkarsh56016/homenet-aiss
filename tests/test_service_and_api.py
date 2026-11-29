@@ -372,3 +372,29 @@ def test_capabilities_safety_markers(api_client):
     assert data["network_enforcement_available"] is False
     assert data["live_capture_available"] is False
     assert data["action_mode"] == "SIMULATED_OFFLINE"
+
+
+def test_stage_history_correlation_restart_and_atomic_rollback(isolated_service, sample_feature_list):
+    import sqlite3
+    from homenet_aiss.service.event_store import SQLiteEventStore
+
+    req = DecisionRequest(device_name="Danmini_Doorbell", features=sample_feature_list,
+                          schema_header_sha256=VALID_HASH, persist=True)
+    response = isolated_service.evaluate_and_record(req)
+    store = isolated_service.event_store
+    stages, total = store.list_stages(correlation_id=response.event_id)
+    assert total == 6
+    assert [item["stage"] for item in stages] == ["INPUT", "VALIDATION", "DETECTION", "POLICY_DECISION", "ACTION_PROPOSED", "ACTION_SIMULATED"]
+    assert len({item["event_id"] for item in stages}) == 6
+    assert all(item["correlation_id"] == response.event_id for item in stages)
+    assert stages[-1]["payload"]["mode"] == "SIMULATED_OFFLINE"
+    assert SQLiteEventStore(store.db_path).list_stages(response.event_id)[1] == 6
+    assert store.list_stages(response.event_id, stage="DETECTION", limit=1)[1] == 1
+    with pytest.raises(ValueError):
+        store.append_event(response.decision_record)
+    with sqlite3.connect(store.db_path) as conn:
+        conn.execute("CREATE TRIGGER fail_stage BEFORE INSERT ON pipeline_stages BEGIN SELECT RAISE(ABORT, 'test failure'); END")
+    with pytest.raises(RuntimeError, match="persistence failed"):
+        isolated_service.evaluate_and_record(req)
+    assert store.count_events() == 1
+    assert store.list_stages()[1] == 6

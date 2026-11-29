@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from homenet_aiss.core.resource_root import resource_root
+
 import hashlib
 import json
 from dataclasses import dataclass
@@ -40,7 +42,7 @@ class DemoFixtureLoader:
 
     def __init__(self, fixture_dir: Path | str | None = None) -> None:
         if fixture_dir is None:
-            self.fixture_dir = Path(__file__).resolve().parents[3] / "fixtures" / "demo"
+            self.fixture_dir = resource_root() / "fixtures" / "demo"
         else:
             self.fixture_dir = Path(fixture_dir).resolve()
 

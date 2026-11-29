@@ -6,6 +6,22 @@
 (function () {
   'use strict';
 
+  document.getElementById('btn-policy-simulation').addEventListener('click', async () => {
+    const output = document.getElementById('policy-simulation-result');
+    output.hidden = false;
+    output.textContent = 'POLICY_SIMULATION — evaluating hypothetical decisions…';
+    try {
+      const response = await fetch('/v1/demo/policy-simulation', {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({if_decision: 1, ae_decision: 0, vulnerability: 1, importance: 1})
+      });
+      if (!response.ok) throw new Error('Policy simulation failed');
+      const result = await response.json();
+      output.textContent = `POLICY_SIMULATION — hypothetical IF=1, AE=0, V=1, D=1; no model inference or scores. P0 ${result.policy_decisions.P0} · P1 ${result.policy_decisions.P1} · P2 ${result.policy_decisions.P2}. No network enforcement.`;
+    } catch (_) { output.textContent = 'POLICY_SIMULATION unavailable — no result recorded.'; }
+  });
+
+
   // --- API Client ---
   const api = {
     async getHealth() {

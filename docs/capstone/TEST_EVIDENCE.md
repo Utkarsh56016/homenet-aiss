@@ -23,3 +23,12 @@ The parity test also regenerated the accepted B6-B1 JSON with current host metad
 - All ten existing approved Danmini fixture rows evaluated normal with agreement. No approved anomalous or disagreement scenario has been established.
 
 The dataset resolver points to a locally available N-BaIoT extraction; the split contract assigns all attack CSVs to `ATTACK_FINAL_TEST` and prohibits final-test-based selection. No attack rows were inspected or selected for this demo.
+
+## Dry-run closure verification
+
+2026-11-29, local x86 Linux / Python 3.14.10; baseline `c45f2cc`.
+
+- `.venv/bin/python -m pytest -q tests/test_capstone_running_service.py tests/test_service_and_api.py tests/test_web_console.py tests/test_demo_fixture_loader.py tests/test_action_simulator.py tests/test_artifact_recovery.py tests/test_b6a_feature_contract.py tests/test_stream_stats_reference_parity.py tests/test_gsd_state_regression.py tests/test_rq4_analysis.py tests/test_rq4_primary_runner.py::test_verify_execution_inputs_detects_tampered_manifest`: **73 passed**, 5451 warnings, 18.30 seconds. Includes a real service with temporary SQLite, restart, policy simulation, stage ordering/filtering, duplicate rejection and a transaction-failure trigger. No full suite was run.
+- `pip wheel --no-deps --no-build-isolation`, installation into the separately resolved Python 3.14 virtual environment, and `pip install -c docs/capstone/demo-constraints-py314-x86.txt scikit-learn==1.9.0` succeeded. From `/tmp`, with `HOMENET_AISS_RESOURCE_ROOT` set to the trusted checkout, the installed wheel scored benign row 0: IF 0.339593 / 0.682872 and AE 0.000393 / 0.285892; health, root page and CSS each returned HTTP 200. This environment retained separately installed dependencies from the previous clean-resolution test; the constraint is not a complete lock.
+- Chrome against loopback and temporary SQLite displayed the hypothetical policy simulation without scores or network enforcement. Viewports 390, 768 and 1920 pixels reported document widths 375, 753 and 1920. A screenshot was inspected but not saved; comprehensive browser evidence and failure paths are pending.
+- No attack final-test input or synthetic OOD vector was generated, inspected or scored. The proposed synthetic protocol is awaiting review.

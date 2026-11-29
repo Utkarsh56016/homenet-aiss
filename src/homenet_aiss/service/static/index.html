@@ -22,10 +22,13 @@
       <div class="hdr-stat">EVENTS: <span id="hdr-event-count">0</span></div>
       <div class="hdr-stat">DEVICES: <span id="hdr-device-count">9</span></div>
       <button class="btn-sm btn-accent" id="btn-open-run-demo">+ RUN DEMO DECISION</button>
+      <button class="btn-sm" id="btn-policy-simulation">POLICY SIMULATION</button>
       <button class="btn-sm" id="btn-refresh">REFRESH</button>
     </div>
   </header>
 
+  <div style="padding:6px 14px; color:#a1a1aa">REAL_MODEL_INFERENCE / OFFLINE_REPLAY · SYNTHETIC_OOD_DEMO: NOT AUTHORIZED · POLICY_SIMULATION: HYPOTHETICAL</div>
+  <div id="policy-simulation-result" role="status" hidden style="padding:10px 14px; color:#e2e240; background:#141415"></div>
   <!-- Shell Body -->
   <div class="shell-body">
     <!-- Sidebar -->
@@ -317,6 +320,6 @@
     </div>
   </div>
 
-  <script src="/static/app.js?v=2"></script>
+  <script src="/static/app.js?v=3"></script>
 </body>
 </html>

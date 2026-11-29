@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from homenet_aiss.core.resource_root import resource_root
+
 import os
 from dataclasses import dataclass
 from pathlib import Path
@@ -30,7 +32,7 @@ class ApplicationConfig:
     ) -> ApplicationConfig:
         """Resolves configuration with precedence: CLI explicit option > Environment variable > Built-in default."""
         if repo_root is None:
-            root = Path(__file__).resolve().parents[3]
+            root = resource_root()
         else:
             root = Path(repo_root).resolve()
 

@@ -6,6 +6,8 @@ serving as the single authoritative source of truth.
 
 from __future__ import annotations
 
+from homenet_aiss.core.resource_root import resource_root
+
 import json
 from pathlib import Path
 from typing import Any, Dict, List
@@ -47,7 +49,7 @@ class GovernedContractLoader:
 
     def __init__(self, repo_root: Path | str | None = None) -> None:
         if repo_root is None:
-            self.repo_root = Path(__file__).resolve().parents[3]
+            self.repo_root = resource_root()
         else:
             self.repo_root = Path(repo_root).resolve()
 

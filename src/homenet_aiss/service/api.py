@@ -17,6 +17,7 @@ from homenet_aiss.demo.fixture_loader import DemoFixtureLoader
 from homenet_aiss.service.config import ApplicationConfig
 from homenet_aiss.service.decision_service import DecisionService
 from homenet_aiss.service.schemas import (
+    PolicySimulationRequest,
     DecisionRequest,
     DecisionResponse,
     DemoRunRequest,
@@ -126,6 +127,28 @@ def create_app(service: DecisionService | None = None) -> FastAPI:
     def get_capabilities() -> RuntimeCapabilities:
         """Returns immutable specification of supported devices, seeds, policies, and context domain."""
         return app_service.get_capabilities()
+
+    @app.post("/v1/demo/policy-simulation", tags=["Demo Fixtures"])
+    def policy_simulation(req: PolicySimulationRequest):
+        """Evaluate hypothetical decisions without loading models or claiming inference."""
+        from homenet_aiss.policies.evaluator import evaluate_p0, evaluate_p1, evaluate_p2
+        agreement = int(req.if_decision == req.ae_decision)
+        return {"mode": "POLICY_SIMULATION", "input_source": "HYPOTHETICAL",
+                "model_scores": None, "action_mode": "SIMULATED_OFFLINE",
+                "if_decision": req.if_decision, "ae_decision": req.ae_decision,
+                "agreement": agreement, "vulnerability": req.vulnerability,
+                "importance": req.importance, "risk": req.vulnerability + req.importance,
+                "policy_decisions": {"P0": evaluate_p0(req.if_decision).name,
+                    "P1": evaluate_p1(req.if_decision, req.vulnerability, req.importance).name,
+                    "P2": evaluate_p2(req.if_decision, req.vulnerability, req.importance, agreement).name},
+                "persisted": False}
+
+    @app.get("/v1/stages", tags=["Events"])
+    def list_stages(correlation_id: str | None = None, stage: str | None = None,
+                    limit: int = Query(100, ge=1, le=500), offset: int = Query(0, ge=0)):
+        """List completed offline stages; old decisions are not backfilled."""
+        items, total = app_service.event_store.list_stages(correlation_id, stage, limit, offset)
+        return {"items": items, "total_count": total, "limit": limit, "offset": offset}
 
     @app.get(
         "/v1/devices",

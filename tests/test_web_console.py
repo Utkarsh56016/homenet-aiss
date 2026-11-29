@@ -121,3 +121,27 @@ def test_web_console_content_safeguards():
     assert "WebSocket" not in doc_content
     assert "SSE" not in doc_content or "not mislabeled as SSE" in doc_content or "not sse" in doc_content.lower() or "not imply sse" in doc_content.lower()
     assert "POLL 3s" in html_content or "POLL 3s" in js_content
+
+
+def test_policy_simulation_has_no_fabricated_scores(api_client):
+    response = api_client.post('/v1/demo/policy-simulation', json={
+        'if_decision': 1, 'ae_decision': 0, 'vulnerability': 1, 'importance': 1})
+    assert response.status_code == 200
+    data = response.json()
+    assert data['mode'] == 'POLICY_SIMULATION'
+    assert data['model_scores'] is None
+    assert data['persisted'] is False
+    assert data['policy_decisions'] == {'P0': 'BLOCK_CONTAIN', 'P1': 'BLOCK_CONTAIN', 'P2': 'RATE_LIMIT'}
+    assert api_client.post('/v1/demo/policy-simulation', json={
+        'if_decision': 2, 'ae_decision': 0, 'vulnerability': 1, 'importance': 1}).status_code == 422
+
+
+def test_stage_history_api_filters_and_pages(api_client):
+    response = api_client.post('/v1/demo/run', json={'row_index': 0, 'persist': True})
+    assert response.status_code == 200
+    correlation = response.json()['event_id']
+    stages = api_client.get('/v1/stages', params={'correlation_id': correlation, 'limit': 2, 'offset': 2})
+    assert stages.status_code == 200
+    assert stages.json()['total_count'] == 6
+    assert [s['stage'] for s in stages.json()['items']] == ['DETECTION', 'POLICY_DECISION']
+    assert api_client.get('/v1/stages', params={'stage': 'ACTION_EXECUTED'}).status_code == 400

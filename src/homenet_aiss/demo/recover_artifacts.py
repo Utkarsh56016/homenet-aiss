@@ -8,6 +8,8 @@ import os
 import tempfile
 from pathlib import Path
 
+from homenet_aiss.core.resource_root import resource_root
+
 MANIFEST_SHA256 = "747f96f1064872c5d6fcae8bab35b2b8e05ddeebcbc1d108a256550130b2c85b"
 ATTEMPT = Path("experiments/track_a/HN-AISS-P1B-20260816-001/attempt_001")
 
@@ -75,7 +77,7 @@ def recover(source: Path, repo: Path, device: str, seed: int = 42) -> list[str]:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("source", type=Path, help="Trusted attempt_001 directory, containing raw/")
-    parser.add_argument("--repo", type=Path, default=Path(__file__).resolve().parents[3])
+    parser.add_argument("--repo", type=Path, default=resource_root())
     parser.add_argument("--device", required=True)
     parser.add_argument("--seed", type=int, default=42)
     args = parser.parse_args()

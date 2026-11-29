@@ -6,6 +6,8 @@ and calibrated quantile thresholds from frozen Phase 0 experiment artifacts.
 
 from __future__ import annotations
 
+from homenet_aiss.core.resource_root import resource_root
+
 import hashlib
 import json
 from dataclasses import dataclass
@@ -58,7 +60,7 @@ class ArtifactResolver:
 
     def __init__(self, repo_root: Path | str | None = None) -> None:
         if repo_root is None:
-            self.repo_root = Path(__file__).resolve().parents[3]
+            self.repo_root = resource_root()
         else:
             self.repo_root = Path(repo_root).resolve()
 

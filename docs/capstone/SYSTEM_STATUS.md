@@ -7,3 +7,10 @@
 - **DEFERRED:** RQ3 adaptation and physical Jetson performance. B6-B2 remains not authorized and its extractor semantics are unresolved.
 
 Action receipts are nested within a decision record; they are not independent lifecycle events and do not prove firewall enforcement. Simulation does not modify networking. The dashboard's nine governed profiles are model profiles, not discovered live devices.
+
+## Dry-run closure increment
+
+- Real offline replay now atomically stores six independently identified completion-stage records alongside each new decision. `GET /v1/stages` provides bounded pagination and correlation/stage filters. Existing records are unchanged and are not backfilled. All stages share persistence time; they do not claim measured per-stage latency. A failed evaluation or transaction currently produces no persisted failure-stage record.
+- `POLICY_SIMULATION` is an explicitly hypothetical, transient comparison; it invokes no models, returns null scores, and makes no network change. It is not persisted or part of the correlated event chain.
+- The non-editable wheel supports `HOMENET_AISS_RESOURCE_ROOT` pointing to a trusted checkout; its HTML/CSS/JS are packaged. A separate x86 Python 3.14 environment with scikit-learn 1.9.0 ran the benign fixture. This is not a complete locked dependency environment or a Jetson qualification.
+- Synthetic OOD remains proposed and unexecuted pending review. See `SYNTHETIC_OOD_PROTOCOL_PROPOSED.md`. Saved browser screenshots and comprehensive failure-stage/error-recovery coverage remain outstanding.

@@ -13,6 +13,15 @@ from homenet_aiss.demo.artifact_resolver import GOVERNED_AE_SEEDS, GOVERNED_DEVI
 NumericValue = Union[StrictFloat, StrictInt]
 
 
+class PolicySimulationRequest(BaseModel):
+    """Explicit hypothetical decisions; no detector is invoked."""
+    model_config = ConfigDict(extra="forbid")
+    if_decision: StrictInt = Field(ge=0, le=1)
+    ae_decision: StrictInt = Field(ge=0, le=1)
+    vulnerability: StrictInt = Field(ge=0, le=1)
+    importance: StrictInt = Field(ge=0, le=1)
+
+
 class DecisionRequest(BaseModel):
     """Request schema for evaluating a 115-feature IoT traffic record."""
 

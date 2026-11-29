@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import logging
 import sqlite3
+import uuid
 from abc import ABC, abstractmethod
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
@@ -81,6 +82,16 @@ class SQLiteEventStore(EventStore):
                 );
                 """
             )
+            conn.execute("""CREATE TABLE IF NOT EXISTS pipeline_stages (
+                event_id TEXT PRIMARY KEY,
+                correlation_id TEXT NOT NULL,
+                stage_index INTEGER NOT NULL,
+                stage TEXT NOT NULL,
+                created_at_utc TEXT NOT NULL,
+                record_json TEXT NOT NULL,
+                UNIQUE(correlation_id, stage_index)
+            )""")
+            conn.execute("CREATE INDEX IF NOT EXISTS idx_stages_correlation ON pipeline_stages(correlation_id, stage_index)")
             conn.execute(
                 "CREATE INDEX IF NOT EXISTS idx_demo_events_created ON demo_events (created_at_utc);"
             )
@@ -159,11 +170,54 @@ class SQLiteEventStore(EventStore):
                         record_json,
                     ),
                 )
+                # Insert stage records in the same transaction as the legacy event.
+                # These are completion records, timestamped at persistence, not stage latency measurements.
+                payloads = [
+                    ("INPUT", {"source_identifier": event_record.get("source_identifier"), "input_hash": event_record.get("canonical_input_hash")}),
+                    ("VALIDATION", {"feature_schema_hash": event_record.get("feature_schema_hash")}),
+                    ("DETECTION", event_record["detector_results"]),
+                    ("POLICY_DECISION", {"context": event_record["context"], "policies": event_record["policy_decisions"]}),
+                    ("ACTION_PROPOSED", {"action": final_action}),
+                    ("ACTION_SIMULATED", event_record["action_receipt"]),
+                ]
+                for index, (stage, payload) in enumerate(payloads):
+                    stage_id = str(uuid.uuid5(uuid.NAMESPACE_URL, f"homenet-aiss-stage:{event_id}:{index}"))
+                    stage_record = {"event_id": stage_id, "correlation_id": event_id,
+                                    "stage_index": index, "stage": stage,
+                                    "created_at_utc": created_at, "status": "COMPLETED",
+                                    "input_mode": "OFFLINE_REPLAY", "inference_mode": "REAL_MODEL_INFERENCE",
+                                    "action_mode": "SIMULATED_OFFLINE", "device_name": device_name,
+                                    "payload": payload}
+                    conn.execute("INSERT INTO pipeline_stages VALUES (?, ?, ?, ?, ?, ?)",
+                                 (stage_id, event_id, index, stage, created_at, json.dumps(stage_record, sort_keys=True)))
                 conn.commit()
             except sqlite3.IntegrityError as err:
                 raise ValueError(f"Event with ID '{event_id}' already exists: {err}") from err
 
         return event_id
+
+    def list_stages(self, correlation_id: str | None = None, stage: str | None = None,
+                    limit: int = 100, offset: int = 0) -> tuple[list[dict[str, Any]], int]:
+        """Return bounded stage history; legacy records have no invented stages."""
+        if not 1 <= limit <= 500 or offset < 0:
+            raise ValueError("Invalid stage pagination")
+        allowed = {"INPUT", "VALIDATION", "DETECTION", "POLICY_DECISION", "ACTION_PROPOSED", "ACTION_SIMULATED"}
+        if stage is not None and stage not in allowed:
+            raise ValueError("Unknown stage")
+        clauses, params = [], []
+        if correlation_id is not None:
+            clauses.append("correlation_id = ?")
+            params.append(correlation_id)
+        if stage is not None:
+            clauses.append("stage = ?")
+            params.append(stage)
+        where = " WHERE " + " AND ".join(clauses) if clauses else ""
+        with self._get_connection() as conn:
+            total = conn.execute("SELECT COUNT(*) FROM pipeline_stages" + where, params).fetchone()[0]
+            rows = conn.execute("SELECT record_json FROM pipeline_stages" + where +
+                                " ORDER BY created_at_utc DESC, correlation_id DESC, stage_index ASC LIMIT ? OFFSET ?",
+                                [*params, limit, offset]).fetchall()
+        return [json.loads(row[0]) for row in rows], total
 
     def get_event(self, event_id: str) -> dict[str, Any] | None:
         """Retrieves one demonstration decision event by identifier."""

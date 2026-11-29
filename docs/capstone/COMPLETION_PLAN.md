@@ -17,3 +17,10 @@ Each increment requires relevant unit/integration and negative-path checks, exac
 ## Dry-run follow-up (2026-11-29)
 
 Artifact recovery, a nested simulated receipt, and initial responsive styling have been implemented and checked. They do not close Increment A or B: independently reproducible pinned dependencies, approved anomalous replay, separate correlated stage events and complete browser/error-path acceptance remain. See `SYSTEM_STATUS.md` and `TEST_EVIDENCE.md` for observed results. Do not advance B6-B2 without its explicit research gate.
+
+## Dry-run closure plan
+
+1. Prepare a fixed non-test synthetic OOD protocol for review; do not execute it without the specified gate. Provide a separate, visibly hypothetical policy simulation with no model scores.
+2. Add independently identified, correlated stage records to SQLite in the same transaction as each successful legacy decision; expose bounded filtered history and retain legacy rows. Test duplicate, rollback, restart and error paths. Record any stages not reached as absent rather than inventing success.
+3. Investigate explicit resource-root configuration and observed model-library compatibility for wheel installs. Verify installed static assets and a clean isolated environment without moving frozen evidence.
+4. Exercise real service startup, replay, simulation and restart with temporary data; verify desktop/tablet/mobile in a browser and preserve screenshots where supported. Record exact commands and unresolved failures before acceptance.
