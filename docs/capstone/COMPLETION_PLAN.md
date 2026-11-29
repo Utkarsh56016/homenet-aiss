@@ -1,3 +1,7 @@
+> **NEXT MILESTONE — laptop-only controlled testbed (2026-11-29):** The offline sprint achieved DRY_RUN_CORE_ACCEPTED. Jetson deployment is removed from the active execution track by the project owner. Do not reopen the accepted offline release except for defects. Execute S0–S9 in [LAPTOP_ONLY_CONTROLLED_TESTBED_ROADMAP.md](LAPTOP_ONLY_CONTROLLED_TESTBED_ROADMAP.md) one step at a time. The next step is S1 host/preflight inventory; no network changes or research-gated work are authorized by this plan update. See [STATUS_REPORT_2026-11-29.md](STATUS_REPORT_2026-11-29.md).
+
+---
+
 # Sprint completion status — 2026-11-29
 
 Offline core acceptance is supported by the saved browser evidence, isolated regression, targeted failure tests, trusted-artifact preflight and installed-wheel smoke documented in `TEST_EVIDENCE.md`. The synthetic OOD generator remains gated and no governed sample was generated. PCAP replay is independent of ML; B6-B2, real enforcement and physical Jetson validation remain separately blocked or untested. Continue only through the review package and authorized controlled-testbed milestones.

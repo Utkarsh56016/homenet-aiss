@@ -18,6 +18,8 @@ progress:
 
 # Project State: HomeNet-AiSS
 
+> **CURRENT EXECUTION DIRECTIVE (2026-11-29):** DRY_RUN_CORE_ACCEPTED on Linux x86_64; Jetson Nano removed from active scope following the owner's report of faulty hardware. Execute the [laptop-only S0–S9 roadmap](../docs/capstone/LAPTOP_ONLY_CONTROLLED_TESTBED_ROADMAP.md) step by step, beginning with S1 laptop inventory *after* S0 documentation review. B6-B2 remains NOT_AUTHORIZED, synthetic OOD remains NOT_AUTHORIZED, and actual enforcement remains disabled. GSD frontmatter and historical B6-B1 research state are intentionally retained; see [hardware-scope decision](../docs/capstone/HARDWARE_SCOPE_CHANGE_2026-11-29.md) and [status report](../docs/capstone/STATUS_REPORT_2026-11-29.md). Historical follow-up lines predate the accepted 2026-11-29 offline sprint.
+
 ## Current offline engineering acceptance (2026-11-29)
 
 DRY_RUN_CORE_ACCEPTED for the tested offline engineering scope; evidence and independent gate status are recorded in `docs/capstone/FINAL_CAPSTONE_READINESS.md` and `TEST_EVIDENCE.md`. Synthetic OOD remains unapproved, B6-B2 remains NOT_AUTHORIZED, and no live enforcement or Jetson performance claim is made.

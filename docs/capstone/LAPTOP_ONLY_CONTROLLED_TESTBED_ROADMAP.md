@@ -1,0 +1,57 @@
+# HomeNet-AiSS — Laptop-only controlled testbed roadmap
+
+**Status:** ACTIVE EXECUTION PLAN, awaiting stage-by-stage verification
+**Established:** 2026-11-29
+**Host:** existing Linux x86_64 laptop only
+**Baseline:** c1b7e7946edbace20c99705935edbeec8de37486 — DRY_RUN_CORE_ACCEPTED
+**Authority:** Capstone execution scope directive from project owner. Not an authorization for the synthetic OOD research gate, B6-B2, privileged capture, or network enforcement.
+
+## Goal and interpretation
+
+Develop a defensible, observable laptop-hosted HomeNet-AiSS capstone demonstration. Preserve the accepted offline path as the primary fallback; develop isolated passive traffic observation and, only after separate research review, a compatible live packet-to-ML chain. No physical Jetson target is required. No Jetson/ARM performance claims will be made.
+
+This is a **deployment/testbed execution amendment**, not a silent rewrite of the controlling research methodology in HomeNet_AiSS_Research_Roadmap_Context.md or the frozen research findings. The pre-existing GSD Phase 6 Jetson deliverable is superseded **for future execution only** by the x86 laptop validation track. Its original objectives and missing hardware evidence must remain visible in historical documents. RQ1/RQ2/RQ4 wording/results are unchanged until a separately documented methodological review authorizes a change.
+
+## Boundaries and non-negotiable rules
+
+- One owned Linux laptop is the only required physical test host. An additional laptop, IoT stick, switch or Jetson is not a prerequisite.
+- Start with an isolated Linux network namespace + veth/virtual-bridge topology or equivalent proven isolation; do not bridge/NAT/forward into the laptop's physical Wi-Fi/Ethernet or an uncontrolled network. Inventory the host and choose the final topology before writing scripts or changing interfaces.
+- Keep capture passive, scoped and least-privileged; no ARP spoofing. A PCAP metadata replay is **not** live ML inference.
+- Only generated, owned lab endpoints may be stimulated. No uncontrolled attack traffic, malware propagation, or exposure of vulnerable services to the Internet.
+- Actual firewall/rate-limit enforcement is a separate authorization and rollback gate; simulated receipts do not establish applied containment.
+- The B6-B2 115-feature packet-to-model adapter is **not authorized**; its reference/version and semantic mismatch cannot be concealed by merely matching feature counts.
+- The synthetic OOD demo is proposed and unapproved. Do not generate, inspect, or score its governed vector without the required review. Do not select demonstration inputs from ATTACK_FINAL_TEST.
+- Leave frozen contracts, model artifacts, thresholds, prior experiments, RQ1/RQ2/RQ4 findings and deferred RQ3 unchanged.
+- Every new validation run must have an ID, exact Git commit, config, environment, source-data hashes, output paths, and unmodified raw evidence; separate engineering demo logs from research experiments.
+- GSD Discuss -> Plan -> Execute -> Verify -> Ship. Ship is engineering acceptance, not scientific evidence or gate approval.
+
+## Traffic paths — keep separate
+
+1. **ACCEPTED: Offline fixture path.** Approved 115-feature CSV -> frozen preprocessing and IF/AE -> policy -> simulated receipt -> correlated events -> dashboard.
+2. **SUPPORTED COMPONENT: Offline PCAP observation path.** PCAP -> packet metadata -> JSONL and provenance. No 115-feature vector or inference.
+3. **FUTURE, GATED: Controlled-live inference path.** Isolated owned traffic -> passive capture -> independently validated canonical 115-vector -> frozen model binding -> inference -> policy -> dashboard. This path must not be claimed before B6-B2 equivalence and end-to-end verification.
+
+## Step-by-step gated execution
+
+| Step | Engineering objective | Required evidence / pass condition | Gate or stop condition |
+|---|---|---|---|
+| **S0 — Scope and baseline lock** | Record Jetson removal, the accepted offline baseline, x86-only target, unaffected science and remaining gates. | Controlling roadmap, GSD state, readiness and status report agree; documentation-only commit. | **This document update only.** No network activity. |
+| **S1 — Laptop and offline preflight** | Inventory OS, interfaces, privileges, Python/dependencies, system capacity and trusted artifact availability; demonstrate the accepted offline launcher without altering prior evidence. | Saved inventory (redacted), preflight output, clean-start benign decision and simulation IDs, logs in new engineering directory. | Stop on absent artifacts, unsupported environment or unexpected active interfaces. |
+| **S2 — Isolated lab design and proof** | Design one-host sender/receiver/observer using namespaces, veth and isolated bridge, without an external uplink. Document traffic ownership, safety, cleanup and emergency stop. | Before/after routes/interfaces; controlled connectivity **inside** lab; independent evidence of **no** path to physical NIC/Internet; reproducible teardown. | No traffic generation until isolation independently verified; privileged changes need operator approval. |
+| **S3 — Passive capture acceptance** | Run existing B5 metadata/identity capture in the approved virtual lab on named interface; measure queues, observable drops and error paths. | Actual owned packets mapped to capture/JSONL, timestamps, capture rights, loss counters or explicit unavailable markers, no packet injection from sniffer. | Capture only after S2; do not infer detector outcomes. |
+| **S4 — PCAP replay equivalence** | Save new lab PCAP, replay with existing offline metadata replayer, compare count/order/time/endpoint provenance and failure cases. | Immutable PCAP hashes, JSONL, comparison results, replay logs and limits. | Metadata agreement is not feature agreement. |
+| **S5 — B6-B2 research-compatibility decision** | Review exact N-BaIoT extractor provenance, H-family 15 positions, HH/HpHp std-vs-var and pre/post radius semantics, 100-vs-115 reference output, independent oracle and device mapping. | Written human review and explicitly accepted oracle, bounded uncertainties, golden PCAP matrix, tolerances and fail-closed policy. | **STOP:** no full adapter or live model connection before authorization. If unsolved, retain offline core + passive-capture demo. |
+| **S6 — Conditional canonical adapter** | Only if S5 is approved, implement the smallest packet-metadata -> ordered 115-feature adapter and device-to-model binding, using independent oracle comparisons. | Golden-vector parity; schema and model hashes; negative tests for unknown devices, reorderings, time anomalies and semantic uncertainty. | No self-oracle, silent feature fabrication or threshold changes. |
+| **S7 — Conditional live end-to-end dry test** | Only if S6 passes, connect observed virtual-lab packets to actual frozen IF/AE inference, policy, correlated action simulation, SQLite and browser. | Trace from specific packet session to input vector, model scores, thresholds, decision and simulated receipt; latency measurements; repeatable benign scenario. | A controlled traffic change may remain normal; never force an alert or call it a detected attack without evidence. |
+| **S8 — Optional gated containment test** | If authorized separately, restrict executor to owned namespace/test interface; TTL, unique rule ownership, explicit probe, rollback and emergency cleanup. | Execute/verify/rollback receipts and independently measured reachability before/after; no host connectivity change. | Default is SIMULATED_OFFLINE; no firewall mutations otherwise. |
+| **S9 — x86 system profile and panel handoff** | Benchmark controlled CPU/RAM, throughput, queue/capture loss and latencies on actual laptop, then freeze demo runbook, diagrams, scripts and evidence. | Environment-specific x86 metrics, limitations, reproducible results, updated panel-ready summary and unchanged frozen scientific evidence. | No Jetson claims or replacement of frozen RQ4 research outputs. |
+
+## One-step-at-a-time collaboration protocol
+
+At the start of each step: explain (a) why it matters, (b) expected behavior, (c) what we will observe, (d) failure modes, (e) safe rollback. Produce a narrowly scoped Codex task only for that step. Inspect its commit, tests, logs and evidence before approving the next step. Stop when a prerequisite or human/scientific gate is unresolved; continue only independent authorized tasks.
+
+**Current execution point:** S0 (scope lock). **Next discussion, not an automatic implementation authorization:** S1 host preflight and lab feasibility inspection. Do not configure namespaces, capture traffic, generate attack simulations, or activate network actions as part of S0.
+
+## Reporting
+
+Maintain separate statuses: DRY_RUN_CORE_ACCEPTED (already accepted), CONTROLLED_LAPTOP_LAB_ACCEPTED, PASSIVE_CAPTURE_ACCEPTED, PCAP_REPLAY_VERIFIED, B6_B2_LIVE_INFERENCE_ACCEPTED, LIVE_PIPELINE_ACCEPTED, NETWORK_ENFORCEMENT_ACCEPTED and ANOMALY_INFERENCE_DEMO_ACCEPTED. Mark an item accepted only from relevant saved evidence. See STATUS_REPORT_2026-11-29.md and HARDWARE_SCOPE_CHANGE_2026-11-29.md.

@@ -1,3 +1,7 @@
+> **CURRENT TESTBED DIRECTION — 2026-11-29:** The two-laptop/switch/Jetson proposal below is historical, not a requirement. The active plan uses one owned Linux laptop with independent sender/receiver namespaces and an isolated veth/bridge observation point, contingent on S1 host inventory and S2 verification of *no path to any physical uplink*. Do not configure an interface, initiate live capture or generate traffic under this documentation-only decision. Use [LAPTOP_ONLY_CONTROLLED_TESTBED_ROADMAP.md](LAPTOP_ONLY_CONTROLLED_TESTBED_ROADMAP.md) as the active gate plan. B5 capture, replay metadata and B6-B2 model inference have distinct acceptance states.
+
+---
+
 # Controlled-network readiness (design; no live inference authorization)
 
 Use two owned laptops and a physically isolated switch or dedicated isolated AP: laptop A generates explicitly authorized benign test traffic; laptop B observes a SPAN/mirror or gateway interface. An optional M5Stick/ESP32 may generate only controlled traffic on that network. An optional Jetson may host observation after its board revision, JetPack, Python and dependencies are inventoried. Do not connect this testbed to an uncontrolled residential/office network; do not use ARP spoofing.

@@ -1,3 +1,7 @@
+> **ACTIVE SCOPE NOTE — 2026-11-29:** The owner has excluded the faulty Jetson Nano from further capstone deployment. A single Linux x86_64 laptop is now the required controlled-testbed host. DRY_RUN_CORE_ACCEPTED remains the sole currently accepted end-to-end demonstration; it is offline. Live packet capture, B6-B2 live inference, actual enforcement and physical-board results remain unverified/gated as separately indicated below. See [laptop roadmap](LAPTOP_ONLY_CONTROLLED_TESTBED_ROADMAP.md), [scope decision](HARDWARE_SCOPE_CHANGE_2026-11-29.md) and [new status report](STATUS_REPORT_2026-11-29.md). No frozen research finding was revised.
+
+---
+
 # Sprint acceptance — 2026-11-29
 
 - **DRY_RUN_CORE_ACCEPTED:** accepted for the tested offline engineering scope. The actual browser harness passed benign inference, stages, durable policy simulation and idempotency, filtering, keyboard activation, controlled SQLite failure/recovery, degraded/recovered status, restart and viewport checks; it saved the indexed screenshots. The panel launcher and non-editable wheel were exercised; isolated regression and targeted tests passed. See `TEST_EVIDENCE.md` for exact scope and commands.
