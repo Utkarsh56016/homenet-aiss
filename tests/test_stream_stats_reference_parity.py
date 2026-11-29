@@ -30,7 +30,6 @@ from homenet_aiss.ingestion.stream_stats import (
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 FIXTURE_PATH = REPO_ROOT / "tests" / "fixtures" / "b6b1" / "golden_vectors.json"
-RESULTS_PATH = REPO_ROOT / "research" / "compatibility" / "b6b1-reference-parity-results.json"
 INTEGRITY_PATH = REPO_ROOT / "research" / "compatibility" / "b6b1-upstream-reference-integrity.json"
 REF_FILE_PATH = REPO_ROOT / "tests" / "reference" / "AfterImage.py"
 
@@ -68,7 +67,7 @@ def test_fixture_exists_and_valid():
     assert data["metadata"]["test_case_count"] >= 12
 
 
-def test_event_driven_reference_parity_and_record_results():
+def test_event_driven_reference_parity_and_record_results(tmp_path):
     """Evaluate candidate clean-room implementation against true upstream reference oracle."""
     with open(FIXTURE_PATH, "r", encoding="utf-8") as f:
         golden_data = json.load(f)
@@ -198,8 +197,8 @@ def test_event_driven_reference_parity_and_record_results():
         },
     }
 
-    RESULTS_PATH.parent.mkdir(parents=True, exist_ok=True)
-    with open(RESULTS_PATH, "w", encoding="utf-8") as f:
+    # A test run must never rewrite the accepted historical attempt.
+    with open(tmp_path / "parity-results.json", "w", encoding="utf-8") as f:
         json.dump(results_data, f, indent=2)
 
     assert total_comparisons > 200, f"Expected >200 comparisons, got {total_comparisons}"

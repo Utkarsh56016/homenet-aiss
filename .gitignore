@@ -104,7 +104,7 @@ data/processed/
 data/pcap/
 data/honeypot/
 data/workloads/
-models/
+/models/
 experiments/
 research/workloads/**/*.npz
 

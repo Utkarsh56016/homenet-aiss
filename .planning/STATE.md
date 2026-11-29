@@ -8,7 +8,7 @@ status: B6B1_AFTERIMAGE_CORE_REFERENCE_PARITY_ACCEPTED
 stopped_at: Phase B6-B1 Clean-Room AfterImage Core Reference Parity Accepted (B6-B2 Awaiting Human Authorization)
 last_updated: "2026-08-20T18:57:00.000000+00:00"
 last_activity: 2026-08-20
-last_activity_desc: Completed Phase B6-B1 clean-room AfterImage core implementation and independent reference oracle parity validation. 432 primitive comparisons evaluated with 0.0 error (BIT_EXACT). Status B6B1_AFTERIMAGE_CORE_REFERENCE_PARITY_ACCEPTED.
+last_activity_desc: Completed Phase B6-B1 clean-room AfterImage core implementation and independent reference oracle parity validation. 674 primitive comparisons evaluated against the corrected oracle within the predeclared tolerance. Status B6B1_AFTERIMAGE_CORE_REFERENCE_PARITY_ACCEPTED.
 progress:
   total_phases: 12
   completed_phases: 6
@@ -29,7 +29,7 @@ See: .planning/PROJECT.md (updated 2026-08-14)
 
 Phase: B6-B1 (clean-room-afterimage-core-reference-parity) — PARITY ACCEPTED
 Status: B6B1_AFTERIMAGE_CORE_REFERENCE_PARITY_ACCEPTED (B6-B2: NOT_AUTHORIZED)
-Last activity: 2026-08-20 — Phase B6-B1 clean-room core implemented and validated against reference oracle (432/432 comparisons BIT_EXACT).
+Last activity: 2026-08-20 — Phase B6-B1 clean-room core implemented and validated against the corrected reference oracle (674 comparisons within predeclared tolerance).
 
 Progress: ░░░░░░░░░░ [██████████] 100% of approved offline research scope; Phase B6-B1 reference parity accepted.
 
@@ -48,7 +48,7 @@ Progress: ░░░░░░░░░░ [██████████] 100% o
 - [Phase B6-B1 (Clean-Room AfterImage Core & Reference Oracle)]:
   - Status: B6B1_AFTERIMAGE_CORE_REFERENCE_PARITY_ACCEPTED.
   - Reference Baseline: ymirsky/Kitsune-py commit 28a654b5 (AfterImage.py) / f3cef35c (netStat.py).
-  - Parity Result: 432/432 primitive comparisons BIT_EXACT (max abs/rel error = 0.0 vs oracle at rtol=1e-12, atol=1e-12).
+  - Parity Result: 674 comparisons within predeclared rtol=1e-12 and atol=1e-12 (maximum relative error 3.62e-14); some primitives bit-exact. Attempt 001 and its 432/432 claim were invalidated; see research/compatibility/b6b1-attempt-history.md.
   - B6-B2 Authorization: NOT_AUTHORIZED (full 115-vector packet adapter and detector inference remain pending authorization).
 - [Manuscript Fast-Track (PAPER-PASS-FINAL-01)]: PAPER_PASS_FINAL_01_EVIDENCE_AND_PROMPTS_READY (Reconciled all registries, 10 reproducible tables T1-T10, 8 figures F1-F8, 15 claims, 17 prohibitions, 30 blocks, 10 constrained Claude prompt packs; status MANUSCRIPT_IN_PREPARATION).
 

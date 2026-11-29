@@ -37,15 +37,15 @@ def test_compute_descriptive_stats():
     assert abs(res["std"] - 15.8113883) < 1e-4
 
 
-def test_analyze_rq4_execution_and_schema_counts():
-    payload = analyze_rq4(REPO_ROOT)
+def test_analyze_rq4_execution_and_schema_counts(tmp_path):
+    payload = analyze_rq4(REPO_ROOT, output_dir=tmp_path)
     assert payload["analysis_meta"]["total_conditions"] == EXPECTED_CONDITION_COUNT
     assert payload["analysis_meta"]["governed_devices_count"] == 9
     assert payload["analysis_meta"]["load_points_count"] == 8
     assert payload["analysis_meta"]["repetitions_count"] == 5
 
-    # Check that CSV files exist and have expected row counts
-    analysis_dir = REPO_ROOT / "research/results/rq4/analysis"
+    # Keep generated outputs separate from the frozen research record.
+    analysis_dir = tmp_path
 
     # Condition metrics CSV: 1 header + 360 rows
     cond_csv = analysis_dir / "attempt_004-condition-metrics.csv"
@@ -118,9 +118,9 @@ def test_equal_device_macro_ordering_and_monotonicity():
         assert 56.0 <= comp <= 59.0
 
 
-def test_analysis_determinism_and_hash_identity():
+def test_analysis_determinism_and_hash_identity(tmp_path):
     """Verifies that repeated execution of analyze_rq4 produces bit-exact identical outputs."""
-    analysis_dir = REPO_ROOT / "research/results/rq4/analysis"
+    analysis_dir = tmp_path
     target_files = [
         "attempt_004-condition-metrics.csv",
         "attempt_004-device-load-summary.csv",
@@ -135,12 +135,12 @@ def test_analysis_determinism_and_hash_identity():
     ]
 
     hashes_run1 = {}
-    analyze_rq4(REPO_ROOT)
+    analyze_rq4(REPO_ROOT, output_dir=analysis_dir)
     for fname in target_files:
         hashes_run1[fname] = hashlib.sha256((analysis_dir / fname).read_bytes()).hexdigest()
 
     hashes_run2 = {}
-    analyze_rq4(REPO_ROOT)
+    analyze_rq4(REPO_ROOT, output_dir=analysis_dir)
     for fname in target_files:
         hashes_run2[fname] = hashlib.sha256((analysis_dir / fname).read_bytes()).hexdigest()
 
