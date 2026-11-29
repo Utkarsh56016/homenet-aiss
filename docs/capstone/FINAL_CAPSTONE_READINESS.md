@@ -1,3 +1,16 @@
+# Release-candidate verdict — 2026-11-29
+
+- **DRY_RUN_CORE_ACCEPTED: NOT YET ACCEPTED.** The 274-test isolated regression, clean-wheel service replay and restart passed; required saved screenshots and the full browser/recovery acceptance matrix remain incomplete.
+- **ANOMALY_INFERENCE_DEMO_ACCEPTED: BLOCKED.** Synthetic OOD is proposed, not approved or executed.
+- **CONTROLLED_LIVE_CAPTURE_ACCEPTED: NOT VALIDATED IN THIS INCREMENT.** Existing B5 engineering acceptance is not a fresh controlled-live demonstration.
+- **B6_B2_LIVE_INFERENCE_ACCEPTED: BLOCKED** by authorization and semantic uncertainty.
+- **NETWORK_ENFORCEMENT_ACCEPTED: BLOCKED / NOT TESTED.** All displayed actions remain simulated.
+- **JETSON_HARDWARE_ACCEPTED: NOT TESTED.** No physical Jetson result was measured.
+
+These are engineering readiness states, not research findings. See `RESEARCH_GATE_REVIEW_PACKAGE.md` and `TEST_EVIDENCE.md`.
+
+## Historical assessments
+
 # Capstone readiness
 
 **Dry-run acceptance: NOT YET MET.** A real benign offline replay and simulated receipt are working, but there is no verified anomalous scenario, independent stage-event contract, complete automated running-service test, saved screenshot set, or full error/recovery validation. See `SYSTEM_STATUS.md`, `DEMO_RUNBOOK.md`, and `TEST_EVIDENCE.md` for verified behavior and commands.

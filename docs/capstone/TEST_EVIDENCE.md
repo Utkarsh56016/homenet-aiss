@@ -1,3 +1,15 @@
+# Current release-candidate evidence — 2026-11-29
+
+Baseline `b84bec32920176520b0419496d285c00c8fe537e`; local x86 Linux, Python 3.14.10. These engineering checks are not publication evidence.
+
+- Isolated checkout with copied frozen model artifacts and workload files: `PYTHONPATH=<checkout>/src HOMENET_AISS_RESOURCE_ROOT=<checkout> <project>/.venv/bin/python -m pytest -q --ignore=tests/test_resource_benchmark.py --ignore=tests/test_rq4_primary_runner.py --ignore=tests/test_final_evaluation_runner.py`: **274 passed, 54462 warnings, 47.76 s**. These three suites were excluded to avoid research-host restrictions or unreviewed experiment execution. Original research files were not used as output destinations.
+- `.venv/bin/python -m pytest -q tests/test_capstone_running_service.py tests/test_web_console.py`: **13 passed**, 1215 warnings, 22.61 s; live service with temporary DB exercised restart, simulated decision-write failure and recovery, and separate missing/mismatched artifact roots with sanitized correlated errors and no decision.
+- Fresh isolated venv: installed CPU PyTorch from its official CPU index, then a non-editable wheel with `docs/capstone/demo-constraints-py314-x86.txt`; from `/tmp`, started the HTTP service with `HOMENET_AISS_RESOURCE_ROOT` pointing to a trusted copied checkout. Benign replay, policy simulation and idempotent retry, bounded decision/stage/simulation/failure queries, invalid request and service restart passed. Example successful event `HN-AISS-DEMO-20261129131230-d641a244`; failure `HN-AISS-INVALID-b74ae3b85cb34fc3bbd337e757fae70a`; simulation `HN-AISS-POLICY-5d4e3c577da14665998357b3e1c53811`. All are temporary engineering runs. IF 0.3395926626 vs threshold 0.6828716431; AE 0.0003931413 vs 0.2858922887, both normal. No thresholds were changed.
+- Python 3.14.10, torch 2.15.0+cpu, scikit-learn 1.9.0, NumPy 2.5.5, SciPy 1.18.1, pandas 3.1.1, FastAPI 0.165.0, Pydantic 2.14.4, uvicorn 0.55.0. Full installed version inventory is in `release-candidate-versions.txt`; it is an observation, not a dependency lock.
+- Browser checked keyboard activation of benign replay, real scores/stages/receipt, device filtering and empty state. Filtering revealed misleading device labels; they have been changed to `NO MATCHES` and `SHOWN` for the displayed page. Chrome verified the final fix and a filtered empty state; at viewport widths 390, 768 and 1920, document widths were 375, 753 and 1920. Screenshots were inspected but no screenshot files were saved.
+
+## Historical evidence
+
 # Engineering test evidence
 
 2026-11-29; baseline `951ced86f257eabc242fa7c738f1135a078e831c`, local x86 Linux, Python 3.14.10. These checks are not new research experiments.

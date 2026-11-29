@@ -1,3 +1,9 @@
+# Current release-candidate status — 2026-11-29
+
+**DRY_RUN_CORE_ACCEPTED: NOT YET ACCEPTED.** A clean non-editable wheel and benign offline replay, durable hypothetical simulations, six correlated completion stages and failure/restart paths were verified. Browser screenshots have not been saved, and the full required browser, failure and wheel acceptance matrix is incomplete. The latest results are in `TEST_EVIDENCE.md`. No synthetic OOD execution or live enforcement is authorized.
+
+## Historical status entries
+
 # Dry-run system status
 
 - **IMPLEMENTED_AND_VERIFIED:** offline Danmini benign replay with locally recovered, hash-matched models; SQLite decision and simulated receipt persisted together; browser display of score, threshold, context, policies and simulated receipt. This is engineering evidence, not new research evidence.

@@ -69,3 +69,7 @@ Progress: ░░░░░░░░░░ [██████████] 100% o
 | Research | RQ3 (Self-learning / adaptation) | DEFERRED | 2026-08-15 |
 | Productization | Dashboard/cloud/SIEM/mobile/IAM, Kubernetes, and production VLAN orchestration | v2 | 2026-08-14 |
 | Research extension | Broad transfer claims, production-grade CVE attribution, and large-scale residential deployment | v2 | 2026-08-14 |
+
+## Dry-run release candidate engineering follow-up (2026-11-29)
+
+Core acceptance remains pending saved browser screenshots and completion of the required browser/recovery matrix. A separate isolated 274-test regression and clean-wheel offline service/restart check passed; see `docs/capstone/TEST_EVIDENCE.md`. The synthetic OOD protocol remains proposed and B6-B2 remains NOT_AUTHORIZED. This engineering status changes no frozen research outcome.

@@ -214,7 +214,7 @@
 
     // Span Events
     const spanEvents = document.createElement('span');
-    spanEvents.appendChild(document.createTextNode('EVENTS: '));
+    spanEvents.appendChild(document.createTextNode('SHOWN: '));
     const valEvents = document.createElement('span');
     valEvents.className = 'val';
     valEvents.textContent = String(eventCount);
@@ -278,7 +278,7 @@
     state.devices.forEach((dev) => {
       const devEvents = state.events.filter((e) => e.device_name === dev);
       const latest = devEvents[0] || null;
-      const act = latest ? latest.final_action : 'NO EVENTS';
+      const act = latest ? latest.final_action : 'NO MATCHES';
       const cVal = latest?.detector_results?.detector_consensus?.c ?? '--';
       const rVal = latest?.context?.composite_risk_r ?? '--';
 
@@ -432,12 +432,12 @@
 
       const titleDiv = document.createElement('div');
       titleDiv.className = 'empty-title';
-      titleDiv.textContent = 'NO DEMO EVENTS RECORDED';
+      titleDiv.textContent = (state.filterDevice || state.filterAction) ? 'NO MATCHING DEMO EVENTS' : 'NO DEMO EVENTS RECORDED';
 
       const descDiv = document.createElement('div');
       descDiv.className = 'empty-desc';
       descDiv.style.marginTop = '4px';
-      descDiv.textContent = 'Click "+ RUN DEMO DECISION" to evaluate the governed fixture.';
+      descDiv.textContent = (state.filterDevice || state.filterAction) ? 'Adjust filters to view other events.' : 'Click "+ RUN DEMO DECISION" to evaluate the governed fixture.';
 
       td.appendChild(titleDiv);
       td.appendChild(descDiv);

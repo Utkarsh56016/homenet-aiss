@@ -1,3 +1,16 @@
+# Current offline demo instructions — 2026-11-29
+
+Use a trusted checkout with the manifest, fixture and hash-verified frozen artifacts. See the root README for recovery. The tested non-editable wheel requires `HOMENET_AISS_RESOURCE_ROOT` pointing at that checkout; install with the x86 Python 3.14 scikit-learn constraint in `docs/capstone/demo-constraints-py314-x86.txt`. This constraint is not a complete lock and does not establish Jetson support.
+
+```sh
+export HOMENET_AISS_RESOURCE_ROOT=/absolute/path/to/trusted/checkout
+homenet-aiss-api --host 127.0.0.1 --port 8000 --db-path /tmp/homenet-demo.sqlite3
+```
+
+Open `http://127.0.0.1:8000/` and run the Danmini row 0 replay. The policy simulation is hypothetical and separately stored; all responses are simulated. Query stage and failure history as documented below. No anomalous inference, live detector bridge or network enforcement is claimed.
+
+## Earlier runbook details
+
 # Offline demo runbook
 
 From a trusted checkout with the original compatible Python environment and the externally archived frozen files, install `python -m pip install -e '.[dev]'`. Recover the Danmini seed-42 artifacts as described in the root README, then run:
