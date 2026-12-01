@@ -859,3 +859,130 @@ BASH
 **Failure criteria:** no replies, unexpected target/interface, changes in host links/routes or evidence of external forwarding. If anomalous, STOP; do not turn on packet capture or modify host WARP/firewall as a workaround. Keep lab objects and review exact counters and routes before any rollback.
 
 **Authorization:** `R2-D1` is **PROPOSED / NOT AUTHORIZED** as of this checkpoint. The owner must separately approve only these bounded owned ICMP probes before receiving an executable one-shot block. Later S2 final teardown/reproducibility checks and S3 passive capture remain separate gates.
+
+---
+
+## R2-D1 — Bounded owned IPv4 ping explicitly authorized (2026-12-01)
+
+**Owner authorization:** After `R2_C1_STATIC_ACTIVE_ISOLATION_ACCEPTED`, user responded `yeah lets go` to R2-D1. **Scope:** Exactly three IPv4 ICMP echo requests from sender `10.250.42.10` to receiver `10.250.42.20`, followed by three in the reverse direction; bind to `ha-s0` and `ha-r0`. Routine kernel ARP/IPv6 control traffic may accompany the test. **R2-D1 EXECUTION PENDING**, not yet an observed PASS.
+
+### One-shot operator command
+
+```bash
+bash <<'BASH'
+set -Eeuo pipefail
+export LC_ALL=C
+trap 'rc=$?; echo "RESULT: R2-D1 STOP/FAIL (exit $rc, line $LINENO). Preserve output; do not rerun." >&2' ERR
+stop() { echo "STOP: $*" >&2; exit 1; }
+
+s=hn-aiss-sender
+r=hn-aiss-receiver
+o=hn-aiss-observer
+
+echo "========== SCOPE / ROUTE PRECHECK =========="
+sudo -v || exit 1
+command -v ping >/dev/null || stop "ping unavailable"
+for ns in "$s" "$r" "$o"; do
+  [ -e "/run/netns/$ns" ] || stop "Missing namespace $ns"
+  [ -z "$(sudo ip netns pids "$ns")" ] || stop "Unexpected process in $ns"
+  if sudo ip -n "$ns" -4 route show table all | grep -Eq '^default([[:space:]]|$)'; then
+    stop "Unexpected IPv4 default route in $ns"
+  fi
+  if sudo ip -n "$ns" -6 route show table all | grep -Eq '^default([[:space:]]|$)'; then
+    stop "Unexpected IPv6 default route in $ns"
+  fi
+  if sudo ip -n "$ns" -4 route get 1.1.1.1 >/dev/null 2>&1; then
+    stop "External IPv4 route unexpectedly exists in $ns"
+  fi
+  if sudo ip -n "$ns" -6 route get 2606:4700:4700::1111 >/dev/null 2>&1; then
+    stop "External IPv6 route unexpectedly exists in $ns"
+  fi
+done
+
+for spec in "$s:ha-s0:10.250.42.10/24:10.250.42.20" \
+            "$r:ha-r0:10.250.42.20/24:10.250.42.10"; do
+  IFS=: read -r ns dev addr peer <<< "$spec"
+  [[ "$(sudo ip -n "$ns" -o -4 addr show dev "$dev")" == *"inet $addr "* ]] ||
+    stop "IPv4 address mismatch on $ns/$dev"
+  [[ "$(sudo ip -n "$ns" -o link show dev "$dev")" == *"UP,LOWER_UP"* ]] ||
+    stop "$ns/$dev not operational"
+  route="$(sudo ip -n "$ns" -4 route get "$peer")" ||
+    stop "No connected route in $ns"
+  [[ "$route" == *"dev $dev"* ]] || stop "Wrong peer route in $ns"
+  echo "ROUTE_OK: $ns -> $peer via $dev"
+done
+
+ports="$(sudo ip netns exec "$o" bridge link show)"
+echo "$ports"
+[ "$(printf '%s\n' "$ports" | grep -c 'master br-ha0')" -eq 2 ] ||
+  stop "Bridge does not have exactly two ports"
+for dev in ha-o0 ha-o1; do
+  [[ "$(sudo ip -n "$o" -o link show dev "$dev")" == *"master br-ha0"* ]] ||
+    stop "$dev not in observer bridge"
+done
+if ip -o link show | grep -Eq '(^|[ :])(ha-s0|ha-r0|ha-o0|ha-o1|br-ha0)(@|:)'; then
+  stop "Lab interface unexpectedly visible in default host namespace"
+fi
+
+host_ns="$(readlink /proc/self/ns/net)"
+host_links="$(ip -o link show)"
+host_routes="$(ip -4 route show table main)"
+host_rule4="$(ip -4 rule show)"
+host_rule6="$(ip -6 rule show)"
+
+echo "========== BEFORE LAB INTERFACE COUNTERS =========="
+baseline="$(
+  for item in "$s:ha-s0" "$r:ha-r0" "$o:ha-o0" "$o:ha-o1"; do
+    IFS=: read -r ns dev <<< "$item"
+    rx="$(sudo ip netns exec "$ns" cat "/sys/class/net/$dev/statistics/rx_packets")"
+    tx="$(sudo ip netns exec "$ns" cat "/sys/class/net/$dev/statistics/tx_packets")"
+    printf '%s %s %s %s\n' "$ns" "$dev" "$rx" "$tx"
+  done
+)"
+printf '%s\n' "$baseline"
+
+echo "========== SENDER -> RECEIVER (3 OWNED ICMP REQUESTS) =========="
+output="$(sudo ip netns exec "$s" ping -4 -n -c 3 -W 2 -w 10 -I ha-s0 10.250.42.20 2>&1)" || {
+  printf '%s\n' "$output"; stop "Sender ICMP test failed";
+}
+printf '%s\n' "$output"
+grep -Eq '3 packets transmitted, 3 received, 0% packet loss' <<< "$output" ||
+  stop "Sender did not receive all 3 replies"
+
+echo "========== RECEIVER -> SENDER (3 OWNED ICMP REQUESTS) =========="
+output="$(sudo ip netns exec "$r" ping -4 -n -c 3 -W 2 -w 10 -I ha-r0 10.250.42.10 2>&1)" || {
+  printf '%s\n' "$output"; stop "Receiver ICMP test failed";
+}
+printf '%s\n' "$output"
+grep -Eq '3 packets transmitted, 3 received, 0% packet loss' <<< "$output" ||
+  stop "Receiver did not receive all 3 replies"
+
+echo "========== AFTER LAB INTERFACE COUNTER DELTAS =========="
+while read -r ns dev old_rx old_tx; do
+  rx="$(sudo ip netns exec "$ns" cat "/sys/class/net/$dev/statistics/rx_packets")"
+  tx="$(sudo ip netns exec "$ns" cat "/sys/class/net/$dev/statistics/tx_packets")"
+  drx=$((rx - old_rx))
+  dtx=$((tx - old_tx))
+  echo "$ns/$dev RX_DELTA=$drx TX_DELTA=$dtx"
+  [ "$drx" -gt 0 ] && [ "$dtx" -gt 0 ] ||
+    stop "No RX/TX increase on $ns/$dev"
+done <<< "$baseline"
+
+echo "========== HOST POST-CHECK =========="
+[ "$(readlink /proc/self/ns/net)" = "$host_ns" ] || stop "Host netns changed"
+[ "$(ip -o link show)" = "$host_links" ] || stop "Host link inventory changed"
+[ "$(ip -4 route show table main)" = "$host_routes" ] || stop "Host main IPv4 routes changed"
+[ "$(ip -4 rule show)" = "$host_rule4" ] || stop "Host IPv4 rules changed"
+[ "$(ip -6 rule show)" = "$host_rule6" ] || stop "Host IPv6 rules changed"
+echo "HOST_SNAPSHOT: unchanged"
+echo "RESULT: R2-D1 OWNED BIDIRECTIONAL ICMP PASS"
+BASH
+```
+
+**Preconditions:** All three existing namespaces, no resident lab processes, no IPv4/IPv6 default routes, external example FIB destinations rejected, exact endpoint addresses/UP links and connected peer routes, two observer bridge ports, no host-visible lab-named interface. Host namespace/link/main IPv4 routes/IPv4+IPv6 policy rules snapshotted.
+
+**Traffic and acceptance:** Sequential `ping -4 -n -c 3 -W 2 -w 10 -I <approved-device> <owned-target>` only, one direction then the other. Each must report **3 transmitted, 3 received, 0% packet loss**. Before/after RX/TX counters must increase on the two endpoint and two observer veth devices; counter deltas include ARP/IPv6 control, not exclusively ICMP. Check host snapshot unchanged. A failure after the first ping does not authorize a rerun.
+
+**Boundaries:** No external destination ping, capture/PCAP, scanning, attack, firewall/route/namespace modifications, B6-B2 live ML inference or enforcement. A successful internal ping validates owned packet delivery but is not independent proof that no traffic leaked to Wi-Fi/WARP. S2 remains open pending no-uplink validation and safe teardown/reproducibility plan.
+
+**Failure handling:** STOP, preserve whole output and existing lab objects, and do not rerun without explicit review; no automatic rollback. Asynchronous WARP/NetworkManager policy changes could cause a host snapshot mismatch independent of the lab. No raw log is written automatically; operator terminal output is the evidence source.
