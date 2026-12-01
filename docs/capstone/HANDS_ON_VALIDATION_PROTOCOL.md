@@ -49,7 +49,7 @@ No ARP spoofing, no physical Wi-Fi/Ethernet bridging/NAT/forwarding into the lab
 
 S1 is COMPLETE only once the operator provides traceable evidence for (1) exact local Git commit/status, (2) host OS/kernel, interfaces/routing incl. policy/VPN, privilege and required tools, (3) runtime/dependency/resource/artifact preflight, and (4) accepted benign offline service/CLI reproduction with a separate disposable event DB, without modifying research evidence. Record any unavailable evidence rather than assuming it passes.
 
-**As of 2026-12-01:** S1 has only the initial read-only host/network inventory. No local commit SHA, policy routing, WARP isolation analysis, namespace capability check, artifact preflight, or actual live capture has been verified. Continue with the minimal **S1 inspection 2** from the latest host log.
+**Updated 2026-12-01:** `LAPTOP_S1_PREFLIGHT_ACCEPTED` for host/routing inventory, SHA-256 verified frozen artifacts, benign offline inference, durable event/stages and GET-only restart recovery; see [S1 closure](inspection/S1_HOST_INSPECTION_2026-12-01.md). Policy-only simulation acceptance is carried forward from the previous accepted engineering sprint, **not rerun in local S1**. S2 is at **read-only topology design**, not privileged implementation; see [S2 design](inspection/S2_TOPOLOGY_DESIGN_2026-12-01.md). No netns/veth/bridge has been created. The current local Git HEAD remains the accepted offline sprint; newer remote documentation is not yet locally synchronized.
 
 ## Cross-chat handoff
 

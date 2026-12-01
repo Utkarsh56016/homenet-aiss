@@ -889,3 +889,33 @@ test -f /tmp/homenet-aiss-s1-Qszugt/panel-service.sqlite3 && echo 'PRESENT: exis
 **S1 gate review note:** The controlling S1 protocol's host/route/tool, trusted-resource/preflight and benign-model/API evidence criteria have been met. The historical roadmap also requests a clean-start policy-simulation ID; that was tested in the already accepted offline engineering sprint, **not freshly exercised during this local host S1 sequence**. The reviewer must explicitly document whether prior evidence suffices or whether a separate hypothetical-policy test is needed—do not invent a local simulation identifier. If accepted, mark **LAPTOP_S1_PREFLIGHT_ACCEPTED** only after the final operator shutdown checkpoint, and separately discuss S2 isolated topology and required privileged operator approval.
 
 **Cautions:** RQ1/RQ2/RQ4 findings frozen, RQ3 deferred, B6-B2 and synthetic OOD unapproved; do not configure namespaces, sniff packets or enforce rules under S1.
+
+---
+
+## S1 inspection 12 — Final post-stop integrity and protected-worktree review (2026-12-01)
+
+**Source:** Operator-pasted output of the final R0 checkpoint after stopping the restarted service.
+
+**Inspection verdict: PASS. Final S1 gate: `LAPTOP_S1_PREFLIGHT_ACCEPTED` (engineering only).**
+
+| Final check | Operator-observed result |
+|---|---|
+| `ss -ltn '( sport = :8765 )'` | Header only, **no listening socket** reported |
+| `git rev-parse --verify HEAD` | `c1b7e7946edbace20c99705935edbeec8de37486` (`main`) |
+| `git status --short` | Same 16 previously listed **modified manuscript/Overleaf/draft paths**, no other reported tracked changes; file contents were **not rehashed** |
+| Inspection 9 summary | SHA-256 check `OK`, expected `e38e674f1aceda7c0b36cdb324d3bb01e001d944190bf058c7e583a258131c68` |
+| Inspection 11B summary | SHA-256 check `OK`, expected `ea4b098412e53a8fa0050e5959d356f77e14c1d2edfaeca5a0ac0b800dc08477` |
+| Original service SQLite | `/tmp/homenet-aiss-s1-Qszugt/panel-service.sqlite3` PRESENT |
+| Service shutdown log | Not supplied; no listener confirms port closed, but does not independently prove shutdown signal/exit status |
+
+### Explicit acceptance and carry-forward
+
+**Accepted engineering scope:** laptop operating environment and routing-policy inventory; local Git baseline; required tools/runtime; six pinned hashes; model-loading/SQLite preflight; single approved benign Danmini row0 frozen IF/AE inference; verified localhost API decision and six correlated stages; actual SQLite event persisted and recovered after a fresh process start; final stop/file-digest checkpoint.
+
+**Policy-simulation roadmap subcondition — prior accepted engineering evidence carried forward, not rerun locally:** The original S1 row specifies a clean-start benign decision **and simulation IDs**. This 2026-12-01 host sequence produced a clean-start benign event (`HN-AISS-DEMO-20261201101332-ed6d11d6`) but **did not execute or generate a new policy-simulation ID**. The prior `DRY_RUN_CORE_ACCEPTED` sprint explicitly exercised hypothetical policy persistence, idempotency/conflict and recovery in `docs/capstone/TEST_EVIDENCE.md` and `docs/capstone/FINAL_CAPSTONE_READINESS.md`. This engineering subcondition is **satisfied by cited prior accepted release evidence for the same frozen offline capability**, not by pretending a new S1 observation exists. A new local simulation is not required to approve laptop preflight; any future new-sprint policy simulation must receive its own event ID and evidence.
+
+**Important limits:** This approval does **not** accept Linux network namespace capability, virtual isolation, B5 passive-live capture, 115-feature canonical packet extraction (B6-B2), synthetic OOD, attacks, real network enforcement, Jetson performance or scientific RQ evidence. Nothing was configured on Wi-Fi, WARP, docker0, virbr0 or a host firewall in this S1 operator sequence.
+
+**Provenance:** All observations above are supplied by the operator. The reviewing assistant confirmed the relevant tracked application code and contracts in GitHub but did not run commands on the laptop. Raw JSON/SQLite evidence stays in `/tmp/homenet-aiss-s1-Qszugt` and is **ephemeral**, not a publication-grade long-term archive; preserve it until a separately agreed safe archival/cleanup step.
+
+**Decision:** `LAPTOP_S1_PREFLIGHT_ACCEPTED` as of 2026-12-01. Proceed to **S2-DESIGN (read-only / no root)**, using the [proposed namespace topology](S2_TOPOLOGY_DESIGN_2026-12-01.md). No privileged namespace creation, traffic generation, packet capture, model integration or enforcement is authorized by this decision.

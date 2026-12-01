@@ -1,0 +1,42 @@
+# HomeNet-AiSS — Active capstone status checkpoint
+
+**Date:** 2026-12-01
+**Overall:** OFFLINE ENGINEERING ACCEPTED; S1 laptop preflight ACCEPTED; S2 isolated-lab DESIGN PENDING
+**Scope:** Operator-run verification, not scientific experimentation or Jetson hardware testing.
+**Source:** [S1 inspection log](inspection/S1_HOST_INSPECTION_2026-12-01.md), [S2 design proposal](inspection/S2_TOPOLOGY_DESIGN_2026-12-01.md), [November dry-run acceptance](FINAL_CAPSTONE_READINESS.md), [November test evidence](TEST_EVIDENCE.md).
+
+## Gate summary
+
+| Gate | State | Grounded evidence or limitation |
+|---|---|---|
+| S0 laptop-only scope | COMPLETE | Jetson removed from active execution by project owner; original proposal limitations retained |
+| `DRY_RUN_CORE_ACCEPTED` | ACCEPTED (prior release) | 281 isolated regression tests, 83 final targeted tests, 15 browser screenshots and wheel checks in documented 2026-11-29 engineering sprint |
+| `LAPTOP_S1_PREFLIGHT_ACCEPTED` | **ACCEPTED 2026-12-01** | S1 inspections 1–12: x86 host/routing, tooling, packages, resources, six frozen hashes, benign IF/AE scores, localhost/SQLite trace and six stages, same-event recovery after process restart, final clean shutdown listener and integrity checks |
+| S2 isolated namespace design | **IN DISCUSSION — NOT IMPLEMENTED** | 3-namespace isolated sender/observer/receiver topology proposed; R0 inventory next |
+| `CONTROLLED_LAPTOP_LAB_ACCEPTED` | NOT ACCEPTED | No namespaces, veth, isolated bridge or benign test traffic created/verified |
+| `PASSIVE_CAPTURE_ACCEPTED` | NOT REVALIDATED | B5 previous engineering acceptance is not physical/virtual controlled-live acceptance |
+| `PCAP_REPLAY_VERIFIED` (new lab) | PENDING | Existing offline metadata replayer is not an on-lab equivalence result |
+| `B6_B2_LIVE_INFERENCE_ACCEPTED` | NOT AUTHORIZED | Unresolved 100-vs-115 feature and AfterImage semantics/oracle contract |
+| `LIVE_PIPELINE_ACCEPTED` | NOT ACCEPTED | Packet->canonical feature->frozen ML live integration not validated |
+| `ANOMALY_INFERENCE_DEMO_ACCEPTED` | NOT AUTHORIZED | Synthetic OOD research protocol remains unapproved; no attack demonstration claimed |
+| `NETWORK_ENFORCEMENT_ACCEPTED` | NOT AUTHORIZED | Receipts remain simulated; no rules applied |
+| RQ1/RQ2/RQ4/RQ3 | UNCHANGED | Previously frozen scientific outcomes preserved; RQ3 deferred |
+
+## S1 observed results (operator-supplied)
+
+- Archcraft Linux kernel 7.3.6-arch1-1 x86_64, UID 1000, project Python 3.14.10, scikit-learn 1.9.0, PyTorch 2.13.0, 6.0 GiB available RAM and 87 GiB available disk as observed during S1.
+- `wlan0` primary physical uplink, `CloudflareWARP` policy route table 65743 for inspected unmarked IPv4/IPv6, marked IPv4 lookup selects WLAN; host `net.ipv4.ip_forward=1` and `net.ipv6.conf.all.forwarding=0` in inspected settings. Existing `docker0`/`virbr0` remain untouched.
+- Six requested Track A / fixture SHA-256 checks passed (operator terminal output), pinned fixture/model loader and SQLite preflight passed.
+- Genuine approved Danmini seed-42 row0 scores: IF `0.33959266259557414` vs threshold around `0.682872`; AE `0.00039314129389822483` vs threshold around `0.285892`, both NORMAL; `CTX_LOW`, R=0, P0/P1/P2=MONITOR.
+- Original persisted engineering event `HN-AISS-DEMO-20261201101332-ed6d11d6`, one event with six stages and a `SIMULATED` action receipt. Verified GET-only after app restart, without a new POST.
+- S1 local evidence: `/tmp/homenet-aiss-s1-Qszugt/` — **ephemeral, not archived in Git**. Important hashes:
+  - Inspection9 `e38e674f1aceda7c0b36cdb324d3bb01e001d944190bf058c7e583a258131c68`
+  - Inspection11B `ea4b098412e53a8fa0050e5959d356f77e14c1d2edfaeca5a0ac0b800dc08477`
+- Final listener check after stop had no TCP listener on port 8765; local Git `main` at `c1b7e7946edbace20c99705935edbeec8de37486`; same 16 protected modified manuscript-related **paths** observed (their full contents not rehashed). Do not force-update/reset local Git.
+- The S1 roadmap's policy-simulation-ID subcondition is explicitly inherited from the previously `DRY_RUN_CORE_ACCEPTED` hypothetical-policy persistence/idempotency tests, not rerun locally in S1. No new local simulation ID is claimed.
+
+## Next action
+
+**S2 inspection 1: read-only namespace/link/bridge/address inventory.** This will inform the proposed isolated three-namespace topology. It is **not** permission for sudo, namespace creation, interface manipulation, traffic generation, packet capture, firewall modifications, synthetic OOD scoring or B6-B2.
+
+Scientific acceptance remains entirely separate. A failed experiment remains evidence; no thresholds, trained model artifacts, research results or manuscript claims were altered during S1.
