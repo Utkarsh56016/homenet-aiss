@@ -1086,3 +1086,40 @@ BASH
 **Safety:** Read-only inspection via sudo; no ping, tcpdump, packet injection, host network modification, firewall operations or lab interface activation. This step does not authorize S3 capture. Capture-based leak testing would require separate scope/approval. Next review should decide whether structural absence of any host interface/uplink plus historical route and counter evidence satisfy the engineering no-uplink acceptance criterion; if not, design a separate, explicitly approved test.
 
 **Remaining gate:** Reproducible exact-name teardown/rebuild plan and independent post-cleanup host preservation check must be reviewed before marking full S2 accepted; do not automatically delete the current lab or claim full isolation.
+
+---
+
+## R2-D2 — No-uplink structural and neighbor inspection: PASS (2026-12-01)
+
+**Source:** Operator-pasted output of the approved R2-D2 no-packet, read-only command. **Verdict: `R2_D2_NO_UPLINK_TOPOLOGY_ACCEPTED` for structural/routing evidence only.** S2 overall remains PARTIAL until deactivation and verified reproducible teardown; zero physical-NIC leakage has not been measured by independent capture.
+
+| Test | Operator-observed outcome |
+|---|---|
+| Host network namespace | `net:[4026531833]` |
+| Host interfaces | Only `lo`, `eno1`, `virbr0`, `docker0`, `wlan0`, `CloudflareWARP` |
+| Host veth and bridge ports | Both listings empty |
+| Host FIB to `10.250.42.10` and `10.250.42.20` | Routes through **host default WLAN gateway via `wlan0`**, not a lab link. A mistakenly generated host packet could leak toward WLAN; never use host-originated ping to these lab addresses |
+| Host policy rules | Existing WARP-mark policy rules remain present in IPv4 and IPv6 |
+| Sender peer identity | `ha-s0 2→3` ↔ observer `ha-o0 3→2` |
+| Receiver peer identity | `ha-r0 2→4` ↔ observer `ha-o1 4→2` |
+| Bridge ports | Exactly `ha-o0` and `ha-o1`, both forwarding, `master br-ha0` |
+| Bridge FDB | Sender MAC dynamically learned on `ha-o0`, receiver MAC dynamically learned on `ha-o1`; permanent self/multicast entries expected |
+| Endpoint ARP | Sender has receiver `10.250.42.20` MAC, receiver has sender `10.250.42.10` MAC; both `STALE` (normal aging) |
+| Lab namespace IPv4/IPv6 rules | Standard local/main/default policy rules |
+| Lab namespace default routes | Absent in all three namespaces |
+| Host lab-named interface | Absent |
+| Script marker | `RESULT: R2-D2 READ-ONLY NO-UPLINK TOPOLOGY INSPECTION PASS` |
+
+**Meaning:** The observed bridge FDB, neighbor tables, kernel veth peer identities and previous successful R2-D1 owned traffic agree with the intended private sender→observer switch→receiver data path. No host-side lab veth/bridge member or lab default route was observed. Host FIB fallback toward WLAN **does not establish access to the actual lab**; it does mean host-originated traffic to those addresses must not be generated.
+
+**Limits:** No physical NIC capture during the R2-D1 packets. Therefore `NO_PHYSICAL_NIC_LEAKAGE_MEASURED` remains **NOT ESTABLISHED**, even though structural isolation is strongly supported. No S3 passive capture, live 115-feature inference, attacks, enforcement or publication inference results are claimed.
+
+### Proposed next: R2-E1 controlled deactivation only — approval required
+
+Proposed authorized objects: bring DOWN only the existing `hn-aiss-sender/ha-s0`, `hn-aiss-receiver/ha-r0`, and observer `ha-o0`, `ha-o1`, `br-ha0`. Preserve the three namespaces, both veth pairs, observer bridge and both endpoint IPv4 addresses for inspection. No deletion, no route/firewall/IP edits, no WARP/Wi-Fi/host changes, no packet probes or capture.
+
+**Before changes:** recheck exact namespace names, PID lists, interface ownership and bridge membership; record before-host link/main routes/policy-rule snapshots. **After changes:** verify those five new lab links are DOWN, named namespaces still exist, lab IPs still present, host snapshots unchanged (or investigate unrelated WARP churn), no new default route, and no extra devices. Script must STOP on any mismatch; preserve partial state and do not rerun blindly.
+
+**Later R2-E2 (separate approval):** delete specifically the observer's two owned veth interfaces (automatically deleting their peers), the observer's exact `br-ha0`, then the three exact named namespaces after confirming no processes; compare original host networking and ensure no lab objects remain. No broad namespace deletion or host network reset. Successful R2-E1 alone is not cleanup acceptance; reproducible teardown/rebuild contract and post-teardown comparison are needed for full S2.
+
+**Gate:** `CONTROLLED_LAPTOP_LAB_ACCEPTED` remains NOT ACCEPTED. R2-E1 is **NOT AUTHORIZED** until explicitly approved by operator; leave lab intact meanwhile.
