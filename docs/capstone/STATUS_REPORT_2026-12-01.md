@@ -94,3 +94,6 @@ Scientific acceptance remains entirely separate. A failed experiment remains evi
 
 
 **Execution priority update (2026-12-02):** Owner mandates continued work toward S6–S8 before the panel. [S6–S8 critical-path plan](S6_S8_EXECUTION_CRITICAL_PATH_2026-12-02.md) now defines parallel S6-0 oracle/provenance and S8-0 rootless action executor work, followed by conditional S6-1 canonical adapter, S7 integrated live IF/AE if independently compatible, and separately authorized S8-1 exact-namespace reversible block test. S5 no-go and existing R3 authorization restrictions remain in force; no actual live inference or firewall apply is claimed yet.
+
+
+**S6-0 Task A (2026-12-02):** Read-only Codex archaeological review completed with explicit NO-GO for canonical packet-to-115 and S7 frozen-model inference. Pinned 2018/2020 Kitsune references reveal H disabled in 100-feature netStat, differing historical radius formula, 2D radius/magnitude output order inconsistent with frozen schema, `std` label but variance return, and shared H/HH key-state ambiguity. 70/35/10 vs 90/15/10 classification discrepancy remains; primary original N-BaIoT extractor not verified. [S6-0 review](inspection/S6_0_ORACLE_PROVENANCE_REVIEW_2026-12-02.md). Next S8-0 rootless action executor, not yet authorized to apply firewall rules.

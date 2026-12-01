@@ -123,3 +123,8 @@ Every implementation PR requires: Objective, research context, exact relevant fi
 Run IDs follow `HN-AISS-<PHASE>-<YYYYMMDD>-<NNN>` for science-grade experiments; all engineering acceptance checks should also record unique run name, commit, config, timestamp, environment and SHA-256 of new input/raw/derived artifacts. Failed runs are retained.
 
 **Immediate next Codex task:** S6-0 **read-only** source archaeology, explicit 70/35 vs 90/15 classification reconciliation proposal, packet-event time/length & device mapping specification and research authorization packet. In parallel a separate S8-0 **design-first** scoped executor PR can be prepared. No live detector connection or firewall apply commands until their respective research/safety gates.
+
+
+## 2026-12-02 S6-0 Codex Task A review complete
+
+Codex's read-only source archaeology confirmed the lack of a provenance-bound 2018 N-BaIoT generator and surfaced additional radius/magnitude positional mismatch, H/HH shared-state double-update risk, and timestamp semantic mismatch. Independent assistant primary source inspection corroborated these specific findings. Canonical 115 adapter and S7 frozen-model live inference still NO-GO; Task A was only the research investigation. **Next task is S8-0 rootless executor implementation/testing** in safe isolated worktree, with R3 firewall-actuation gate still closed. [Full S6-0 review](inspection/S6_0_ORACLE_PROVENANCE_REVIEW_2026-12-02.md).
