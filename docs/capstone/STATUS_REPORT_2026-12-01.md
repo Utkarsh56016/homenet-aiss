@@ -14,7 +14,7 @@
 | `LAPTOP_S1_PREFLIGHT_ACCEPTED` | **ACCEPTED 2026-12-01** | S1 inspections 1–12: x86 host/routing, tooling, packages, resources, six frozen hashes, benign IF/AE scores, localhost/SQLite trace and six stages, same-event recovery after process restart, final clean shutdown listener and integrity checks |
 | S2 isolated network build | **ACCEPTED — QUALIFIED ENGINEERING SCOPE** | R2-A/B1/B2, R2-C0/C1, R2-D1/D2, R2-E1, R2-E2/E3/E4 documented: bounded owned packet delivery, structural no-uplink evidence, exact cleanup, stable host IPv4/routing; physical-NIC leakage not directly measured |
 | `CONTROLLED_LAPTOP_LAB_ACCEPTED` | **ACCEPTED — SCOPE LIMITED** | Owned x86 netns/veth/bridge build/activation/traffic/deactivation/teardown verified; extra USB `ipheth` classified; no physical NIC packet trace; repeatable rebuild planned for S3-A |
-| `PASSIVE_CAPTURE_ACCEPTED` | **S3-B PARTIAL — FINALIZATION CONTRACT FAILED** | 12 B5 ICMP metadata observations, 6 per direction, two 3/3 owned ping runs, both collector processes exited 0; missing `SESSION_STOP`. PCAP count/hash pending read-only audit; no rerun authorized by failure |
+| `PASSIVE_CAPTURE_ACCEPTED` | **S3-B PARTIAL — OBSERVATION VERIFIED, FINALIZATION FAILED** | B5 saw 12 ICMP packets (6 each direction), 0 reported parse/queue errors, tcpdump PCAP independently verified 12 matching frames and 0 kernel drops; CLI `Stop UTC: None`, JSONL missing `SESSION_STOP` |
 | `PCAP_REPLAY_VERIFIED` (new lab) | PENDING | Existing offline metadata replayer is not an on-lab equivalence result |
 | `B6_B2_LIVE_INFERENCE_ACCEPTED` | NOT AUTHORIZED | Unresolved 100-vs-115 feature and AfterImage semantics/oracle contract |
 | `LIVE_PIPELINE_ACCEPTED` | NOT ACCEPTED | Packet->canonical feature->frozen ML live integration not validated |
@@ -76,3 +76,6 @@ Scientific acceptance remains entirely separate. A failed experiment remains evi
 
 
 **S3-B incident (2026-12-02):** B5 observer capture produced 12 `PACKET_OBSERVED` entries (6/6 ICMP directions), 2 `DEVICE_OBSERVED` and 10 `DEVICE_UPDATED`, but no `SESSION_STOP`; command halted before PCAP parsing and hashes. `LiveSniffer.stop` has a potential timer/main shutdown race. Preserve original local evidence; next read-only forensic file inspection and bounded Codex/GSD lifecycle fix. `PASSIVE_CAPTURE_ACCEPTED` not accepted. See [S3-B incident log](inspection/S3B_B5_SESSION_FINALIZATION_2026-12-02.md).
+
+
+**S3-B forensic closure (2026-12-02):** Original 12-packet PCAP and 12-packet B5 JSONL observed with 6/6 ICMP directions; raw SHA-256s recorded in [incident report](inspection/S3B_B5_SESSION_FINALIZATION_2026-12-02.md). TCPDUMP reports 0 kernel drops; B5 console 0 parse or ingestion queue drops. `Stop UTC: None`, no `SESSION_STOP` conclusively establish missing finalization despite process exit 0. Fix B5 concurrent stop lifecycle with deterministic rootless tests before new capture; S4 independent replay may use immutable existing PCAP, without changing previous failed-run evidence. Full capture gate remains PARTIAL.

@@ -82,3 +82,9 @@ On clean-rebuilt lab, one bounded run captures owned IPv4 ICMP on observer `ha-o
 ## 2026-12-02 S3-B capture: partial, B5 footer missing
 
 Actual owned pings 3/3 in both directions with 12 B5 captured ICMP metadata records (6 each direction); both B5 and tcpdump exit codes 0. The B5 JSONL lacked `SESSION_STOP`, blocking capture acceptance, and the verification script did not reach PCAP count/hash. Hypothesis from source: daemon timer/main-thread `stop()` race; evidence postmortem and rootless regression repair required. Original artifacts remain in operator-local `$HOME/homenet-aiss-evidence/S3B-20261201T185856Z-dAOXonwF`. Panel demo still uses the accepted offline path. No packet rerun until the lifecycle issue has been diagnosed, fixed and tested.
+
+---
+
+## 2026-12-02 S3-B forensic evidence finalized
+
+Postmortem confirms: 12 matching IPv4 ICMP frames present in retained raw PCAP, 12 B5 metadata records matching 6/6 flow directions, tcpdump reported zero kernel drops, B5 console 0 parse and queue drops. B5 console `Stop UTC: None`, JSONL `SESSION_STOP` absent; full B5 lifecycle failed despite exit 0. Exact SHA-256 for PCAP and JSONL in [S3-B incident report](inspection/S3B_B5_SESSION_FINALIZATION_2026-12-02.md). Next fix: deterministic rootless regression plus thread-safe `LiveSniffer.stop()` completion barrier, then a unique validation run. Independently replay retained PCAP for S4 without waiting for more traffic. No live IDS inference or attack claim.
