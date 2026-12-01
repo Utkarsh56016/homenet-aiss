@@ -88,3 +88,10 @@ Actual owned pings 3/3 in both directions with 12 B5 captured ICMP metadata reco
 ## 2026-12-02 S3-B forensic evidence finalized
 
 Postmortem confirms: 12 matching IPv4 ICMP frames present in retained raw PCAP, 12 B5 metadata records matching 6/6 flow directions, tcpdump reported zero kernel drops, B5 console 0 parse and queue drops. B5 console `Stop UTC: None`, JSONL `SESSION_STOP` absent; full B5 lifecycle failed despite exit 0. Exact SHA-256 for PCAP and JSONL in [S3-B incident report](inspection/S3B_B5_SESSION_FINALIZATION_2026-12-02.md). Next fix: deterministic rootless regression plus thread-safe `LiveSniffer.stop()` completion barrier, then a unique validation run. Independently replay retained PCAP for S4 without waiting for more traffic. No live IDS inference or attack claim.
+
+
+---
+
+## B5 repair / integration checkpoint — 2026-12-02
+
+GitHub-verified fix branch cdbb1d4 changes only sniffer.py, cli.py and test_live_ingestion.py; 52 rootless tests passed according to operator/Codex. Draft PR #1 is open and mergeable, unmerged until unique S3-B2 duration-stop observation demonstrates one final SESSION_STOP, complete 12-packet count and no reported errors. No change to frozen research findings, model or presentation boundaries. The original 12-packet PCAP can undergo S4 replay independently.

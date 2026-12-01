@@ -122,3 +122,28 @@ BASH
 **Ship:** Report test evidence and only scoped source changes. Local checkout is `c1b7e794...` with 16 preexisting uncommitted manuscript modifications; **do not perform `git pull`, `git reset`, `git clean` or stage unrelated files**. If branching/commit is needed, use a separate local fix branch and explicitly stage only scoped B5 files. A successful code test is engineering acceptance of the patch, not acceptance of the original incomplete S3-B run. Reverify in a **new** unique lab capture run before full capture acceptance.
 
 **Independent workstream:** S4 replay of the already hashed immutable PCAP can proceed even while this B5 lifecycle patch is being prepared, provided S4 outputs go into a new directory, no original files are modified, original PCAP hash is checked, and the comparison treats processing timestamps and packet timestamps separately.
+
+---
+
+## B5 concurrency fix and S3-B2 verification contract (2026-12-02)
+
+Operator reported Codex fix commit cdbb1d4a6c33d9fac6519f20bd3377c5f4b1f0a8 pushed on fix/b5-capture-lifecycle.
+Independent GitHub review confirmed branch tip and exactly three modified files: src/homenet_aiss/ingestion/sniffer.py, cli.py and tests/test_live_ingestion.py.
+The modified stop() serializes concurrent callers with a completion event, drains the consumer before logging the final session event, preserves finalization errors, and routes SIGINT/SIGTERM to CLI foreground shutdown.
+
+Operator/Codex test report: deterministic overlapping-stop regression failed before repair (second stop returned before finalization) and passed after repair (1.09s).
+Fifty-two tests in 6.13s reportedly passed in live ingestion, PCAP replay, B6A feature contract and stream stats reference parity. These were not independently rerun here.
+Draft PR #1 opened: https://github.com/Utkarsh56016/homenet-aiss/pull/1 . GitHub reported it mergeable; fix branch is one commit ahead, 38 behind main due to separate main-line work. Do not merge until S3-B2 passes and reviewed; no blind local pull/reset/clean because 16 manuscript changes exist.
+
+### S3-B2 test authorization / acceptance contract
+
+- Use only local fix branch at exact cdbb1d4 SHA, with original S3-A namespace inodes sender=4026532844, receiver=4026533149, observer=4026533202.
+- Verify no lab default/external routes, expected endpoint IPv4 and veth peer routes, exactly two bridge ports, no host-facing lab link, no processes in namespaces before capture.
+- Start the patched B5 CLI on observer interface ha-o0 with BPF restricted to IPv4 ICMP between 10.250.42.10 and 10.250.42.20; unbuffered stdout, 18s duration and a 35s outer watchdog.
+- Once CLI readiness confirmed, send exactly three benign ICMP echo requests in each direction. Save each ping transcript, B5 JSONL and CLI console in a fresh unique S3B2 evidence directory outside the repo.
+- Accept only if JSONL has exactly one SESSION_START and one SESSION_STOP, stop timestamp populated, footer last, observed_packet_count=12, six ICMP packets in each direction, 0 reported parse/queue errors, and CLI reports a completed session.
+- Record run directory, exact Git SHA, namespace inodes, BPF, timestamp and SHA-256 hashes; never overwrite the original failed S3-B artifacts.
+- No new PCAP necessary for B5 lifecycle revalidation: original 12-frame PCAP is retained and hashed for independent S4 replay. Never claim simultaneous fresh B5/PCAP parity from two separate sessions.
+- Any failed watchdog or finalization must STOP; no blind rerun. No live 115-feature inference or network enforcement authorized by this B5 test.
+
+Gate B5_LIFECYCLE_PATCH_CODE_REVIEW_PASSED; PASSIVE_CAPTURE_ACCEPTED pending S3-B2 live runtime evidence.
