@@ -108,3 +108,10 @@ The repaired B5 on observer ha-o0 produced exactly 12 ICMP metadata observations
 ## 2026-12-02 S4 PCAP replay acceptance
 
 Two replays of original immutable 12-frame S3-B PCAP produced byte-identical JSONL (`d600c34a...` SHA-256 each). After correcting an assistant shell heredoc syntax error without rerunning replay, S4-R1 compared all 12 packet metadata records in order against same-run B5 capture, with 6/6 directions, and verified original hashes unchanged. `PCAP_REPLAY_VERIFIED` accepted for bounded metadata consistency; not independent parser correctness or compatible 115-feature online IF/AE. Source and derived hashes documented in [S4 inspection](inspection/S4_PCAP_METADATA_REPLAY_2026-12-02.md). Next work: S5 feature/oracle decision and presentation-grade resource/readiness, keeping original offline demo fallback.
+
+
+---
+
+## 2026-12-02 S5 research/feature interoperability review — NO-GO
+
+The frozen N-BaIoT schema requires 115 ordered features; pinned modern netStat emits 100 without H. Clean-room B6-B1 primitives pass 674 reference comparisons, but full live packet-to-vector routing/model binding is not implemented or proved equivalent. Exact 2018 extractor, HH/HpHp std vs variance and radius-version semantics remain unresolved, and the B6-A narrative has a 70/35/10 vs JSON 90/15/10 classification discrepancy. S5 safely records NO-GO pending a separate human-controlled B6-B2 decision. Presentation claim: **offline ML workflow demonstrated, isolated live passive capture and deterministic PCAP metadata replay independently validated; full live packet-to-ML pipeline not validated.** Prioritize S9 runbook/profiling/recovery rather than inventing live detection. See [S5 audit](inspection/S5_FEATURE_COMPATIBILITY_AUDIT_2026-12-02.md).

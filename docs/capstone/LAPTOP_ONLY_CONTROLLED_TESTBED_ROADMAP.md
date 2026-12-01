@@ -1,6 +1,6 @@
 # HomeNet-AiSS — Laptop-only controlled testbed roadmap
 
-**Status:** ACTIVE EXECUTION PLAN; S2 engineering-only accepted (with measurement caveats), S3 verification next
+**Status (2026-12-02):** S1–S4 accepted in limited engineering scope; S5 research-compatibility review completed NO-GO, B6-B2 not authorized; S9 x86 demo/handoff next
 **Established:** 2026-11-29
 **Host:** existing Linux x86_64 laptop only
 **Baseline:** c1b7e7946edbace20c99705935edbeec8de37486 — DRY_RUN_CORE_ACCEPTED
@@ -67,3 +67,8 @@ S0 complete; S1 `LAPTOP_S1_PREFLIGHT_ACCEPTED`; S2 `CONTROLLED_LAPTOP_LAB_ACCEPT
 ## 2026-12-02 S4 gate update
 
 S3 scoped observer passive capture and full B5 session lifecycle accepted after 12-packet repaired run; B5 fix merged to main. **S4 PCAP metadata replay accepted:** 12 ordered packet records matched same-run B5 metadata; two replay outputs byte-identical, immutable source hash retained. This is not canonical N-BaIoT 115-feature live inference. S5 remains human scientific oracle review; systems measurements/panel checks to follow without changing frozen research protocol. Detailed evidence: [S4 inspection](inspection/S4_PCAP_METADATA_REPLAY_2026-12-02.md).
+
+
+## 2026-12-02 S5 decision update — documented no-go
+
+Read-only primary-code and governed-contract audit found frozen 115 vector vs pinned 100-feature extractor, unresolved 2018 generator/std-versus-var/historical radius uncertainty, no independent full-vector oracle, B5 parse timestamp vs PCAP packet-event timestamp distinction, and an internal B6-A prose 70/35/10 versus matrix 90/15/10 contradiction. `S5_READ_ONLY_AUDIT_COMPLETED_NO_GO` is an evidence-based stop, **not** `B6_B2_LIVE_INFERENCE_ACCEPTED`. S6–S8 remain conditional and unapproved. Work next on S9 read-only resource snapshot, accepted offline demo smoke/recovery, panel evidence/limitations and freeze. [S5 audit](inspection/S5_FEATURE_COMPATIBILITY_AUDIT_2026-12-02.md).

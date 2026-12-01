@@ -1,7 +1,7 @@
 # HomeNet-AiSS — Active capstone status checkpoint
 
 **Date:** 2026-12-01
-**Overall:** OFFLINE ENGINEERING ACCEPTED; S1 laptop preflight ACCEPTED; S2 lab build PARTIAL (R2-A/B1/B2, R2-C0/C1, R2-D1/D2, R2-E1 accepted)
+**Overall (latest checkpoint 2026-12-02):** OFFLINE ENGINEERING ACCEPTED; S1–S4 ACCEPTED within scoped x86 testbed limits; S5 READ-ONLY REVIEW NO-GO for canonical live model inference; S9 panel-hardening pending
 **Scope:** Operator-run verification, not scientific experimentation or Jetson hardware testing.
 **Source:** [S1 inspection log](inspection/S1_HOST_INSPECTION_2026-12-01.md), [S2 design proposal](inspection/S2_TOPOLOGY_DESIGN_2026-12-01.md), [November dry-run acceptance](FINAL_CAPSTONE_READINESS.md), [November test evidence](TEST_EVIDENCE.md).
 
@@ -16,7 +16,7 @@
 | `CONTROLLED_LAPTOP_LAB_ACCEPTED` | **ACCEPTED — SCOPE LIMITED** | Owned x86 netns/veth/bridge build/activation/traffic/deactivation/teardown verified; extra USB `ipheth` classified; no physical NIC packet trace; repeatable rebuild planned for S3-A |
 | `PASSIVE_CAPTURE_ACCEPTED` | **ACCEPTED — BOUNDED OWNED ICMP CAPTURE / SESSION LIFECYCLE** | S3-B2 on patched B5: 12/12 ICMP packet observations, 6 each direction, final unique SESSION_STOP with non-null UTC, 0 parser/queue errors; rootless tests reported 52 passed; fix merged PR #1 |
 | `PCAP_REPLAY_VERIFIED` (new lab) | **ACCEPTED — BOUNDED 12-PACKET METADATA PARITY** | Original S3-B PCAP replayed twice byte-identically; recovered S4-R1 compared all 12 matching same-run B5 observations in order and verified original evidence hashes unchanged; no model inference |
-| `B6_B2_LIVE_INFERENCE_ACCEPTED` | NOT AUTHORIZED | Unresolved 100-vs-115 feature and AfterImage semantics/oracle contract |
+| `B6_B2_LIVE_INFERENCE_ACCEPTED` | **NOT AUTHORIZED — S5 READ-ONLY NO-GO** | Pinned netStat emits 100 vs frozen 115, original 2018 extractor/2D std-vs-var/radius unresolved; B6-A narrative 70/35/10 vs JSON matrix 90/15/10 discrepancy; no independent packet→115 oracle or device mapping |
 | `LIVE_PIPELINE_ACCEPTED` | NOT ACCEPTED | Packet->canonical feature->frozen ML live integration not validated |
 | `ANOMALY_INFERENCE_DEMO_ACCEPTED` | NOT AUTHORIZED | Synthetic OOD research protocol remains unapproved; no attack demonstration claimed |
 | `NETWORK_ENFORCEMENT_ACCEPTED` | NOT AUTHORIZED | Receipts remain simulated; no rules applied |
@@ -88,3 +88,6 @@ Scientific acceptance remains entirely separate. A failed experiment remains evi
 
 
 **S4 acceptance (2026-12-02):** Operator initial attempt produced two byte-identical 12-packet replay JSONLs but malformed assistant-supplied heredoc prevented comparison; corrected S4-R1 reused those existing derived files and passed ordered packet metadata parity (12/12, 6/6 ICMP directions), original source immutability and replay-index/source-hash checks. Derived replay SHA-256 `d600c34aeccae811f39a3030bcaf2d7f2afc7619f29ec7fc3fdc164b367bb91c`; comparison SHA-256 `fe5b822e75ff33abc72e73fa1fd74311d32b77dde476b97f2bcdaa1a60f6a39d`. Gate `PCAP_REPLAY_VERIFIED` accepted for bounded metadata consistency **only**; independent parser oracle and packet-to-115-feature live inference remain unresolved. See [S4 inspection](inspection/S4_PCAP_METADATA_REPLAY_2026-12-02.md).
+
+
+**S5 read-only review (2026-12-02):** Source-code/contract audit formally records `S5_READ_ONLY_AUDIT_COMPLETED_NO_GO`; no B6-B2 adapter authorization or live detector inference. Corrected B6-A markdown table status-count **70/35/10** conflicts with direct 115-row JSON matrix aggregation **90/15/10** (verified/inferred/unresolved). This is an evidence inconsistency to reconcile in a separate versioned review. B5 runtime timestamps are parse/processing-time and cannot silently substitute for PCAP event times in damped stream calculations. Original N-BaIoT extractor, 2D std/variance and historical radius concerns persist. Next S9 laptop panel-hardening, preserve offline demo. See [S5 inspection](inspection/S5_FEATURE_COMPATIBILITY_AUDIT_2026-12-02.md).
