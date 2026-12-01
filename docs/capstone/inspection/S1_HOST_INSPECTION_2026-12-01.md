@@ -700,3 +700,129 @@ HOMENET_AISS_RESOURCE_ROOT="$PWD" \
 **Side effects:** Restarts one loopback-only service, reads frozen trusted resources and opens the existing disposable SQLite DB. No privilege escalation, packet capture or network/firewall change. Stop with Ctrl+C later, after the GET-only verification.
 
 **Next after startup:** S1 inspection 11B — GET-only health, `/v1/events/HN-AISS-DEMO-20261201101332-ed6d11d6`, `/v1/stages?correlation_id=...`, and summary/list queries; prove the prior event survives process restart. S1 still PARTIAL; research/actuation gates remain closed.
+
+---
+
+## S1 inspection 11A — Same-database restart succeeded (2026-12-01)
+
+**Source:** Operator-pasted Terminal A output of the previously approved restart procedure using the existing `/tmp/homenet-aiss-s1-Qszugt/panel-service.sqlite3` file.
+
+**Inspection verdict: PASS for restart/startup; overall S1 PARTIAL / NOT ACCEPTED until contents are checked after restart.**
+
+- The `service-inspection9.json` file passed the pinned SHA-256 verification before restart.
+- Port 8765 listener check produced no entries before launch.
+- Frozen Danmini seed-42 fixture/model preflight passed against the **same** pre-existing SQLite DB path.
+- Printed `OFFLINE_DEMO`, `SIMULATED_OFFLINE`, no network enforcement.
+- New Uvicorn process PID `898179` reported `Application startup complete`, listening on loopback `http://127.0.0.1:8765`.
+- Browser activity after restart produced HTTP 200 for GET `/health`, `/v1/events`, `/v1/stages?correlation_id=HN-AISS-DEMO-20261201101332-ed6d11d6&limit=6`, `/v1/failures`, `/v1/devices`, `/v1/runtime/capabilities` and dashboard root. Favicon HTTP 404 remains nonblocking.
+- HTTP 200 by itself does **not** establish that expected event/stage records were returned in the response body. No fresh POST was recorded in the reported restart log.
+- The operator has not modified physical network configuration, live inference or firewall enforcement in this step.
+
+### S1 inspection 11B — GET-only persistence after restart
+
+**Goal:** Confirm the same previously committed event, all six correlated stages, scores, decision and simulated receipt are still retrievable from the restarted service, with exactly one event. Uses the SHA-verified inspection-9 summary as expected baseline and saves an exclusive non-research summary `service-inspection11b.json` only on PASS.
+
+**Precondition:** Terminal A remains running on `127.0.0.1:8765` with original SQLite path. Run the block once in Terminal B; there are **no POST operations**.
+
+```bash
+cd /home/mishaz/Documents/homenet-aiss || exit 1
+
+.venv/bin/python - <<'PY'
+from pathlib import Path
+import hashlib, json, sys
+import httpx
+
+root = Path("/tmp/homenet-aiss-s1-Qszugt")
+previous = root / "service-inspection9.json"
+output = root / "service-inspection11b.json"
+expected_sha = "e38e674f1aceda7c0b36cdb324d3bb01e001d944190bf058c7e583a258131c68"
+expected_id = "HN-AISS-DEMO-20261201101332-ed6d11d6"
+expected_stages = [
+    "INPUT", "VALIDATION", "DETECTION", "POLICY_DECISION",
+    "ACTION_PROPOSED", "ACTION_SIMULATED"
+]
+
+if not previous.is_file() or output.exists():
+    sys.exit("STOP: previous evidence missing or new output already exists")
+if hashlib.sha256(previous.read_bytes()).hexdigest() != expected_sha:
+    sys.exit("STOP: inspection 9 summary checksum changed")
+original = json.loads(previous.read_text())
+if original["event_id"] != expected_id:
+    sys.exit("STOP: prior recorded event ID disagrees; no HTTP requests sent")
+
+try:
+    with httpx.Client(base_url="http://127.0.0.1:8765", timeout=15, trust_env=False) as client:
+        checks = [
+            ("HEALTH", "/health", None),
+            ("OLD_EVENT", "/v1/events/" + expected_id, None),
+            ("STAGES", "/v1/stages", {"correlation_id": expected_id}),
+            ("EVENTS", "/v1/events", {"device": "Danmini_Doorbell", "final_action": "MONITOR"})
+        ]
+        data = {}
+        for label, path, params in checks:
+            response = client.get(path, params=params)
+            print(f"{label}_HTTP: {response.status_code}")
+            response.raise_for_status()
+            data[label] = response.json()
+
+    health, event, stages, events = (data[key] for key in
+                                    ("HEALTH", "OLD_EVENT", "STAGES", "EVENTS"))
+    names = [item["stage"] for item in stages["items"]]
+    event_ids = [item["event_id"] for item in events["items"]]
+
+    print("HEALTH:", health["status"], health["mode"], health["action_mode"])
+    print("PERSISTED_EVENT_COUNT:", health["persistence"]["event_count"])
+    print("RECOVERED_EVENT_ID:", event["event_id"])
+    print("RECOVERED_ACTION:", event["final_action"])
+    print("RECOVERED_RECEIPT:", event["action_receipt"]["status"])
+    print("RECOVERED_STAGES:", stages["total_count"], names)
+    print("MATCHING_EVENT_COUNT:", events["total_count"])
+
+    if not (
+        health["status"] == "HEALTHY"
+        and health["mode"] == "OFFLINE_DEMO"
+        and health["action_mode"] == "SIMULATED_OFFLINE"
+        and health["persistence"]["event_count"] == 1
+        and event["event_id"] == expected_id
+        and event["scientific_evidence_role"] == "NOT_PUBLICATION_EXPERIMENT_EVIDENCE"
+        and event["final_action"] == "MONITOR"
+        and event["action_receipt"]["status"] == "SIMULATED"
+        and abs(event["detector_results"]["isolation_forest"]["score"] - original["if_score"]) < 1e-12
+        and abs(event["detector_results"]["autoencoder"]["score"] - original["ae_score"]) < 1e-12
+        and event["policy_decisions"] == original["policy_actions"]
+        and stages["total_count"] == 6
+        and names == expected_stages
+        and all(item["correlation_id"] == expected_id for item in stages["items"])
+        and events["total_count"] == 1
+        and event_ids == [expected_id]
+    ):
+        sys.exit("RESULT: S1 INSPECTION 11B FAILED — preserve DB, do not generate another event")
+
+    report = {
+        "inspection": "S1-11B", "test": "GET_ONLY_RESTART_RETENTION",
+        "previous_event": expected_id, "event_count": health["persistence"]["event_count"],
+        "recovered_action": event["final_action"],
+        "receipt_status": event["action_receipt"]["status"],
+        "stages": names, "outcome": "PASS",
+        "scientific_evidence_role": event["scientific_evidence_role"]
+    }
+    with output.open("x", encoding="utf-8") as f:
+        json.dump(report, f, indent=2)
+        f.write("\n")
+    print("SAVED:", output)
+    print("SHA256:", hashlib.sha256(output.read_bytes()).hexdigest())
+    print("RESULT: S1 INSPECTION 11B PASS")
+except (httpx.HTTPError, KeyError, ValueError, TypeError) as exc:
+    print("RESULT: S1 INSPECTION 11B FAILED — preserve state; no POST/retry")
+    print(type(exc).__name__ + ":", exc)
+    sys.exit(1)
+PY
+```
+
+**Healthy result:** four HTTP 200 responses, mode `OFFLINE_DEMO / SIMULATED_OFFLINE`, SQLite event count exactly 1, recovered ID `HN-AISS-DEMO-20261201101332-ed6d11d6`, action MONITOR and receipt SIMULATED, six exact correlated stage names, matching model scores/policy from inspection 9, stored record still labeled `NOT_PUBLICATION_EXPERIMENT_EVIDENCE`; saved new report with SHA-256 and final PASS.
+
+**Failure meaning:** non-200 result, missing event, empty stages, additional events, changed scores or receipt means the restart-retention acceptance condition failed. Do not invent a success or run another POST to mask the failure. Preserve SQLite database and paste exact outputs for diagnosis.
+
+**Side effects:** GET-only HTTP calls to localhost, reading the prior evidence summary, and (only after all checks pass) creating one JSON summary in the existing `/tmp` directory. The SQLite library may update its WAL/journal bookkeeping, but no application decision should be created. No sudo, network namespace changes, packet capture or firewall actions.
+
+**After PASS:** Close Terminal A with Ctrl+C; perform final S1 gate assessment and checkpoint review before separately discussing S2 topology design. Hardware testbed is not yet created.
