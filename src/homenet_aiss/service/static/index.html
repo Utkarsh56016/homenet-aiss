@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>HomeNet-AiSS — IoT Security Decision Console</title>
-  <link rel="stylesheet" href="/static/app.css?v=6">
+  <link rel="stylesheet" href="/static/app.css?v=7">
 </head>
 <body>
   <!-- Header -->
@@ -105,6 +105,14 @@
         <div class="non-research-pill">DEMO EVENT — NOT RESEARCH EVIDENCE</div>
       </div>
 
+      <section class="lab-observer" aria-label="Lab operations">
+        <div class="lab-observer-head"><strong>LIVE_PACKET_OBSERVATION</strong><span id="lab-status">NOT_AVAILABLE</span></div>
+        <p>Read-only B5 log · no live model inference · timestamps are B5 processing time</p>
+        <p>Session <span id="lab-session">—</span> · packets <span id="lab-count">0</span> · last event <span id="lab-time">—</span></p>
+        <div id="lab-packets">No packet observations.</div><div id="lab-devices">No discovered devices.</div>
+        <p>OFFLINE_FROZEN_INFERENCE: approved fixture below · SIMULATED_OFFLINE: policy receipts below</p>
+        <p>LAB_ENFORCEMENT: NOT_AVAILABLE · lifetime, independent verification and rollback history unavailable</p>
+      </section>
       <!-- Decision Pipeline Telemetry Canvas -->
       <div class="pipeline-canvas">
         <div class="map-bg"></div>
@@ -322,6 +330,6 @@
     </div>
   </div>
 
-  <script src="/static/app.js?v=8"></script>
+  <script src="/static/app.js?v=9"></script>
 </body>
 </html>

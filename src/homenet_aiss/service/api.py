@@ -123,6 +123,13 @@ def create_app(service: DecisionService | None = None) -> FastAPI:
             recorded = getattr(err, "failure_recorded", False)
         return {"X-Correlation-ID": correlation, "X-Failure-Recorded": str(recorded).lower()}
 
+    @app.get("/v1/lab/observation", tags=["Lab Observation"])
+    def lab_observation():
+        """Read only the evidence file selected in the operator environment."""
+        import os
+        from homenet_aiss.service.live_observer import snapshot
+        return snapshot(os.getenv("HOMENET_AISS_OBSERVER_ROOT"), os.getenv("HOMENET_AISS_OBSERVER_FILE"))
+
     # --- API Routes ---
 
     @app.get(
