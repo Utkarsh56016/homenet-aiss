@@ -558,6 +558,27 @@
     } finally { refreshInProgress = false; }
   }
 
+  async function refreshLabObservation() {
+    try {
+      const response = await fetch('/v1/lab/observation', {cache: 'no-store'});
+      if (!response.ok) throw new Error('unavailable');
+      const data = await response.json();
+      document.getElementById('lab-status').textContent = data.status + (data.status === 'ACTIVE' ? ' (recent log; collector not verified)' : '');
+      document.getElementById('lab-session').textContent = data.session_id || '—';
+      document.getElementById('lab-count').textContent = String(data.packet_count);
+      document.getElementById('lab-time').textContent = data.last_event_utc || '—';
+      document.getElementById('lab-packets').textContent = data.packets.length ? data.packets.map(p => `${p.timestamp_utc} · ${p.src_ip || p.src_mac || '?'} → ${p.dst_ip || p.dst_mac || '?'} · ${p.protocol || '?'}`).join(' | ') : 'No packet observations.';
+      document.getElementById('lab-devices').textContent = data.devices.length ? 'Devices: ' + data.devices.map(d => `${d.mac} (${d.ips.join(', ') || 'no IP'})`).join(' | ') : 'No discovered devices.';
+    } catch (_) {
+      document.getElementById('lab-status').textContent = 'NOT_AVAILABLE';
+      document.getElementById('lab-session').textContent = '—';
+      document.getElementById('lab-count').textContent = '0';
+      document.getElementById('lab-time').textContent = '—';
+      document.getElementById('lab-packets').textContent = 'No packet observations.';
+      document.getElementById('lab-devices').textContent = 'No discovered devices.';
+    }
+  }
+
   // --- Initialization ---
 
   async function init() {
@@ -583,6 +604,8 @@
 
       // 2. Initial Data Refresh
       await refreshData();
+      await refreshLabObservation();
+      setInterval(refreshLabObservation, 3000);
 
       // 3. Start Polling
       state.pollTimer = setInterval(refreshData, state.pollIntervalMs);

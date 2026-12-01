@@ -553,3 +553,8 @@ body {
   .simulated-note, .event-table, .sse-bar, .form-label, .modal-title,
   .hdr-stat, .badge, .empty-desc { font-size: 12px; }
 }
+
+.lab-observer { margin: 12px 16px; padding: 14px; border: 1px solid var(--border); background: var(--bg-card); color: var(--text-primary); font-size: 12px; overflow-wrap: anywhere; }
+.lab-observer-head { display: flex; justify-content: space-between; gap: 10px; color: var(--accent); }
+.lab-observer p { margin: 6px 0; }
+#lab-packets, #lab-devices { margin: 5px 0; max-height: 135px; overflow: auto; }
