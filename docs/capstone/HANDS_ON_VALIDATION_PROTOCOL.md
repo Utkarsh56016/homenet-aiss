@@ -54,3 +54,11 @@ S1 is COMPLETE only once the operator provides traceable evidence for (1) exact 
 ## Cross-chat handoff
 
 In a new HomeNet-AiSS project chat: read `AGENTS.md`, `.planning/STATE.md`, `docs/capstone/HANDS_ON_VALIDATION_PROTOCOL.md`, `docs/capstone/LAPTOP_ONLY_CONTROLLED_TESTBED_ROADMAP.md`, and the most recent `docs/capstone/inspection/` log. Start from the recorded gate and **ask for fresh operator outputs before asserting local host state**. GitHub is the shared code/documentation record, not a live shell and not a guarantee that a new chat has automatically loaded these files.
+
+---
+
+## Owner execution preference update — 2026-12-02
+
+The owner explicitly instructed the team to proceed with remaining testing without repeated approval questions, aiming for a final presentation on 2026-12-05. Treat this as **standing procedural approval for bounded, lab-owned, laptop-only R2 engineering stages that have a documented safe scope and stop criteria** (including the previously scoped R2-E2 teardown). Continue the same operator-runs-and-pastes-evidence loop and do not infer success from permission. Avoid any execution that touches host Wi-Fi/WARP, Docker/libvirt, system firewall/routes or uncontrolled networks unless a new specific design and safety review independently establishes authorization; there is no standing authority to modify those objects.
+
+**Research boundaries unchanged:** R3/B6-B2 115-feature live semantic equivalence, governed synthetic OOD, actual network enforcement and publication-facing scientific claims cannot be approved wholesale by a blanket `all approved` message. Retain explicit research gates, immutable raw experiment evidence, and reviewer-verified results. The project's safest fully accepted presentation fallback remains `DRY_RUN_CORE_ACCEPTED` until new controlled-live capabilities are actually validated. Operator can stop at any point.

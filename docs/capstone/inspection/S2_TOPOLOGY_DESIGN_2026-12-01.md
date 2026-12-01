@@ -1274,3 +1274,162 @@ After **separate explicit owner approval**, first revalidate names and process a
 **Reproducibility caveat:** After R2-E2, require a final evidence review comparing host snapshots and recording the tested create/verify/activate/traffic/deactivate/delete sequence and available raw terminal evidence. R2-E2 alone does not establish scientifically calibrated isolation metrics, contemporaneous physical-NIC zero-leakage, or publication-grade performance. Preserve frozen research protocols and historical GSD milestones.
 
 **Current authorization:** R2-E2 deletion is **NOT AUTHORIZED**. Existing lab namespaces, bridge, veths and endpoint addresses remain in place but their five lab links are DOWN.
+
+---
+
+## R2-E2 — Owner authorization and safeguarded exact-name teardown (2026-12-02)
+
+**Owner instruction:** `yeah bro its all aproved from not dont even ask we gotta complete this entire testing and make this project done and ready for final presentation on 5 dec`. This is explicit approval for the **already planned, owned, laptop-local R2-E2 teardown**, and a standing preference not to interrupt remaining bounded, isolated R2 engineering tests with repeated approval prompts. It does **not** waive safety checks, owner-run execution, scientific/research protocol evidence, the B6-B2 independent oracle decision, or permissions to change host Wi-Fi/WARP/firewall/enforcement.
+
+**Scope:** Delete only the two `hn-aiss-observer` bridge-owned veth ends `ha-o0`, `ha-o1` (which also remove the linked sender/receiver peers), observer-local bridge `br-ha0`, and named namespaces `hn-aiss-sender`, `hn-aiss-receiver`, `hn-aiss-observer`. Existing five lab links were already verified DOWN in R2-E1; this operation removes them and their in-namespace addresses as a consequence. No other namespaces, Docker/libvirt, Wi-Fi, WARP, system routing, firewall, network sysctls or research files are affected by the intended commands.
+
+**R2-E2 state:** AUTHORIZED / OPERATOR EXECUTION PENDING; the command below is not a verified result.
+
+### One-shot local teardown command
+
+```bash
+bash <<'BASH'
+set -Eeuo pipefail
+trap 'rc=$?; echo "RESULT: R2-E2 STOP/FAIL (exit $rc at line $LINENO). DO NOT rerun; preserve output and partial state." >&2' ERR
+stop() { echo "STOP: $*" >&2; exit 1; }
+
+s=hn-aiss-sender
+r=hn-aiss-receiver
+o=hn-aiss-observer
+
+echo "========== R2-E2 EXACT-OBJECT PRECHECK =========="
+sudo -v || exit 1
+[ "$(readlink /proc/self/ns/net)" = 'net:[4026531833]' ] ||
+  stop "Not executing from original host netns"
+
+for item in "$s:4026533173:2" "$r:4026533233:2" "$o:4026533286:4"; do
+  IFS=: read -r ns expected_inode expected_links <<< "$item"
+  [ -e "/run/netns/$ns" ] || stop "Missing named namespace $ns"
+  inode="$(sudo stat -Lc '%i' "/run/netns/$ns")"
+  [ "$inode" = "$expected_inode" ] ||
+    stop "$ns inode mismatch: $inode; refusing to delete unexpected namespace"
+  [ -z "$(sudo ip netns pids "$ns")" ] ||
+    stop "Process inside $ns; no deletion allowed"
+  actual="$(sudo ip -n "$ns" -o link show | wc -l)"
+  [ "$actual" -eq "$expected_links" ] ||
+    stop "$ns link count $actual; expected $expected_links"
+  sudo ip -n "$ns" link show dev lo >/dev/null
+  if sudo ip -n "$ns" -4 route show table all | grep -Eq '^default([[:space:]]|$)'; then
+    stop "$ns IPv4 default route present"
+  fi
+  if sudo ip -n "$ns" -6 route show table all | grep -Eq '^default([[:space:]]|$)'; then
+    stop "$ns IPv6 default route present"
+  fi
+  echo "OWNED: $ns inode=$inode links=$actual no-process/default-route"
+done
+
+for item in "$s:ha-s0:10.250.42.10/24" "$r:ha-r0:10.250.42.20/24"; do
+  IFS=: read -r ns dev address <<< "$item"
+  [[ "$(sudo ip -n "$ns" -o -4 addr show dev "$dev")" == *"inet $address "* ]] ||
+    stop "$ns/$dev address mismatch"
+done
+
+for item in "$s:ha-s0" "$r:ha-r0" "$o:br-ha0" "$o:ha-o0" "$o:ha-o1"; do
+  IFS=: read -r ns dev <<< "$item"
+  flags="$(sudo ip -n "$ns" -o link show dev "$dev" | awk -F'[<>]' '{print $2}')"
+  [[ ",$flags," != *",UP,"* ]] || stop "$ns/$dev unexpectedly UP"
+done
+
+for item in "$s:ha-s0:$o:ha-o0" "$r:ha-r0:$o:ha-o1"; do
+  IFS=: read -r ns dev peer_ns peer_dev <<< "$item"
+  our_idx="$(sudo ip netns exec "$ns" cat "/sys/class/net/$dev/ifindex")"
+  our_peer="$(sudo ip netns exec "$ns" cat "/sys/class/net/$dev/iflink")"
+  peer_idx="$(sudo ip netns exec "$peer_ns" cat "/sys/class/net/$peer_dev/ifindex")"
+  peer_link="$(sudo ip netns exec "$peer_ns" cat "/sys/class/net/$peer_dev/iflink")"
+  [ "$our_peer" = "$peer_idx" ] && [ "$peer_link" = "$our_idx" ] ||
+    stop "Peer identity mismatch $ns/$dev ↔ $peer_ns/$peer_dev"
+done
+
+for dev in ha-o0 ha-o1; do
+  [[ "$(sudo ip -n "$o" -o link show dev "$dev")" == *"master br-ha0"* ]] ||
+    stop "Unexpected bridge membership for $dev"
+done
+members="$(sudo ip netns exec "$o" bridge link show)"
+echo "$members"
+[ "$(printf '%s\n' "$members" | grep -c 'master br-ha0')" -eq 2 ] ||
+  stop "Unexpected bridge member count"
+if ip -o link show | grep -Eq '(^|[ :])(ha-s0|ha-r0|ha-o0|ha-o1|br-ha0)(@|:)'; then
+  stop "Lab-named interface unexpectedly on host"
+fi
+
+host_ns="$(readlink /proc/self/ns/net)"
+host_links="$(ip -o link show)"
+host_addr4="$(ip -o -4 addr show)"
+host_main4="$(ip -4 route show table main)"
+host_main6="$(ip -6 route show table main)"
+host_rule4="$(ip -4 rule show)"
+host_rule6="$(ip -6 rule show)"
+host_bridge_ports="$(bridge link show)"
+host_veth="$(ip -d -br link show type veth)"
+forward4="$(sysctl -n net.ipv4.ip_forward)"
+echo "PRECHECK: exact owned objects confirmed, no resident processes"
+echo "HOST_NETNS: $host_ns"
+
+echo "========== DELETE ONLY TWO OBSERVER VETH ENDPOINTS =========="
+sudo ip -n "$o" link del dev ha-o0
+sudo ip -n "$o" link del dev ha-o1
+
+for ns in "$s" "$r"; do
+  [ "$(sudo ip -n "$ns" -o link show | wc -l)" -eq 1 ] ||
+    stop "Unexpected leftover link in $ns after veth deletion"
+  sudo ip -n "$ns" link show dev lo >/dev/null
+done
+[ "$(sudo ip -n "$o" -o link show | wc -l)" -eq 2 ] ||
+  stop "Observer should have only lo and br-ha0 after veth deletion"
+echo "PASS: both veth peers removed from endpoint namespaces"
+
+echo "========== DELETE ONLY OBSERVER LAB BRIDGE =========="
+sudo ip -n "$o" link del dev br-ha0
+[ "$(sudo ip -n "$o" -o link show | wc -l)" -eq 1 ] ||
+  stop "Observer has unexpected link after bridge deletion"
+sudo ip -n "$o" link show dev lo >/dev/null
+echo "PASS: observer bridge removed"
+
+echo "========== DELETE EXACT THREE NAMED NAMESPACES =========="
+for ns in "$s" "$r" "$o"; do
+  [ -z "$(sudo ip netns pids "$ns")" ] ||
+    stop "$ns now contains a process"
+  echo "DELETE_NAMESPACE: $ns"
+  sudo ip netns del "$ns"
+done
+
+echo "========== POST-TEARDOWN INVENTORY =========="
+sudo ip netns list
+for ns in "$s" "$r" "$o"; do
+  [ ! -e "/run/netns/$ns" ] || stop "Namespace handle remains: $ns"
+  if sudo ip netns list | awk '{print $1}' | grep -Fxq "$ns"; then
+    stop "Namespace still listed: $ns"
+  fi
+done
+if ip -o link show | grep -Eq '(^|[ :])(ha-s0|ha-r0|ha-o0|ha-o1|br-ha0)(@|:)'; then
+  stop "Lab-named link remains on host"
+fi
+
+echo "========== HOST PRESERVATION CHECK =========="
+[ "$(readlink /proc/self/ns/net)" = "$host_ns" ] || stop "Host namespace changed"
+[ "$(ip -o link show)" = "$host_links" ] || stop "Host links changed"
+[ "$(ip -o -4 addr show)" = "$host_addr4" ] || stop "Host IPv4 addresses changed"
+[ "$(ip -4 route show table main)" = "$host_main4" ] || stop "Host IPv4 main routes changed"
+[ "$(ip -6 route show table main)" = "$host_main6" ] || stop "Host IPv6 main routes changed"
+[ "$(ip -4 rule show)" = "$host_rule4" ] || stop "Host IPv4 rules changed"
+[ "$(ip -6 rule show)" = "$host_rule6" ] || stop "Host IPv6 rules changed"
+[ "$(bridge link show)" = "$host_bridge_ports" ] || stop "Host bridge ports changed"
+[ "$(ip -d -br link show type veth)" = "$host_veth" ] || stop "Host veth inventory changed"
+[ "$(sysctl -n net.ipv4.ip_forward)" = "$forward4" ] || stop "Host IPv4 forwarding changed"
+echo "HOST_SNAPSHOT: unchanged"
+echo "RESULT: R2-E2 EXACT-NAME CLEANUP AND HOST RESTORATION PASS"
+BASH
+```
+
+**Safety properties:** Validate the original host network namespace `net:[4026531833]` and exact original namespace inodes sender `4026533173`, receiver `4026533233`, observer `4026533286` before any deletion; this prevents accidentally deleting a replaced/misidentified namespace. Validate exact link counts (2/2/4), no resident namespace processes, no default routes, all five lab links administratively DOWN, exact two endpoint IPs, cross-namespace veth `ifindex`/`iflink` peer identity, exactly two intended observer bridge members and no host-visible lab interface. Record host network identity, links, IPv4 addresses, main IPv4/IPv6 routes, IPv4/IPv6 policy rules, bridge membership, veth inventory and IPv4 forwarding state.
+
+**Order:** Delete observer `ha-o0`, `ha-o1` sequentially; verify endpoint peer removal. Delete observer `br-ha0`; verify observer only loopback. Delete all three exact named namespaces sequentially and verify namespace names/handles absent. Compare host state to in-process baseline; no packet generation or capture, and no changes to unrelated host networking.
+
+**Fail-stop:** No blind rerun if an error occurs after partial deletion. Preserve output; inspect exact surviving namespace and devices. Before deleting a namespace the script rechecks for resident PIDs. A namespace could still be referenced by external file descriptors not shown in `ip netns pids`; unexpected remnants require a bounded follow-up, not host network reset. A differing host WARP/route snapshot could be unrelated asynchronous activity; investigate rather than misassigning causality. Zero physical-NIC packet leakage was never directly measured, regardless of teardown success.
+
+**Next milestone:** after operator outputs are verified, decide `R2_E2_EXACT_TEARDOWN_ACCEPTED` and whether the scoped `CONTROLLED_LAPTOP_LAB_ACCEPTED` criteria have been fulfilled, preserving the physical NIC measurement limitation. Continue staged S3/S4 capture/replay tests by rebuilding an owned isolated topology with verified scripts rather than pretending the torn-down lab remains operational.

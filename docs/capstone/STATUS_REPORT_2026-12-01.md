@@ -12,7 +12,7 @@
 | S0 laptop-only scope | COMPLETE | Jetson removed from active execution by project owner; original proposal limitations retained |
 | `DRY_RUN_CORE_ACCEPTED` | ACCEPTED (prior release) | 281 isolated regression tests, 83 final targeted tests, 15 browser screenshots and wheel checks in documented 2026-11-29 engineering sprint |
 | `LAPTOP_S1_PREFLIGHT_ACCEPTED` | **ACCEPTED 2026-12-01** | S1 inspections 1–12: x86 host/routing, tooling, packages, resources, six frozen hashes, benign IF/AE scores, localhost/SQLite trace and six stages, same-event recovery after process restart, final clean shutdown listener and integrity checks |
-| S2 isolated network build | **PARTIAL — R2-A/B1/B2, R2-C0/C1, R2-D1/D2, R2-E1 ACCEPTED; R2-E2 NOT AUTHORIZED** | Five owned lab links DOWN, bridge and peers retained, endpoint IP assertions and host preservation checks passed; exact-name deletion/cleanup pending |
+| S2 isolated network build | **PARTIAL — R2-A/B1/B2, R2-C0/C1, R2-D1/D2, R2-E1 ACCEPTED; R2-E2 AUTHORIZED; OPERATOR EXECUTION PENDING** | Five owned lab links DOWN, bridge and peers retained, endpoint IP assertions and host preservation checks passed; exact-name deletion/cleanup pending |
 | `CONTROLLED_LAPTOP_LAB_ACCEPTED` | NOT ACCEPTED | Structural no-uplink evidence and bounded connectivity recorded; final exact-name cleanup, host restoration and reproducibility review pending; zero physical NIC leakage was not directly measured |
 | `PASSIVE_CAPTURE_ACCEPTED` | NOT REVALIDATED | B5 previous engineering acceptance is not physical/virtual controlled-live acceptance |
 | `PCAP_REPLAY_VERIFIED` (new lab) | PENDING | Existing offline metadata replayer is not an on-lab equivalence result |
