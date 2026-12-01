@@ -549,3 +549,38 @@ BASH
 **Side effects:** Reads Linux sysfs/netns state, addresses/routes and bridge ports with sudo. No packet transmission, interface activation, root namespace mutation, Git worktree modification, or host firewall/VPN changes. The only expected host-side effect is sudo authentication logging.
 
 **Next gate:** On PASS, separately review authorization for R2-B2 (assign only `10.250.42.10/24` and `10.250.42.20/24` and bring approved lab links UP), followed by independent static isolation verification R2-C before any bounded benign traffic R2-D. R2-B2 **not yet authorized**.
+
+---
+
+## R2-C0 — Independent read-only topology ownership audit: PASS (2026-12-01)
+
+**Source:** Operator-pasted output of the prescribed R2-C0 `ifindex/iflink`, netns link/address/route/process, bridge and host lab-name checks. **Verdict: `R2_C0_OWNERSHIP_AUDIT_ACCEPTED` for the inactive topology; active-state isolation is NOT YET VERIFIED.**
+
+| Check | Observed result |
+|---|---|
+| Sender veth peer | `hn-aiss-sender/ha-s0 (ifindex=2, iflink=3)` ↔ `hn-aiss-observer/ha-o0 (ifindex=3, iflink=2)` |
+| Receiver veth peer | `hn-aiss-receiver/ha-r0 (ifindex=2, iflink=4)` ↔ `hn-aiss-observer/ha-o1 (ifindex=4, iflink=2)` |
+| Sender links | `lo` DOWN, `ha-s0@if3` DOWN |
+| Receiver links | `lo` DOWN, `ha-r0@if4` DOWN |
+| Observer links | `lo`, `br-ha0`, `ha-o0@if2`, `ha-o1@if2`, all DOWN |
+| IPv4 addresses | None printed for lab interfaces |
+| IPv6 addresses | None printed for lab interfaces |
+| IPv4/IPv6 routes (table all) | No entries printed for any of the three netns |
+| Namespace PIDs | Empty for sender, receiver and observer at inspection time |
+| Bridge | `ha-o0` and `ha-o1` are only listed members; each `state disabled` and `M-DOWN` |
+| Host lab interface-name check | `PASS: no named lab interface in default host namespace` |
+| Operator script verdict | `RESULT: R2-C0 READ-ONLY OWNERSHIP AUDIT PASS` |
+
+**Interpretation and limits:** Independent kernel cross-references positively validate both intended veth relationships across network namespaces and absence of named host-side lab interfaces in the checked output. There is no observed IPv4/IPv6 configured routing in the lab; no processes or traffic. This audit does **not** demonstrate link-up IPv6 behavior, packet forwarding, host/WARP separation under active traffic, or packet-capture correctness. The `ifindex` value of 2 in two different namespaces is normal: interface indices are namespace-local.
+
+### Next proposed R2-B2 — Address and activate lab links (NOT YET AUTHORIZED)
+
+**Bounded proposed actions:** In the existing R2-A namespaces and R2-B1 interfaces only, assign `10.250.42.10/24` to sender's `ha-s0` and `10.250.42.20/24` to receiver's `ha-r0`; bring up sender/receiver loopback, endpoint veth, observer `br-ha0`, and observer `ha-o0`/`ha-o1` only. The bridge itself stays without IPv4/IPv6 application address. No lab default gateway, DNS forwarding, host route/policy changes, WARP/WLAN link, `iptables`/`nft`, NAT, or attachment to Docker/libvirt.
+
+**Sequence after separate explicit approval:** Revalidate existing namespace/link ownership and lab process absence, take pre-change host network snapshots, assign only the two IPv4 addresses, bring up only named lab links, verify exact assigned addresses, namespace IPv4/IPv6 routes, host lab-name absence and host snapshots. Stop on first unexpected condition and **do not generate deliberate packet probes** before separate R2-C active-state isolation review.
+
+**Important side effect:** Bringing up IPv6-enabled links may automatically generate IPv6 link-local addressing and kernel neighbor discovery or duplicate-address-detection traffic within the virtual segment. Therefore "no traffic of any kind" cannot be guaranteed by R2-B2 unless IPv6 behavior is explicitly controlled and verified. No IPv6 global address/default route or host uplink is intended. Do not silently disable IPv6 or change sysctls; any such changes require review and must be namespace-local.
+
+**Stop/rollback:** If creation/configuration is partial, preserve output and do not rerun. A future scoped rollback must first inspect which exact IPs/links were changed, delete only assigned lab addresses and take down only approved lab links. Preserve the three namespaces and their R2-B1 veth/bridge objects unless a separately reviewed teardown is needed. Never reset host WARP, firewall or unrelated network devices.
+
+**Gate boundary:** R2-B2 is **PROPOSED / NOT AUTHORIZED**. Passing R2-B2 would not accept S2; R2-C active-state static isolation and R2-D bounded benign traffic remain necessary, each independently gated. No S3 passive capture, B6-B2 inference, synthetic OOD or enforcement is authorized by R2-C0.
