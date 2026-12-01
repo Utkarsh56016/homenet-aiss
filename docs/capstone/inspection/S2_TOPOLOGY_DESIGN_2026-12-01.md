@@ -1531,3 +1531,85 @@ BASH
 **Expected:** Names absent; interface inventory consistent with S1/S2 host baseline (`lo`, `eno1`, `virbr0`, `docker0`, `wlan0`, `CloudflareWARP`), no host veth/bridge lab port, expected ordinary IPv4 addresses and WLAN/WARP policy routes. A `FULL_IPv4_TEXT_IDENTICAL_OVER_2S: NO` with `IPv4_INTERFACE_PREFIXES_STABLE_OVER_2S: YES` supports the lifetime-text hypothesis but does not definitively explain the initial pre/post mismatch. If stable address/prefixes changed, check DHCP/NetworkManager/WARP events without making changes.
 
 **Status discipline:** Script ends `AUDIT COMPLETED -- REVIEW REQUIRED` deliberately; it is **not** an automatic PASS for complete host restoration. The last R2-E2 in-process host routes/rules snapshots were lost, so compare against grounded S1/S2 inventories and note remaining limitations. Do not claim physically measured zero egress or scientific results.
+
+---
+
+## R2-E3 — Post-teardown read-only audit: lab cleanup substantiated; new host link detected (2026-12-02)
+
+**Source:** Operator-pasted R2-E3 read-only command output. **Decision:** `R2_E2_EXACT_OBJECT_TEARDOWN_VERIFIED` for original named objects, and `R2_E3_POST_TEARDOWN_AUDIT_PARTIAL` for exact host-inventory restoration. **Full `CONTROLLED_LAPTOP_LAB_ACCEPTED` remains under final review** while the additional host link is classified; this is not a failure of the lab deletion itself.
+
+| Check | Actual output / interpretation |
+|---|---|
+| Host netns | `net:[4026531833]`, matching S1/S2 |
+| Named lab namespaces | Absent; `LAB_NAMESPACE_NAMES_ABSENT: PASS` |
+| Host lab interfaces | No `ha-s0`, `ha-r0`, `ha-o0`, `ha-o1`, `br-ha0`; host veth and bridge member lists empty |
+| Original host links | `lo`, `eno1`, `virbr0`, `docker0`, `wlan0`, `CloudflareWARP` all still reported |
+| **New host link** | `enp6s0f3u1c4i2`, DOWN/NO-CARRIER, no IPv4 address; **absent from prior S1 and R2-D2 inventory**, origin **unknown** |
+| Stable IPv4 interface+prefix pairs | `lo 127.0.0.1/8`, `virbr0 192.168.122.1/24`, `docker0 172.17.0.1/16`, `wlan0 172.16.37.94/20`, `CloudflareWARP 172.16.0.2/32`: same pairs as prior accepted host inventory |
+| Two-second raw vs stable IPv4 outputs | `IPv4_INTERFACE_PREFIXES_STABLE_OVER_2S: YES`, `FULL_IPv4_TEXT_IDENTICAL_OVER_2S: NO` |
+| IPv4 main table | Same expected WLAN default/connected `172.16.32.0/20` and Docker/libvirt disconnected routes |
+| IPv6 main table | WLAN/RA private routes and WARP-related/link-local routes displayed; exact lifetime-dependent RA details not proven bit-for-bit identical to pre-R2 snapshot |
+| IPv4 and IPv6 policy rules | Same WARP fwmark lookup `65743` plus local/main/default arrangement observed earlier |
+| IPv4/IPv6 forwarding | `net.ipv4.ip_forward=1`; `net.ipv6.conf.all.forwarding=0`, matching baseline |
+| R2-E3 script marker | `RESULT: R2-E3 READ-ONLY POST-TEARDOWN AUDIT COMPLETED -- REVIEW REQUIRED` |
+
+**Interpreting R2-E2 STOP:** The earlier R2-E2 script stopped because it compared the **entire** `ip -o -4 addr show` text with an earlier snapshot. The new audit demonstrates that raw output can change over two seconds even with an identical IP address/prefix list; time-dependent lifetime fields are a plausible cause. The earlier snapshot was never preserved, so the exact original mismatch cannot be proven retroactively. Do not claim an exact diff. The previously incomplete host route/policy/forwarding checks are now separately verified against S1/S2 baselines by R2-E3.
+
+**Residual discrepancy:** The additional down `enp6s0f3u1c4i2` is **not** one of the named lab interfaces and is not a host-visible veth; it has no shown IPv4 address, is not a bridge member and was not visible in R2-D2. It may be independent hotplug or interface enumeration, but its origin is NOT VERIFIED. Do not remove, disable or configure it.
+
+### R2-E4 — Classify unexpected host interface and inspect S3 prerequisites (READ-ONLY)
+
+The following bounded inspection identifies the new link using sysfs/udev without reading serial numbers, verifies it is not an existing lab namespace artifact, and checks that the accepted laptop checkout still contains capture entry points and tooling. No packet capture, ping, repo modification, interface mutation or package installation.
+
+```bash
+bash <<'BASH'
+set -Eeuo pipefail
+dev=enp6s0f3u1c4i2
+
+echo "========== NEW HOST DEVICE IDENTIFICATION (READ ONLY) =========="
+if [ -e "/sys/class/net/$dev" ]; then
+  ip -d link show dev "$dev"
+  echo "Kernel device path:"
+  readlink -f "/sys/class/net/$dev/device" || true
+  echo "Udev nonsecret identification fields:"
+  if command -v udevadm >/dev/null 2>&1; then
+    udevadm info -q property -p "/sys/class/net/$dev" |
+      grep -E '^(INTERFACE|ID_BUS|ID_NET_DRIVER|ID_VENDOR_ID|ID_MODEL_ID|ID_NET_NAME_PATH|ID_PATH|DEVTYPE)=' || true
+  fi
+  echo "IPv4/IPv6 addresses on device:"
+  ip -4 addr show dev "$dev"
+  ip -6 addr show dev "$dev"
+  echo "Routes specifically using device:"
+  ip -4 route show dev "$dev"
+  ip -6 route show dev "$dev"
+else
+  echo "DEVICE_NOT_PRESENT_NOW: $dev"
+fi
+
+echo "========== LAB REMNANT ASSERTIONS =========="
+ip netns list
+for ns in hn-aiss-sender hn-aiss-receiver hn-aiss-observer; do
+  [ ! -e "/run/netns/$ns" ] || { echo "STOP: lab namespace remains: $ns"; exit 1; }
+done
+ip -d -br link show type veth
+bridge link show
+
+echo "========== S3 LOCAL REPOSITORY / RUNTIME READINESS =========="
+git rev-parse --verify HEAD
+git branch --show-current
+echo "Tracked/untracked changes (paths only):"
+git status --short
+echo "Capture CLI file and interpreter presence:"
+test -f src/homenet_aiss/ingestion/cli.py && echo "INGESTION_CLI_SOURCE: PRESENT" || echo "INGESTION_CLI_SOURCE: MISSING"
+test -x .venv/bin/python && echo "PROJECT_VENV_PYTHON: PRESENT" || echo "PROJECT_VENV_PYTHON: MISSING"
+echo "Packet capture tooling:"
+for tool in ip tcpdump dumpcap; do
+  if command -v "$tool" >/dev/null 2>&1; then command -v "$tool"; else echo "$tool: NOT_FOUND"; fi
+done
+echo "RESULT: R2-E4/S3 PRECHECK READ-ONLY INVENTORY COMPLETED -- REVIEW REQUIRED"
+BASH
+```
+
+**Expected:** no exact lab namespace remnants; optional new link may or may not remain present; show link kind/path/driver/bus and no route or address assigned to it; local checkout SHA and status accurately reported without touching 16 protected manuscript modifications; capture CLI and virtual environment present (if missing, investigate). This is a diagnosis of current host inventory, not proof of how/when the additional device appeared.
+
+**Stop condition:** If any lab remnant appears, do not rebuild or capture. If unexpected routing/bridge membership of the new link is reported, inspect before proceeding. The operation is entirely R0 read-only and does not change the physical NIC, WARP or firewall.

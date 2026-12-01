@@ -52,3 +52,9 @@
 ## 2026-12-02 R2-E2 execution checkpoint
 
 The operator completed both veth-pair removals, observer-bridge deletion and exact three-namespace deletion, with named-object absence checked. The host namespace and host link listing checks passed. The script then stopped on raw `ip -o -4 addr show` text mismatch; this can be ordinary address lifetime aging, but no before/after diff was saved and actual address change is unresolved. **R2-E2 is PARTIAL; no R2-E2 clean-host PASS and no `CONTROLLED_LAPTOP_LAB_ACCEPTED`** pending R2-E3 read-only host audit. Do not rerun teardown, change WARP or reconstruct evidence.
+
+---
+
+## 2026-12-02 R2-E3 evidence update
+
+Owned lab teardown is independently substantiated: three named namespaces absent, no host lab links, original IPv4 prefixes intact, host routing/policy/forwarding consistent with baseline. The original R2-E2 raw-text IPv4 mismatch cannot be reconstructed, but two-second address output changes while address/prefix pairs do not, supporting a lifetime-field false-positive hypothesis. Additional DOWN, unnumbered `enp6s0f3u1c4i2` now exists on host, absent from prior S1/R2-D2 host inventory; origin unknown. Do not delete it. R2-E4 non-mutating host classification + capture CLI preflight pending; controlled full S2 gate pending final review. The offline demo remains the reliable presentation baseline.
