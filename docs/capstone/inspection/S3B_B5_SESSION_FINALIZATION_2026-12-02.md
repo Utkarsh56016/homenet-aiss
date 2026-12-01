@@ -147,3 +147,152 @@ Draft PR #1 opened: https://github.com/Utkarsh56016/homenet-aiss/pull/1 . GitHub
 - Any failed watchdog or finalization must STOP; no blind rerun. No live 115-feature inference or network enforcement authorized by this B5 test.
 
 Gate B5_LIFECYCLE_PATCH_CODE_REVIEW_PASSED; PASSIVE_CAPTURE_ACCEPTED pending S3-B2 live runtime evidence.
+---
+
+## S3-B2 successful duration-stop validation, PR #1 integration, and S4 replay authorization (2026-12-02)
+
+**Operator observed, patched code `cdbb1d4a6c33d9fac6519f20bd3377c5f4b1f0a8` on `fix/b5-capture-lifecycle`:** exact rebuilt 3-netns identities and isolation prechecks passed; new evidence directory `$HOME/homenet-aiss-evidence/S3B2-20261201T191803Z-bWFcW5Kw`, separate from failed S3-B. B5 reported `B5_PROCESS: EXIT_0` and final validation marker `RESULT: S3-B2 PATCHED B5 OWNED CAPTURE AND SESSION FINALIZATION PASS`.
+
+| S3-B2 acceptance check | Operator output |
+|---|---|
+| Controlled forward ICMP | 3 sent / 3 received, 0% loss; mean ping RTT 0.054 ms |
+| Controlled reverse ICMP | 3 sent / 3 received, 0% loss; mean ping RTT 0.048 ms |
+| B5 JSONL lifecycle | `SESSION_START:1`, **`SESSION_STOP:1` final**, non-null `stop_timestamp_utc=2026-12-01T19:18:22.272397+00:00` |
+| Packet observations | `PACKET_OBSERVED:12` (6 ICMP each direction) |
+| Device events | `DEVICE_OBSERVED:2`, `DEVICE_UPDATED:10` |
+| Final summary | `observed_packet_count=12`, `parse_error_count=0`, `ingestion_queue_drop_count=0`, `capture_interface=ha-o0` |
+| New B5 JSONL SHA-256 | `4690d5d667cc78a64356f24de3df141b0c41969569e40fbbd2c2e94ce0d85e37` |
+| CLI console SHA-256 | `9a3ce5b2ccb2043cddda9497911ed74b61aee9d8cf1f4b445b01fd287a4e0a43` |
+| New run manifest SHA-256 | `445450b6ef2ef88d4827f0a17cbbf8514eda545b4154b09f095f2440156914a9` |
+| Ping transcript SHA-256 | Sender `c5677c8294eb2277cfe9ec1ff28e1b7437f5e12db4dd66e16308f9a973d00356`, receiver `afdedef8ced6acc52d0c7f3e9d7ecd7dbf16f9033309aa4064f757c24e07bced` |
+
+**Acceptance:** `S3_B2_PATCHED_CAPTURE_ACCEPTED`, `PASSIVE_CAPTURE_ACCEPTED` **for the bounded owned ICMP observer capture + complete session lifecycle**. No claim of lossless performance under stress or detector inference. Original failed S3-B run remains preserved; its source PCAP remains separate from S3-B2.
+
+**GitHub integration:** The three-file fix had independent code review and operator-reported 52 rootless tests, followed by successful new live validation. Draft PR #1 promoted to ready, confirmed mergeable, then merged into `main` using expected head SHA `cdbb1d4`. GitHub reports merge commit `c111b2c1c3415283e6471ca5bb7fd02faa70bef4`. Current local laptop checkout may still be on fix branch and has 16 protected manuscript edits; **no local Git checkout, pull, reset, clean or merge was performed** by the assistant.
+
+### S4 — Immutable source PCAP replay and ordered metadata comparison (AUTHORIZED / EXECUTION PENDING)
+
+Read-only source: failed-run original `S3B-20261201T185856Z-dAOXonwF/ha-o0-icmp.pcap`, previously verified 12 owned ICMP frames, SHA-256 `4a2950a769192c7d78826da709f080cf31dca26665645ccc08db730def0a2131`. Source B5 JSONL SHA-256 `fe9e1dc463dc2c7179162e4a17f3eb2d08c0c224f50ec545729536c6f94a7ae3` (12 packet observations but lifecycle incomplete). Both are scientifically useful as immutable source/cross-check, with original lifecycle defect explicitly disclosed. S3-B2's successful JSONL is a separate capture and must **not** be compared row-wise with the previous PCAP as if simultaneous.
+
+**Source code verified:** `src/homenet_aiss/ingestion/pcap_replay.py` is identical in fixed branch and current `main`, provides deterministic `packet_index`, `source_sha256`, `capture_timestamp_utc`, and `metadata`, with explicit flags `feature_extraction=NOT_IMPLEMENTED`, `model_inference=NOT_PERFORMED`.
+
+**Run scope:** No traffic, interface mutations or capture. Verify input SHA-256 first. In a fresh unique S4 directory outside Git, replay the original PCAP twice into two distinct new outputs. Check byte-identical replay outputs and ordered identity of 12 key packet metadata fields against **the matching original S3-B B5 JSONL from the same run**, excluding dynamic processing timestamp, interface and session fields by design. Require source hashes/indexes and B5 flow counts. Re-hash original sources after replay, retain source/derived hashes and comparison transcript. This is *metadata replay parity*, not independent oracle validation of the parser or canonical 115-feature live model input.
+
+**One-shot operator S4 command:**
+
+```bash
+bash <<'BASH'
+set -Eeuo pipefail
+export LC_ALL=C
+trap 'rc=$?; echo "RESULT: S4 STOP/FAIL (exit $rc at line $LINENO). Preserve evidence; DO NOT rerun blindly." >&2' ERR
+stop() { echo "STOP: $*" >&2; exit 1; }
+
+src="$HOME/homenet-aiss-evidence/S3B-20261201T185856Z-dAOXonwF"
+pcap="$src/ha-o0-icmp.pcap"
+b5="$src/b5-capture.jsonl"
+expected_pcap=4a2950a769192c7d78826da709f080cf31dca26665645ccc08db730def0a2131
+expected_b5=fe9e1dc463dc2c7179162e4a17f3eb2d08c0c224f50ec545729536c6f94a7ae3
+
+echo "========== S4 ORIGINAL EVIDENCE AND RUNTIME PRECHECK =========="
+sudo -v || exit 1
+[ "$(git rev-parse HEAD)" = cdbb1d4a6c33d9fac6519f20bd3377c5f4b1f0a8 ] ||
+  stop "Local SHA differs from reviewed B5 fix checkout"
+test -x "$PWD/.venv/bin/python" || stop "Project Python missing"
+sudo test -f "$pcap" || stop "Original PCAP missing"
+sudo test -f "$b5" || stop "Original B5 JSONL missing"
+pcap_hash="$(sudo sha256sum "$pcap" | awk '{print $1}')"
+b5_hash="$(sudo sha256sum "$b5" | awk '{print $1}')"
+[ "$pcap_hash" = "$expected_pcap" ] || stop "PCAP SHA-256 mismatch"
+[ "$b5_hash" = "$expected_b5" ] || stop "Original B5 JSONL SHA-256 mismatch"
+echo "SOURCE_SHA256S: VERIFIED (PCAP and B5 JSONL)"
+env PYTHONPATH="$PWD/src" "$PWD/.venv/bin/python" -c \
+  'from homenet_aiss.ingestion.pcap_replay import replay; print("REPLAY_IMPORT_OK")'
+
+echo "========== CREATE SEPARATE DERIVED S4 OUTPUT DIRECTORY =========="
+root="$HOME/homenet-aiss-evidence"
+mkdir -p "$root"
+chmod 700 "$root"
+dest="$(mktemp -d "$root/S4-$(date -u +%Y%m%dT%H%M%SZ)-XXXXXXXX")"
+echo "S4_OUTPUT_DIR: $dest"
+printf 'mode=S4_INDEPENDENT_PCAP_METADATA_REPLAY\nsource_pcap_sha256=%s\nsource_b5_jsonl_sha256=%s\nlocal_git_sha=%s\nsource_run=S3B-20261201T185856Z-dAOXonwF\nno_packets_sent=true\nno_model_inference=true\n' \
+  "$pcap_hash" "$b5_hash" "$(git rev-parse HEAD)" > "$dest/manifest.txt"
+
+echo "========== FIRST REPLAY (OFFLINE / NO SNIFFING) =========="
+sudo env PYTHONPATH="$PWD/src" "$PWD/.venv/bin/python" \
+  -m homenet_aiss.ingestion.pcap_replay "$pcap" \
+  --output "$dest/replay-1.jsonl" | tee "$dest/replay-1-console.txt"
+
+echo "========== SECOND REPLAY (DETERMINISM CHECK) =========="
+sudo env PYTHONPATH="$PWD/src" "$PWD/.venv/bin/python" \
+  -m homenet_aiss.ingestion.pcap_replay "$pcap" \
+  --output "$dest/replay-2.jsonl" | tee "$dest/replay-2-console.txt"
+
+sudo cmp -s "$dest/replay-1.jsonl" "$dest/replay-2.jsonl" ||
+  stop "Two replays of same input differ"
+echo "REPLAY_BYTE_DETERMINISM: PASS"
+
+echo "========== COMPARE REPLAY TO ORIGINAL B5 PACKET METADATA =========="
+sudo "$PWD/.venv/bin/python" - "$b5" "$dest/replay-1.jsonl" "$expected_pcap" <<'PY' | tee "$dest/comparison.txt"
+import json
+import sys
+from collections import Counter
+from datetime import datetime
+from pathlib import Path
+
+def load_jsonl(name):
+    return [json.loads(line) for line in Path(name).read_text().splitlines() if line.strip()]
+
+live = load_jsonl(sys.argv[1])
+replay = load_jsonl(sys.argv[2])
+source_hash = sys.argv[3]
+packets = [row["data"] for row in live if row["event_type"] == "PACKET_OBSERVED"]
+print("B5_CAPTURE_EVENT_COUNTS:", dict(Counter(row["event_type"] for row in live)))
+print("LIVE_PACKET_COUNT:", len(packets))
+print("REPLAY_RECORD_COUNT:", len(replay))
+assert len(packets) == len(replay) == 12, "Packet count mismatch"
+fields = ("src_mac", "dst_mac", "src_ip", "dst_ip", "ip_version",
+          "protocol", "src_port", "dst_port", "packet_length",
+          "arp_operation", "parse_status", "error_message")
+for idx, (observed, row) in enumerate(zip(packets, replay)):
+    assert row["packet_index"] == idx, f"Replay index mismatch at {idx}"
+    assert row["mode"] == "PCAP_REPLAY", "Incorrect mode"
+    assert row["source_sha256"] == source_hash, "Incorrect source provenance"
+    assert row["feature_extraction"] == "NOT_IMPLEMENTED", "False feature claim"
+    assert row["model_inference"] == "NOT_PERFORMED", "False inference claim"
+    assert row["metadata"]["interface"] == "PCAP_REPLAY", "Replay interface identity incorrect"
+    assert row["metadata"]["timestamp_utc"] == row["capture_timestamp_utc"], "Capture timestamp not retained"
+    datetime.fromisoformat(row["capture_timestamp_utc"])
+    for field in fields:
+        if observed.get(field) != row["metadata"].get(field):
+            raise AssertionError(
+                f"Metadata mismatch packet {idx} field {field}: "
+                f"live={observed.get(field)!r} replay={row['metadata'].get(field)!r}"
+            )
+flows = Counter((row["metadata"]["src_ip"],
+                 row["metadata"]["dst_ip"],
+                 row["metadata"]["protocol"]) for row in replay)
+print("REPLAY_FLOW_COUNTS:", dict(flows))
+assert flows[("10.250.42.10", "10.250.42.20", "ICMP")] == 6, "Forward mismatch"
+assert flows[("10.250.42.20", "10.250.42.10", "ICMP")] == 6, "Reverse mismatch"
+print("ORDERED_PACKET_METADATA_PARITY: PASS")
+print("TIMESTAMP_SEMANTICS: PCAP capture timestamps preserved; B5 processing timestamps intentionally NOT compared")
+print("S4_METADATA_REPLAY_VERIFIED: PASS")
+PY
+
+echo "========== VERIFY ORIGINAL EVIDENCE IMMUTABLE =========="
+[ "$(sudo sha256sum "$pcap" | awk '{print $1}')" = "$expected_pcap" ] ||
+  stop "Original PCAP changed"
+[ "$(sudo sha256sum "$b5" | awk '{print $1}')" = "$expected_b5" ] ||
+  stop "Original B5 JSONL changed"
+
+echo "========== DERIVED ARTIFACT HASHES =========="
+sudo sha256sum "$dest/replay-1.jsonl" "$dest/replay-2.jsonl" |
+  tee "$dest/replay-sha256.txt"
+sha256sum "$dest/manifest.txt" "$dest/comparison.txt" |
+  tee "$dest/audit-sha256.txt"
+echo "S4_OUTPUT_DIR: $dest"
+echo "RESULT: S4 IMMUTABLE PCAP REPLAY + ORDERED METADATA PARITY PASS"
+BASH
+```
+
+**Failure policy:** If any source integrity, determinism, count, packet metadata field, or timestamp provenance check fails, retain all derived S4 artifacts, label `S4_PARTIAL` and investigate; do not overwrite/fix source evidence or automatically retry. `PCAP_REPLAY_VERIFIED` pending actual operator result.

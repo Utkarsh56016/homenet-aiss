@@ -95,3 +95,9 @@ Postmortem confirms: 12 matching IPv4 ICMP frames present in retained raw PCAP, 
 ## B5 repair / integration checkpoint — 2026-12-02
 
 GitHub-verified fix branch cdbb1d4 changes only sniffer.py, cli.py and test_live_ingestion.py; 52 rootless tests passed according to operator/Codex. Draft PR #1 is open and mergeable, unmerged until unique S3-B2 duration-stop observation demonstrates one final SESSION_STOP, complete 12-packet count and no reported errors. No change to frozen research findings, model or presentation boundaries. The original 12-packet PCAP can undergo S4 replay independently.
+
+---
+
+## 2026-12-02 S3-B2 and B5 integration accepted
+
+The repaired B5 on observer ha-o0 produced exactly 12 ICMP metadata observations (six each direction), unique SESSION_STOP with valid end UTC, zero reported parser/queue drops, clean exit. Original failed run retained; new S3-B2 run hash recorded in [incident log](inspection/S3B_B5_SESSION_FINALIZATION_2026-12-02.md). Fix integrated to main by PR #1 merge `c111b2c1`. Scoped passive capture now engineering-accepted; **S4 replay remains pending**, to use the original 12-frame source PCAP and same-run B5 packet records. Never claim packet-to-115-feature inference from capture alone. Final offline demo remains backup for 5 December.
