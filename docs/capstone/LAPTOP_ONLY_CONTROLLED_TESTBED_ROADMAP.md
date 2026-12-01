@@ -62,3 +62,8 @@ Maintain separate statuses: DRY_RUN_CORE_ACCEPTED (already accepted), CONTROLLED
 ## Active progress update — 2026-12-02
 
 S0 complete; S1 `LAPTOP_S1_PREFLIGHT_ACCEPTED`; S2 `CONTROLLED_LAPTOP_LAB_ACCEPTED` for scoped x86 isolated namespace engineering after operator verification of owned ICMP, structural no-uplink paths and exact teardown. **Physical NIC leakage was not captured; this is not a zero-egress measurement.** Additional host link identified as USB `ipheth`, DOWN and unnumbered. S3-A next: rebuild identical 3-netns 2-veth 1-bridge topology with exact-name isolation and host-snapshot checks, **no deliberate traffic/capture yet**. Then validate B5 passive capture, followed by PCAP replay. This progress update supersedes stale 'S2 design only' text above; historical step descriptions are retained as such.
+
+
+## 2026-12-02 S4 gate update
+
+S3 scoped observer passive capture and full B5 session lifecycle accepted after 12-packet repaired run; B5 fix merged to main. **S4 PCAP metadata replay accepted:** 12 ordered packet records matched same-run B5 metadata; two replay outputs byte-identical, immutable source hash retained. This is not canonical N-BaIoT 115-feature live inference. S5 remains human scientific oracle review; systems measurements/panel checks to follow without changing frozen research protocol. Detailed evidence: [S4 inspection](inspection/S4_PCAP_METADATA_REPLAY_2026-12-02.md).

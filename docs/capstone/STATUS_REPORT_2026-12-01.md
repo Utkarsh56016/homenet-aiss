@@ -15,7 +15,7 @@
 | S2 isolated network build | **ACCEPTED — QUALIFIED ENGINEERING SCOPE** | R2-A/B1/B2, R2-C0/C1, R2-D1/D2, R2-E1, R2-E2/E3/E4 documented: bounded owned packet delivery, structural no-uplink evidence, exact cleanup, stable host IPv4/routing; physical-NIC leakage not directly measured |
 | `CONTROLLED_LAPTOP_LAB_ACCEPTED` | **ACCEPTED — SCOPE LIMITED** | Owned x86 netns/veth/bridge build/activation/traffic/deactivation/teardown verified; extra USB `ipheth` classified; no physical NIC packet trace; repeatable rebuild planned for S3-A |
 | `PASSIVE_CAPTURE_ACCEPTED` | **ACCEPTED — BOUNDED OWNED ICMP CAPTURE / SESSION LIFECYCLE** | S3-B2 on patched B5: 12/12 ICMP packet observations, 6 each direction, final unique SESSION_STOP with non-null UTC, 0 parser/queue errors; rootless tests reported 52 passed; fix merged PR #1 |
-| `PCAP_REPLAY_VERIFIED` (new lab) | PENDING | Existing offline metadata replayer is not an on-lab equivalence result |
+| `PCAP_REPLAY_VERIFIED` (new lab) | **ACCEPTED — BOUNDED 12-PACKET METADATA PARITY** | Original S3-B PCAP replayed twice byte-identically; recovered S4-R1 compared all 12 matching same-run B5 observations in order and verified original evidence hashes unchanged; no model inference |
 | `B6_B2_LIVE_INFERENCE_ACCEPTED` | NOT AUTHORIZED | Unresolved 100-vs-115 feature and AfterImage semantics/oracle contract |
 | `LIVE_PIPELINE_ACCEPTED` | NOT ACCEPTED | Packet->canonical feature->frozen ML live integration not validated |
 | `ANOMALY_INFERENCE_DEMO_ACCEPTED` | NOT AUTHORIZED | Synthetic OOD research protocol remains unapproved; no attack demonstration claimed |
@@ -85,3 +85,6 @@ Scientific acceptance remains entirely separate. A failed experiment remains evi
 
 
 **S3-B2 + B5 merge (2026-12-02):** Patched B5 observer capture completed successfully: 3+3 benign owned pings, 12 metadata records, one final `SESSION_STOP`, recorded `2026-12-01T19:18:22.272397+00:00`, zero reported parse/queue drops, new source hashes in [incident report](inspection/S3B_B5_SESSION_FINALIZATION_2026-12-02.md). `PASSIVE_CAPTURE_ACCEPTED` only for bounded low-volume x86 lab, not measured high-rate losslessness or model inference. PR #1 merged to main `c111b2c1`. S4 offline replay next, original S3-B hashed PCAP and matching JSONL source preserved; no new packets required.
+
+
+**S4 acceptance (2026-12-02):** Operator initial attempt produced two byte-identical 12-packet replay JSONLs but malformed assistant-supplied heredoc prevented comparison; corrected S4-R1 reused those existing derived files and passed ordered packet metadata parity (12/12, 6/6 ICMP directions), original source immutability and replay-index/source-hash checks. Derived replay SHA-256 `d600c34aeccae811f39a3030bcaf2d7f2afc7619f29ec7fc3fdc164b367bb91c`; comparison SHA-256 `fe5b822e75ff33abc72e73fa1fd74311d32b77dde476b97f2bcdaa1a60f6a39d`. Gate `PCAP_REPLAY_VERIFIED` accepted for bounded metadata consistency **only**; independent parser oracle and packet-to-115-feature live inference remain unresolved. See [S4 inspection](inspection/S4_PCAP_METADATA_REPLAY_2026-12-02.md).

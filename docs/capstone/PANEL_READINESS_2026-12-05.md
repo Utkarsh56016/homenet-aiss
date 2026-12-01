@@ -101,3 +101,10 @@ GitHub-verified fix branch cdbb1d4 changes only sniffer.py, cli.py and test_live
 ## 2026-12-02 S3-B2 and B5 integration accepted
 
 The repaired B5 on observer ha-o0 produced exactly 12 ICMP metadata observations (six each direction), unique SESSION_STOP with valid end UTC, zero reported parser/queue drops, clean exit. Original failed run retained; new S3-B2 run hash recorded in [incident log](inspection/S3B_B5_SESSION_FINALIZATION_2026-12-02.md). Fix integrated to main by PR #1 merge `c111b2c1`. Scoped passive capture now engineering-accepted; **S4 replay remains pending**, to use the original 12-frame source PCAP and same-run B5 packet records. Never claim packet-to-115-feature inference from capture alone. Final offline demo remains backup for 5 December.
+
+
+---
+
+## 2026-12-02 S4 PCAP replay acceptance
+
+Two replays of original immutable 12-frame S3-B PCAP produced byte-identical JSONL (`d600c34a...` SHA-256 each). After correcting an assistant shell heredoc syntax error without rerunning replay, S4-R1 compared all 12 packet metadata records in order against same-run B5 capture, with 6/6 directions, and verified original hashes unchanged. `PCAP_REPLAY_VERIFIED` accepted for bounded metadata consistency; not independent parser correctness or compatible 115-feature online IF/AE. Source and derived hashes documented in [S4 inspection](inspection/S4_PCAP_METADATA_REPLAY_2026-12-02.md). Next work: S5 feature/oracle decision and presentation-grade resource/readiness, keeping original offline demo fallback.
