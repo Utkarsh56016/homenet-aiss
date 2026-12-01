@@ -1613,3 +1613,179 @@ BASH
 **Expected:** no exact lab namespace remnants; optional new link may or may not remain present; show link kind/path/driver/bus and no route or address assigned to it; local checkout SHA and status accurately reported without touching 16 protected manuscript modifications; capture CLI and virtual environment present (if missing, investigate). This is a diagnosis of current host inventory, not proof of how/when the additional device appeared.
 
 **Stop condition:** If any lab remnant appears, do not rebuild or capture. If unexpected routing/bridge membership of the new link is reported, inspect before proceeding. The operation is entirely R0 read-only and does not change the physical NIC, WARP or firewall.
+
+---
+
+## R2-E4 — Host interface classification and S3 preflight: PASS (2026-12-02)
+
+**Source:** Operator-provided output of R2-E4 read-only inspection; no S3 network creation or packet capture took place.
+
+| Check | Operator-observed evidence |
+|---|---|
+| Additional host link | `enp6s0f3u1c4i2`, DOWN/NO-CARRIER; no IPv4/IPv6 address or routes assigned |
+| Driver | `ipheth` |
+| Device bus | USB (`ID_BUS=usb`) and USB parent path |
+| USB vendor/model | `05ac` / `12a8` (Apple USB device identifiers); consistent with `ipheth` USB tethering |
+| Link type relative to lab | Not a veth or observer bridge port; no named lab endpoint |
+| Lab remains deleted | `ip netns list` empty; host veth and bridge membership listings empty |
+| Local Git | `main`, local HEAD `c1b7e7946edbace20c99705935edbeec8de37486`; remote docs are newer; no local merge or reset permitted |
+| Protected local changes | Exactly 16 previously recorded manuscript/Overleaf tracked modifications still present |
+| Capture source/runtime | `src/homenet_aiss/ingestion/cli.py` present; `.venv/bin/python` executable present |
+| Capture tooling | `/usr/bin/ip`, `/usr/bin/tcpdump`, `/usr/bin/dumpcap` available |
+| Script final marker | `RESULT: R2-E4/S3 PRECHECK READ-ONLY INVENTORY COMPLETED -- REVIEW REQUIRED` |
+
+**Decision:** `R2_E4_HOST_INTERFACE_CLASSIFIED`: additional link is a USB `ipheth` interface with Apple USB vendor ID, consistent with a separately enumerated USB network function. Exact attachment time/origin is unknown; no reason/evidence to modify it. This resolves its identity/class relative to the isolated veth lab, **not** a time-causal proof of independence. The host's original interface/IP/route baseline remains separately supported by R2-E3.
+
+**Scoped S2 gate:** `CONTROLLED_LAPTOP_LAB_ACCEPTED` for **engineering-only isolated x86 namespace testbed construction, routing, owned internal ICMP, structural no-uplink check, controlled shutdown, exact cleanup**. The first teardown command's raw IPv4 equality check was overstrict because lease-lifetime text can drift; subsequent stable-prefix audit and routing inventory passed. Physical-NIC packet leakage was never independently measured; an independent reproducibility rerun is still desirable and is now planned as S3-A. No claim of Jetson/ARM validation, live packet-to-115-feature IDS, real enforcement, calibrated detector confidence or publication-grade performance. This scoped acceptance does not bypass scientific/research acceptance.
+
+### S3-A — Rebuild same owned namespace topology, validate static isolation (NO TRAFFIC)
+
+**Why:** Passive-capture verification requires an active isolated lab, but R2-E2 intentionally deleted the earlier accepted one. Rebuild the **same** previously demonstrated three-namespace, two-veth-pair, observer-bridge topology; do not invent an alternative host-facing architecture. This doubles as a reproducibility test after full teardown.
+
+**Operator one-shot block:**
+
+```bash
+bash <<'BASH'
+set -Eeuo pipefail
+trap 'rc=$?; echo "RESULT: S3-A STOP/FAIL (exit $rc at line $LINENO). Do not rerun; preserve partial lab for inspection." >&2' ERR
+stop() { echo "STOP: $*" >&2; exit 1; }
+
+s=hn-aiss-sender
+r=hn-aiss-receiver
+o=hn-aiss-observer
+
+echo "========== S3-A SAFE REBUILD PRECHECK =========="
+sudo -v || exit 1
+[ "$(readlink /proc/self/ns/net)" = 'net:[4026531833]' ] ||
+  stop "Unexpected default host netns"
+for ns in "$s" "$r" "$o"; do
+  [ ! -e "/run/netns/$ns" ] || stop "Namespace $ns already exists"
+  if sudo ip netns list | awk '{print $1}' | grep -Fxq "$ns"; then
+    stop "Existing namespace name $ns"
+  fi
+done
+if ip -o link show | grep -Eq '(^|[ :])(ha-s0|ha-r0|ha-o0|ha-o1|br-ha0)(@|:)'; then
+  stop "Unexpected lab-named host link"
+fi
+host_netns="$(readlink /proc/self/ns/net)"
+host_links="$(ip -o link show)"
+host_ipv4="$(ip -o -4 addr show | awk '$3=="inet" {print $2,$4}' | sort)"
+host_routes4="$(ip -4 route show table main)"
+host_rules4="$(ip -4 rule show)"
+host_rules6="$(ip -6 rule show)"
+host_veth="$(ip -d -br link show type veth)"
+host_bridge="$(bridge link show)"
+echo "HOST_NETNS: $host_netns"
+echo "EXACT_LAB_NAMES: free"
+
+echo "========== CREATE ONLY THREE NAMED NETWORK NAMESPACES =========="
+for ns in "$s" "$r" "$o"; do
+  echo "CREATE_NETNS: $ns"
+  sudo ip netns add "$ns"
+  [ "$(sudo ip -n "$ns" -o link show | wc -l)" -eq 1 ] ||
+    stop "$ns should initially contain lo only"
+  [ -z "$(sudo ip netns pids "$ns")" ] || stop "Unexpected process in $ns"
+done
+a="$(sudo stat -Lc %i /run/netns/"$s")"
+b="$(sudo stat -Lc %i /run/netns/"$r")"
+c="$(sudo stat -Lc %i /run/netns/"$o")"
+[ "$a" != "$b" ] && [ "$a" != "$c" ] && [ "$b" != "$c" ] ||
+  stop "Namespaces are not distinct"
+echo "NEW_NAMESPACE_INODES sender=$a receiver=$b observer=$c"
+
+echo "========== CREATE OBSERVER-ONLY BRIDGE AND INTERNAL VETH PAIRS =========="
+sudo ip -n "$o" link add name br-ha0 type bridge
+sudo ip link add ha-o0 netns "$o" type veth peer name ha-s0 netns "$s"
+sudo ip link add ha-o1 netns "$o" type veth peer name ha-r0 netns "$r"
+sudo ip -n "$o" link set dev ha-o0 master br-ha0
+sudo ip -n "$o" link set dev ha-o1 master br-ha0
+
+for item in "$s:ha-s0:$o:ha-o0" "$r:ha-r0:$o:ha-o1"; do
+  IFS=: read -r ns dev peer_ns peer_dev <<< "$item"
+  our_idx="$(sudo ip netns exec "$ns" cat "/sys/class/net/$dev/ifindex")"
+  our_peer="$(sudo ip netns exec "$ns" cat "/sys/class/net/$dev/iflink")"
+  peer_idx="$(sudo ip netns exec "$peer_ns" cat "/sys/class/net/$peer_dev/ifindex")"
+  peer_link="$(sudo ip netns exec "$peer_ns" cat "/sys/class/net/$peer_dev/iflink")"
+  [ "$our_peer" = "$peer_idx" ] && [ "$peer_link" = "$our_idx" ] ||
+    stop "Veth peer identity mismatch for $dev/$peer_dev"
+  echo "PEER_OK: $ns/$dev <-> $peer_ns/$peer_dev"
+done
+
+for item in "$s:2" "$r:2" "$o:4"; do
+  IFS=: read -r ns want <<< "$item"
+  [ "$(sudo ip -n "$ns" -o link show | wc -l)" -eq "$want" ] ||
+    stop "$ns interface inventory mismatch"
+done
+members="$(sudo ip netns exec "$o" bridge link show)"
+[ "$(printf '%s\n' "$members" | grep -c 'master br-ha0')" -eq 2 ] ||
+  stop "Observer bridge port count not exactly 2"
+echo "$members"
+
+echo "========== ASSIGN ONLY LAB IPv4 ADDRESSES =========="
+sudo ip -n "$s" addr add 10.250.42.10/24 dev ha-s0
+sudo ip -n "$r" addr add 10.250.42.20/24 dev ha-r0
+
+echo "========== ACTIVATE LAB DEVICES (KERNEL IPv6 CONTROL TRAFFIC POSSIBLE) =========="
+sudo ip -n "$o" link set dev br-ha0 up
+sudo ip -n "$o" link set dev ha-o0 up
+sudo ip -n "$o" link set dev ha-o1 up
+for ns in "$s" "$r" "$o"; do sudo ip -n "$ns" link set dev lo up; done
+sudo ip -n "$s" link set dev ha-s0 up
+sudo ip -n "$r" link set dev ha-r0 up
+
+echo "========== STATIC ISOLATION AND ADDRESS POSTCHECK =========="
+for item in "$s:ha-s0:10.250.42.10/24:10.250.42.20" \
+            "$r:ha-r0:10.250.42.20/24:10.250.42.10"; do
+  IFS=: read -r ns dev addr peer <<< "$item"
+  [[ "$(sudo ip -n "$ns" -o -4 addr show dev "$dev")" == *"inet $addr "* ]] ||
+    stop "$ns/$dev address mismatch"
+  [[ "$(sudo ip -n "$ns" -o link show dev "$dev")" == *"UP,LOWER_UP"* ]] ||
+    stop "$ns/$dev not UP/LOWER_UP"
+  route="$(sudo ip -n "$ns" -4 route get "$peer")"
+  [[ "$route" == *"dev $dev"* ]] || stop "$ns peer FIB not via $dev"
+  echo "PEER_ROUTE_OK: $ns -> $peer ($route)"
+done
+for dev in br-ha0 ha-o0 ha-o1; do
+  [ -z "$(sudo ip -n "$o" -o -4 addr show dev "$dev")" ] ||
+    stop "Unexpected observer IPv4 on $dev"
+done
+for ns in "$s" "$r" "$o"; do
+  for family in -4 -6; do
+    if sudo ip -n "$ns" "$family" route show table all |
+       grep -Eq '^default([[:space:]]|$)'; then
+      stop "$ns has unexpected $family default route"
+    fi
+  done
+  if sudo ip -n "$ns" -4 route get 1.1.1.1 >/dev/null 2>&1; then
+    stop "$ns has unexpected external IPv4 route"
+  fi
+  if sudo ip -n "$ns" -6 route get 2606:4700:4700::1111 >/dev/null 2>&1; then
+    stop "$ns has unexpected external IPv6 route"
+  fi
+  echo "LAB_ISOLATION_CHECK: $ns no default or sampled external FIB route"
+  sudo ip -n "$ns" -br link
+done
+
+echo "========== HOST NETWORK SNAPSHOT =========="
+[ "$(readlink /proc/self/ns/net)" = "$host_netns" ] || stop "Host netns changed"
+[ "$(ip -o link show)" = "$host_links" ] || stop "Host links changed"
+[ "$(ip -o -4 addr show | awk '$3=="inet" {print $2,$4}' | sort)" = "$host_ipv4" ] ||
+  stop "Host stable IPv4 address/prefix inventory changed"
+[ "$(ip -4 route show table main)" = "$host_routes4" ] ||
+  stop "Host main IPv4 route snapshot changed"
+[ "$(ip -4 rule show)" = "$host_rules4" ] || stop "Host IPv4 rules changed"
+[ "$(ip -6 rule show)" = "$host_rules6" ] || stop "Host IPv6 rules changed"
+[ "$(ip -d -br link show type veth)" = "$host_veth" ] ||
+  stop "Host veth inventory changed"
+[ "$(bridge link show)" = "$host_bridge" ] ||
+  stop "Host bridge port inventory changed"
+echo "HOST_SNAPSHOT: unchanged"
+echo "RESULT: S3-A REBUILT LAB + STATIC ISOLATION PASS (NO DELIBERATE PACKET PROBES)"
+BASH
+```
+
+**Expected:** three new namespaces with new distinct inodes, sender `ha-s0=10.250.42.10/24` and receiver `ha-r0=10.250.42.20/24`, observer `br-ha0` with exactly two veth ports `ha-o0`, `ha-o1`, all UP/LOWER_UP, reverse veth `ifindex/iflink` identities match, routing uses only owned lab links and rejects sampled external destinations, no host veth/bridge port added, host network identity/links/stable IPv4 prefixes/IPv4 main routes and policy rules unchanged.
+
+**Safety:** sudo affects exclusively the exact three new namespaces, four veth endpoints and one observer-local bridge. Link activation can create *automatic kernel IPv6 DAD/neighbor packets*; no user-generated ICMP/ARP payloads or capture in S3-A. No host firewall/sysctl/NAT, physical Wi-Fi/WARP, Docker/libvirt or USB adapter changes. If any precondition, partial creation or host snapshot fails, stop and paste output; do not rerun blindly. The script intentionally does **not** auto-delete partially created lab devices. Do not use raw `ip -o -4 addr show` text for host equivalence: normalize to interface/prefix pairs to avoid dynamic lease lifetime fields.
+
+**Next independent gate:** Operator output for S3-A is reviewed before any passive capture or intentional lab packet stimulus. Later S3-B capture involves B5 CLI on an **observer namespace interface**, not host `wlan0` or `CloudflareWARP`; run first bounded passive capture with a trusted local evidence path, then a separately coordinated bounded owned packet source. S4 PCAP/replay parity remains separate. Original local repo protected manuscript edits must remain untouched.

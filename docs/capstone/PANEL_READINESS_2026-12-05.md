@@ -58,3 +58,9 @@ The operator completed both veth-pair removals, observer-bridge deletion and exa
 ## 2026-12-02 R2-E3 evidence update
 
 Owned lab teardown is independently substantiated: three named namespaces absent, no host lab links, original IPv4 prefixes intact, host routing/policy/forwarding consistent with baseline. The original R2-E2 raw-text IPv4 mismatch cannot be reconstructed, but two-second address output changes while address/prefix pairs do not, supporting a lifetime-field false-positive hypothesis. Additional DOWN, unnumbered `enp6s0f3u1c4i2` now exists on host, absent from prior S1/R2-D2 host inventory; origin unknown. Do not delete it. R2-E4 non-mutating host classification + capture CLI preflight pending; controlled full S2 gate pending final review. The offline demo remains the reliable presentation baseline.
+
+---
+
+## 2026-12-02 R2-E4/S2 scoped acceptance
+
+R2-E4 confirmed additional host device is Apple USB `ipheth` (VID/PID `05ac:12a8`), DOWN/no route or address, not the lab veth. Original 16 manuscript modifications and local baseline `c1b7e794` unchanged. S2 build/verify/owned-traffic/shutdown/deletion sequence accepted in **limited engineering scope**, with absent contemporaneous physical-NIC packet trace disclosed. S3-A will separately reconstruct the same lab and verify static isolation before introducing capture. Do not advertise this as measured zero leak or live 115-feature IDS.

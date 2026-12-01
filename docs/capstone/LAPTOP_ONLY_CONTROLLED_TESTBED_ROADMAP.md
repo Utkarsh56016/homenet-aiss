@@ -1,6 +1,6 @@
 # HomeNet-AiSS — Laptop-only controlled testbed roadmap
 
-**Status:** ACTIVE EXECUTION PLAN, awaiting stage-by-stage verification
+**Status:** ACTIVE EXECUTION PLAN; S2 engineering-only accepted (with measurement caveats), S3 verification next
 **Established:** 2026-11-29
 **Host:** existing Linux x86_64 laptop only
 **Baseline:** c1b7e7946edbace20c99705935edbeec8de37486 — DRY_RUN_CORE_ACCEPTED
@@ -57,3 +57,8 @@ At the start of each step: explain (a) why it matters, (b) expected behavior, (c
 ## Reporting
 
 Maintain separate statuses: DRY_RUN_CORE_ACCEPTED (already accepted), CONTROLLED_LAPTOP_LAB_ACCEPTED, PASSIVE_CAPTURE_ACCEPTED, PCAP_REPLAY_VERIFIED, B6_B2_LIVE_INFERENCE_ACCEPTED, LIVE_PIPELINE_ACCEPTED, NETWORK_ENFORCEMENT_ACCEPTED and ANOMALY_INFERENCE_DEMO_ACCEPTED. Mark an item accepted only from relevant saved evidence. See [current STATUS_REPORT_2026-12-01.md](STATUS_REPORT_2026-12-01.md) and [hardware scope](HARDWARE_SCOPE_CHANGE_2026-11-29.md).
+
+
+## Active progress update — 2026-12-02
+
+S0 complete; S1 `LAPTOP_S1_PREFLIGHT_ACCEPTED`; S2 `CONTROLLED_LAPTOP_LAB_ACCEPTED` for scoped x86 isolated namespace engineering after operator verification of owned ICMP, structural no-uplink paths and exact teardown. **Physical NIC leakage was not captured; this is not a zero-egress measurement.** Additional host link identified as USB `ipheth`, DOWN and unnumbered. S3-A next: rebuild identical 3-netns 2-veth 1-bridge topology with exact-name isolation and host-snapshot checks, **no deliberate traffic/capture yet**. Then validate B5 passive capture, followed by PCAP replay. This progress update supersedes stale 'S2 design only' text above; historical step descriptions are retained as such.

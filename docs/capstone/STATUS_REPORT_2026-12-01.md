@@ -12,8 +12,8 @@
 | S0 laptop-only scope | COMPLETE | Jetson removed from active execution by project owner; original proposal limitations retained |
 | `DRY_RUN_CORE_ACCEPTED` | ACCEPTED (prior release) | 281 isolated regression tests, 83 final targeted tests, 15 browser screenshots and wheel checks in documented 2026-11-29 engineering sprint |
 | `LAPTOP_S1_PREFLIGHT_ACCEPTED` | **ACCEPTED 2026-12-01** | S1 inspections 1–12: x86 host/routing, tooling, packages, resources, six frozen hashes, benign IF/AE scores, localhost/SQLite trace and six stages, same-event recovery after process restart, final clean shutdown listener and integrity checks |
-| S2 isolated network build | **R2-E2 OBJECT DELETION VERIFIED; R2-E3 HOST AUDIT PARTIAL; R2-E4 NEXT** | Original lab namespaces/veth/bridge absent; stable IPv4 pairs and WARP/routes/forwarding preserved; additional DOWN, unnumbered host device needs classification |
-| `CONTROLLED_LAPTOP_LAB_ACCEPTED` | NOT ACCEPTED | Structural isolation, bounded owned ping and exact teardown verified; extra host device inventory discrepancy and lack of direct physical NIC capture remain disclosed; final acceptance review pending |
+| S2 isolated network build | **ACCEPTED — QUALIFIED ENGINEERING SCOPE** | R2-A/B1/B2, R2-C0/C1, R2-D1/D2, R2-E1, R2-E2/E3/E4 documented: bounded owned packet delivery, structural no-uplink evidence, exact cleanup, stable host IPv4/routing; physical-NIC leakage not directly measured |
+| `CONTROLLED_LAPTOP_LAB_ACCEPTED` | **ACCEPTED — SCOPE LIMITED** | Owned x86 netns/veth/bridge build/activation/traffic/deactivation/teardown verified; extra USB `ipheth` classified; no physical NIC packet trace; repeatable rebuild planned for S3-A |
 | `PASSIVE_CAPTURE_ACCEPTED` | NOT REVALIDATED | B5 previous engineering acceptance is not physical/virtual controlled-live acceptance |
 | `PCAP_REPLAY_VERIFIED` (new lab) | PENDING | Existing offline metadata replayer is not an on-lab equivalence result |
 | `B6_B2_LIVE_INFERENCE_ACCEPTED` | NOT AUTHORIZED | Unresolved 100-vs-115 feature and AfterImage semantics/oracle contract |
@@ -67,3 +67,6 @@ Scientific acceptance remains entirely separate. A failed experiment remains evi
 
 
 **R2-E3 checkpoint (2026-12-02):** All three owned netns and lab interfaces absent. Original five host IPv4 interface/prefix pairs remained identical; full address text drifted over 2 seconds despite stable pairs, consistent with lifetime fields (original mismatch diff unavailable). Host routes/WARP rules/forwarding consistent with S1. A new DOWN/NO-CARRIER, unnumbered `enp6s0f3u1c4i2` appeared compared with earlier host snapshots; origin unknown. R2-E4 read-only udev/sysfs classification and S3 capture preflight next; no host mutation. See [S2 inspection log](inspection/S2_TOPOLOGY_DESIGN_2026-12-01.md).
+
+
+**R2-E4 / S2 closure (2026-12-02):** New host link `enp6s0f3u1c4i2` independently classified by udev/sysfs as USB `ipheth`, Apple VID/PID `05ac:12a8`, DOWN/no address/no route; exact appearance time unverified. No HomeNet-AiSS namespace/veth/bridge remnants. `CONTROLLED_LAPTOP_LAB_ACCEPTED` **only for structural, bounded x86 engineering testbed** with explicit zero-leakage measurement limitation; not a scientific research finding. **S3-A rebuild** next, one-shot bounded operator-run command in [S2/S3 log](inspection/S2_TOPOLOGY_DESIGN_2026-12-01.md). No actual capture done yet.
