@@ -118,3 +118,75 @@ done
 **Expected:** Command outputs are observable; route lookup may legitimately fail for IPv6 or marked paths, and failures must be retained rather than replaced with guessed routes. Redact any `src`, `via`, or user identifying details before sharing; leave route interface names and rule/mark details. **No sudo, no network mutation, no capture, no rollback.** Do not run a `git pull`/reset while manuscript changes exist without a separate clean-update plan.
 
 **Stop condition:** S1 remains PARTIAL after this inspection until package/runtime, model artifact preflight and offline acceptance are reverified. No S2 topology construction or B6-B2 execution.
+
+---
+
+## S1 inspection 3 — Effective route lookups and utility presence (2026-12-01)
+
+**Source:** Operator-pasted read-only terminal output. This is a sanitized engineering observation summary; private src/gateway/IPv6 addresses and original MACs are omitted from Git.
+
+**Gate verdict:** Inspection 3 PASSED for its stated observation goal; **overall S1 remains PARTIAL / NOT ACCEPTED**.
+
+### Observed facts
+
+- `git status --short`: the same **16 tracked manuscript/Overleaf/research-draft modifications** remain. No other tracked modified paths appeared in the output. The command did not display an updated Git HEAD; the last explicitly verified local HEAD was `c1b7e7946edbace20c99705935edbeec8de37486`.
+- `ip -4 route get 1.1.1.1`: selected `CloudflareWARP` via policy table `65743` for an ordinary, unmarked IPv4 lookup.
+- `ip -4 route get 1.1.1.1 mark 0x100cf`: selected `wlan0` through the physical-network gateway for the marked IPv4 lookup. This confirms a **route-selection difference for that lookup only**, not all possible packets or mark handling.
+- `ip -6 route get 2606:4700:4700::1111`: selected `CloudflareWARP` via table `65743` for an unmarked IPv6 lookup.
+- Tools `unshare`, `nsenter`, `tcpdump`, and `ping` are installed at `/usr/bin/`. Their presence does not establish namespace creation permission or capture authorization.
+- Inspection 2 found `net.ipv4.ip_forward = 1` and `net.ipv6.conf.all.forwarding = 0`. These values were **not repeated** in inspection 3.
+
+### Technical inference and boundaries
+
+Policy table 65743 materially affects host routing. On the inspected destinations, unmarked IPv4/IPv6 use WARP whereas matching marked IPv4 uses WLAN. Consequently an isolated virtual-lab topology must avoid any bridge, veth endpoint, NAT, or route into the host/WARP/WLAN. Prefer both ends of a private veth pair in separate lab namespaces when S2 is reviewed and authorized. Do not modify `wlan0`, `CloudflareWARP`, `docker0`, `virbr0`, host forwarding sysctls, or host firewall as a workaround.
+
+**Not established:** successful creation of netns, firewall behavior, effective packet forwarding, complete isolation, runtime preflight, model artifacts, or live model inference. Route lookup is read-only and transmitted no packets.
+
+### Next bounded inspection — S1 inspection 4 (R0: environment and artifact presence only)
+
+Purpose: inspect host compute capacity, Python/runtime package versions, offline fixture and artifact locations **without running models or writing files**.
+
+```bash
+cd /home/mishaz/Documents/homenet-aiss || exit 1
+
+echo "========== PYTHON RUNTIMES =========="
+command -v python3
+python3 --version
+if [ -x .venv/bin/python ]; then
+    .venv/bin/python --version
+else
+    echo "Project .venv/bin/python: MISSING"
+fi
+
+echo "========== INSTALLED PROJECT PACKAGE METADATA =========="
+if [ -x .venv/bin/python ]; then
+    .venv/bin/python - <<'PY'
+from importlib.metadata import PackageNotFoundError, version
+for name in ("homenet-aiss", "scikit-learn", "torch", "numpy", "pandas", "fastapi", "scapy"):
+    try:
+        print(f"{name}: {version(name)}")
+    except PackageNotFoundError:
+        print(f"{name}: NOT INSTALLED")
+PY
+fi
+
+echo "========== MEMORY AND STORAGE =========="
+free -h
+df -h .
+
+echo "========== TRUSTED RESOURCE PRESENCE (NO MODEL LOADING) =========="
+for p in research/contracts/track-a-freeze-manifest.json fixtures/demo/danmini_validation_sample_10.csv; do
+    if [ -f "$p" ]; then echo "PRESENT: $p"; else echo "MISSING: $p"; fi
+done
+if [ -d experiments/track_a/HN-AISS-P1B-20260816-001/attempt_001 ]; then
+    echo "Track A artifact directory: PRESENT"
+else
+    echo "Track A artifact directory: MISSING"
+fi
+```
+
+**Why/healthy result:** Identify a working Python interpreter and separately inspect the project's venv and dependency versions; available RAM/disk; presence of tracked contracts, fixture and external frozen artifact directory. Python package metadata is read without importing the models. Fixture or artifact absence is a preflight blocker, not permission to train replacements. Versions may differ from the accepted x86 test run and require further controlled verification.
+
+**Failure meaning:** Missing `.venv`, missing resources, or package mismatches will guide a separate, carefully scoped remediation. No mutation is authorized here. The block does not verify model bytes/hashes, serialization compatibility or actual successful inference.
+
+**Next step after operator output:** Review and determine whether an R1 accepted `homenet-aiss-panel --check-only` preflight is safe. Do not run it yet. Overall S1 still PARTIAL. No S2 or B6-B2 work.
