@@ -455,3 +455,125 @@ HOMENET_AISS_RESOURCE_ROOT="$PWD" \
 **Side effects:** new isolated SQLite file under `/tmp/homenet-aiss-s1-Qszugt`, local loopback listener on port 8765, possible Python cache writes. Do not delete the directory yet. To stop after the later API inspection, press Ctrl+C in Terminal A and verify it exits. No host network or firewall configuration changes. No `sudo`.
 
 **Next after startup output:** S1 inspection 9: one benign POST to `/v1/demo/run`, inspect `/v1/stages` and `/v1/events` and verify correlation / simulated receipt. Then close S1 only on explicit reviewed evidence. S2 still NOT authorized.
+
+---
+
+## S1 inspection 8 — Local panel HTTP service startup (2026-12-01)
+
+**Evidence:** Operator-provided Uvicorn terminal logs and browser screenshot of the actual localhost dashboard.
+
+**Inspection verdict: PASS for service startup/empty-state health; overall S1 PARTIAL / NOT ACCEPTED.** This observation is a running-service check, not yet a persisted real model decision.
+
+- Preflight accepted the pinned fixture `FIXTURE-DEMO-DANMINI-10-20260818` and `Danmini_Doorbell`, AE seed 42.
+- Runtime printed `OFFLINE_DEMO` and `SIMULATED_OFFLINE`, explicitly no live enforcement.
+- Separate SQLite created at `/tmp/homenet-aiss-s1-Qszugt/panel-service.sqlite3`; no evidence of modifying the earlier `panel-preflight.sqlite3`.
+- Uvicorn reported startup complete and listening on `http://127.0.0.1:8765` (loopback).
+- Browser dashboard showed **CONNECTED**, **STORE: HEALTHY (SQLite, 0 events)**, 9 governed device profiles, empty event history and absent anomaly/simulation authorization. Empty state is expected before the first POST.
+- Logs reported HTTP 200 for `GET /`, `/static/app.css`, `/static/app.js`, `/v1/runtime/capabilities`, `/v1/devices`, `/health`, `/v1/failures`, `/v1/events` from `127.0.0.1`. Polling requests repeated; this is consistent with the dashboard's periodic status/event checks.
+- `GET /favicon.ico` returned 404. This is a **nonblocking missing favicon**, not proof of an API/backend failure.
+- No evidence of actual demo POST, saved event, verified stage chain or model scores through the HTTP service in this inspection. Screenshot is an engineering observation, not a publication measurement.
+
+### S1 inspection 9 — One controlled loopback benign request + durable trace
+
+**Preconditions:** Terminal A continues running **the same** `127.0.0.1:8765` process; existing test DB and saved artifacts remain intact. In Terminal B, run the Python block exactly once. It sends `GET /health`, **one** `POST /v1/demo/run` for the approved row 0 (CTX_LOW, seed 42, persist=true), then GETs the exact event detail, six correlated stages, and device/action-filtered event listing. On success, it saves a checksum-labeled *summary only* in an exclusive new /tmp file.
+
+```bash
+cd /home/mishaz/Documents/homenet-aiss || exit 1
+
+.venv/bin/python - <<'PY'
+from pathlib import Path
+import hashlib, json, sys
+import httpx
+
+base = "http://127.0.0.1:8765"
+evidence = Path("/tmp/homenet-aiss-s1-Qszugt")
+result_file = evidence / "service-inspection9.json"
+
+if not evidence.is_dir() or result_file.exists():
+    sys.exit("STOP: S1 directory missing or inspection9 output already exists; do not overwrite/retry")
+
+try:
+    with httpx.Client(timeout=30, trust_env=False) as client:
+        health_response = client.get(base + "/health")
+        print("HEALTH_HTTP:", health_response.status_code)
+        health_response.raise_for_status()
+        health = health_response.json()
+        print("HEALTH:", health["status"], health["mode"], health["action_mode"])
+        if health["status"] != "HEALTHY" or health["action_mode"] != "SIMULATED_OFFLINE":
+            sys.exit("STOP: service is unhealthy or not in simulated mode; no demo POST made")
+
+        print("========== ONE BENIGN DEMO REQUEST ==========")
+        response = client.post(base + "/v1/demo/run", json={
+            "row_index": 0, "ae_seed": 42, "context_preset": "CTX_LOW",
+            "policy": "all", "persist": True
+        })
+        print("DEMO_HTTP:", response.status_code)
+        if response.status_code != 200:
+            sys.exit("STOP: demo request did not succeed: " + response.text[:400])
+        outcome = response.json()
+        event_id = outcome["event_id"]
+        record = outcome["decision_record"]
+        print("EVENT_ID:", event_id, "PERSISTED:", outcome["persisted"])
+        print("IF:", record["detector_results"]["isolation_forest"]["score"],
+              "ANOMALY:", record["detector_results"]["isolation_forest"]["anomaly_decision"])
+        print("AE:", record["detector_results"]["autoencoder"]["score"],
+              "ANOMALY:", record["detector_results"]["autoencoder"]["anomaly_decision"])
+        print("POLICIES:", record["policy_decisions"])
+        print("ACTION:", record["final_action"], "RECEIPT:", record["action_receipt"]["status"])
+
+        detail_response = client.get(base + "/v1/events/" + event_id)
+        stages_response = client.get(base + "/v1/stages", params={"correlation_id": event_id})
+        events_response = client.get(base + "/v1/events", params={
+            "device": "Danmini_Doorbell", "final_action": "MONITOR", "limit": 100
+        })
+        for name, r in [("DETAIL", detail_response), ("STAGES", stages_response), ("EVENTS", events_response)]:
+            print(name + "_HTTP:", r.status_code)
+            r.raise_for_status()
+
+        detail = detail_response.json()
+        stages = stages_response.json()
+        events = events_response.json()
+        names = [item["stage"] for item in stages["items"]]
+        print("STAGES:", stages["total_count"], names)
+        print("MATCHING_EVENTS:", events["total_count"])
+
+        assert outcome["persisted"] is True
+        assert detail["event_id"] == event_id
+        assert record["detector_results"]["isolation_forest"]["anomaly_decision"] == 0
+        assert record["detector_results"]["autoencoder"]["anomaly_decision"] == 0
+        assert all(record["policy_decisions"][k] == "MONITOR" for k in ("P0", "P1", "P2"))
+        assert record["final_action"] == "MONITOR"
+        assert record["action_receipt"]["status"] == "SIMULATED"
+        assert stages["total_count"] == 6
+        assert set(names) == {"INPUT", "VALIDATION", "DETECTION", "POLICY_DECISION",
+                              "ACTION_PROPOSED", "ACTION_SIMULATED"}
+        assert any(item["event_id"] == event_id for item in events["items"])
+
+        summary = {
+            "inspection": "S1-09", "scope": "OFFLINE_DEMO/SIMULATED_OFFLINE",
+            "event_id": event_id, "persisted": outcome["persisted"],
+            "if_score": record["detector_results"]["isolation_forest"]["score"],
+            "ae_score": record["detector_results"]["autoencoder"]["score"],
+            "policy_actions": record["policy_decisions"],
+            "selected_action": record["final_action"],
+            "receipt_status": record["action_receipt"]["status"],
+            "stage_names": names, "matching_events": events["total_count"]
+        }
+        with result_file.open("x", encoding="utf-8") as f:
+            json.dump(summary, f, indent=2)
+            f.write("\n")
+        print("SAVED:", result_file)
+        print("SHA256:", hashlib.sha256(result_file.read_bytes()).hexdigest())
+        print("RESULT: S1 INSPECTION 9 PASS")
+except (httpx.HTTPError, KeyError, AssertionError, ValueError) as exc:
+    print("RESULT: S1 INSPECTION 9 FAILED; preserve state and DO NOT retry the POST yet")
+    print(type(exc).__name__ + ":", str(exc))
+    sys.exit(1)
+PY
+```
+
+**Expected:** HTTP 200 for health, demo, detail, stages and events; nonempty `HN-AISS-DEMO-...` ID, `persisted=true`; both detectors NORMAL; P0/P1/P2 MONITOR; actual receipt `status=SIMULATED` (no firewall); six ordered/correlated stage records; at least one filtered event containing that ID; checksum of saved `service-inspection9.json`. If POST fails, **do not automatically repeat**: a partial success may already have been committed. Preserve actual status, errors and the DB, then review.
+
+**Side effects:** one approved benign decision gets persisted to the separate disposable SQLite database; one summary JSON is saved under `/tmp/homenet-aiss-s1-Qszugt`. The loopback HTTP request creates traffic **only to localhost**, not to the future isolated lab; no packet sniffing, host networking changes, real containment, or synthetic OOD inference. No `sudo`. If evidence output already exists, STOP to avoid overwriting or duplicate requests.
+
+**After inspection 9:** Review observed event, score/policy/stage/receipt and the operator's summary SHA. Then decide whether any S1 acceptance check remains (including protected-worktree integrity) and stop the service using Ctrl+C; do **not** start S2 automatically.
