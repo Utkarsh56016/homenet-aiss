@@ -1123,3 +1123,121 @@ Proposed authorized objects: bring DOWN only the existing `hn-aiss-sender/ha-s0`
 **Later R2-E2 (separate approval):** delete specifically the observer's two owned veth interfaces (automatically deleting their peers), the observer's exact `br-ha0`, then the three exact named namespaces after confirming no processes; compare original host networking and ensure no lab objects remain. No broad namespace deletion or host network reset. Successful R2-E1 alone is not cleanup acceptance; reproducible teardown/rebuild contract and post-teardown comparison are needed for full S2.
 
 **Gate:** `CONTROLLED_LAPTOP_LAB_ACCEPTED` remains NOT ACCEPTED. R2-E1 is **NOT AUTHORIZED** until explicitly approved by operator; leave lab intact meanwhile.
+
+---
+
+## R2-E1 — Operator-approved deactivation of exactly five lab interfaces (2026-12-01)
+
+**Authorization:** The owner responded `yeah lets go` to the immediately preceding R2-E1 scope proposal, after accepted `R2_D2_NO_UPLINK_TOPOLOGY_ACCEPTED`. Permission is **only** to bring DOWN exactly `hn-aiss-sender/ha-s0`, `hn-aiss-receiver/ha-r0`, `hn-aiss-observer/ha-o0`, `hn-aiss-observer/ha-o1`, and `hn-aiss-observer/br-ha0`. It does **not** authorize deleting veth/bridge/netns objects, removing endpoint IPs, changing host routes/WARP, traffic/capture, or R2-E2 teardown. R2-E1 **EXECUTION PENDING**, not yet an accepted result.
+
+### One-shot local R2-E1 operator command
+
+```bash
+bash <<'BASH'
+set -Eeuo pipefail
+trap 'rc=$?; echo "RESULT: R2-E1 STOP/FAIL (exit $rc at line $LINENO). Preserve state; DO NOT rerun." >&2' ERR
+stop() { echo "STOP: $*" >&2; exit 1; }
+
+s=hn-aiss-sender
+r=hn-aiss-receiver
+o=hn-aiss-observer
+
+echo "========== R2-E1 SCOPE PRECHECK =========="
+sudo -v || exit 1
+for spec in "$s:2" "$r:2" "$o:4"; do
+  IFS=: read -r ns expected <<< "$spec"
+  [ -e "/run/netns/$ns" ] || stop "Missing namespace $ns"
+  [ -z "$(sudo ip netns pids "$ns")" ] || stop "Processes exist in $ns"
+  actual="$(sudo ip -n "$ns" -o link show | wc -l)"
+  [ "$actual" -eq "$expected" ] ||
+    stop "$ns has $actual interfaces; expected $expected"
+  if sudo ip -n "$ns" -4 route show table all |
+     grep -Eq '^default([[:space:]]|$)'; then
+    stop "$ns has unexpected IPv4 default route"
+  fi
+  if sudo ip -n "$ns" -6 route show table all |
+     grep -Eq '^default([[:space:]]|$)'; then
+    stop "$ns has unexpected IPv6 default route"
+  fi
+done
+
+for spec in "$s:ha-s0:10.250.42.10/24" "$r:ha-r0:10.250.42.20/24"; do
+  IFS=: read -r ns dev addr <<< "$spec"
+  line="$(sudo ip -n "$ns" -o -4 addr show dev "$dev")"
+  [[ "$line" == *"inet $addr "* ]] || stop "Unexpected address on $ns/$dev"
+done
+
+for spec in "$s:ha-s0" "$r:ha-r0" "$o:ha-o0" "$o:ha-o1" "$o:br-ha0"; do
+  IFS=: read -r ns dev <<< "$spec"
+  line="$(sudo ip -n "$ns" -o link show dev "$dev")"
+  flags="$(printf '%s\n' "$line" | awk -F'[<>]' '{print $2}')"
+  [[ ",$flags," == *",UP,"* ]] || stop "$ns/$dev not administratively UP before shutdown"
+done
+
+for dev in ha-o0 ha-o1; do
+  [[ "$(sudo ip -n "$o" -o link show dev "$dev")" == *"master br-ha0"* ]] ||
+    stop "$dev has unexpected bridge membership"
+done
+[ "$(sudo ip netns exec "$o" bridge link show | grep -c 'master br-ha0')" -eq 2 ] ||
+  stop "Observer bridge does not have exactly two ports"
+
+if ip -o link show | grep -Eq '(^|[ :])(ha-s0|ha-r0|ha-o0|ha-o1|br-ha0)(@|:)'; then
+  stop "Lab-named link visible in default host namespace"
+fi
+
+host_ns="$(readlink /proc/self/ns/net)"
+host_links="$(ip -o link show)"
+host_main="$(ip -4 route show table main)"
+host_rule4="$(ip -4 rule show)"
+host_rule6="$(ip -6 rule show)"
+echo "PRECHECK: five owned lab links UP, exact topology present"
+echo "HOST_NETNS: $host_ns"
+
+echo "========== DEACTIVATE ONLY FIVE LAB LINKS =========="
+sudo ip -n "$s" link set dev ha-s0 down
+sudo ip -n "$r" link set dev ha-r0 down
+sudo ip -n "$o" link set dev ha-o0 down
+sudo ip -n "$o" link set dev ha-o1 down
+sudo ip -n "$o" link set dev br-ha0 down
+
+echo "========== VERIFY LINKS DOWN / OBJECTS RETAINED =========="
+for spec in "$s:ha-s0" "$r:ha-r0" "$o:ha-o0" "$o:ha-o1" "$o:br-ha0"; do
+  IFS=: read -r ns dev <<< "$spec"
+  line="$(sudo ip -n "$ns" -o link show dev "$dev")"
+  flags="$(printf '%s\n' "$line" | awk -F'[<>]' '{print $2}')"
+  echo "$ns/$dev: $line"
+  [[ ",$flags," != *",UP,"* ]] || stop "$ns/$dev still administratively UP"
+done
+for spec in "$s:ha-s0:10.250.42.10/24" "$r:ha-r0:10.250.42.20/24"; do
+  IFS=: read -r ns dev addr <<< "$spec"
+  line="$(sudo ip -n "$ns" -o -4 addr show dev "$dev")"
+  [[ "$line" == *"inet $addr "* ]] ||
+    stop "Expected existing IPv4 address missing from $ns/$dev"
+done
+for ns in "$s" "$r" "$o"; do
+  echo "NAMESPACE STILL PRESENT: $ns"
+  sudo ip -n "$ns" -br link
+done
+echo "BRIDGE PORTS AFTER DEACTIVATION:"
+sudo ip netns exec "$o" bridge link show
+
+echo "========== VERIFY HOST SNAPSHOT UNCHANGED =========="
+[ "$(readlink /proc/self/ns/net)" = "$host_ns" ] || stop "Host netns changed"
+[ "$(ip -o link show)" = "$host_links" ] || stop "Host interface inventory changed"
+[ "$(ip -4 route show table main)" = "$host_main" ] || stop "Host main IPv4 routes changed"
+[ "$(ip -4 rule show)" = "$host_rule4" ] || stop "Host IPv4 rules changed"
+[ "$(ip -6 rule show)" = "$host_rule6" ] || stop "Host IPv6 rules changed"
+echo "HOST_SNAPSHOT: unchanged"
+echo "RESULT: R2-E1 LAB-ONLY INTERFACE DEACTIVATION PASS"
+BASH
+```
+
+**Prechecks:** sudo available; exact three named namespaces exist with sender/receiver/observer link inventories of 2/2/4; no resident namespace processes; no default IPv4/IPv6 routes; exact endpoint addresses `10.250.42.10/24` and `10.250.42.20/24`; exactly five new lab interfaces administratively UP; observer `ha-o0` and `ha-o1` are the only `br-ha0` ports; no lab-named link in host namespace. Snapshot host netns identity, default-host link inventory, main IPv4 routes, IPv4+IPv6 rules.
+
+**Actions:** `sudo ip -n <lab-namespace> link set dev <exact-lab-interface> down` for those five names only. Endpoint and observer `lo` remain UP and are intentionally not altered. This uses supported iproute2 link administrative-state behavior (ip-link(8), Linux man-pages).
+
+**Expected:** all five exact links are administratively DOWN, endpoint IPv4 addresses remain configured, all original namespaces/veth/bridge persist, bridge ports remain attached but disabled, and checked host networking snapshots match. IPv6 automatically assigned link-local addresses may disappear or change when links transition DOWN; inspect rather than demanding an exact IPv6 match. No deliberate packet probe, no capture.
+
+**Failure/rollback:** STOP and paste full output; do **not rerun** because a subset of links may have been deactivated. Retain partial objects for scoped review, no automatic UP/teardown or broad cleanup. If WARP asynchronously changes host routing, investigate independent of the controlled lab operation.
+
+**Next gate:** R2-E2 exact-name veth/bridge/netns deletion remains **NOT AUTHORIZED**; only after R2-E1 verification may we separately propose approval for teardown and post-cleanup host preservation. S2 is **PARTIAL / not accepted** while lab objects remain.
