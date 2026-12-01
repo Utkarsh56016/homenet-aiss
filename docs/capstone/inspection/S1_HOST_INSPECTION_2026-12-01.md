@@ -577,3 +577,63 @@ PY
 **Side effects:** one approved benign decision gets persisted to the separate disposable SQLite database; one summary JSON is saved under `/tmp/homenet-aiss-s1-Qszugt`. The loopback HTTP request creates traffic **only to localhost**, not to the future isolated lab; no packet sniffing, host networking changes, real containment, or synthetic OOD inference. No `sudo`. If evidence output already exists, STOP to avoid overwriting or duplicate requests.
 
 **After inspection 9:** Review observed event, score/policy/stage/receipt and the operator's summary SHA. Then decide whether any S1 acceptance check remains (including protected-worktree integrity) and stop the service using Ctrl+C; do **not** start S2 automatically.
+
+---
+
+## S1 inspection 9 — Actual persisted benign decision and correlated pipeline (2026-12-01)
+
+**Source:** Operator-pasted Terminal B output from approved local `httpx` inspection plus screenshot of the connected dashboard, operating against the isolated temporary SQLite database. No live traffic captured; only loopback HTTP and frozen offline inference were exercised.
+
+**Inspection verdict: PASS. Overall S1: PARTIAL / NOT ACCEPTED pending service shutdown/restart retention evidence and final baseline review.**
+
+| Field | Observed |
+|---|---|
+| GET /health | HTTP 200, `HEALTHY`, `OFFLINE_DEMO`, `SIMULATED_OFFLINE` |
+| POST /v1/demo/run (approved Danmini row0) | HTTP 200 |
+| Event ID | `HN-AISS-DEMO-20261201101332-ed6d11d6` |
+| Persisted | `True` |
+| Isolation Forest | `0.33959266259557414`, anomaly=0 |
+| Autoencoder | `0.00039314129389822483`, anomaly=0 |
+| Policy results | P0=MONITOR, P1=MONITOR, P2=MONITOR |
+| Final action | MONITOR |
+| Action receipt | `SIMULATED` — **not applied network enforcement** |
+| GET exact event | HTTP 200; event ID matched |
+| GET six stages | HTTP 200; 6 stages in reported order: `INPUT`, `VALIDATION`, `DETECTION`, `POLICY_DECISION`, `ACTION_PROPOSED`, `ACTION_SIMULATED` |
+| GET matching event list | HTTP 200; 1 matching event |
+| On-screen dashboard | 1 event, MONITOR, normal IF/AE, agreement C=1, contextual risk R=0, 6 stages and simulated receipt; source explicitly labeled not research evidence |
+| Saved summary | `/tmp/homenet-aiss-s1-Qszugt/service-inspection9.json` |
+| Summary file SHA-256 (operator reported) | `e38e674f1aceda7c0b36cdb324d3bb01e001d944190bf058c7e583a258131c68` |
+| Script outcome | `RESULT: S1 INSPECTION 9 PASS` |
+
+**Interpretation:** Both real frozen detectors were invoked by a loopback API request, the offline pipeline selected MONITOR, and one event was written to and retrieved from the temporary SQLite-backed application while the server was running. The six saved stages are consistent with the returned event. The latest display is an application-level engineering demo and does **not** establish packet inference, live anomaly capture, actual firewall action, or independent scientific findings. `C=1` means the detectors both output NORMAL; it is not a calibrated confidence score.
+
+### S1 inspection 10 — Graceful shutdown and server-state check
+
+**Purpose:** Stop the exact foreground service in Terminal A, verify that its localhost listener is no longer accepting connections, and preserve the existing SQLite/JSON files for a subsequent **restart-with-same-DB** persistence check. Do not relaunch in this inspection; restarting before confirming shutdown could cause a port collision or create a different service instance.
+
+1. In **Terminal A**, press `Ctrl+C` **once** and observe Uvicorn's graceful shutdown / process exit. If it does not exit, **stop** and paste the actual output instead of using `kill -9`.
+2. In **Terminal B** run the following read-only command, then paste the output.
+
+```bash
+cd /home/mishaz/Documents/homenet-aiss || exit 1
+
+echo "========== SERVICE LISTENER AFTER CTRL+C =========="
+ss -ltn "( sport = :8765 )"
+
+echo "========== EXISTING S1 EVIDENCE =========="
+for f in \
+  /tmp/homenet-aiss-s1-Qszugt/panel-preflight.sqlite3 \
+  /tmp/homenet-aiss-s1-Qszugt/panel-service.sqlite3 \
+  /tmp/homenet-aiss-s1-Qszugt/benign-row0.json \
+  /tmp/homenet-aiss-s1-Qszugt/service-inspection9.json
+do
+  if [ -f "$f" ]; then stat -c '%n (%s bytes)' "$f"; else echo "MISSING: $f"; fi
+done
+
+echo "========== SAVED SUMMARY CHECKSUM =========="
+sha256sum /tmp/homenet-aiss-s1-Qszugt/service-inspection9.json
+```
+
+**Expected:** Uvicorn in Terminal A exits cleanly; `ss` shows only the header (no listener on TCP port 8765); all four named files exist, and the summary checksum matches the prior observed digest. This proves the service has stopped and evidence survived shutdown to the filesystem, **not** yet that the persisted event is accessible after restart. If the listener remains or a file is missing, stop before attempting restart.
+
+**Side effects:** Ctrl+C terminates only the foreground service; SQLite may checkpoint its WAL during graceful close. The Terminal B block is read-only and requires no sudo. Do not remove/rename any evidence or change host routing/WARP/forwarding. Later, S1 inspection 11 will reopen the same DB and verify the same event and six stage records without generating a second POST.
