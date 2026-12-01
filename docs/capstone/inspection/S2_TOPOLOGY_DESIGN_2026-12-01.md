@@ -361,3 +361,105 @@ The next **smallest privileged increment** is to create only the observer-local 
 **Authorization boundary:** R2-B1 needs a fresh owner approval. Configuring `10.250.42.10/24` / `10.250.42.20/24`, bringing lab links UP, running traffic, capture, B6-B2 work or enforcement requires later separate gate reviews. Linux `iproute2` syntax and interface-state transitions should be reviewed against the operator host before issuing an executable R2-B1 block.
 
 **Current next action:** Request approval for **R2-B1 only**, then issue a guarded one-step command after owner authorization. Until then do not execute `ip link add` or `bridge` mutations.
+
+---
+
+## R2-B1 — Explicit operator approval for DOWN-only veth and observer bridge (2026-12-01)
+
+**Authorization:** After `R2_A_NAMESPACE_CREATION_ACCEPTED` the operator explicitly responded `approved` to the narrowly framed R2-B1 plan. **Scope:** only create two namespace-to-namespace veth pairs and a bridge in the observer namespace, attach observer ports, **all new links DOWN and unnumbered**. R2-B1 is **AUTHORIZED / EXECUTION PENDING**, not yet accepted.
+
+### Verified command semantics
+
+The Linux veth(4) manual documents direct creation in two named namespaces: `ip link add NAME netns NS1 type veth peer name NAME netns NS2`. The ip-link(8) manual supports a Linux bridge and `ip link set dev PORT master BRIDGE`. This design deliberately creates **both ends directly inside owned lab namespaces** rather than creating host-side veth endpoints to later move. It does not use or attach existing `docker0`, `virbr0`, `wlan0` or `CloudflareWARP`.
+
+### Exact one-shot R2-B1 operator command
+
+```bash
+bash <<'BASH'
+set -Eeuo pipefail
+trap 'rc=$?; echo "RESULT: R2-B1 STOP/FAIL (exit $rc at line $LINENO). Preserve objects and paste output; DO NOT rerun." >&2' ERR
+stop() { echo "STOP: $*" >&2; exit 1; }
+
+sender=hn-aiss-sender
+receiver=hn-aiss-receiver
+observer=hn-aiss-observer
+
+echo "========== R2-B1 SUDO / EXACT-SCOPE PRECHECK =========="
+sudo -v || exit 1
+
+for n in "$sender" "$receiver" "$observer"; do
+  [ -e "/run/netns/$n" ] || stop "Missing accepted namespace $n"
+  count="$(sudo ip -n "$n" -o link show | wc -l)"
+  [ "$count" -eq 1 ] || stop "$n is not empty (expected lo only)"
+  sudo ip -n "$n" link show dev lo >/dev/null
+  [ -z "$(sudo ip -n "$n" -4 route show)" ] || stop "$n has IPv4 routes"
+  [ -z "$(sudo ip -n "$n" -6 route show)" ] || stop "$n has IPv6 routes"
+done
+
+host_ns="$(readlink /proc/self/ns/net)"
+links_before="$(ip -o link show)"
+routes_before="$(ip -4 route show table main)"
+rules4_before="$(ip -4 rule show)"
+rules6_before="$(ip -6 rule show)"
+echo "PRECHECK: all 3 namespaces contain only lo; routes empty"
+echo "HOST_NETNS: $host_ns"
+
+echo "========== CREATE BRIDGE INSIDE OBSERVER (DOWN) =========="
+sudo ip -n "$observer" link add name br-ha0 type bridge
+
+echo "========== CREATE VETH PAIRS DIRECTLY IN LAB NAMESPACES =========="
+sudo ip link add ha-o0 netns "$observer" type veth peer name ha-s0 netns "$sender"
+sudo ip link add ha-o1 netns "$observer" type veth peer name ha-r0 netns "$receiver"
+
+echo "========== ATTACH OBSERVER PORTS (NO LINK-UP) =========="
+sudo ip -n "$observer" link set dev ha-o0 master br-ha0
+sudo ip -n "$observer" link set dev ha-o1 master br-ha0
+
+echo "========== CHECK EXACT LAB OBJECT INVENTORY =========="
+for spec in "$sender:2" "$receiver:2" "$observer:4"; do
+  n="${spec%:*}"; expected="${spec#*:}"
+  actual="$(sudo ip -n "$n" -o link show | wc -l)"
+  [ "$actual" -eq "$expected" ] || stop "$n has $actual links; expected $expected"
+  echo "NAMESPACE: $n ($actual interfaces)"
+  sudo ip -n "$n" -br link
+  [ -z "$(sudo ip -n "$n" -4 route show)" ] || stop "$n gained IPv4 routes"
+  [ -z "$(sudo ip -n "$n" -6 route show)" ] || stop "$n gained IPv6 routes"
+done
+
+for item in "$sender:ha-s0" "$receiver:ha-r0" \
+            "$observer:ha-o0" "$observer:ha-o1" "$observer:br-ha0"; do
+  n="${item%:*}"; iface="${item#*:}"
+  line="$(sudo ip -n "$n" -o link show dev "$iface")"
+  [[ "$line" == *"state DOWN"* ]] || stop "$n/$iface is not DOWN"
+  [ -z "$(sudo ip -n "$n" -o addr show dev "$iface")" ] ||
+    stop "$n/$iface unexpectedly has an IP address"
+done
+
+for iface in ha-o0 ha-o1; do
+  line="$(sudo ip -n "$observer" -o link show dev "$iface")"
+  [[ "$line" == *"master br-ha0"* ]] || stop "$iface not attached to br-ha0"
+done
+
+echo "========== OBSERVER BRIDGE PORTS =========="
+sudo ip netns exec "$observer" bridge link show
+
+echo "========== VERIFY DEFAULT HOST NETWORK UNCHANGED =========="
+[ "$(readlink /proc/self/ns/net)" = "$host_ns" ] || stop "Host namespace changed"
+[ "$(ip -o link show)" = "$links_before" ] || stop "Host link inventory changed"
+[ "$(ip -4 route show table main)" = "$routes_before" ] || stop "Host main IPv4 routes changed"
+[ "$(ip -4 rule show)" = "$rules4_before" ] || stop "Host IPv4 policy rules changed"
+[ "$(ip -6 rule show)" = "$rules6_before" ] || stop "Host IPv6 policy rules changed"
+echo "HOST_SNAPSHOT: unchanged"
+echo "RESULT: R2-B1 DOWN-ONLY LINK/BRIDGE CREATION PASS"
+BASH
+```
+
+**Preconditions:** The same three accepted namespaces remain present, with exactly one loopback each, no namespace IPv4/IPv6 routes and no other links; sudo authentication works. No other lab objects should exist. The command snapshots the host's namespace, link inventory, main IPv4 routes and IPv4/IPv6 routing-policy rules before modifying anything.
+
+**Modifications:** one observer-local unnumbered bridge `br-ha0`; veth `ha-o0` in observer paired with `ha-s0` in sender; veth `ha-o1` in observer paired with `ha-r0` in receiver; attach `ha-o0` and `ha-o1` to `br-ha0`. All are left DOWN. No IP address assignment, `link set up`, packet/flow generation, DNS, capture, host route/sysctl, firewall or NAT changes.
+
+**Expected verification:** link counts sender=2, receiver=2, observer=4 including `lo`; all five new links report state DOWN and have no configured IP addresses; observer ports have master `br-ha0`; all three namespaces have no IPv4/IPv6 routes; host snapshot matches; `RESULT: R2-B1 DOWN-ONLY LINK/BRIDGE CREATION PASS`. A bridge member may be shown by `bridge link show` with forwarding disabled due to link down.
+
+**Failure and rollback:** `set -Eeuo pipefail` and ERR trap stop on unexpected failure. **Do not rerun**: a failed command may have left a partial set of veth or bridge objects. Preserve output, inspect exact names and processes, then plan controlled deletion by owner after review. Deleting one veth endpoint also deletes its peer; only delete owned links after confirming scope. Do not delete the R2-A namespaces or touch physical/WARP/Docker/libvirt networking. WARP may autonomously change routing during the snapshot window; if host snapshots differ, stop and diagnose rather than blaming lab commands without evidence.
+
+**Gate remaining:** R2-B1 PASS would validate only DOWN-only link/bridge existence and basic host preservation. It is **not** proof of isolation for active traffic. R2-B2 address/UP changes and R2-C static isolation tests need separate staged authorization, followed by R2-D bounded benign traffic only after isolation is proven. Packet capture in S3, B6-B2 packet-to-model work and enforcement remain unapproved.

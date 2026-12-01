@@ -18,6 +18,8 @@ progress:
 
 # Project State: HomeNet-AiSS
 
+> **S2 R2-B1 AUTHORIZATION — 2026-12-01:** Operator explicitly approved the next bounded change: two veth pairs with both endpoints directly in the accepted three namespaces plus observer-local bridge `br-ha0`, all newly created interfaces **DOWN, unnumbered**, no traffic. **R2-B1 AWAITING LOCAL EXECUTION**, not yet accepted. Guarded command and stop/rollback protocol in [S2 control log](../docs/capstone/inspection/S2_TOPOLOGY_DESIGN_2026-12-01.md). R2-B2 IP/link-UP, S3 capture, B6-B2 or network enforcement remain NOT AUTHORIZED.
+
 > **S2 R2-A PASSED — 2026-12-01:** Operator completed approved namespace-only creation: host `net:[4026531833]`, sender inode `4026533173`, receiver `4026533233`, observer `4026533286`, only `lo DOWN` in each, IPv4/IPv6 route assertions and host before/after links/main-route/IPv4+IPv6 rule comparisons passed. **`R2_A_NAMESPACE_CREATION_ACCEPTED`**, leave namespaces intact. Next proposal `R2-B1` would add only internal veth pairs and unnumbered observer bridge, all DOWN; **NOT YET AUTHORIZED**. See [S2 log](../docs/capstone/inspection/S2_TOPOLOGY_DESIGN_2026-12-01.md). `CONTROLLED_LAPTOP_LAB_ACCEPTED` remains NOT ACCEPTED.
 
 > **S2 R2-A AUTHORIZATION — 2026-12-01:** Operator explicitly approved *namespace-only* creation of `hn-aiss-sender`, `hn-aiss-receiver`, `hn-aiss-observer`. **R2-A PENDING LOCAL EXECUTION**, not accepted yet. The [S2 design log](../docs/capstone/inspection/S2_TOPOLOGY_DESIGN_2026-12-01.md) contains a guarded sudo operator block and safe stop/rollback conditions. No veth/bridge, IP address, route, capture, traffic, host network changes, B6-B2 work, or enforcement authorized. Do not infer execution from approval.
