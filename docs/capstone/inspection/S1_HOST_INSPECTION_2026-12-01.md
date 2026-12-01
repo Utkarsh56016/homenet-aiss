@@ -403,3 +403,55 @@ fi
 **Side effects:** Creates only `benign-row0.json` in the existing disposable `/tmp` evidence directory, if path was not already present. Does not touch the old SQLite preflight database, open a server, send traffic, apply firewall rules or rewrite frozen research artifacts. Cleanup is deferred until after we review its contents/hashes and collect event-persistence evidence.
 
 **Next:** Review actual CLI results before planning a separate local loopback running-service test for correlated event IDs and simulated receipts. S2 remains blocked until S1 acceptance and explicit lab safety review.
+
+---
+
+## S1 inspection 7 — Genuine frozen-model benign inference (2026-12-01)
+
+**Evidence:** Operator-pasted terminal output of the approved Danmini row-0 CLI using the previously SHA-verified frozen artifacts. No new attack, synthetic OOD or live packet input was generated.
+
+**Inspection verdict: PASS for the approved single-row offline inference.** **Overall S1 remains PARTIAL / NOT ACCEPTED**, pending correlated persisted service/event testing and explicit gate closure.
+
+| Field | Observed |
+|---|---|
+| Mode | `OFFLINE_DEMO`, `SIMULATED_OFFLINE` |
+| Device / seed / input | `Danmini_Doorbell`, AE seed 42, approved `danmini_validation_sample_10.csv`, row 0 |
+| IF score / threshold / decision | `0.339593` / `0.682872` / NORMAL (0) |
+| AE score / threshold / decision | `0.000393` / `0.285892` / NORMAL (0) |
+| Agreement | `C=1` detector agreement (both normal; **not calibrated confidence**) |
+| Context | `CTX_LOW`, V=0, D=0, R=0 |
+| Policies | P0=MONITOR, P1=MONITOR, P2=MONITOR |
+| Selected | `MONITOR` |
+| Process exit | `INFERENCE_EXIT_CODE: 0` |
+| Saved JSON | `/tmp/homenet-aiss-s1-Qszugt/benign-row0.json` (1252 bytes) |
+| Operator-reported JSON SHA-256 | `930be6be10ace606b23c59a58a9aed3edf1d547e2714849223e1b5a7dc05ca33` |
+
+Scores and thresholds agree with previous accepted offline engineering reference to the displayed precision (six decimal places). The assistant has not independently rerun inference or inspected the JSON bytes; checksum comes from operator output. This is a benign demonstration, not a newly validated attack detector or research outcome.
+
+### S1 inspection 8 — Dedicated loopback service startup
+
+Goal: start the actual API/persistence service on loopback, with its **own** temporary SQLite database in the existing S1 directory, without changing the earlier preflight database or JSON evidence. The operator will run this in Terminal A and leave it running only while the following API inspection is conducted in Terminal B. The application is deliberately bound to localhost. This check by itself does not verify persisted events; that is the following bounded step.
+
+```bash
+cd /home/mishaz/Documents/homenet-aiss || exit 1
+evidence_dir="/tmp/homenet-aiss-s1-Qszugt"
+port=8765
+if [ ! -d "$evidence_dir" ]; then
+    echo "STOP: S1 evidence directory missing"
+    exit 1
+fi
+if [ -e "$evidence_dir/panel-service.sqlite3" ]; then
+    echo "STOP: service DB already exists; do not overwrite it"
+    exit 1
+fi
+echo "========== LOCAL SERVICE STARTUP (TERMINAL A) =========="
+HOMENET_AISS_RESOURCE_ROOT="$PWD" \
+  .venv/bin/python -m homenet_aiss.service.panel_cli \
+  --port "$port" --db-path "$evidence_dir/panel-service.sqlite3"
+```
+
+**Expected healthy startup:** the same fixture/device/seed preflight success and `OFFLINE_DEMO / SIMULATED_OFFLINE` declarations as inspection 6, then a printed `http://127.0.0.1:8765/` URL and Uvicorn startup/listening output. Leave the process foreground and active; no packet capture, namespace changes or non-loopback service binding. If the requested port is occupied or Uvicorn exits, stop and preserve the exact error before doing anything else. Do not launch a second copy. The test sends no traffic until the next explicitly reviewed HTTP commands.
+
+**Side effects:** new isolated SQLite file under `/tmp/homenet-aiss-s1-Qszugt`, local loopback listener on port 8765, possible Python cache writes. Do not delete the directory yet. To stop after the later API inspection, press Ctrl+C in Terminal A and verify it exits. No host network or firewall configuration changes. No `sudo`.
+
+**Next after startup output:** S1 inspection 9: one benign POST to `/v1/demo/run`, inspect `/v1/stages` and `/v1/events` and verify correlation / simulated receipt. Then close S1 only on explicit reviewed evidence. S2 still NOT authorized.
