@@ -595,6 +595,22 @@
     }
   }
 
+  async function refreshLabShadowV2() {
+    try {
+      const response = await fetch('/v1/lab/shadow-v2', {cache: 'no-store'});
+      if (!response.ok) throw new Error('unavailable');
+      const data = await response.json();
+      document.getElementById('shadow-v2-status').textContent = data.status;
+      const row = data.items[0];
+      document.getElementById('shadow-v2-result').textContent = row
+        ? `${row.source} · ${row.window_id} · [${row.window_start_epoch}, ${row.window_end_epoch}) · ${row.model_version} · ${row.decision} · score ${row.score} / threshold ${row.threshold} · compute ${row.inference_latency_ms.toFixed(3)} ms · model ${row.model_sha256} · schema ${row.schema_sha256} · config ${row.config_sha256} · source ${row.source_sha256} · ${JSON.stringify(row.feature_names.map((name, i) => [name, row.features[i]]))} · SHADOW_NO_ACTION`
+        : 'No V2 scores available.';
+    } catch (_) {
+      document.getElementById('shadow-v2-status').textContent = 'NOT_AVAILABLE';
+      document.getElementById('shadow-v2-result').textContent = 'No V2 scores available.';
+    }
+  }
+
   // --- Initialization ---
 
   async function init() {
@@ -622,6 +638,8 @@
       await refreshData();
       await refreshLabObservation();
       await refreshLabShadow();
+      await refreshLabShadowV2();
+      setInterval(refreshLabShadowV2, 3000);
       setInterval(refreshLabObservation, 3000);
       setInterval(refreshLabShadow, 3000);
 
