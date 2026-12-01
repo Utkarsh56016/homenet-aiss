@@ -1,7 +1,7 @@
 # HomeNet-AiSS — Active capstone status checkpoint
 
 **Date:** 2026-12-01
-**Overall:** OFFLINE ENGINEERING ACCEPTED; S1 laptop preflight ACCEPTED; S2 lab build PARTIAL (R2-A, R2-B1, R2-C0, R2-B2, R2-C1 accepted)
+**Overall:** OFFLINE ENGINEERING ACCEPTED; S1 laptop preflight ACCEPTED; S2 lab build PARTIAL (R2-A/B1/B2, R2-C0/C1 and R2-D1 accepted)
 **Scope:** Operator-run verification, not scientific experimentation or Jetson hardware testing.
 **Source:** [S1 inspection log](inspection/S1_HOST_INSPECTION_2026-12-01.md), [S2 design proposal](inspection/S2_TOPOLOGY_DESIGN_2026-12-01.md), [November dry-run acceptance](FINAL_CAPSTONE_READINESS.md), [November test evidence](TEST_EVIDENCE.md).
 
@@ -12,8 +12,8 @@
 | S0 laptop-only scope | COMPLETE | Jetson removed from active execution by project owner; original proposal limitations retained |
 | `DRY_RUN_CORE_ACCEPTED` | ACCEPTED (prior release) | 281 isolated regression tests, 83 final targeted tests, 15 browser screenshots and wheel checks in documented 2026-11-29 engineering sprint |
 | `LAPTOP_S1_PREFLIGHT_ACCEPTED` | **ACCEPTED 2026-12-01** | S1 inspections 1–12: x86 host/routing, tooling, packages, resources, six frozen hashes, benign IF/AE scores, localhost/SQLite trace and six stages, same-event recovery after process restart, final clean shutdown listener and integrity checks |
-| S2 isolated network build | **PARTIAL — R2-A/B1/B2 and R2-C0/C1 ACCEPTED; R2-D1 OWNER AUTHORIZED; OPERATOR EXECUTION PENDING** | Active route/rule inspection and FIB tests matched expected internal paths; external example IPv4/IPv6 lookups rejected, but no owned data-plane packet test yet |
-| `CONTROLLED_LAPTOP_LAB_ACCEPTED` | NOT ACCEPTED | Independent active-state static routing audit passed; bounded owned connectivity, independent no-uplink evidence and cleanup/reproducibility checks still needed |
+| S2 isolated network build | **PARTIAL — R2-A/B1/B2, R2-C0/C1 AND R2-D1 ACCEPTED; R2-D2 NEXT** | Bounded owned ICMP ping verified 3/3 replies both ways with zero loss; four lab veths each showed +7/+7 RX/TX frame counts and host network snapshot matched |
+| `CONTROLLED_LAPTOP_LAB_ACCEPTED` | NOT ACCEPTED | Static routing and bounded owned connectivity accepted; independent no-uplink and cleanup/reproducibility verification still pending |
 | `PASSIVE_CAPTURE_ACCEPTED` | NOT REVALIDATED | B5 previous engineering acceptance is not physical/virtual controlled-live acceptance |
 | `PCAP_REPLAY_VERIFIED` (new lab) | PENDING | Existing offline metadata replayer is not an on-lab equivalence result |
 | `B6_B2_LIVE_INFERENCE_ACCEPTED` | NOT AUTHORIZED | Unresolved 100-vs-115 feature and AfterImage semantics/oracle contract |
@@ -52,3 +52,6 @@ Scientific acceptance remains entirely separate. A failed experiment remains evi
 
 
 **R2-C1 checkpoint (2026-12-01):** Operator's active-state **read-only** static audit PASSED. Sender→receiver and receiver→sender FIBs resolve to `ha-s0`/`ha-r0`; sample external IPv4 and IPv6 lookups reject in all 3 namespaces, no default routes or custom lab policy rules, bridge ports only `ha-o0`/`ha-o1`, no host-visible named lab endpoint. This is not actual packet test evidence. **R2-D1 (bounded IPv4 ICMP only) awaits separate operator approval.** See [S2 inspection log](inspection/S2_TOPOLOGY_DESIGN_2026-12-01.md).
+
+
+**R2-D1 checkpoint (2026-12-01):** Three owned ICMP echoes each direction succeeded with 0% loss and mean RTTs of 0.061 ms (sender→receiver) and 0.046 ms (reverse), with +7/+7 RX/TX counter changes on all four virtual Ethernet endpoints; no host link/main-route/policy changes in the script snapshot. This is a controlled-lab connectivity measurement, not a detection/IDS performance result or proof of physical NIC non-leakage. **Next R2-D2: read-only no-uplink topology/FDB/neighbor inspection; preserve the lab until teardown is explicitly planned.** See [S2 inspection log](inspection/S2_TOPOLOGY_DESIGN_2026-12-01.md).

@@ -986,3 +986,103 @@ BASH
 **Boundaries:** No external destination ping, capture/PCAP, scanning, attack, firewall/route/namespace modifications, B6-B2 live ML inference or enforcement. A successful internal ping validates owned packet delivery but is not independent proof that no traffic leaked to Wi-Fi/WARP. S2 remains open pending no-uplink validation and safe teardown/reproducibility plan.
 
 **Failure handling:** STOP, preserve whole output and existing lab objects, and do not rerun without explicit review; no automatic rollback. Asynchronous WARP/NetworkManager policy changes could cause a host snapshot mismatch independent of the lab. No raw log is written automatically; operator terminal output is the evidence source.
+
+---
+
+## R2-D1 — Operator-executed bounded owned bidirectional IPv4 ICMP: PASS (2026-12-01)
+
+**Source:** Operator-pasted full terminal output from the previously authorized single-run R2-D1 script. **Engineering verdict: `R2_D1_OWNED_BIDIRECTIONAL_ICMP_ACCEPTED`.** `CONTROLLED_LAPTOP_LAB_ACCEPTED` is still **NOT ACCEPTED** pending independent no-uplink/topology evidence and teardown/reproducibility review.
+
+| Criterion | Observed |
+|---|---|
+| Scope/route prechecks | Passed: all three named namespaces, no unexpected process/default routes/external route, expected peer `ip route get`, exactly two bridge members, no named host lab interface |
+| Sender→receiver | Target `10.250.42.20` from `10.250.42.10` via `ha-s0`; `3 transmitted, 3 received, 0% packet loss` |
+| Sender→receiver echo RTT | min `0.051 ms`, avg `0.061 ms`, max `0.083 ms`, mdev `0.015 ms` |
+| Receiver→sender | Target `10.250.42.10` from `10.250.42.20` via `ha-r0`; `3 transmitted, 3 received, 0% packet loss` |
+| Receiver→sender echo RTT | min `0.039 ms`, avg `0.046 ms`, max `0.057 ms`, mdev `0.007 ms` |
+| Sender `ha-s0` counters | Baseline RX/TX `42/14`, delta `+7/+7` |
+| Receiver `ha-r0` counters | Baseline RX/TX `40/14`, delta `+7/+7` |
+| Observer `ha-o0` counters | Baseline RX/TX `14/42`, delta `+7/+7` |
+| Observer `ha-o1` counters | Baseline RX/TX `14/40`, delta `+7/+7` |
+| Host link/main IPv4 route/IPv4+IPv6 policy snapshot | `HOST_SNAPSHOT: unchanged` |
+| Script final marker | `RESULT: R2-D1 OWNED BIDIRECTIONAL ICMP PASS` |
+
+**Interpretation:** Data-plane transmission of the approved **six ICMP echo requests**, plus their replies, succeeded on a single-laptop virtual link/bridge arrangement. The 7-frame deltas on each lab veth are consistent with ICMP+ARP and possibly background kernel control frames; they are **not a protocol-level packet classification** without capture. The observed sub-millisecond ping RTT samples are a small local connectivity check, **not** HomeNet-AiSS IDS detection latency or an RQ4 publication measurement. No public endpoint was deliberately probed.
+
+**Limitations:** A host link/routing snapshot alone does not establish *zero physical NIC leakage*. No contemporaneous physical NIC capture or trace was collected. Neither B5 passive capture, 115-feature packet-to-model inference, simulated policy action, synthetic OOD, nor real blocking was exercised by R2-D1. Existing generated lab traffic must not be retested without separate authorization.
+
+### R2-D2 — Read-only no-uplink topology and neighbor review (next operator block)
+
+**Purpose:** Reinspect actual host network membership and host route lookups for the lab addresses, revalidate exact cross-namespace veth peer identities, inspect observer bridge learned forwarding database (FDB) and endpoint ARP/neighbor entries produced by R2-D1, and verify absence of default routes in all three namespaces. No packet transmission; `ip route get` uses FIB queries only.
+
+```bash
+bash <<'BASH'
+set -Eeuo pipefail
+stop() { echo "STOP: $*" >&2; exit 1; }
+sudo -v || exit 1
+
+echo "========== HOST NAMESPACE / EXTERNAL INTERFACES =========="
+readlink /proc/self/ns/net
+ip -br link
+echo "HOST VETH / BRIDGE PORT INVENTORY:"
+ip -d -br link show type veth
+bridge link show
+echo "HOST ROUTES TO PROPOSED LAB IPs (FIB LOOKUP ONLY):"
+ip -4 route get 10.250.42.10 || true
+ip -4 route get 10.250.42.20 || true
+echo "HOST IPV4 POLICY RULES:"
+ip -4 rule show
+echo "HOST IPV6 POLICY RULES:"
+ip -6 rule show
+
+echo "========== LAB PEER INODES / IFINDEX CROSSCHECK =========="
+for pair in \
+  'hn-aiss-sender:ha-s0:hn-aiss-observer:ha-o0' \
+  'hn-aiss-receiver:ha-r0:hn-aiss-observer:ha-o1'; do
+  IFS=: read -r ns dev other peer <<< "$pair"
+  left="$(sudo ip netns exec "$ns" cat "/sys/class/net/$dev/ifindex")"
+  leftpeer="$(sudo ip netns exec "$ns" cat "/sys/class/net/$dev/iflink")"
+  right="$(sudo ip netns exec "$other" cat "/sys/class/net/$peer/ifindex")"
+  rightpeer="$(sudo ip netns exec "$other" cat "/sys/class/net/$peer/iflink")"
+  echo "$ns/$dev ($left->$leftpeer) <-> $other/$peer ($right->$rightpeer)"
+  [ "$leftpeer" = "$right" ] && [ "$rightpeer" = "$left" ] ||
+    stop "Veth peer identity mismatch"
+done
+
+echo "========== OBSERVER BRIDGE / LEARNED FDB =========="
+sudo ip netns exec hn-aiss-observer bridge link show
+sudo ip netns exec hn-aiss-observer bridge fdb show br br-ha0
+
+echo "========== ENDPOINT NEIGHBOR ENTRIES =========="
+sudo ip -n hn-aiss-sender -4 neigh show dev ha-s0
+sudo ip -n hn-aiss-receiver -4 neigh show dev ha-r0
+
+echo "========== LAB DEFAULT ROUTE / POLICY GUARD =========="
+for ns in hn-aiss-sender hn-aiss-receiver hn-aiss-observer; do
+  echo "NAMESPACE: $ns"
+  sudo ip -n "$ns" -4 rule show
+  sudo ip -n "$ns" -6 rule show
+  for family in -4 -6; do
+    if sudo ip -n "$ns" "$family" route show table all | grep -Eq '^default([[:space:]]|$)'; then
+      stop "$ns has $family default route"
+    fi
+  done
+  echo "NO_DEFAULT_ROUTE: $ns"
+done
+
+echo "========== HOST LAB-NAME CHECK =========="
+if ip -o link show | grep -Eq '(^|[ :])(ha-s0|ha-r0|ha-o0|ha-o1|br-ha0)(@|:)'; then
+  stop "Lab-named interface visible in default host namespace"
+fi
+echo "NO_NAMED_LAB_INTERFACE_ON_HOST: PASS"
+echo "RESULT: R2-D2 READ-ONLY NO-UPLINK TOPOLOGY INSPECTION PASS"
+BASH
+```
+
+**Expected observations:** Host's `ip -br link` lists original WLAN/WARP/Docker/libvirt, not lab veth; host bridge-port/veth listings contain no new lab objects; two peer `ifindex`/`iflink` cross-references still match; observer has exactly the two intended bridge member ports and may have dynamically learned sender/receiver MAC addresses; endpoint neighbors may show lab peer IPv4/MAC (or may have expired); no lab namespace default routes or host-named lab endpoint. The host **may route an address in the lab subnet via its ordinary default route/WARP** because host networking has no specific lab interface; do not misinterpret a host FIB route as proof of host-to-lab connectivity.
+
+**Important limitation:** FDB/ARP are time-dependent (learned entries can expire). Their absence does not invalidate R2-D1 connectivity; the R2-D1 packet counters and ping transcripts are the direct evidence of delivery. The command's final PASS marker confirms only its explicit interface/namespace/default-route assertions. It **cannot observe physical NIC packet leakage**, and a default route lookup from the host is not evidence that it connects to the lab. Any unexpected host bridge membership or namespace link requires a STOP, before cleanup or capture.
+
+**Safety:** Read-only inspection via sudo; no ping, tcpdump, packet injection, host network modification, firewall operations or lab interface activation. This step does not authorize S3 capture. Capture-based leak testing would require separate scope/approval. Next review should decide whether structural absence of any host interface/uplink plus historical route and counter evidence satisfy the engineering no-uplink acceptance criterion; if not, design a separate, explicitly approved test.
+
+**Remaining gate:** Reproducible exact-name teardown/rebuild plan and independent post-cleanup host preservation check must be reviewed before marking full S2 accepted; do not automatically delete the current lab or claim full isolation.
