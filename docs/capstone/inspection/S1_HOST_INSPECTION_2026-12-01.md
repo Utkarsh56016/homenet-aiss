@@ -287,3 +287,57 @@ echo "Exit code: $?"
 **Expected healthy output:** PASS for frozen manifest, fixture manifest, preprocessor, Isolation Forest, autoencoder and approved fixture CSV; final `RESULT: INTEGRITY CHECKS PASS`; exit code 0. A mismatch or missing file means **STOP** and investigate the trusted archive, not regenerate model artifacts. No writes or rollback required. Hash equality proves identity against the pinned manifest, not that deserializing arbitrary untrusted pickle files is safe.
 
 **Next pending checks after inspection 5:** validated resource configuration and R1 disposable-DB panel preflight; actual benign offline inference; and a documented S1 acceptance decision. No privileged network commands are authorized.
+
+---
+
+## S1 inspection 5 — Frozen artifact and fixture hash verification (2026-12-01)
+
+**Source:** Operator pasted the output of the previously documented R0 SHA-256 integrity verification. The executed program was read-only and did not load/pickle models or access SQLite.
+
+**Inspection verdict: PASS — six of six checked resources match their expected digests.** **Overall S1 remains PARTIAL / NOT ACCEPTED.** Results are operator-observed and documented, not independently rerun by the reviewing assistant.
+
+| Verified item | Reported outcome |
+|---|---|
+| Frozen Track A manifest against literal pinned digest | PASS |
+| Demo fixture manifest against literal pinned digest | PASS |
+| Danmini seed-42 preprocessor against freeze manifest | PASS |
+| Danmini Isolation Forest artifact against freeze manifest | PASS |
+| Danmini autoencoder checkpoint against freeze manifest | PASS |
+| Danmini approved fixture CSV against fixture manifest | PASS |
+| Final process exit code | 0 |
+
+**Interpretation:** Current local bytes have the expected frozen identity. This does **not** by itself demonstrate compatibility of loaded Python objects, safe provenance of the original serialization source, SQLite health, a correctly bound model/device or a successful real inference run. Maintain the original trusted-artifact requirement and no-untrusted-pickle rule.
+
+### S1 inspection 6 — R1 local offline launcher preflight (next operator command)
+
+Before the next command, note that `--check-only` will **deserialize the previously SHA-verified trusted artifacts and initialize a disposable SQLite database under /tmp**. It does **not** start the API server, send network packets, generate lab traffic or execute firewall/network commands. It is therefore a local benign **R1** test, not a pure read-only R0 inspection. Confirm resources came from the trusted experiment archive, not an untrusted source.
+
+```bash
+cd /home/mishaz/Documents/homenet-aiss || exit 1
+
+echo "========== CREATE DISPOSABLE PREFLIGHT DIRECTORY =========="
+s1_dir="$(mktemp -d "${TMPDIR:-/tmp}/homenet-aiss-s1-XXXXXX")" || exit 1
+echo "Disposable directory: $s1_dir"
+
+echo "========== OFFLINE PANEL PREFLIGHT (NO HTTP SERVER) =========="
+HOMENET_AISS_RESOURCE_ROOT="$PWD" \
+  .venv/bin/python -m homenet_aiss.service.panel_cli \
+  --check-only --db-path "$s1_dir/panel-preflight.sqlite3"
+rc=$?
+echo "PREFLIGHT_EXIT_CODE: $rc"
+
+echo "========== SQLITE FILE RESULT =========="
+if [ -f "$s1_dir/panel-preflight.sqlite3" ]; then
+    stat -c 'SQLite file: %n (%s bytes)' "$s1_dir/panel-preflight.sqlite3"
+else
+    echo "SQLite file: NOT CREATED"
+fi
+
+echo "Temporary directory retained for inspection: $s1_dir"
+```
+
+**Expected healthy output:** `Preflight passed: ...; Danmini_Doorbell; AE seed 42; SQLite <temporary path>`; `MODE: OFFLINE_DEMO | ACTION: SIMULATED_OFFLINE | No live enforcement`; exit code 0; SQLite file exists in the dedicated newly created directory. The command does not infer scores. Missing library/artifact errors, safe deserialization errors and DB failures are meaningful failures; stop and paste complete stderr. Do not patch/retrain or modify frozen assets to force success.
+
+**Side effects and cleanup:** Only the isolated new `/tmp/homenet-aiss-s1-*` directory and SQLite files are expected; the Python interpreter may also generate standard bytecode caches. It does not require `sudo`; do **not** delete the temporary directory yet, since its path and file status are useful evidence. Later cleanup will use the exact verified path and will avoid any broad glob. The local checkout still had 16 uncommitted manuscript edits and older docs; this preflight does not need a Git pull and must not alter those files.
+
+**Next after inspection 6:** If R1 preflight succeeds, review actual program output, then plan a bounded approved benign replay with a separate disposable event database. **S1 remains open until offline replay and prerequisite acceptance checks pass.** S2 isolation construction, B6-B2 and actual enforcement are still not authorized.
