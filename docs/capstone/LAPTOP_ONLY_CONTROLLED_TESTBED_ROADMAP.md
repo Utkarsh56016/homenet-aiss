@@ -48,9 +48,11 @@ This is a **deployment/testbed execution amendment**, not a silent rewrite of th
 
 ## One-step-at-a-time collaboration protocol
 
+**ACTIVE PROTOCOL — 2026-12-01:** The operator executes each laptop command; the assistant supplies a limited explained block, reviews pasted outputs and issues an explicit gate decision before the next block. The controlling detail is [HANDS_ON_VALIDATION_PROTOCOL.md](HANDS_ON_VALIDATION_PROTOCOL.md). Initial S1 host observations and the next R0 check are preserved in [S1_HOST_INSPECTION_2026-12-01.md](inspection/S1_HOST_INSPECTION_2026-12-01.md). **S1 PARTIAL:** no local Git SHA or WARP routing-policy evidence yet; no isolated lab exists. Do not use Codex for routine operator inspections.
+
 At the start of each step: explain (a) why it matters, (b) expected behavior, (c) what we will observe, (d) failure modes, (e) safe rollback. Produce a narrowly scoped Codex task only for that step. Inspect its commit, tests, logs and evidence before approving the next step. Stop when a prerequisite or human/scientific gate is unresolved; continue only independent authorized tasks.
 
-**Current execution point:** S0 (scope lock). **Next discussion, not an automatic implementation authorization:** S1 host preflight and lab feasibility inspection. Do not configure namespaces, capture traffic, generate attack simulations, or activate network actions as part of S0.
+**Current execution point (2026-12-01):** S0 completed; **S1 inspection in progress, not accepted**. Continue the next read-only host-policy/Git inspection from the S1 log, then return outputs for review. Do not configure namespaces, capture traffic, generate attack simulations, or activate network actions as part of S0.
 
 ## Reporting
 

@@ -18,6 +18,8 @@ progress:
 
 # Project State: HomeNet-AiSS
 
+> **HAND-OPERATED VALIDATION CHECKPOINT — 2026-12-01:** S0 scope lock complete; **S1 PARTIAL, NOT ACCEPTED** after initial read-only host inventory. Active host: Archcraft Linux `7.3.6-arch1-1` x86_64, uid 1000; `wlan0` uplink and active `CloudflareWARP`; `virbr0` and `docker0` exist; no named netns listed. Local Git HEAD and WARP/policy routing need read-only verification. See [protocol](../docs/capstone/HANDS_ON_VALIDATION_PROTOCOL.md) and [sanitized S1 inspection log](../docs/capstone/inspection/S1_HOST_INSPECTION_2026-12-01.md). No lab network changes, live capture, feature adapter or enforcement have been performed in S1.
+
 > **CURRENT EXECUTION DIRECTIVE (2026-11-29):** DRY_RUN_CORE_ACCEPTED on Linux x86_64; Jetson Nano removed from active scope following the owner's report of faulty hardware. Execute the [laptop-only S0–S9 roadmap](../docs/capstone/LAPTOP_ONLY_CONTROLLED_TESTBED_ROADMAP.md) step by step, beginning with S1 laptop inventory *after* S0 documentation review. B6-B2 remains NOT_AUTHORIZED, synthetic OOD remains NOT_AUTHORIZED, and actual enforcement remains disabled. GSD frontmatter and historical B6-B1 research state are intentionally retained; see [hardware-scope decision](../docs/capstone/HARDWARE_SCOPE_CHANGE_2026-11-29.md) and [status report](../docs/capstone/STATUS_REPORT_2026-11-29.md). Historical follow-up lines predate the accepted 2026-11-29 offline sprint.
 
 ## Current offline engineering acceptance (2026-11-29)

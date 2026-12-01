@@ -39,3 +39,17 @@ Experiment ID + Git commit + config + dataset/version/hash + seed + environment 
 GSD "Ship" means the engineering increment passed acceptance criteria. It does not mean a research gate passed, a hypothesis was supported, or a paper claim was validated.
 
 If the repository state and research methodology documents diverge, stop and surface the conflict before proceeding.
+
+## Active hands-on laptop validation workflow (2026-12-01)
+
+The active capstone execution direction is **laptop-only, operator-run, step-by-step gated inspection**. The dry-run offline engineering core is accepted; real live capture and B6-B2 ML integration are separate gates. The physical Jetson Nano is excluded from active acceptance because the project owner reports faulty hardware.
+
+**Before any capstone inspection, Codex task or Linux networking step, read**:
+1. `.planning/STATE.md`
+2. `docs/capstone/LAPTOP_ONLY_CONTROLLED_TESTBED_ROADMAP.md`
+3. `docs/capstone/HANDS_ON_VALIDATION_PROTOCOL.md`
+4. The most recent `docs/capstone/inspection/` evidence log
+
+For laptop testing: reviewing assistant issues a **small explained R0 read-only command block** -> operator runs it -> pastes real output -> reviewer separates Facts/Evidence/Hypotheses/Unknowns, decides PASS/PARTIAL/FAIL/BLOCKED -> only then advance. Explain why/healthy/failure/rollback for commands. Never assume the repository is a live terminal, or advance gates from Codex's self-report alone. No privileged network changes, live adapter, synthetic OOD inference, or real enforcement without their separate specific authorizations. Preserve 16 uncommitted manuscript changes and frozen research evidence. Do not commit personal IP/MAC data.
+
+**Current hands-on gate:** S1 PARTIAL. See `docs/capstone/inspection/S1_HOST_INSPECTION_2026-12-01.md` before issuing another command.
