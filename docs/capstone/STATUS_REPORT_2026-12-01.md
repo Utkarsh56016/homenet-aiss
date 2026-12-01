@@ -37,6 +37,6 @@
 
 ## Next action
 
-**S2 inspection 1: read-only namespace/link/bridge/address inventory.** This will inform the proposed isolated three-namespace topology. It is **not** permission for sudo, namespace creation, interface manipulation, traffic generation, packet capture, firewall modifications, synthetic OOD scoring or B6-B2.
+**S2 inspection 2: read-only bridge-port/veth membership and main-table route overlap for provisional `10.250.42.0/24`.** S2 inspection 1 passed on operator-provided inventory: no named netns, existing libvirt/Docker bridges, visible WLAN/WARP; no lab object created. The isolated three-namespace topology is proposed but not implemented. It is **not** permission for sudo, namespace creation, interface manipulation, traffic generation, packet capture, firewall modifications, synthetic OOD scoring or B6-B2.
 
 Scientific acceptance remains entirely separate. A failed experiment remains evidence; no thresholds, trained model artifacts, research results or manuscript claims were altered during S1.

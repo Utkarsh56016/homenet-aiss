@@ -85,3 +85,88 @@ done
 **Safety and failure meaning:** R0 read-only; no sudo, no traffic generation, no rollback. Redact any addresses or MACs before public sharing, but retain interface names, carrier/state, subnet prefix lengths and route roles for analysis. If commands fail, preserve exact stderr.
 
 **After output:** inspect the evidence, choose collision-free names/subnets and write the minimal create/verify/rollback proposal. Do not execute privileged changes without a subsequent separate operator decision.
+
+---
+
+## S2 inspection 1 — Read-only network object / subnet inventory (2026-12-01)
+
+**Source:** Operator-pasted `ip` and `bridge` output. **Verdict: PASS for the stated design-time inventory. S2-DESIGN IN PROGRESS; `CONTROLLED_LAPTOP_LAB_ACCEPTED` remains NOT ACCEPTED.**
+
+### Observed facts
+
+- `ip netns list`: empty output; no **named** namespaces listed at inspection time. Does not exclude anonymous namespaces.
+- `ip -br link`: `lo`, `eno1`, `virbr0`, `docker0`, `wlan0`, `CloudflareWARP` only; no obvious existing `hn-aiss-*` or lab veth naming collision.
+- `ip -d link show type bridge`: exactly two existing bridges, `virbr0` and `docker0`. Both reported DOWN/no carrier; `virbr0` has STP enabled, `docker0` STP disabled. These are **host infrastructure**, not available for repurposing.
+- `ip -br -4 addr`: loopback `127.0.0.1/8`, host Wi-Fi private /20, Docker private /16, libvirt private /24, and WARP point-to-point/private /32. Host IP and MAC values intentionally omitted from public repository.
+- `ip -4 route show table main`: normal WLAN default + connected Wi-Fi /20, Docker /16 and libvirt /24. These specific connected prefixes do not occupy the **proposed** `10.250.42.0/24` lab subnet, but host policy routing and extra routing-table overlaps have **not** been fully excluded by this check.
+- `ip`, `bridge`, `ss` binaries found at `/usr/bin/`. Utility presence alone does not prove privileges or namespace/bridge functionality.
+- The operator did not create a namespace, bridge or veth, run packet capture, send lab traffic, modify Wi-Fi/WARP or change forwarding policy.
+
+### Revised provisional namespace/interface reservation
+
+| Role | Proposed identifier | Notes |
+|---|---|---|
+| Sending endpoint | `hn-aiss-sender` (namespace), `ha-s0` (veth) | Provisional `10.250.42.10/24` |
+| Receiving endpoint | `hn-aiss-receiver` (namespace), `ha-r0` (veth) | Provisional `10.250.42.20/24` |
+| Isolated observer | `hn-aiss-observer` (namespace) | Internal `br-ha0` bridge, veth ends `ha-o0`/`ha-o1` |
+| Lab IPv4 prefix | `10.250.42.0/24` | Provisional; never added to host namespace or host route table |
+| Host networking | `wlan0`, `CloudflareWARP`, `virbr0`, `docker0` | Explicit no-touch boundary |
+
+*Namespace names can be longer than Linux's 15-character interface-name limit; proposed interface names are deliberately short.*
+
+**Safety reasoning:** A bridge internal to the observer namespace plus two private veth pairs gives the sender/receiver an L2 route to each other without any designed L2/L3 uplink to the host namespace. This is a hypothesis about the eventual constructed topology, **not experimentally proven isolation**. With host `net.ipv4.ip_forward=1` and WARP routing in place, verifying absence of any host-side lab interface, bridge port, default route or forwarding path is mandatory before traffic generation.
+
+### S2 inspection 2 — Final R0 host-membership and prefix-overlap check
+
+**Goal:** verify there are no currently attached bridge member ports or veth devices that affect our naming/design, then test candidate `10.250.42.0/24` against *host main-table route prefixes* without sending packets. The main-table overlap check deliberately does not claim WARP policy-route or broader global uniqueness.
+
+```bash
+cd /home/mishaz/Documents/homenet-aiss || exit 1
+
+echo "========== EXISTING BRIDGE PORT MEMBERSHIP =========="
+bridge link show
+
+echo "========== EXISTING VETH INTERFACES =========="
+ip -d -br link show type veth
+
+echo "========== NETWORK NAMESPACE INODE (HOST ONLY) =========="
+readlink /proc/self/ns/net
+
+echo "========== CANDIDATE LAB SUBNET VS HOST MAIN ROUTES =========="
+python3 - <<'PY'
+import ipaddress
+import subprocess
+import sys
+
+candidate = ipaddress.ip_network("10.250.42.0/24")
+proc = subprocess.run(
+    ["ip", "-4", "route", "show", "table", "main"],
+    capture_output=True, text=True
+)
+if proc.returncode:
+    print("ERROR inspecting main routes:", proc.stderr.strip())
+    sys.exit(proc.returncode)
+
+overlaps = []
+for line in proc.stdout.splitlines():
+    token = line.split()[0]
+    if token == "default":
+        continue
+    try:
+        prefix = ipaddress.ip_network(token, strict=False)
+    except ValueError:
+        continue
+    if candidate.overlaps(prefix):
+        overlaps.append(line)
+
+print("CANDIDATE:", candidate)
+print("MAIN_TABLE_PREFIX_OVERLAPS:", len(overlaps))
+for line in overlaps:
+    print("OVERLAP:", line)
+print("NOTE: This is not proof of namespace isolation or WARP policy-routing independence.")
+PY
+```
+
+**Healthy:** `bridge link show` and `ip -d -br link show type veth` return interpretable membership/device inventories (empty is fine); host namespace symlink resolves; candidate route check reports `MAIN_TABLE_PREFIX_OVERLAPS: 0`. Any overlap will require another private range or design review. The listed output may expose host private prefixes/ports; sanitize addresses before sharing publicly. **R0 only:** no sudo, interface creation, packet transmission, bridge modification, netns creation or rollback.
+
+**Next:** Review results and write the exact bounded S2 create/verify/rollback procedure for separate *explicit operator authorization*. Under no circumstances infer `CONTROLLED_LAPTOP_LAB_ACCEPTED` from an R0 inventory.
