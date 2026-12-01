@@ -230,3 +230,92 @@ The **first possible privileged operation** would be `ip netns add` for three ex
 - Lab outputs stored in `/tmp` are ephemeral and not publication evidence. Record Git SHA, topology/config, environment, packet counts/hashes and rollback results for future engineering acceptance.
 
 **Next decision:** Review/approve this staged plan. Until authorization, allowed actions remain **R0 static inspection only**. The next S2 change, if authorized, is R2-A *namespace-only creation*, not the full network.
+
+---
+
+## R2-A namespace-only creation — explicit owner authorization (2026-12-01)
+
+**Authorization:** Project owner explicitly stated `yeah yeah approved bro` in the chat after reviewing R2-A as **three empty named namespaces only**. This authorizes the narrow R2-A operator action, **not** R2-B veth/bridge creation, network traffic, capture, host firewall changes or any research-gated feature work.
+
+**Important:** This document records the approved plan and exact operator command, not execution or observed host changes. **R2-A is PENDING OPERATOR RUN** until returned output is verified.
+
+### R2-A operator command — run once in ordinary local shell (prompts for sudo)
+
+```bash
+bash <<'BASH'
+set -euo pipefail
+names=(hn-aiss-sender hn-aiss-receiver hn-aiss-observer)
+
+echo "========== ROOT ACCESS AND COLLISION PRECHECK =========="
+sudo -v || exit 1
+for n in "${names[@]}"; do
+  if [ -e "/run/netns/$n" ] || sudo ip netns list | awk '{print $1}' | grep -Fxq "$n"; then
+    echo "STOP: namespace $n already exists"
+    exit 1
+  fi
+done
+
+host_ns="$(readlink /proc/self/ns/net)"
+links_before="$(ip -o link show)"
+routes_before="$(ip -4 route show table main)"
+rules4_before="$(ip -4 rule show)"
+rules6_before="$(ip -6 rule show)"
+echo "HOST_NETNS_BEFORE: $host_ns"
+echo "PRECHECK: proposed namespace names absent"
+
+echo "========== CREATE THREE EMPTY NAMESPACES ONLY =========="
+for n in "${names[@]}"; do
+  echo "CREATE: $n"
+  if ! sudo ip netns add "$n"; then
+    echo "STOP: namespace creation failed; preserve any partial objects"
+    sudo ip netns list
+    exit 1
+  fi
+done
+
+echo "========== VERIFY NAMESPACE CONTENTS =========="
+host_ino="$(stat -Lc '%i' /proc/self/ns/net)"
+declare -A seen=()
+for n in "${names[@]}"; do
+  echo "CHECK: $n"
+  ns_ino="$(sudo stat -Lc '%i' "/run/netns/$n")"
+  echo "  inode=$ns_ino"
+  if [ "$ns_ino" = "$host_ino" ] || [ -n "${seen[$ns_ino]+yes}" ]; then
+    echo "STOP: namespace inode is not distinct"; exit 1
+  fi
+  seen[$ns_ino]=1
+  sudo ip -n "$n" -br link
+  count="$(sudo ip -n "$n" -o link show | wc -l)"
+  if [ "$count" -ne 1 ]; then
+    echo "STOP: unexpected extra link(s) in $n"; exit 1
+  fi
+  if [ -n "$(sudo ip -n "$n" -4 route show)" ] || [ -n "$(sudo ip -n "$n" -6 route show)" ]; then
+    echo "STOP: unexpected namespace route(s)"; exit 1
+  fi
+done
+
+echo "========== VERIFY HOST REMAINED UNCHANGED =========="
+if [ "$(readlink /proc/self/ns/net)" != "$host_ns" ] ||
+   [ "$(ip -o link show)" != "$links_before" ] ||
+   [ "$(ip -4 route show table main)" != "$routes_before" ] ||
+   [ "$(ip -4 rule show)" != "$rules4_before" ] ||
+   [ "$(ip -6 rule show)" != "$rules6_before" ]; then
+  echo "STOP: host network snapshot differs; preserve evidence and do not proceed"
+  exit 1
+fi
+
+echo "========== NAMESPACES =========="
+sudo ip netns list
+echo "RESULT: R2-A NAMESPACE-ONLY CREATION PASS"
+BASH
+```
+
+**Purpose and expected evidence:**
+- Before creating objects, confirm privilege and no preexisting exact-name collisions, retain host namespace identity and read-only host link/main IPv4 route/IPv4+IPv6 policy-rule baselines.
+- Create exactly `hn-aiss-sender`, `hn-aiss-receiver`, `hn-aiss-observer` using `sudo ip netns add`. No other changes to host networking are requested.
+- Verify each namespace has a unique NSFS inode distinct from the original host and exactly one loopback interface. Both namespace IPv4 and IPv6 route listings should be empty.
+- Compare host namespace/link/main-route/IPv4+IPv6-rule snapshots; expected unchanged. Output `RESULT: R2-A NAMESPACE-ONLY CREATION PASS` only after successful verification.
+
+**Failure/partial state handling:** A failing `ip netns add` may leave some names created. The script intentionally **does not automatically delete** an unexpected or partially created namespace. STOP and paste all output; review ownership, `sudo ip netns pids <exact-name>`, and namespace contents before any individual `sudo ip netns del <exact-name>` rollback. Named netns deletion is a mountpoint/unmount operation and may not destroy a namespace while processes or file descriptors still refer to it. No blanket `ip netns del -all`, no `kill -9`, and no reset of WARP/host routing.
+
+**Privileges/side effects:** The `sudo ip netns add` calls create named network namespace objects and related namespace bind-mounts under `/run/netns`. Existing host network interfaces are not moved or configured by this script. `sudo -v` may prompt for authentication. The verification uses `ip -n` and stat, not ping/curl. A PASS approves only namespace creation; R2-B still needs a separate scope review.
