@@ -190,3 +190,100 @@ fi
 **Failure meaning:** Missing `.venv`, missing resources, or package mismatches will guide a separate, carefully scoped remediation. No mutation is authorized here. The block does not verify model bytes/hashes, serialization compatibility or actual successful inference.
 
 **Next step after operator output:** Review and determine whether an R1 accepted `homenet-aiss-panel --check-only` preflight is safe. Do not run it yet. Overall S1 still PARTIAL. No S2 or B6-B2 work.
+
+---
+
+## S1 inspection 4 — Laptop runtime, capacity, resources present (2026-12-01)
+
+**Source:** Operator-pasted read-only terminal output. **Inspection 4 verdict: PASS for presence/version/capacity observations; overall S1 PARTIAL / NOT ACCEPTED.**
+
+### Observed facts
+
+| Check | Result | Interpretation |
+|---|---|---|
+| System and project Python | `/usr/bin/python3`, `3.14.10` for both system and `.venv/bin/python` | Expected project interpreter version appears available |
+| Project metadata | `homenet-aiss 0.1.0` | Installed package metadata present; not an import/inference check |
+| scikit-learn | `1.9.0` | Matches the version required by the accepted panel launcher |
+| torch | `2.13.0` | Installed; inference and backend have not been exercised in this inspection |
+| numpy, pandas | `2.5.2`, `3.0.5` | Installed |
+| FastAPI, Scapy | `0.141.1`, `2.7.0` | Installed |
+| Physical memory | 14 GiB total; 9.0 GiB used; 450 MiB free; **6.0 GiB available** | Linux available memory includes reclaimable capacity; exact runtime headroom not yet measured |
+| Swap | 7.5 GiB total, **4.8 GiB used** | Existing swap occupancy suggests potential prior/current pressure, but swap usage alone does not establish swapping activity or failure |
+| Disk | 276 GiB filesystem, **87 GiB free**, 67% used | Appears sufficient for initial engineering evidence; no quota/IO test |
+| Frozen freeze manifest | Present | **Hash not verified yet** |
+| Danmini approved fixture | Present | **Hash and schema not verified yet** |
+| Track A experiment directory | Present | **Required individual frozen artifacts not yet verified** |
+
+### Code-level observation from the tracked launcher
+
+`src/homenet_aiss/service/panel_cli.py` implements `--check-only`, but that path calls `DemoFixtureLoader().load()`, `ArtifactResolver().resolve_device(...)` and `SQLiteEventStore(config.db_path)`. Therefore `--check-only` deserializes the verified model artifacts and may create a SQLite database; it is a **local R1 preflight**, not a pure read-only R0 check. Run it only after separate integrity verification with an operator-approved disposable database. It does **not** start the HTTP service.
+
+### Next bounded check — S1 inspection 5 (R0: byte-level integrity)
+
+The commands below use Python's standard library to **read** the two pinned manifests and verify their expected SHA-256, then verify the Danmini seed-42 preprocessor, IF and AE files and the fixture CSV by the declared manifest hashes. They do not unpickle, load PyTorch or open SQLite; output contains no local IP/MAC addresses.
+
+```bash
+cd /home/mishaz/Documents/homenet-aiss || exit 1
+
+.venv/bin/python - <<'PY'
+from pathlib import Path
+import hashlib, json, sys
+
+root = Path.cwd().resolve()
+attempt = root / "experiments/track_a/HN-AISS-P1B-20260816-001/attempt_001"
+ok = True
+
+def verify(path, expected, label):
+    global ok
+    if not path.is_file():
+        print(f"FAIL {label}: missing file")
+        ok = False
+        return False
+    h = hashlib.sha256()
+    with path.open("rb") as f:
+        for chunk in iter(lambda: f.read(1024 * 1024), b""):
+            h.update(chunk)
+    good = h.hexdigest() == expected
+    print(f"{'PASS' if good else 'FAIL'} {label}: SHA-256 {'matches' if good else 'MISMATCH'}")
+    ok &= good
+    return good
+
+m_path = root / "research/contracts/track-a-freeze-manifest.json"
+m_ok = verify(m_path, "747f96f1064872c5d6fcae8bab35b2b8e05ddeebcbc1d108a256550130b2c85b", "frozen manifest")
+f_path = root / "fixtures/demo/fixture-manifest.json"
+f_ok = verify(f_path, "88c4dd87762af8aa19a7a2f5f63ce683390b480723096c39cab60ddd726f7fab", "fixture manifest")
+
+if m_ok:
+    spec = json.loads(m_path.read_text())["devices"]["Danmini_Doorbell"]
+    ae = spec["autoencoder"]["retained_seed_models"]["42"]
+    entries = [
+        ("preprocessor", spec["preprocessor"]["relative_path"], spec["preprocessor"]["sha256"]),
+        ("Isolation Forest", spec["isolation_forest_primary"]["relative_path"], spec["isolation_forest_primary"]["sha256"]),
+        ("autoencoder", ae["checkpoint_relative_path"], ae["checkpoint_sha256"]),
+    ]
+    for label, relative, expected in entries:
+        rel = Path(relative)
+        if rel.is_absolute() or ".." in rel.parts or not (attempt / rel).resolve().is_relative_to(attempt.resolve()):
+            print(f"FAIL {label}: unsafe artifact path")
+            ok = False
+        else:
+            verify(attempt / rel, expected, label)
+
+if f_ok:
+    fm = json.loads(f_path.read_text())
+    name = fm["csv_filename"]
+    if Path(name).name != name:
+        print("FAIL fixture CSV: unsafe filename")
+        ok = False
+    else:
+        verify(f_path.parent / name, fm["csv_sha256"], "approved fixture CSV")
+
+print("RESULT:", "INTEGRITY CHECKS PASS" if ok else "INTEGRITY CHECKS FAILED")
+sys.exit(0 if ok else 1)
+PY
+echo "Exit code: $?"
+```
+
+**Expected healthy output:** PASS for frozen manifest, fixture manifest, preprocessor, Isolation Forest, autoencoder and approved fixture CSV; final `RESULT: INTEGRITY CHECKS PASS`; exit code 0. A mismatch or missing file means **STOP** and investigate the trusted archive, not regenerate model artifacts. No writes or rollback required. Hash equality proves identity against the pinned manifest, not that deserializing arbitrary untrusted pickle files is safe.
+
+**Next pending checks after inspection 5:** validated resource configuration and R1 disposable-DB panel preflight; actual benign offline inference; and a documented S1 acceptance decision. No privileged network commands are authorized.

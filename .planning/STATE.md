@@ -18,6 +18,8 @@ progress:
 
 # Project State: HomeNet-AiSS
 
+> **S1 INSPECTION 4 UPDATE — 2026-12-01:** Both Python interpreters report 3.14.10, model-compatible scikit-learn is 1.9.0, required package metadata is present, 6.0 GiB RAM available and 87 GiB filesystem available. Frozen manifest, Danmini fixture and Track A directory are present but **not integrity-verified yet**. `homenet-aiss-panel --check-only` loads model artifacts and initializes/checks SQLite, so the next R0 check is manifest/artifact SHA-256 validation before R1 preflight. **S1 PARTIAL / NOT ACCEPTED.** See [S1 log](../docs/capstone/inspection/S1_HOST_INSPECTION_2026-12-01.md).
+
 > **S1 INSPECTION 3 UPDATE — 2026-12-01:** Read-only route lookups confirmed unmarked IPv4/IPv6 select CloudflareWARP table 65743, while marked IPv4 selects wlan0. `unshare`, `nsenter`, `tcpdump`, and `ping` are present; 16 manuscript modifications remain protected. **S1 PARTIAL / NOT ACCEPTED**. Next: read-only Python/environment/artifact-presence inspection 4 from the [S1 inspection log](../docs/capstone/inspection/S1_HOST_INSPECTION_2026-12-01.md). No network changes or tests beyond routing lookups.
 
 > **S1 INSPECTION 2 UPDATE — 2026-12-01:** Local `main` is still `c1b7e794` (accepted offline sprint), behind newer documentation commits on remote. IPv4/IPv6 WARP policy uses rule priority 32765 and route table 65743 for unmarked traffic; IPv4 forwarding is **enabled** and IPv6 forwarding is disabled in the inspected global setting. No isolated network has been created. **S1 PARTIAL — NOT ACCEPTED.** The next read-only route-selection/tool check is specified in [S1 log](../docs/capstone/inspection/S1_HOST_INSPECTION_2026-12-01.md). Keep Wi-Fi/WARP/Docker/libvirt untouched.
