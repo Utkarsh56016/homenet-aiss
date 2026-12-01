@@ -1789,3 +1789,29 @@ BASH
 **Safety:** sudo affects exclusively the exact three new namespaces, four veth endpoints and one observer-local bridge. Link activation can create *automatic kernel IPv6 DAD/neighbor packets*; no user-generated ICMP/ARP payloads or capture in S3-A. No host firewall/sysctl/NAT, physical Wi-Fi/WARP, Docker/libvirt or USB adapter changes. If any precondition, partial creation or host snapshot fails, stop and paste output; do not rerun blindly. The script intentionally does **not** auto-delete partially created lab devices. Do not use raw `ip -o -4 addr show` text for host equivalence: normalize to interface/prefix pairs to avoid dynamic lease lifetime fields.
 
 **Next independent gate:** Operator output for S3-A is reviewed before any passive capture or intentional lab packet stimulus. Later S3-B capture involves B5 CLI on an **observer namespace interface**, not host `wlan0` or `CloudflareWARP`; run first bounded passive capture with a trusted local evidence path, then a separately coordinated bounded owned packet source. S4 PCAP/replay parity remains separate. Original local repo protected manuscript edits must remain untouched.
+
+---
+
+## S3-A — Same internal lab rebuilt from zero: PASS (2026-12-02)
+
+**Source:** Operator-pasted full output of the S3-A one-shot namespace construction and static isolation script. **Engineering decision: `S3_A_LAB_REBUILD_ACCEPTED` for repeatable topology construction and static inspection.** No deliberate user packet probes or passive capture occurred during this S3-A execution. Kernel IPv6 link initialization may emit DAD/ND traffic.
+
+| Requirement | Observed operator evidence |
+|---|---|
+| Precheck | Original host namespace `net:[4026531833]`; exact lab names were free |
+| New namespaces | Sender inode `4026532844`, receiver `4026533149`, observer `4026533202`; all distinct |
+| Veth peers | `hn-aiss-sender/ha-s0`↔`hn-aiss-observer/ha-o0`, `hn-aiss-receiver/ha-r0`↔`hn-aiss-observer/ha-o1`; both `PEER_OK` |
+| Bridge | `br-ha0` with exactly `ha-o0`, `ha-o1`, initially disabled during creation |
+| IPv4 endpoint configuration | Sender `10.250.42.10/24`; receiver `10.250.42.20/24` |
+| FIB (packetless) | Sender `10.250.42.20 dev ha-s0 src 10.250.42.10`; reverse receiver `10.250.42.10 dev ha-r0 src 10.250.42.20` |
+| Active links | `ha-s0`, `ha-r0`, `ha-o0`, `ha-o1`, `br-ha0` UP/LOWER_UP, loopbacks UP |
+| Observer IPv4 | No IPv4 assigned to bridge/ports |
+| External routing | No default routes or sampled external IPv4/IPv6 FIB destinations in any lab namespace |
+| Host preservation | `HOST_SNAPSHOT: unchanged` for original netns, link list, **normalized** IPv4 prefixes, main IPv4 routes, WARP IPv4/IPv6 policy rules, host bridge/veth inventory |
+| Exact script marker | `RESULT: S3-A REBUILT LAB + STATIC ISOLATION PASS (NO DELIBERATE PACKET PROBES)` |
+
+**Interpretation:** We successfully repeated the physical host-independent three-netns/two-veth/one-internal-bridge construction after exact teardown, with newly assigned namespace inodes. This independently strengthens network engineering reproducibility; no actual packet connectivity or passive capture has yet been verified on this second build. The automatically chosen bridge MAC may match a port MAC; duplicate observer IPv6 link-local behavior remains outside this IPv4-only test plan.
+
+**Scope boundary:** S2 stays accepted **only for bounded engineering demonstration**, not for measured zero physical-NIC leakage or research attack/detector claims. S3 passive-capture acceptance and S4 PCAP-replay parity remain pending; no actual firewall action, live 115-feature inference or synthetic OOD scoring is implied.
+
+**Next gate:** Plan a bounded observer-interface passive sniffer run with capture filter restricted to owned `10.250.42.0/24` traffic and exact packet-generation limits. Verify local CLI runtime and evidence logging before issuing traffic. Preserve unmodified engineering raw outputs outside Git; avoid taking over host `wlan0`, `CloudflareWARP`, USB `ipheth` or existing virtual bridges.

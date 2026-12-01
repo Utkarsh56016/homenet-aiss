@@ -64,3 +64,9 @@ Owned lab teardown is independently substantiated: three named namespaces absent
 ## 2026-12-02 R2-E4/S2 scoped acceptance
 
 R2-E4 confirmed additional host device is Apple USB `ipheth` (VID/PID `05ac:12a8`), DOWN/no route or address, not the lab veth. Original 16 manuscript modifications and local baseline `c1b7e794` unchanged. S2 build/verify/owned-traffic/shutdown/deletion sequence accepted in **limited engineering scope**, with absent contemporaneous physical-NIC packet trace disclosed. S3-A will separately reconstruct the same lab and verify static isolation before introducing capture. Do not advertise this as measured zero leak or live 115-feature IDS.
+
+---
+
+## 2026-12-02 S3-A clean rebuild accepted
+
+The same owned lab was recreated after teardown, with three new namespace identities, two direct veth pairs, observer bridge, expected IPv4 FIB, no external/default lab routes and unchanged host networking snapshot. This is **repeatable engineering setup**, not yet a captured packet/session, PCAP replay or live N-BaIoT feature inference. Next gated step S3-B tests B5 passive capture on `hn-aiss-observer/ha-o0` with restricted owned traffic only.
