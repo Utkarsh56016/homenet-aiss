@@ -319,3 +319,45 @@ BASH
 **Failure/partial state handling:** A failing `ip netns add` may leave some names created. The script intentionally **does not automatically delete** an unexpected or partially created namespace. STOP and paste all output; review ownership, `sudo ip netns pids <exact-name>`, and namespace contents before any individual `sudo ip netns del <exact-name>` rollback. Named netns deletion is a mountpoint/unmount operation and may not destroy a namespace while processes or file descriptors still refer to it. No blanket `ip netns del -all`, no `kill -9`, and no reset of WARP/host routing.
 
 **Privileges/side effects:** The `sudo ip netns add` calls create named network namespace objects and related namespace bind-mounts under `/run/netns`. Existing host network interfaces are not moved or configured by this script. `sudo -v` may prompt for authentication. The verification uses `ip -n` and stat, not ping/curl. A PASS approves only namespace creation; R2-B still needs a separate scope review.
+
+---
+
+## R2-A — Operator execution verified (2026-12-01)
+
+**Authorization:** The owner had explicitly approved R2-A namespace-only creation in the previous interaction. **Source:** Owner-pasted terminal output of the exact approved guarded `bash` block. **Verdict:** `R2_A_NAMESPACE_CREATION_ACCEPTED` (engineering). No authorization has been given for R2-B.
+
+### Actual observed evidence
+
+| Check | Operator-reported observation |
+|---|---|
+| `sudo -v` | Succeeded after interactive password prompt; no secret value saved |
+| Exact-name precheck | `PRECHECK: proposed namespace names absent` |
+| Host netns before creation | `net:[4026531833]` |
+| Create `hn-aiss-sender` | `CREATE:` printed and namespace verified |
+| Create `hn-aiss-receiver` | `CREATE:` printed and namespace verified |
+| Create `hn-aiss-observer` | `CREATE:` printed and namespace verified |
+| Sender NSFS inode | `4026533173`, `lo DOWN` only |
+| Receiver NSFS inode | `4026533233`, `lo DOWN` only |
+| Observer NSFS inode | `4026533286`, `lo DOWN` only |
+| Namespace IPv4/IPv6 route checks | Script exited with PASS, so its empty-route assertions succeeded |
+| Host interface/main IPv4 route/IPv4+IPv6 rule comparison | Script exited with PASS, so **snapshots within that one command execution** compared equal |
+| Final named namespaces | `hn-aiss-observer`, `hn-aiss-receiver`, `hn-aiss-sender` |
+| Final program verdict | `RESULT: R2-A NAMESPACE-ONLY CREATION PASS` |
+
+The observations establish distinct newly named network namespace handles, with loopback only, and successful before/after snapshots for the checked host state. They do **not** prove future veth/bridge isolation; the snapshot was in-process and could not independently rule out transient or unobserved network changes. No lab addresses, default routes, host-side veth devices, bridges or test traffic were created by the approved block. All three named namespaces are **left in place** for the next gated step; do not recreate or delete them without review.
+
+**Scope control:** No local application/research files modified; scientific results/frozen artifacts untouched; no claims of live capture, packet-to-115-feature model inference or real containment.
+
+### Next proposed R2-B1 — links and bridge, kept DOWN (NOT YET AUTHORIZED)
+
+The next **smallest privileged increment** is to create only the observer-local `br-ha0` and the two veth pairs `ha-o0 ↔ ha-s0`, `ha-o1 ↔ ha-r0`. Keep **all newly created links DOWN**, unnumbered, and with no host-side veth peer, default gateway, routing, firewall/NAT change or traffic generation. Creating a veth pair in the observer namespace with the peer assigned directly to the endpoint namespace is preferred over leaving an interface in the default host namespace.
+
+**Why links DOWN:** Bringing up endpoints may automatically emit link-local IPv6 neighbor/discovery control traffic. No user-generated traffic is authorized before isolation inspection. Separating link creation from link activation provides a stronger evidence gate.
+
+**Acceptance checks for R2-B1:** exact bridge and veth names/ownership in the three approved namespaces; no extra interface in the host namespace; no lab IP address, default route, or foreign bridge port; `wlan0`, `CloudflareWARP`, `docker0`, `virbr0`, host routes and policy rules unchanged in pre/post snapshots; `ip netns pids` shows no unexpected background processes. Record all generated object details and any errors without silently overwriting previous evidence.
+
+**Failure/rollback:** Stop immediately, paste all output. For rollback, delete only precisely named created links/bridge in their owning namespaces after confirming they exist and carry no non-lab processes. Never delete the three accepted R2-A namespaces automatically, nor flush host firewall/routing or affect physical/VPN interfaces.
+
+**Authorization boundary:** R2-B1 needs a fresh owner approval. Configuring `10.250.42.10/24` / `10.250.42.20/24`, bringing lab links UP, running traffic, capture, B6-B2 work or enforcement requires later separate gate reviews. Linux `iproute2` syntax and interface-state transitions should be reviewed against the operator host before issuing an executable R2-B1 block.
+
+**Current next action:** Request approval for **R2-B1 only**, then issue a guarded one-step command after owner authorization. Until then do not execute `ip link add` or `bridge` mutations.
