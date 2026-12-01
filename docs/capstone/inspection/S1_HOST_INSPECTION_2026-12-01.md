@@ -826,3 +826,66 @@ PY
 **Side effects:** GET-only HTTP calls to localhost, reading the prior evidence summary, and (only after all checks pass) creating one JSON summary in the existing `/tmp` directory. The SQLite library may update its WAL/journal bookkeeping, but no application decision should be created. No sudo, network namespace changes, packet capture or firewall actions.
 
 **After PASS:** Close Terminal A with Ctrl+C; perform final S1 gate assessment and checkpoint review before separately discussing S2 topology design. Hardware testbed is not yet created.
+
+---
+
+## S1 inspection 11B — Independent GET-only restart retention verified (2026-12-01)
+
+**Source:** Operator-pasted Terminal B output of the prescribed `httpx` GET-only inspection after process restart. The exact script compared returned bodies to the SHA-256-pinned Inspection 9 summary, checked the stored model scores, policy, action receipt and six stages, and saved a new output only after all assertions passed.
+
+**Inspection verdict: PASS. S1 closure: PENDING final controlled service shutdown and baseline review; no S2 execution authorized.**
+
+| Check | Operator-observed result |
+|---|---|
+| `GET /health` | HTTP 200, HEALTHY, OFFLINE_DEMO, SIMULATED_OFFLINE |
+| `GET /v1/events/{event_id}` | HTTP 200, recovered prior event |
+| `GET /v1/stages?correlation_id=...` | HTTP 200 |
+| `GET /v1/events` filtered | HTTP 200 |
+| Persisted event count | Exactly 1 |
+| Recovered event ID | `HN-AISS-DEMO-20261201101332-ed6d11d6` |
+| Recovered action / receipt | MONITOR / SIMULATED |
+| Recovered six stages | INPUT, VALIDATION, DETECTION, POLICY_DECISION, ACTION_PROPOSED, ACTION_SIMULATED |
+| Stage correlation IDs | All checked against the same existing event |
+| Frozen IF/AE scores / policies | The operator's script verified equality to the archived Inspection 9 values (tolerance 1e-12) |
+| Persisted evidence role | Checked `NOT_PUBLICATION_EXPERIMENT_EVIDENCE` |
+| Matching event count | Exactly 1 |
+| One-shot check | `RESULT: S1 INSPECTION 11B PASS` |
+| Saved local summary | `/tmp/homenet-aiss-s1-Qszugt/service-inspection11b.json` |
+| SHA-256 of new summary | `ea4b098412e53a8fa0050e5959d356f77e14c1d2edfaeca5a0ac0b800dc08477` |
+
+**Meaning:** The original event and its six stages survived a *process shutdown and restart* using the same SQLite DB. No additional inference POST was needed. This does not test crash/power-loss or disk-corruption resilience, does not prove live packet inference, and does not authorize any actual network containment.
+
+### S1 inspection 12 — Final safe stop / evidence / protected-worktree checkpoint
+
+**Purpose:** Close the running localhost service, verify the two saved evidence checksums, and confirm the Git worktree still only contains the 16 pre-existing manuscript changes before the reviewer decides whether S1 is accepted. This is not S2 construction.
+
+1. In Terminal A, press **Ctrl+C once** and observe the Uvicorn shutdown messages; do not force-kill it if shutdown hangs.
+2. In Terminal B run the following read-only block:
+
+```bash
+cd /home/mishaz/Documents/homenet-aiss || exit 1
+
+echo "========== LOOPBACK LISTENER AFTER STOP =========="
+ss -ltn '( sport = :8765 )'
+
+echo "========== PROTECTED GIT WORKTREE =========="
+git rev-parse --verify HEAD
+git status --short
+
+echo "========== FINAL S1 EVIDENCE DIGESTS =========="
+printf '%s  %s\n' \
+  'e38e674f1aceda7c0b36cdb324d3bb01e001d944190bf058c7e583a258131c68' \
+  '/tmp/homenet-aiss-s1-Qszugt/service-inspection9.json' | sha256sum --check
+printf '%s  %s\n' \
+  'ea4b098412e53a8fa0050e5959d356f77e14c1d2edfaeca5a0ac0b800dc08477' \
+  '/tmp/homenet-aiss-s1-Qszugt/service-inspection11b.json' | sha256sum --check
+
+echo "========== TEMPORARY DB STILL PRESENT =========="
+test -f /tmp/homenet-aiss-s1-Qszugt/panel-service.sqlite3 && echo 'PRESENT: existing SQLite DB'
+```
+
+**Healthy result:** The port listing contains only a header (no TCP listener). The Git HEAD is still the known local accepted offline sprint `c1b7e7946edbace20c99705935edbeec8de37486` unless the operator explicitly updated it; exactly the protected pre-existing 16 manuscript modifications remain. Both SHA-256 checks print `OK`; service SQLite file still exists. Report any additional changes, missing file, lingering listener or checksum mismatch as a blocker rather than assuming closure. This block is read-only, no sudo/network manipulation; do not delete any evidence or attempt a Git reset/pull.
+
+**S1 gate review note:** The controlling S1 protocol's host/route/tool, trusted-resource/preflight and benign-model/API evidence criteria have been met. The historical roadmap also requests a clean-start policy-simulation ID; that was tested in the already accepted offline engineering sprint, **not freshly exercised during this local host S1 sequence**. The reviewer must explicitly document whether prior evidence suffices or whether a separate hypothetical-policy test is needed—do not invent a local simulation identifier. If accepted, mark **LAPTOP_S1_PREFLIGHT_ACCEPTED** only after the final operator shutdown checkpoint, and separately discuss S2 isolated topology and required privileged operator approval.
+
+**Cautions:** RQ1/RQ2/RQ4 findings frozen, RQ3 deferred, B6-B2 and synthetic OOD unapproved; do not configure namespaces, sniff packets or enforce rules under S1.
