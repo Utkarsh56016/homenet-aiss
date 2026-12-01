@@ -1815,3 +1815,190 @@ BASH
 **Scope boundary:** S2 stays accepted **only for bounded engineering demonstration**, not for measured zero physical-NIC leakage or research attack/detector claims. S3 passive-capture acceptance and S4 PCAP-replay parity remain pending; no actual firewall action, live 115-feature inference or synthetic OOD scoring is implied.
 
 **Next gate:** Plan a bounded observer-interface passive sniffer run with capture filter restricted to owned `10.250.42.0/24` traffic and exact packet-generation limits. Verify local CLI runtime and evidence logging before issuing traffic. Preserve unmodified engineering raw outputs outside Git; avoid taking over host `wlan0`, `CloudflareWARP`, USB `ipheth` or existing virtual bridges.
+
+---
+
+## S3-B — B5 passive ingestion plus simultaneous raw PCAP on observer `ha-o0` (AUTHORIZED / EXECUTION PENDING)
+
+**Source code reviewed:** `src/homenet_aiss/ingestion/cli.py`, `sniffer.py`, `capture_log.py`, `packet_types.py`, `ingestion/pcap_replay.py`, and B5 runbook. The CLI requires explicit `--interface`, supports bounded duration, BPF `--filter`, `--output` JSONL and session ID. `LiveSniffer` uses Scapy `AsyncSniffer(store=False)` and emits `SESSION_START`, `PACKET_OBSERVED`, `SESSION_STOP`, parse/drop evidence. **No 115-feature extraction or live model inference.**
+
+**Permission/safety:** Owner's 2026-12-02 standing authorization covers bounded lab-owned R2 work. S3-A just passed with identical owned interfaces. This script operates on exactly `hn-aiss-observer/ha-o0`, `hn-aiss-sender/ha-s0`, `hn-aiss-receiver/ha-r0`. It does not sniff the host `wlan0`, `CloudflareWARP` or USB interface; it does not attach any veth to the host, run ARP spoofing, scan, attempt containment or modify host network config. A single execution sends at most 3 ICMP echo requests in each direction; kernel ARP/IPv6 control traffic may occur but the BPF filter stores IPv4 ICMP only.
+
+**Evidence:** A unique `$HOME/homenet-aiss-evidence/S3B-...` directory outside Git stores B5 JSONL, raw PCAP, two ping transcripts, capture process logs, manifest with local SHA/interface/filter, summary and hashes. Actual file paths/hashes are only known after operator execution; never invent. Capture processes are bounded by internal timeout and B5's own `--duration`. All STOP/FAIL cases preserve evidence; no automatic rerun or network cleanup. Root-owned raw files may require sudo for review.
+
+### Operator command: S3-B
+
+```bash
+bash <<'BASH'
+set -Eeuo pipefail
+export LC_ALL=C
+trap 'rc=$?; echo "RESULT: S3-B STOP/FAIL (exit $rc at line $LINENO). Preserve evidence and namespace state; do not rerun." >&2' ERR
+stop() { echo "STOP: $*" >&2; exit 1; }
+
+s=hn-aiss-sender
+r=hn-aiss-receiver
+o=hn-aiss-observer
+filter='icmp and src net 10.250.42.0/24 and dst net 10.250.42.0/24'
+
+echo "========== S3-B PRECHECK: OWNED, ISOLATED ACTIVE LAB =========="
+sudo -v || exit 1
+[ "$(readlink /proc/self/ns/net)" = 'net:[4026531833]' ] ||
+  stop "Not in accepted default host netns"
+[ "$(git rev-parse HEAD)" = 'c1b7e7946edbace20c99705935edbeec8de37486' ] ||
+  stop "Local checkout has changed: review before capture"
+test -x "$PWD/.venv/bin/python" || stop "Project virtualenv Python missing"
+PYTHONPATH="$PWD/src" "$PWD/.venv/bin/python" -c 'from homenet_aiss.ingestion.cli import main; import scapy; print("B5_CLI_AND_SCAPY: IMPORT_OK")'
+command -v tcpdump >/dev/null || stop "tcpdump missing"
+command -v timeout >/dev/null || stop "timeout missing"
+for item in "$s:4026532844:2" "$r:4026533149:2" "$o:4026533202:4"; do
+  IFS=: read -r ns inode count <<< "$item"
+  [ -e "/run/netns/$ns" ] || stop "Missing $ns"
+  [ "$(sudo stat -Lc %i "/run/netns/$ns")" = "$inode" ] ||
+    stop "$ns identity differs from S3-A"
+  [ "$(sudo ip -n "$ns" -o link show | wc -l)" -eq "$count" ] ||
+    stop "$ns link inventory changed"
+  [ -z "$(sudo ip netns pids "$ns")" ] ||
+    stop "Unexpected process in $ns"
+  for family in -4 -6; do
+    if sudo ip -n "$ns" "$family" route show table all |
+       grep -Eq '^default([[:space:]]|$)'; then
+      stop "$ns unexpected $family default route"
+    fi
+  done
+  if sudo ip -n "$ns" -4 route get 1.1.1.1 >/dev/null 2>&1; then
+    stop "$ns unexpected external IPv4 FIB route"
+  fi
+done
+for item in "$s:ha-s0:10.250.42.10/24:10.250.42.20" \
+            "$r:ha-r0:10.250.42.20/24:10.250.42.10"; do
+  IFS=: read -r ns dev ipaddr peer <<< "$item"
+  [[ "$(sudo ip -n "$ns" -o -4 addr show dev "$dev")" == *"inet $ipaddr "* ]] ||
+    stop "$ns/$dev address mismatch"
+  [[ "$(sudo ip -n "$ns" -o link show dev "$dev")" == *"UP,LOWER_UP"* ]] ||
+    stop "$ns/$dev link not operational"
+  [[ "$(sudo ip -n "$ns" -4 route get "$peer")" == *"dev $dev"* ]] ||
+    stop "$ns route to owned peer unexpected"
+done
+[ "$(sudo ip netns exec "$o" bridge link show | grep -c 'master br-ha0')" -eq 2 ] ||
+  stop "Observer bridge membership changed"
+[[ "$(sudo ip -n "$o" -o link show dev ha-o0)" == *"UP,LOWER_UP"* ]] ||
+  stop "Observer ha-o0 down"
+if ip -o link show | grep -Eq '(^|[ :])(ha-s0|ha-r0|ha-o0|ha-o1|br-ha0)(@|:)'; then
+  stop "Unexpected lab endpoint in host network namespace"
+fi
+
+echo "========== CREATE UNIQUE LOCAL EVIDENCE DIRECTORY =========="
+evidence_root="$HOME/homenet-aiss-evidence"
+mkdir -p "$evidence_root"
+chmod 700 "$evidence_root"
+run_dir="$(mktemp -d "$evidence_root/S3B-$(date -u +%Y%m%dT%H%M%SZ)-XXXXXXXX")"
+echo "EVIDENCE_DIR: $run_dir"
+printf 'mode=S3_B_PASSIVE_LAB_ICMP\nlocal_git_sha=%s\nhost_netns=%s\nobserver_netns_inode=4026533202\ninterface=hn-aiss-observer/ha-o0\nfilter=%s\nowned_sender=10.250.42.10\nowned_receiver=10.250.42.20\nplanned_echo_requests_each_direction=3\n' \
+  "$(git rev-parse HEAD)" "$(readlink /proc/self/ns/net)" "$filter" > "$run_dir/manifest.txt"
+
+echo "========== START B5 PASSIVE JSONL SNIFFER =========="
+sudo ip netns exec "$o" timeout -s TERM -k 3s 19s \
+  env PYTHONPATH="$PWD/src" "$PWD/.venv/bin/python" \
+  -m homenet_aiss.ingestion.cli \
+  --interface ha-o0 --filter "$filter" \
+  --duration 14 --output "$run_dir/b5-capture.jsonl" \
+  --session-id HN-AISS-CAPTURE-S3B-001 \
+  --notes "Isolated x86 namespace testbed; benign ICMP only; no model inference" \
+  > "$run_dir/b5-console.txt" 2>&1 &
+b5_pid=$!
+
+echo "========== START RAW PCAP ON SAME OBSERVER VETH =========="
+sudo ip netns exec "$o" timeout -s INT -k 3s 19s \
+  tcpdump -p -nn -i ha-o0 -s 0 -U -c 12 -Z root \
+  -w "$run_dir/ha-o0-icmp.pcap" "$filter" \
+  > "$run_dir/tcpdump-console.txt" 2>&1 &
+pcap_pid=$!
+
+echo "========== WAIT FOR BOTH CAPTURE PROCESSES TO BE READY =========="
+ready=0
+for attempt in $(seq 1 40); do
+  if sudo test -s "$run_dir/b5-capture.jsonl" &&
+     sudo grep -q '"event_type": "SESSION_START"' "$run_dir/b5-capture.jsonl" &&
+     grep -q 'listening on' "$run_dir/tcpdump-console.txt"; then
+    ready=1
+    break
+  fi
+  if ! kill -0 "$b5_pid" 2>/dev/null || ! kill -0 "$pcap_pid" 2>/dev/null; then
+    break
+  fi
+  sleep 0.25
+done
+[ "$ready" -eq 1 ] || {
+  echo "B5 diagnostic:"; cat "$run_dir/b5-console.txt" || true
+  echo "tcpdump diagnostic:"; cat "$run_dir/tcpdump-console.txt" || true
+  stop "Capture process was not ready; NO deliberate ping executed"
+}
+sleep 1
+echo "CAPTURE_PROCESSES: READY"
+
+echo "========== OWNED BENIGN TRAFFIC: EXACTLY 3 PINGS EACH DIRECTION =========="
+sudo ip netns exec "$s" ping -4 -n -c 3 -W 2 -w 10 -I ha-s0 10.250.42.20 |
+  tee "$run_dir/sender-ping.txt"
+sudo ip netns exec "$r" ping -4 -n -c 3 -W 2 -w 10 -I ha-r0 10.250.42.10 |
+  tee "$run_dir/receiver-ping.txt"
+for f in "$run_dir/sender-ping.txt" "$run_dir/receiver-ping.txt"; do
+  grep -Eq '3 packets transmitted, 3 received, 0% packet loss' "$f" ||
+    stop "Not all three echoes returned; preserve raw capture"
+done
+
+echo "========== WAIT FOR BOUNDED CAPTURE EXIT =========="
+if wait "$pcap_pid"; then
+  echo "PCAP_PROCESS: EXIT_0"
+else
+  stop "tcpdump failed or reached 19-second safety timeout"
+fi
+if wait "$b5_pid"; then
+  echo "B5_PROCESS: EXIT_0"
+else
+  stop "B5 sniffer failed or reached 19-second safety timeout"
+fi
+
+echo "========== VERIFY B5 EVENT SUMMARY =========="
+sudo "$PWD/.venv/bin/python" - "$run_dir/b5-capture.jsonl" <<'PY'
+import json, sys
+from collections import Counter
+from pathlib import Path
+f = Path(sys.argv[1])
+events = [json.loads(x) for x in f.read_text().splitlines() if x.strip()]
+kind = Counter(x["event_type"] for x in events)
+obs = [x["data"] for x in events if x["event_type"] == "PACKET_OBSERVED"]
+flows = Counter((x.get("src_ip"), x.get("dst_ip"), x.get("protocol")) for x in obs)
+print("EVENT_TYPES:", dict(kind))
+print("OBSERVED_FLOW_COUNTS:", dict(flows))
+stops = [x["data"] for x in events if x["event_type"] == "SESSION_STOP"]
+if len(stops) != 1:
+    raise SystemExit("STOP: B5 session did not close exactly once")
+session = stops[0]
+for name in ("observed_packet_count","parse_error_count","ingestion_queue_drop_count"):
+    print(name.upper()+":", session.get(name))
+if session.get("capture_interface") != "ha-o0":
+    raise SystemExit("STOP: incorrect capture interface")
+if session.get("parse_error_count") != 0 or session.get("ingestion_queue_drop_count") != 0:
+    raise SystemExit("STOP: B5 parser or queue reported errors/drops")
+if len(obs) != 12:
+    raise SystemExit(f"STOP: expected 12 B5 ICMP frames; observed {len(obs)}")
+if flows.get(("10.250.42.10","10.250.42.20","ICMP")) != 6 or flows.get(("10.250.42.20","10.250.42.10","ICMP")) != 6:
+    raise SystemExit("STOP: B5 directions/protocol counts unexpected")
+print("B5_METADATA_COUNTS: PASS")
+PY
+
+echo "========== VERIFY AND HASH RAW PCAP (NO REPLAY YET) =========="
+sudo tcpdump -nn -r "$run_dir/ha-o0-icmp.pcap" "$filter" | \
+  tee "$run_dir/pcap-readable.txt"
+[ "$(wc -l < "$run_dir/pcap-readable.txt")" -eq 12 ] ||
+  stop "PCAP count not 12; preserve evidence"
+sudo sha256sum "$run_dir/b5-capture.jsonl" "$run_dir/ha-o0-icmp.pcap" |
+  tee "$run_dir/sha256.txt"
+echo "EVIDENCE_DIR: $run_dir"
+echo "RESULT: S3-B B5 LIVE PASSIVE METADATA + RAW PCAP CAPTURE PASS"
+BASH
+```
+
+**Acceptance:** Verify exact current S3-A namespace inodes and links, no namespace default routes or sampled external FIB paths, no host-facing lab interface, B5 runtime imports and unique evidence path. Start B5 and tcpdump within observer namespace, ensure capture processes are running before traffic. Execute 3 owned echo requests each way and require 3/3 replies. Expect 12 IPv4 ICMP frames on `ha-o0` (6 packets each direction), B5 one `SESSION_STOP` with zero parsing/queue drops and expected counts, PCAP 12 recorded packet rows, and SHA-256 manifests. **S4 replay comparison is not performed by S3-B**; no model inference.
+
+**Known limitations/failure semantics:** B5 JSONL timestamps are observation processing timestamps, while PCAP packet timestamps are capture timestamps; do not demand exact textual JSONL↔PCAP timestamp equality in S4. A capture process can fail due to missing CAP_NET_RAW, unavailable libpcap/BPF or driver errors. The command's success marker is only an engineering capture gate; it is not a calibration, no-leak measurement or IDS latency result. Strict 12-packet expectations may fail if capture misses frames; preserve partial PCAP/JSONL for loss analysis rather than assuming the lab is insecure. No automatic retry if failure; the packet budget was consumed.

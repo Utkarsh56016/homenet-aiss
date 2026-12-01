@@ -70,3 +70,9 @@ R2-E4 confirmed additional host device is Apple USB `ipheth` (VID/PID `05ac:12a8
 ## 2026-12-02 S3-A clean rebuild accepted
 
 The same owned lab was recreated after teardown, with three new namespace identities, two direct veth pairs, observer bridge, expected IPv4 FIB, no external/default lab routes and unchanged host networking snapshot. This is **repeatable engineering setup**, not yet a captured packet/session, PCAP replay or live N-BaIoT feature inference. Next gated step S3-B tests B5 passive capture on `hn-aiss-observer/ha-o0` with restricted owned traffic only.
+
+---
+
+## S3-B capture protocol locked; evidence not yet observed
+
+On clean-rebuilt lab, one bounded run captures owned IPv4 ICMP on observer `ha-o0` using existing B5 Scapy metadata JSONL and `tcpdump` raw PCAP simultaneously. Exactly 3 ICMP echo requests each direction are proposed after capture-ready checks, with 12 ICMP frames expected on the observer port. Unique evidence directory, local SHA, source PCAP hash, B5 session drop/error counters and no-retry failure treatment included. **Not yet executed**; S3 and S4 remain unaccepted until reviewed. This is not packet→115-feature live IDS.
