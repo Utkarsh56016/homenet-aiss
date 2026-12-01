@@ -637,3 +637,66 @@ sha256sum /tmp/homenet-aiss-s1-Qszugt/service-inspection9.json
 **Expected:** Uvicorn in Terminal A exits cleanly; `ss` shows only the header (no listener on TCP port 8765); all four named files exist, and the summary checksum matches the prior observed digest. This proves the service has stopped and evidence survived shutdown to the filesystem, **not** yet that the persisted event is accessible after restart. If the listener remains or a file is missing, stop before attempting restart.
 
 **Side effects:** Ctrl+C terminates only the foreground service; SQLite may checkpoint its WAL during graceful close. The Terminal B block is read-only and requires no sudo. Do not remove/rename any evidence or change host routing/WARP/forwarding. Later, S1 inspection 11 will reopen the same DB and verify the same event and six stage records without generating a second POST.
+
+---
+
+## S1 inspection 10 — Service shutdown and evidence retention (2026-12-01)
+
+**Source:** Operator-provided Terminal B read-only output after instructions to stop foreground Uvicorn via Ctrl+C.
+
+**Inspection verdict: PASS for the checked listener/file integrity conditions. Overall S1 PARTIAL / NOT ACCEPTED until restart and independent retrieval confirm persistent DB state.**
+
+### Observed facts
+
+- `ss -ltn "( sport = :8765 )"` reported column headers only; **no TCP listener was observed on port 8765** after the requested Ctrl+C. The actual Uvicorn shutdown log was not pasted, so a fully graceful shutdown sequence is **not independently confirmed**, even though the service listener is gone.
+- The dedicated preflight SQLite file exists: `/tmp/homenet-aiss-s1-Qszugt/panel-preflight.sqlite3` (**65,536 bytes**).
+- The dedicated service SQLite file exists: `/tmp/homenet-aiss-s1-Qszugt/panel-service.sqlite3` (**73,728 bytes**).
+- The offline single-row JSON exists: `/tmp/homenet-aiss-s1-Qszugt/benign-row0.json` (**1,252 bytes**).
+- The inspection-9 summary JSON exists: `/tmp/homenet-aiss-s1-Qszugt/service-inspection9.json` (**540 bytes**), with SHA-256 `e38e674f1aceda7c0b36cdb324d3bb01e001d944190bf058c7e583a258131c68`, matching Inspection 9.
+- These file lengths are not proof of SQLite transaction validity or data recovery across restart. No changes to WLAN, WARP, host network namespaces, Docker/libvirt or research artifacts were requested or observed.
+
+### S1 inspection 11A — Restart against the exact same SQLite database
+
+**Goal:** Start a new Uvicorn process using the **existing** `panel-service.sqlite3`, not a new DB, and confirm the service initializes on localhost. It is important to reuse the same path; otherwise a newly created SQLite database could incorrectly appear to satisfy the durability test.
+
+**Run in Terminal A** (after shutdown and verification that no listener exists on port 8765):
+
+```bash
+cd /home/mishaz/Documents/homenet-aiss || exit 1
+
+evidence_dir="/tmp/homenet-aiss-s1-Qszugt"
+db="$evidence_dir/panel-service.sqlite3"
+summary="$evidence_dir/service-inspection9.json"
+
+echo "========== VERIFY PRE-RESTART EVIDENCE =========="
+if [ ! -f "$db" ] || [ ! -f "$summary" ]; then
+    echo "STOP: expected original database or summary is missing"
+    exit 1
+fi
+
+printf '%s  %s\n' \
+  'e38e674f1aceda7c0b36cdb324d3bb01e001d944190bf058c7e583a258131c68' \
+  "$summary" | sha256sum --check || exit 1
+
+echo "========== VERIFY PORT IS FREE =========="
+listeners="$(ss -H -ltn '( sport = :8765 )')" || exit 1
+if [ -n "$listeners" ]; then
+    echo "STOP: port 8765 still has a listener"
+    printf '%s\n' "$listeners"
+    exit 1
+fi
+
+echo "========== RESTART EXISTING OFFLINE SERVICE =========="
+HOMENET_AISS_RESOURCE_ROOT="$PWD" \
+  .venv/bin/python -m homenet_aiss.service.panel_cli \
+  --port 8765 \
+  --db-path "$db"
+```
+
+**Expected healthy result:** checksum verifier prints `OK`, empty listener check permits startup, the same Danmini seed-42 fixture/manifest preflight passes, Uvicorn reports `http://127.0.0.1:8765/` and startup complete; OFFLINE_DEMO / SIMULATED_OFFLINE remains explicit. Keep Terminal A running. The preflight itself initializes/opens SQLite and may create journal/WAL files but must not reset the event table.
+
+**Failure handling:** If DB, checksum, or port precheck fails, stop without launching and paste the output. If the service fails during startup, preserve stderr and do not delete/reset/replace the SQLite evidence. **Do not issue another `POST /v1/demo/run`**; the next test is GET-only against the existing event `HN-AISS-DEMO-20261201101332-ed6d11d6`.
+
+**Side effects:** Restarts one loopback-only service, reads frozen trusted resources and opens the existing disposable SQLite DB. No privilege escalation, packet capture or network/firewall change. Stop with Ctrl+C later, after the GET-only verification.
+
+**Next after startup:** S1 inspection 11B — GET-only health, `/v1/events/HN-AISS-DEMO-20261201101332-ed6d11d6`, `/v1/stages?correlation_id=...`, and summary/list queries; prove the prior event survives process restart. S1 still PARTIAL; research/actuation gates remain closed.
