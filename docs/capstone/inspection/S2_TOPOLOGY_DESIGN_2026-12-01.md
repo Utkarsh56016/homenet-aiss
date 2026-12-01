@@ -170,3 +170,63 @@ PY
 **Healthy:** `bridge link show` and `ip -d -br link show type veth` return interpretable membership/device inventories (empty is fine); host namespace symlink resolves; candidate route check reports `MAIN_TABLE_PREFIX_OVERLAPS: 0`. Any overlap will require another private range or design review. The listed output may expose host private prefixes/ports; sanitize addresses before sharing publicly. **R0 only:** no sudo, interface creation, packet transmission, bridge modification, netns creation or rollback.
 
 **Next:** Review results and write the exact bounded S2 create/verify/rollback procedure for separate *explicit operator authorization*. Under no circumstances infer `CONTROLLED_LAPTOP_LAB_ACCEPTED` from an R0 inventory.
+
+---
+
+## S2 inspection 2 — Host bridge/veth membership and candidate main-table route overlap (2026-12-01)
+
+**Source:** Operator-pasted output of the prescribed read-only command block on the Archcraft laptop.
+
+**Inspection verdict: PASS for the stated design-time checks.** S2 remains **DESIGN / NOT IMPLEMENTED / NO PRIVILEGED COMMANDS AUTHORIZED**.
+
+| Check | Observed | Interpretation |
+|---|---|---|
+| `bridge link show` | Empty | No bridge port members in the **current host network namespace** at time of inspection; does not inventory all possible unnamed netns |
+| `ip -d -br link show type veth` | Empty | No host-visible veth devices at the time; does not prove no veth in another netns |
+| `readlink /proc/self/ns/net` | `net:[4026531833]` | Observed identity of shell's host network namespace at this checkpoint; do not assume inode remains constant across reboot |
+| Candidate subnet | `10.250.42.0/24` | Reserved **provisionally for lab-only configuration** |
+| Candidate overlaps in **main** IPv4 route table | `0` | No overlapping non-default prefixes in the checked host `main` table; **does not check WARP alternate policy tables or global overlap** |
+
+**Scientific/safety boundary:** No netns, veth, bridge, capture, packet generation or firewall action occurred in this step. Host routing still uses WARP policy routing and an enabled IPv4 forwarding setting. A nominally non-overlapping private subnet is not evidence that a future topology is isolated. The lab must have **no interface, route, L2 port, bridge uplink or NAT connection to the host namespace**, irrespective of address choice.
+
+## Proposed S2 implementation contract for operator review — NOT AUTHORIZED
+
+**Goal:** Build a fully isolated, deterministic 3-namespace virtual L2 segment and independently prove absence of host/uplink routes before sending any benign test packets.
+
+### Fixed provisional objects
+
+| Role | Namespace / link | Lab address |
+|---|---|---|
+| Sender | namespace `hn-aiss-sender`, interface `ha-s0` | `10.250.42.10/24` |
+| Observer/switch | namespace `hn-aiss-observer`, interfaces `ha-o0` and `ha-o1`, bridge `br-ha0` | **No IP address on bridge or observer links** |
+| Receiver | namespace `hn-aiss-receiver`, interface `ha-r0` | `10.250.42.20/24` |
+| Pair 1 | `ha-s0` <-> `ha-o0` | Namespace-to-namespace veth only |
+| Pair 2 | `ha-r0` <-> `ha-o1` | Namespace-to-namespace veth only |
+
+No default routes, host-namespace veth endpoints, external bridge ports, DNS forwarding, host NAT, Wi-Fi/WARP connection, iptables/nftables modifications, IPv6 router advertisements from outside, or change to host sysctls. Private lab address choice is provisional; rootless inspection does not prove that the full host policy-route universe avoids it.
+
+### Staged privileged workflow — separate explicit authorization per stage
+
+**R2-A: Namespace creation only.** Snapshot original host namespace list, bridge members/links, addresses and route tables. Create exactly `hn-aiss-sender`, `hn-aiss-receiver` and `hn-aiss-observer` as named Linux network namespaces. Verify distinct inode identities, that each new namespace contains only a loopback interface, and that host network links/routes are unchanged. **No veth, bridge or traffic at this stage.** Failure must trigger an exact-name rollback before proceeding.
+
+**R2-B: Internal virtual links/bridge only.** From within the observer namespace, create two veth pairs with the peer endpoints assigned directly to the sender and receiver namespaces (avoids intentionally introducing persistent host-side veth endpoints). Build `br-ha0` inside observer, attach `ha-o0` and `ha-o1`, and only then configure and enable the sender/receiver interfaces and lab IPs. The observer bridge is unnumbered. Bring up only lab interfaces and their loopback devices. Verify all objects are namespace-local and no host-side link appears. **Still no traffic.** Linux `veth(4)` supports links spanning network namespaces; review the exact local `iproute2` subcommand syntax prior to executable creation.
+
+**R2-C: Independent static isolation verification.** Before any packet transmission, collect each namespace's `-4/-6 addr`, `-4/-6 route`, `ip rule`, link ownership, observer bridge member list, and route-get results for lab/Internet destinations; confirm there is no default route, external bridge port, gateway, physical interface, host lab IP, NAT or IPv6 default route. Compare host namespace snapshot from R2-A. If anything unexpected appears, **stop, do not send traffic**, and rollback exact lab objects.
+
+**R2-D: Controlled benign functional check.** Only after R2-C passes, generate a small bounded amount of owned sender-to-receiver traffic with an explicit source/target and expected packet counts. Verify endpoint connectivity and absence of any network path to the host/uplink independently. Neither host WARP nor WLAN should see lab packets. No attack traffic, sniffing in S2, model inference, or real containment. Capture and payload inspection belong to S3 after S2 gate acceptance.
+
+**R2-E: Cleanup/reproducibility.** Stop any lab processes first, inventory precise owned bridge/veth names, then remove only those lab objects and named namespaces in reverse dependency order. Verify no leftover named lab namespace, host veth, bridge, route, policy rule or modified host sysctl. Compare original host snapshot, preserving all evidence. Avoid glob-based cleanup, Docker/libvirt modifications, or blanket firewall resets.
+
+### R2-A authorization boundary
+
+The **first possible privileged operation** would be `ip netns add` for three exact namespace names, **not** veth creation, route configuration, captures, or traffic. After explicit operator approval, give one narrowly scoped command block with prechecks, controlled rollback, and required output for review. Namespaces are not created until that separate approval. `ip netns add` requires appropriate privileges including network/admin capabilities and may fail on namespace-mount restrictions; failure does not justify changing host security defaults.
+
+### Risks still under review
+
+- Existing Cloudflare WARP multi-table routing and host `ip_forward=1` mean the absence of a physical host lab endpoint is a critical isolation invariant, not simply an address selection.
+- Linux interface-name limit (15 bytes) is respected by `ha-s0`, `ha-r0`, `ha-o0`, `ha-o1`, `br-ha0`. Namespace labels have independent naming rules.
+- Bringing up IPv6-enabled veth endpoints may produce link-local addresses; explicitly verify no IPv6 **default/gateway** or host-side path rather than claiming IPv6 is absent. Any changes to disable IPv6 should remain scoped inside owned namespaces and receive separate review.
+- Existing named namespaces were absent in inspection 1 but may change; re-check immediately before privileged commands. A namespace deletion while background processes still reference it can leave resources alive, so inspect processes before teardown.
+- Lab outputs stored in `/tmp` are ephemeral and not publication evidence. Record Git SHA, topology/config, environment, packet counts/hashes and rollback results for future engineering acceptance.
+
+**Next decision:** Review/approve this staged plan. Until authorization, allowed actions remain **R0 static inspection only**. The next S2 change, if authorized, is R2-A *namespace-only creation*, not the full network.
