@@ -818,3 +818,44 @@ BASH
 **Failure meaning:** Any unexpected external route, custom policy route, host lab interface or wrong bridge port is a STOP before traffic. Failed lookups can reflect command/kernel errors, so interpret with printed routing tables rather than treating failure alone as conclusive evidence. No automatic rollback or re-execution of R2-B2; preserve current lab state for diagnosis.
 
 **Side effects:** sudo may log authorization; commands read kernel/link/routing data and perform only FIB lookups. No `ping`, `curl`, PCAP capture, interface or firewall changes. R2-D active traffic still requires a later explicit gate decision.
+
+---
+
+## R2-C1 — Independent ACTIVE-state static isolation audit: PASS (2026-12-01)
+
+**Source:** Operator-pasted output from the previously prescribed R2-C1 read-only namespace, interface, all-table route, rule, kernel FIB, and bridge audit. **Verdict:** `R2_C1_STATIC_ACTIVE_ISOLATION_ACCEPTED`, limited to the inspected active configuration and lookup targets. **S2 overall remains PARTIAL; no deliberate traffic has yet been tested.**
+
+| Tested condition | Operator-observed result |
+|---|---|
+| Sender | `hn-aiss-sender/ha-s0` UP/LOWER_UP, `10.250.42.10/24` |
+| Receiver | `hn-aiss-receiver/ha-r0` UP/LOWER_UP, `10.250.42.20/24` |
+| Observer | All three lab links UP/LOWER_UP, no IPv4 address on observer bridge/ports |
+| Sender IPv4 FIB lookup for receiver | `10.250.42.20 dev ha-s0 src 10.250.42.10 uid 0` |
+| Receiver IPv4 FIB lookup for sender | `10.250.42.10 dev ha-r0 src 10.250.42.20 uid 0` |
+| Sender/receiver IPv4 routes | Only the lab-connected `10.250.42.0/24`, local, broadcast, and loopback |
+| Observer IPv4 routes | Loopback local routes only |
+| IPv4 and IPv6 policy rules | Standard local/main/default rules; no custom lab policy rule reported |
+| IPv4 external FIB lookup `1.1.1.1` | Failed as intended in all three lab namespaces |
+| IPv6 external FIB lookup `2606:4700:4700::1111` | Failed as intended in all three lab namespaces |
+| IPv4/IPv6 default routes | None in all three namespace all-table inventories |
+| IPv6 addresses/routes | Automatic `fe80::/64` link-local and multicast, `::1` local; observer `br-ha0` and `ha-o0` share link-local `fe80::dce3:7eff:fe08:44c6/64` |
+| Observer bridge ownership | Exactly `ha-o0` and `ha-o1` attached to `br-ha0`, both `state forwarding` |
+| Namespace processes | No processes reported by `ip netns pids` |
+| Host-visible lab names | No named lab interface detected in default host namespace |
+| Exact script outcome | `RESULT: R2-C1 STATIC ACTIVE-ISOLATION AUDIT PASS` |
+
+**Interpretation:** The kernel's routing configuration and connected-route lookups agree with the intended sender↔observer↔receiver L2 design; there is no normal IPv4/IPv6 global external forwarding path in these namespaces according to the inspected tables and policy rules, and no host-visible lab interface was detected. R2-C1 checks **routing intent**, not packet delivery or every potential kernel/network-device behavior. This is **not** a general proof against all escape paths or a claim that WARP policy has been modified.
+
+**IPv6 observation:** The automatically assigned link-local on observer `br-ha0` duplicates the link-local on `ha-o0` (their link MAC addresses match); no IPv6 default route is present. Do not interpret this as an external connection. Before any observer-targeted IPv6 service/test, evaluate the duplicate link-local/source selection issue separately. The proposed bounded test below is IPv4 only.
+
+### Proposed R2-D1 — Owned internal IPv4 connectivity only (requires separate approval)
+
+**Purpose:** Generate a tiny bounded number of actual benign ICMP echo request/reply packets between the two explicitly owned lab IPs, in both directions, to verify L2/L3 data-plane function after static routing checks.
+
+**Requested scope, not yet authorized:** execute `sudo ip netns exec hn-aiss-sender ping -n -c 3 -W 2 -I ha-s0 10.250.42.20`, then `sudo ip netns exec hn-aiss-receiver ping -n -c 3 -W 2 -I ha-r0 10.250.42.10`, only after prechecks revalidate exact endpoints and lack of default routes. Record ping loss/RTT, after-test interface packet counters and observer bridge membership. No connection to external IPv4/IPv6 destination, no ARP spoofing, scanning, attack payload, monitor/capture, or process that outlives the command. ARP and kernel IPv6 control frames inside the lab may accompany the pings.
+
+**Success criteria:** all three requested echo replies in each direction, zero packet loss (under the test conditions), expected lab interfaces selected and lab veth/bridge counters increase. Packet count differences due to ARP/IPv6 control must be distinguished from ICMP and not overinterpreted. A successful ping does **not independently prove** absence of egress on the physical NIC; the topology/route evidence remains necessary and the independent no-uplink acceptance evidence must be checked before marking S2 fully accepted.
+
+**Failure criteria:** no replies, unexpected target/interface, changes in host links/routes or evidence of external forwarding. If anomalous, STOP; do not turn on packet capture or modify host WARP/firewall as a workaround. Keep lab objects and review exact counters and routes before any rollback.
+
+**Authorization:** `R2-D1` is **PROPOSED / NOT AUTHORIZED** as of this checkpoint. The owner must separately approve only these bounded owned ICMP probes before receiving an executable one-shot block. Later S2 final teardown/reproducibility checks and S3 passive capture remain separate gates.
