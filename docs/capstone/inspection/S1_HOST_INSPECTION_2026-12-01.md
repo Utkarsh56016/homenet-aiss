@@ -341,3 +341,65 @@ echo "Temporary directory retained for inspection: $s1_dir"
 **Side effects and cleanup:** Only the isolated new `/tmp/homenet-aiss-s1-*` directory and SQLite files are expected; the Python interpreter may also generate standard bytecode caches. It does not require `sudo`; do **not** delete the temporary directory yet, since its path and file status are useful evidence. Later cleanup will use the exact verified path and will avoid any broad glob. The local checkout still had 16 uncommitted manuscript edits and older docs; this preflight does not need a Git pull and must not alter those files.
 
 **Next after inspection 6:** If R1 preflight succeeds, review actual program output, then plan a bounded approved benign replay with a separate disposable event database. **S1 remains open until offline replay and prerequisite acceptance checks pass.** S2 isolation construction, B6-B2 and actual enforcement are still not authorized.
+
+---
+
+## S1 inspection 6 — Verified local panel launcher preflight (2026-12-01)
+
+**Evidence:** Operator-pasted output of the prescribed local **R1** `panel_cli --check-only` run. No HTTP server was started.
+
+**Inspection 6 verdict: PASS for its prescribed scope.** **Overall S1: PARTIAL / NOT ACCEPTED** until actual benign inference and subsequent offline trace verification.
+
+### Actual observed output (key fields)
+
+- Disposable preflight directory: `/tmp/homenet-aiss-s1-Qszugt`.
+- `Preflight passed: FIXTURE-DEMO-DANMINI-10-20260818; Danmini_Doorbell; AE seed 42; SQLite /tmp/homenet-aiss-s1-Qszugt/panel-preflight.sqlite3`.
+- `MODE: OFFLINE_DEMO | ACTION: SIMULATED_OFFLINE | No live enforcement`.
+- `PREFLIGHT_EXIT_CODE: 0`.
+- SQLite file exists at expected location; observed size **65,536 bytes**.
+- The run used local model artifacts previously checked against pinned digests in S1 inspection 5. No model score, inference decision, browser state, or packet capture was observed in this preflight.
+
+**Interpretation:** Launcher successfully loaded the governed fixture, deserialized the trusted seed-42 Danmini artifacts and initialized/health-checked the isolated SQLite database in the reported environment. It does **not** prove a correct detector output or end-to-end persisted decision chain. Hash identity does not independently establish the trust of the original pickle provenance. The side-effect is the retained test database under the dedicated temporary directory.
+
+### S1 inspection 7 — Single approved benign inference (next operator command)
+
+Use the existing tested `src/homenet_aiss/demo/cli.py` entrypoint on canonical Danmini fixture row 0. The input is `DEMO_ONLY`, not an attack or new publication sample. Use the same temporary evidence directory for the JSON result; stop if the directory or chosen output file state is unexpected. **No HTTP service or network traffic is involved.**
+
+```bash
+cd /home/mishaz/Documents/homenet-aiss || exit 1
+
+evidence_dir="/tmp/homenet-aiss-s1-Qszugt"
+if [ ! -d "$evidence_dir" ]; then
+    echo "STOP: expected S1 evidence directory is missing"
+    exit 1
+fi
+if [ -e "$evidence_dir/benign-row0.json" ]; then
+    echo "STOP: evidence file already exists; do not overwrite"
+    exit 1
+fi
+
+echo "========== GENUINE OFFLINE BENIGN INFERENCE =========="
+HOMENET_AISS_RESOURCE_ROOT="$PWD" \
+  .venv/bin/python -m homenet_aiss.demo \
+  --device Danmini_Doorbell \
+  --input fixtures/demo/danmini_validation_sample_10.csv \
+  --ae-seed 42 \
+  --row-index 0 \
+  --context-preset CTX_LOW \
+  --policy all \
+  --output-json "$evidence_dir/benign-row0.json"
+
+rc=$?
+echo "INFERENCE_EXIT_CODE: $rc"
+if [ "$rc" -eq 0 ]; then
+    echo "========== SAVED OFFLINE RESULT =========="
+    stat -c 'Output file: %n (%s bytes)' "$evidence_dir/benign-row0.json"
+    sha256sum "$evidence_dir/benign-row0.json"
+fi
+```
+
+**Why/expected healthy result:** Exercise genuine frozen preprocessing, IF and AE scores/thresholds, consensus, V/D risk and P0/P1/P2 for a known approved benign row. Previous recorded evidence measured IF score approximately `0.339593` vs threshold `0.682872`, and AE approximately `0.000393` vs `0.285892`, with both normal and selected action MONITOR. These are **reference expectations from earlier engineering evidence**, not assumed new observations. Output should identify `OFFLINE_DEMO / SIMULATED_OFFLINE` and persist exactly one JSON result, with checksum. If scores deviate, errors occur or classification differs, **preserve output and stop for diagnosis**—do not adjust a frozen threshold or substitute artifacts.
+
+**Side effects:** Creates only `benign-row0.json` in the existing disposable `/tmp` evidence directory, if path was not already present. Does not touch the old SQLite preflight database, open a server, send traffic, apply firewall rules or rewrite frozen research artifacts. Cleanup is deferred until after we review its contents/hashes and collect event-persistence evidence.
+
+**Next:** Review actual CLI results before planning a separate local loopback running-service test for correlated event IDs and simulated receipts. S2 remains blocked until S1 acceptance and explicit lab safety review.

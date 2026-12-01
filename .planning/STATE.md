@@ -18,6 +18,8 @@ progress:
 
 # Project State: HomeNet-AiSS
 
+> **S1 INSPECTION 6 UPDATE — 2026-12-01:** Operator-reported `panel_cli --check-only` PASS, exit code 0: trusted Danmini seed-42 fixture/artifacts loaded successfully; disposable SQLite at `/tmp/homenet-aiss-s1-Qszugt/panel-preflight.sqlite3` initialized (65,536 bytes); operating mode OFFLINE_DEMO / SIMULATED_OFFLINE. **S1 PARTIAL / NOT ACCEPTED.** Next R1 inspection: single approved benign row 0 actual model inference, saved under the existing disposable directory without overwriting past evidence. See [S1 log](../docs/capstone/inspection/S1_HOST_INSPECTION_2026-12-01.md).
+
 > **S1 INSPECTION 5 UPDATE — 2026-12-01:** The operator reports PASS and exit code 0 for SHA-256 checks of both pinned manifests, the Danmini seed-42 preprocessor, Isolation Forest, autoencoder checkpoint and approved fixture CSV. **S1 PARTIAL / NOT ACCEPTED** until local model-loading/SQLite R1 preflight and a benign replay pass. Next: disposable-database offline `--check-only` in the [S1 log](../docs/capstone/inspection/S1_HOST_INSPECTION_2026-12-01.md). No networking mutations or research-gated actions.
 
 > **S1 INSPECTION 4 UPDATE — 2026-12-01:** Both Python interpreters report 3.14.10, model-compatible scikit-learn is 1.9.0, required package metadata is present, 6.0 GiB RAM available and 87 GiB filesystem available. Frozen manifest, Danmini fixture and Track A directory are present but **not integrity-verified yet**. `homenet-aiss-panel --check-only` loads model artifacts and initializes/checks SQLite, so the next R0 check is manifest/artifact SHA-256 validation before R1 preflight. **S1 PARTIAL / NOT ACCEPTED.** See [S1 log](../docs/capstone/inspection/S1_HOST_INSPECTION_2026-12-01.md).
