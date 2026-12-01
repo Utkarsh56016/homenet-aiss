@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
+import threading
 import time
 import pytest
 from scapy.layers.inet import ICMP, IP, TCP, UDP
@@ -385,6 +386,191 @@ class MockAsyncSniffer:
         self.is_running = False
 
 
+def test_overlapping_stop_waits_for_queue_and_finalization(tmp_path, monkeypatch):
+    """A second stop must not return while the first is draining a packet."""
+    entered = threading.Event()
+    release = threading.Event()
+    second_done = threading.Event()
+    real_parse = PacketParser.parse
+
+    def blocked_parse(*args, **kwargs):
+        entered.set()
+        assert release.wait(5)
+        return real_parse(*args, **kwargs)
+
+    monkeypatch.setattr(PacketParser, "parse", blocked_parse)
+    log = tmp_path / "overlap.jsonl"
+    sniffer = LiveSniffer(interface="lo", output_log_path=log, sniffer_factory=MockAsyncSniffer)
+    sniffer.start()
+    sniffer._packet_callback(Ether() / IP() / ICMP())
+    assert entered.wait(5)
+    first = threading.Thread(target=sniffer.stop)
+    first.start()
+    try:
+        deadline = time.monotonic() + 5
+        while sniffer.is_running and time.monotonic() < deadline:
+            time.sleep(0.001)
+        assert not sniffer.is_running
+        result = []
+
+        def second_stop():
+            result.append(sniffer.stop().stop_timestamp_utc)
+            second_done.set()
+
+        second = threading.Thread(target=second_stop)
+        second.start()
+        assert not second_done.wait(0.2), "second stop returned before finalization"
+    finally:
+        release.set()
+        first.join(5)
+        if 'second' in locals():
+            second.join(5)
+    assert not first.is_alive() and not second.is_alive()
+    assert result[0] is not None
+    assert sniffer.stop().observed_packet_count == 1
+    events = [json.loads(line) for line in log.read_text().splitlines()]
+    assert [event['event_type'] for event in events].count('SESSION_STOP') == 1
+    assert events[-1]['event_type'] == 'SESSION_STOP'
+
+
+@pytest.mark.parametrize("trigger", ["duration", "count"])
+def test_automatic_stop_drains_and_closes(tmp_path, trigger):
+    log = tmp_path / f"{trigger}.jsonl"
+    sniffer = LiveSniffer(
+        interface="lo", output_log_path=log, sniffer_factory=MockAsyncSniffer,
+        duration_seconds=0.1 if trigger == "duration" else None,
+        packet_count_limit=1 if trigger == "count" else None,
+    )
+    sniffer.start()
+    sniffer._packet_callback(Ether() / IP() / ICMP())
+    assert sniffer._stop_done.wait(5)
+    record = sniffer.stop()
+    assert record.stop_timestamp_utc is not None
+    assert record.observed_packet_count == 1
+    assert sniffer.logger._file is None
+    events = [json.loads(line) for line in log.read_text().splitlines()]
+    assert [event['event_type'] for event in events].count('SESSION_STOP') == 1
+    assert events[-1]['event_type'] == 'SESSION_STOP'
+
+
+@pytest.mark.parametrize("failure", ["driver", "log", "close", "consumer"])
+def test_finalization_failure_is_reported_to_all_callers(tmp_path, monkeypatch, failure):
+    sniffer = LiveSniffer(interface="lo", output_log_path=tmp_path / "failure.jsonl",
+                          sniffer_factory=MockAsyncSniffer)
+    sniffer.start()
+
+    def fail(*args, **kwargs):
+        raise OSError(f"{failure} failed")
+
+    if failure == "driver":
+        monkeypatch.setattr(sniffer._sniffer_instance, "stop", fail)
+    elif failure == "log":
+        monkeypatch.setattr(sniffer.logger, "log_session_stop", fail)
+    elif failure == "close":
+        original_close = sniffer.logger.close
+        def fail_after_close():
+            original_close()
+            fail()
+        monkeypatch.setattr(sniffer.logger, "close", fail_after_close)
+    else:
+        monkeypatch.setattr(sniffer.logger, "log_packet", fail)
+        sniffer._packet_callback(Ether() / IP() / ICMP())
+        sniffer._consumer_thread.join(5)
+        assert not sniffer._consumer_thread.is_alive()
+
+    for _ in range(2):
+        with pytest.raises(OSError, match=f"{failure} failed"):
+            sniffer.stop()
+    assert sniffer.logger._file is None
+
+
+def test_background_stop_error_is_rethrown(tmp_path, monkeypatch):
+    sniffer = LiveSniffer(interface="lo", output_log_path=tmp_path / "timer-error.jsonl",
+                          sniffer_factory=MockAsyncSniffer, duration_seconds=0.1)
+    def fail():
+        raise OSError("timer driver failed")
+    sniffer.start()
+    monkeypatch.setattr(sniffer._sniffer_instance, "stop", fail)
+    assert sniffer._stop_done.wait(5)
+    with pytest.raises(OSError, match="timer driver failed"):
+        sniffer.stop()
+
+
+def test_concurrent_stop_callers_both_receive_finalization_error(tmp_path):
+    entered, release, second_done = threading.Event(), threading.Event(), threading.Event()
+    class FailingDriver(MockAsyncSniffer):
+        def stop(self):
+            entered.set()
+            assert release.wait(5)
+            raise OSError("driver stop failed")
+    sniffer = LiveSniffer(interface="lo", output_log_path=tmp_path / "errors.jsonl",
+                          sniffer_factory=FailingDriver)
+    sniffer.start()
+    errors = []
+    def call_stop(done=None):
+        try:
+            sniffer.stop()
+        except OSError as err:
+            errors.append(str(err))
+        finally:
+            if done:
+                done.set()
+    first = threading.Thread(target=call_stop)
+    first.start()
+    assert entered.wait(5)
+    second = threading.Thread(target=call_stop, args=(second_done,))
+    second.start()
+    try:
+        assert not second_done.wait(0.2)
+    finally:
+        release.set()
+        first.join(5)
+        second.join(5)
+    assert not first.is_alive() and not second.is_alive()
+    assert errors == ["driver stop failed", "driver stop failed"]
+    assert sniffer.logger._file is None
+
+
+@pytest.mark.parametrize("signal_name", ["SIGINT", "SIGTERM"])
+def test_cli_signal_requests_foreground_finalization(tmp_path, monkeypatch, capsys, signal_name):
+    from homenet_aiss.ingestion import cli
+    import signal
+
+    handlers = {}
+    monkeypatch.setattr(cli.signal, "signal", lambda sig, fn: handlers.__setitem__(sig, fn))
+    class Driver(MockAsyncSniffer):
+        def start(self):
+            super().start()
+            handlers[getattr(signal, signal_name)](getattr(signal, signal_name), None)
+    original = cli.LiveSniffer
+    monkeypatch.setattr(cli, "LiveSniffer", lambda **kwargs: original(**kwargs, sniffer_factory=Driver))
+    log = tmp_path / f"{signal_name}.jsonl"
+    assert cli.main(["--interface", "lo", "--output", str(log)]) == 0
+    output = capsys.readouterr().out
+    assert "Stop UTC:             None" not in output
+    events = [json.loads(line) for line in log.read_text().splitlines()]
+    assert [event['event_type'] for event in events].count('SESSION_STOP') == 1
+
+
+def test_cli_does_not_report_success_when_shutdown_fails(tmp_path, monkeypatch, capsys):
+    from homenet_aiss.ingestion import cli
+    import signal
+
+    handlers = {}
+    monkeypatch.setattr(cli.signal, "signal", lambda sig, fn: handlers.__setitem__(sig, fn))
+    class Driver(MockAsyncSniffer):
+        def start(self):
+            super().start()
+            handlers[signal.SIGTERM](signal.SIGTERM, None)
+        def stop(self):
+            raise OSError("cannot stop capture")
+    original = cli.LiveSniffer
+    monkeypatch.setattr(cli, "LiveSniffer", lambda **kwargs: original(**kwargs, sniffer_factory=Driver))
+    with pytest.raises(OSError, match="cannot stop capture"):
+        cli.main(["--interface", "lo", "--output", str(tmp_path / "error.jsonl")])
+    assert "Capture Session Summary" not in capsys.readouterr().out
+
+
 def test_livesniffer_lifecycle_and_processing(tmp_path):
     """Verify LiveSniffer starts, receives packets, queues, processes, and shuts down cleanly."""
     log_file = tmp_path / "test_sniffer.jsonl"
@@ -431,7 +617,7 @@ def test_livesniffer_lifecycle_and_processing(tmp_path):
     assert "24:0a:c4:aa:bb:cc" in macs
 
 
-def test_livesniffer_bounded_queue_drop_behavior(tmp_path):
+def test_livesniffer_bounded_queue_drop_behavior(tmp_path, monkeypatch):
     """Verify that when the bounded queue fills, INGESTION_QUEUE_DROP events are recorded without crashing."""
     log_file = tmp_path / "test_drop.jsonl"
 
@@ -442,6 +628,13 @@ def test_livesniffer_bounded_queue_drop_behavior(tmp_path):
         sniffer_factory=MockAsyncSniffer,
     )
 
+    entered, release = threading.Event(), threading.Event()
+    real_parse = PacketParser.parse
+    def blocked_parse(*args, **kwargs):
+        entered.set()
+        assert release.wait(5)
+        return real_parse(*args, **kwargs)
+    monkeypatch.setattr(PacketParser, "parse", blocked_parse)
     sniffer.start()
 
     # Fill queue rapidly
@@ -449,13 +642,16 @@ def test_livesniffer_bounded_queue_drop_behavior(tmp_path):
         src="192.168.1.10", dst="192.168.1.1"
     ) / TCP(sport=100, dport=200)
 
-    # Push 10 packets into size-2 queue while pausing consumer
-    sniffer._consumer_thread = None  # Prevent immediate consumption
-    for _ in range(10):
-        sniffer._packet_callback(pkt)
-
+    sniffer._packet_callback(pkt)
+    assert entered.wait(5)
+    try:
+        for _ in range(10):
+            sniffer._packet_callback(pkt)
+    finally:
+        release.set()
     record = sniffer.stop()
     assert record.ingestion_queue_drop_count > 0
+    assert record.observed_packet_count == 3
 
 
 def test_livesniffer_empty_interface_raises():
