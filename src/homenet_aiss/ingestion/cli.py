@@ -148,9 +148,12 @@ def main(argv: list[str] | None = None) -> int:
         packet_count_limit=args.count,
     )
 
+    stop_requested = False
+
     def handle_signal(sig: int, frame: Any) -> None:
+        nonlocal stop_requested
         print("\n[Signal] Capture interruption requested. Terminating cleanly...")
-        sniffer.stop()
+        stop_requested = True
 
     signal.signal(signal.SIGINT, handle_signal)
     signal.signal(signal.SIGTERM, handle_signal)
@@ -159,7 +162,7 @@ def main(argv: list[str] | None = None) -> int:
     print(f"[*] Passive sniffer running on interface '{args.interface}'... (Press Ctrl+C to stop)")
 
     try:
-        while sniffer.is_running:
+        while sniffer.is_running and not stop_requested:
             time.sleep(0.5)
     except KeyboardInterrupt:
         pass

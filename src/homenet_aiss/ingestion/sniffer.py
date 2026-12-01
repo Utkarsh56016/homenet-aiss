@@ -254,6 +254,12 @@ class LiveSniffer:
 
         self._lock = threading.RLock()
         self._running = False
+        self._stopping = False
+        self._stop_done = threading.Event()
+        self._producer_done = threading.Event()
+        self._stop_error: BaseException | None = None
+        self._consumer_error: BaseException | None = None
+        self._count_stop_requested = False
         self._queue: queue.Queue[Any] = queue.Queue(maxsize=self.queue_size)
         self._consumer_thread: threading.Thread | None = None
         self._timer: threading.Timer | None = None
@@ -287,24 +293,34 @@ class LiveSniffer:
 
     def _packet_callback(self, pkt: Any) -> None:
         """Producer callback invoked by Scapy AsyncSniffer on packet reception."""
-        if not self._running:
-            return
-
-        try:
-            self._queue.put_nowait(pkt)
-        except queue.Full:
-            with self._lock:
+        with self._lock:
+            if not self._running:
+                return
+            try:
+                self._queue.put_nowait(pkt)
+            except queue.Full:
                 self.session_record.ingestion_queue_drop_count += 1
                 drops = self.session_record.ingestion_queue_drop_count
-            self.logger.log_queue_drop(total_drops=drops, queue_size=self.queue_size)
+                try:
+                    self.logger.log_queue_drop(total_drops=drops, queue_size=self.queue_size)
+                except Exception as err:
+                    self._consumer_error = err
+                    threading.Thread(target=self._background_stop, daemon=True).start()
 
     def _consumer_worker(self) -> None:
+        try:
+            self._consume_packets()
+        except BaseException as err:
+            self._consumer_error = err
+            threading.Thread(target=self._background_stop, daemon=True).start()
+
+    def _consume_packets(self) -> None:
         """Consumer worker loop processing queued packets, updating device registry, and emitting logs."""
         while True:
             try:
                 pkt = self._queue.get(timeout=0.2)
             except queue.Empty:
-                if not self._running:
+                if self._producer_done.is_set():
                     break
                 continue
 
@@ -327,7 +343,7 @@ class LiveSniffer:
                         self.session_record.observed_packet_count += 1
                     current_count = self.session_record.observed_packet_count
 
-                # Update device registry if source MAC is present
+                dev = None
                 if meta.src_mac:
                     existing = self.device_registry.get_device(meta.src_mac)
                     is_update = existing is not None
@@ -336,20 +352,6 @@ class LiveSniffer:
                         ip=meta.src_ip,
                         timestamp_utc=meta.timestamp_utc,
                     )
-                    if dev:
-                        self.logger.log_device_observed(dev, is_update=is_update)
-
-                # Log packet metadata
-                self.logger.log_packet(meta)
-
-                # Check packet count limit
-                if (
-                    self.packet_count_limit is not None
-                    and current_count >= self.packet_count_limit
-                ):
-                    # Trigger stop asynchronously
-                    threading.Thread(target=self.stop, daemon=True).start()
-
             except Exception as err:
                 with self._lock:
                     self.session_record.parse_error_count += 1
@@ -358,6 +360,17 @@ class LiveSniffer:
                     error_msg=str(err),
                     packet_len=len(pkt) if hasattr(pkt, "__len__") else 0,
                 )
+            else:
+                if dev:
+                    self.logger.log_device_observed(dev, is_update=is_update)
+                self.logger.log_packet(meta)
+                if (
+                    self.packet_count_limit is not None
+                    and current_count >= self.packet_count_limit
+                    and not self._count_stop_requested
+                ):
+                    self._count_stop_requested = True
+                    threading.Thread(target=self._background_stop, daemon=True).start()
             finally:
                 self._queue.task_done()
 
@@ -366,6 +379,8 @@ class LiveSniffer:
         with self._lock:
             if self._running:
                 return
+            if self._stopping or self._stop_done.is_set():
+                raise RuntimeError("Capture sessions cannot be restarted after stopping")
 
             self._running = True
             self.session_record.start_timestamp_utc = get_utc_timestamp_iso()
@@ -395,46 +410,77 @@ class LiveSniffer:
 
             # Start duration timer if bound specified
             if self.duration_seconds and self.duration_seconds > 0:
-                self._timer = threading.Timer(self.duration_seconds, self.stop)
+                self._timer = threading.Timer(self.duration_seconds, self._background_stop)
                 self._timer.daemon = True
                 self._timer.start()
+
+    def _background_stop(self) -> None:
+        """Retain background shutdown errors for the foreground stop caller."""
+        try:
+            self.stop()
+        except Exception:
+            pass  # stop() stores the exception and every subsequent caller re-raises it.
 
     def stop(self) -> CaptureSessionRecord:
         """Stop packet capture cleanly, drain consumer queue, and finalize session record."""
         with self._lock:
-            if not self._running:
+            if not self._running and not self._stopping and not self._stop_done.is_set():
                 return self.session_record
-
-            self._running = False
-
-            # Cancel duration timer if set
-            if self._timer:
-                self._timer.cancel()
+            owner = not self._stopping and not self._stop_done.is_set()
+            if owner:
+                self._stopping = True
+                self._running = False
+                timer = self._timer
                 self._timer = None
-
-            # Stop AsyncSniffer instance
-            if self._sniffer_instance is not None and hasattr(self._sniffer_instance, "stop"):
-                try:
-                    self._sniffer_instance.stop()
-                except Exception:
-                    pass
+                driver = self._sniffer_instance
                 self._sniffer_instance = None
 
-        # Signal consumer worker to stop via sentinel
-        try:
-            self._queue.put_nowait(None)
-        except Exception:
-            pass
-
-        if self._consumer_thread and self._consumer_thread.is_alive():
-            self._consumer_thread.join(timeout=2.0)
-            self._consumer_thread = None
-
-        with self._lock:
-            self.session_record.stop_timestamp_utc = get_utc_timestamp_iso()
-            self.logger.log_session_stop(self.session_record)
-            self.logger.close()
+        if not owner:
+            self._stop_done.wait()
+            if self._stop_error is not None:
+                raise self._stop_error
             return self.session_record
+
+        error: BaseException | None = None
+        try:
+            if timer:
+                timer.cancel()
+            try:
+                if driver is not None and hasattr(driver, "stop"):
+                    driver.stop()
+            except BaseException as err:
+                error = err
+            finally:
+                self._producer_done.set()
+
+            if self._consumer_thread:
+                self._consumer_thread.join()
+            if self._consumer_error is not None and error is None:
+                error = self._consumer_error
+
+            self.session_record.stop_timestamp_utc = get_utc_timestamp_iso()
+            try:
+                self.logger.log_session_stop(self.session_record)
+            except BaseException as err:
+                if error is None:
+                    error = err
+            finally:
+                try:
+                    self.logger.close()
+                except BaseException as err:
+                    if error is None:
+                        error = err
+        except BaseException as err:
+            if error is None:
+                error = err
+        finally:
+            with self._lock:
+                self._stop_error = error
+                self._stopping = False
+                self._stop_done.set()
+        if error is not None:
+            raise error
+        return self.session_record
 
     def __enter__(self) -> LiveSniffer:
         self.start()
