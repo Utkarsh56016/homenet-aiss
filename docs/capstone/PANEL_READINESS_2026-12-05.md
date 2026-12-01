@@ -76,3 +76,9 @@ The same owned lab was recreated after teardown, with three new namespace identi
 ## S3-B capture protocol locked; evidence not yet observed
 
 On clean-rebuilt lab, one bounded run captures owned IPv4 ICMP on observer `ha-o0` using existing B5 Scapy metadata JSONL and `tcpdump` raw PCAP simultaneously. Exactly 3 ICMP echo requests each direction are proposed after capture-ready checks, with 12 ICMP frames expected on the observer port. Unique evidence directory, local SHA, source PCAP hash, B5 session drop/error counters and no-retry failure treatment included. **Not yet executed**; S3 and S4 remain unaccepted until reviewed. This is not packet→115-feature live IDS.
+
+---
+
+## 2026-12-02 S3-B capture: partial, B5 footer missing
+
+Actual owned pings 3/3 in both directions with 12 B5 captured ICMP metadata records (6 each direction); both B5 and tcpdump exit codes 0. The B5 JSONL lacked `SESSION_STOP`, blocking capture acceptance, and the verification script did not reach PCAP count/hash. Hypothesis from source: daemon timer/main-thread `stop()` race; evidence postmortem and rootless regression repair required. Original artifacts remain in operator-local `$HOME/homenet-aiss-evidence/S3B-20261201T185856Z-dAOXonwF`. Panel demo still uses the accepted offline path. No packet rerun until the lifecycle issue has been diagnosed, fixed and tested.
