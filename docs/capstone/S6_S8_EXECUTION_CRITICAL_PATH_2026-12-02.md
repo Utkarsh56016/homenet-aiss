@@ -128,3 +128,8 @@ Run IDs follow `HN-AISS-<PHASE>-<YYYYMMDD>-<NNN>` for science-grade experiments;
 ## 2026-12-02 S6-0 Codex Task A review complete
 
 Codex's read-only source archaeology confirmed the lack of a provenance-bound 2018 N-BaIoT generator and surfaced additional radius/magnitude positional mismatch, H/HH shared-state double-update risk, and timestamp semantic mismatch. Independent assistant primary source inspection corroborated these specific findings. Canonical 115 adapter and S7 frozen-model live inference still NO-GO; Task A was only the research investigation. **Next task is S8-0 rootless executor implementation/testing** in safe isolated worktree, with R3 firewall-actuation gate still closed. [Full S6-0 review](inspection/S6_0_ORACLE_PROVENANCE_REVIEW_2026-12-02.md).
+
+
+## 2026-12-02 S8-0 delivered; S8-1 next
+
+Codex built a deliberately fake-only namespace executor (`network_actions.py` + rootless tests) and reported 115 passing tests. Independent GitHub code review verified no real command driver can be injected; PR #2 merged into main. S8-0 is an accepted *test-only design increment*. S8-1 real kernel backend, durable journal, independent watchdog, exact namespace-fd pinning, and explicit R3 operator approval remain required before applying any rule. [S8-0 code review and next contract](inspection/S8_0_FAKE_EXECUTOR_CODE_REVIEW_2026-12-02.md). S6 and S7 remain separate science-gated workstreams.
