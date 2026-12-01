@@ -1,7 +1,7 @@
 # HomeNet-AiSS — Active capstone status checkpoint
 
 **Date:** 2026-12-01
-**Overall:** OFFLINE ENGINEERING ACCEPTED; S1 laptop preflight ACCEPTED; S2 lab build PARTIAL (R2-A, R2-B1 and R2-C0 accepted)
+**Overall:** OFFLINE ENGINEERING ACCEPTED; S1 laptop preflight ACCEPTED; S2 lab build PARTIAL (R2-A, R2-B1, R2-C0 and R2-B2 accepted)
 **Scope:** Operator-run verification, not scientific experimentation or Jetson hardware testing.
 **Source:** [S1 inspection log](inspection/S1_HOST_INSPECTION_2026-12-01.md), [S2 design proposal](inspection/S2_TOPOLOGY_DESIGN_2026-12-01.md), [November dry-run acceptance](FINAL_CAPSTONE_READINESS.md), [November test evidence](TEST_EVIDENCE.md).
 
@@ -12,8 +12,8 @@
 | S0 laptop-only scope | COMPLETE | Jetson removed from active execution by project owner; original proposal limitations retained |
 | `DRY_RUN_CORE_ACCEPTED` | ACCEPTED (prior release) | 281 isolated regression tests, 83 final targeted tests, 15 browser screenshots and wheel checks in documented 2026-11-29 engineering sprint |
 | `LAPTOP_S1_PREFLIGHT_ACCEPTED` | **ACCEPTED 2026-12-01** | S1 inspections 1–12: x86 host/routing, tooling, packages, resources, six frozen hashes, benign IF/AE scores, localhost/SQLite trace and six stages, same-event recovery after process restart, final clean shutdown listener and integrity checks |
-| S2 isolated network build | **PARTIAL — R2-A, R2-B1, R2-C0 ACCEPTED; R2-B2 EXPLICITLY AUTHORIZED; EXECUTION PENDING** | Exact veth peers independently cross-checked, bridge membership and route/host-object inspection passed; links remain DOWN/unnumbered, no active isolation or traffic verified |
-| `CONTROLLED_LAPTOP_LAB_ACCEPTED` | NOT ACCEPTED | Inactive L2 ownership audit passed; active isolation and owned benign traffic still pending |
+| S2 isolated network build | **PARTIAL — R2-A, R2-B1, R2-C0, R2-B2 ACCEPTED; R2-C1 PENDING** | Endpoint IPv4 configured, links/bridge UP, observed no default routes and host snapshot unchanged; active isolation/benign traffic still unverified |
+| `CONTROLLED_LAPTOP_LAB_ACCEPTED` | NOT ACCEPTED | Active lab interfaces configured but independent routing/isolation and controlled benign connectivity remain unverified |
 | `PASSIVE_CAPTURE_ACCEPTED` | NOT REVALIDATED | B5 previous engineering acceptance is not physical/virtual controlled-live acceptance |
 | `PCAP_REPLAY_VERIFIED` (new lab) | PENDING | Existing offline metadata replayer is not an on-lab equivalence result |
 | `B6_B2_LIVE_INFERENCE_ACCEPTED` | NOT AUTHORIZED | Unresolved 100-vs-115 feature and AfterImage semantics/oracle contract |
@@ -46,3 +46,6 @@ Scientific acceptance remains entirely separate. A failed experiment remains evi
 
 
 **R2-C0 checkpoint (2026-12-01):** Operator's GET-only-equivalent, read-only networking inspection passed cross-namespace `ifindex/iflink` peer identity, empty namespace IPv4/IPv6 addresses/routes/PIDs, two observer bridge members, and no named host lab interface. No packet testing occurred. **Next: obtain explicit operator approval for R2-B2 lab-only IP configuration and link activation.** See [S2 inspection log](inspection/S2_TOPOLOGY_DESIGN_2026-12-01.md).
+
+
+**R2-B2 observed checkpoint (2026-12-01):** Operator R2-B2 activation PASS; no intentional traffic. IPv6 link-local automatically present; bridge `br-ha0` and `ha-o0` share a link-local address due to matching MAC. R2-C1 no-packet FIB route/isolation audit is next. [S2 log](inspection/S2_TOPOLOGY_DESIGN_2026-12-01.md).

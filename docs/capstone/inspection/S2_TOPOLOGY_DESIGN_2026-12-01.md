@@ -704,3 +704,117 @@ BASH
 **Failure handling:** If any precheck, command or postcondition fails, **do not rerun** (some addresses/links may already have changed). Preserve all output, inspect exact partial state and propose a bounded rollback of the two assigned addresses and only created lab link-UP states; keep accepted namespaces and veth/bridge for diagnosis. The script does not auto-delete/auto-flush anything. NetworkManager/WARP may asynchronously change host routing; if the host snapshot differs, do not assume root cause without checking.
 
 **Postcondition limitations:** A PASS verifies the requested configuration and checked host snapshot but **does not prove active isolation or safe network transport**. A separate R2-C1 **read-only** audit must inspect all namespace IPv4/IPv6 addresses, routes, rules, host/bridge ownership, WARP routing policy, IPv6 behavior and route-get outcomes before any deliberately generated benign packets (R2-D). S3 capture, actual packet-to-ML pipeline and enforcement remain unauthorized.
+
+---
+
+## R2-B2 — Lab-only address assignment and link activation: PASS (2026-12-01)
+
+**Source:** Operator-provided full output of the previously authorized R2-B2 one-shot command. **Decision: `R2_B2_LAB_ACTIVATION_ACCEPTED` for engineering configuration only; S2 remains PARTIAL / NOT ACCEPTED.**
+
+| Check | Operator-observed evidence |
+|---|---|
+| Preconditions | Three existing namespaces and links DOWN/unaddressed/no routes or PIDs; host namespace `net:[4026531833]` |
+| Sender | `hn-aiss-sender/ha-s0` UP, LOWER_UP, `10.250.42.10/24` |
+| Receiver | `hn-aiss-receiver/ha-r0` UP, LOWER_UP, `10.250.42.20/24` |
+| Observer | `br-ha0`, `ha-o0`, `ha-o1` UP/LOWER_UP; bridge ports now `state forwarding` |
+| Loopbacks | UP in all three namespaces |
+| IPv4 routes | Sender and receiver: connected `10.250.42.0/24`, own local/broadcast and loopback routes; observer: loopback only |
+| IPv6 | Kernel-assigned `fe80::/64` link-local addresses on lab links with link-local/multicast routes and loopback; no IPv6 default |
+| Observer IPv6 detail | `br-ha0` and `ha-o0` both `fe80::dce3:7eff:fe08:44c6/64` (they share MAC); `ha-o1` `fe80::f800:3ff:fe82:e0c6/64` |
+| Host | In-script host namespace/link/main IPv4 routes/IPv4+IPv6 rules snapshot unchanged; named lab interfaces absent in host |
+| Final output | `RESULT: R2-B2 LAB ADDRESS/LINK ACTIVATION PASS` |
+
+**Interpretation:** Lab virtual links are now administratively and operationally UP and have the expected IPv4 endpoints. The observer bridge has **no IPv4 address** but does have automatically created IPv6 link-local addressing. Shared observer bridge/port MAC implies a shared link-local IPv6 address; note this for later IPv6 neighbor/source-choice review and do not describe the bridge as wholly unnumbered.
+
+**Limitations:** No independent post-activation isolation test or deliberate packet connectivity probe performed yet. No evidence of external path or of complete inaccessibility. Linux kernel may generate IPv6 link-local/DAD traffic on activation; this does not count as a user-authorized test flow. No new packet capture, research ML inference, synthetic OOD or network enforcement.
+
+### R2-C1 — Independent active-state route and namespace boundary audit (READ-ONLY)
+
+**Purpose:** Independently inspect the now-live lab network, IPv4/IPv6 routing/policy rules, expected addresses and bridge membership, and run kernel FIB route lookups for both lab endpoints and sample external destinations. **This command performs no network transmission.**
+
+```bash
+bash <<'BASH'
+set -Eeuo pipefail
+stop() { echo "STOP: $*" >&2; exit 1; }
+sudo -v || exit 1
+
+s=hn-aiss-sender
+r=hn-aiss-receiver
+o=hn-aiss-observer
+
+echo "========== VERIFY LIVE LAB DEVICES / IPv4 =========="
+for spec in "$s:ha-s0:10.250.42.10/24" "$r:ha-r0:10.250.42.20/24"; do
+  IFS=: read -r ns iface address <<< "$spec"
+  link="$(sudo ip -n "$ns" -o link show dev "$iface")"
+  [[ "$link" == *"UP,LOWER_UP"* ]] ||
+    stop "$ns/$iface not UP with LOWER_UP"
+  ipv4="$(sudo ip -n "$ns" -o -4 addr show dev "$iface")"
+  [[ "$ipv4" == *"inet $address "* ]] ||
+    stop "$ns/$iface does not have expected IPv4 address"
+  echo "$ns/$iface $address: UP/LOWER_UP"
+done
+for iface in br-ha0 ha-o0 ha-o1; do
+  link="$(sudo ip -n "$o" -o link show dev "$iface")"
+  [[ "$link" == *"UP,LOWER_UP"* ]] || stop "$o/$iface not UP/LOWER_UP"
+  if [ -n "$(sudo ip -n "$o" -o -4 addr show dev "$iface")" ]; then
+    stop "$o/$iface unexpectedly has IPv4 address"
+  fi
+done
+echo "PASS: named lab interfaces UP; observer ports and bridge lack IPv4"
+
+echo "========== NAMESPACE ROUTES, POLICY RULES, IPv6 =========="
+for ns in "$s" "$r" "$o"; do
+  echo "NAMESPACE: $ns"
+  echo "IPv4 ALL TABLES:"
+  route4="$(sudo ip -n "$ns" -4 route show table all)"
+  printf '%s\n' "$route4"
+  echo "IPv6 ALL TABLES:"
+  route6="$(sudo ip -n "$ns" -6 route show table all)"
+  printf '%s\n' "$route6"
+  if printf '%s\n' "$route4" "$route6" | grep -Eq '^default([[:space:]]|$)'; then
+    stop "$ns has a default route"
+  fi
+  echo "IPv4 rules:"; sudo ip -n "$ns" -4 rule show
+  echo "IPv6 rules:"; sudo ip -n "$ns" -6 rule show
+  echo "IPv6 addresses:"; sudo ip -n "$ns" -br -6 addr
+  echo "Netns processes:"; sudo ip netns pids "$ns"
+done
+
+echo "========== ROUTE LOOKUPS (NO PACKETS TRANSMITTED) =========="
+for spec in "$s:10.250.42.20:ha-s0" "$r:10.250.42.10:ha-r0"; do
+  IFS=: read -r ns target iface <<< "$spec"
+  result="$(sudo ip -n "$ns" -4 route get "$target")" ||
+    stop "No connected route from $ns to $target"
+  echo "$ns -> $target: $result"
+  [[ "$result" == *"dev $iface"* ]] ||
+    stop "Unexpected route interface for $ns -> $target"
+done
+
+for ns in "$s" "$r" "$o"; do
+  if result="$(sudo ip -n "$ns" -4 route get 1.1.1.1 2>&1)"; then
+    stop "$ns unexpectedly has an IPv4 route to external destination: $result"
+  fi
+  echo "$ns: external IPv4 route lookup failed as intended"
+  if result="$(sudo ip -n "$ns" -6 route get 2606:4700:4700::1111 2>&1)"; then
+    stop "$ns unexpectedly has an IPv6 route to external destination: $result"
+  fi
+  echo "$ns: external IPv6 route lookup failed as intended"
+done
+
+echo "========== BRIDGE OWNERSHIP =========="
+sudo ip netns exec "$o" bridge link show
+
+echo "========== HOST LAB-NAME LEAK CHECK =========="
+if ip -o link show | grep -Eq '(^|[ :])(ha-s0|ha-r0|ha-o0|ha-o1|br-ha0)(@|:)'; then
+  stop "A named lab interface is visible in host namespace"
+fi
+echo "PASS: no named lab interface in host namespace"
+echo "RESULT: R2-C1 STATIC ACTIVE-ISOLATION AUDIT PASS"
+BASH
+```
+
+**Expected:** Sender/receiver addresses match, endpoint and observer lab links UP/LOWER_UP, observer bridge and ports have no IPv4 address, no lab IPv4/IPv6 default routes, endpoint `ip route get` to the peer selects respective veth, sample external IPv4 and IPv6 lookups fail in all 3 namespaces, and host has no named lab interface. Review IPv6 link-local and policy route output; do not infer global isolation solely from checking two external addresses. A PASS is an evidence checkpoint, not full S2 acceptance.
+
+**Failure meaning:** Any unexpected external route, custom policy route, host lab interface or wrong bridge port is a STOP before traffic. Failed lookups can reflect command/kernel errors, so interpret with printed routing tables rather than treating failure alone as conclusive evidence. No automatic rollback or re-execution of R2-B2; preserve current lab state for diagnosis.
+
+**Side effects:** sudo may log authorization; commands read kernel/link/routing data and perform only FIB lookups. No `ping`, `curl`, PCAP capture, interface or firewall changes. R2-D active traffic still requires a later explicit gate decision.
