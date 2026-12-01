@@ -463,3 +463,89 @@ BASH
 **Failure and rollback:** `set -Eeuo pipefail` and ERR trap stop on unexpected failure. **Do not rerun**: a failed command may have left a partial set of veth or bridge objects. Preserve output, inspect exact names and processes, then plan controlled deletion by owner after review. Deleting one veth endpoint also deletes its peer; only delete owned links after confirming scope. Do not delete the R2-A namespaces or touch physical/WARP/Docker/libvirt networking. WARP may autonomously change routing during the snapshot window; if host snapshots differ, stop and diagnose rather than blaming lab commands without evidence.
 
 **Gate remaining:** R2-B1 PASS would validate only DOWN-only link/bridge existence and basic host preservation. It is **not** proof of isolation for active traffic. R2-B2 address/UP changes and R2-C static isolation tests need separate staged authorization, followed by R2-D bounded benign traffic only after isolation is proven. Packet capture in S3, B6-B2 packet-to-model work and enforcement remain unapproved.
+
+---
+
+## R2-B1 — Executed DOWN-only veth/bridge construction: PASS (2026-12-01)
+
+**Source:** Operator-pasted output from the exact authorized guarded R2-B1 command. **Verdict: `R2_B1_DOWN_ONLY_LINKS_ACCEPTED` (engineering).** S2 as a whole remains **PARTIAL / NOT ACCEPTED**; R2-B2 link activation and IP assignment are **NOT AUTHORIZED**.
+
+| Item | Operator-observed fact |
+|---|---|
+| Prechecks | Existing three namespaces contain only loopback, all namespace IPv4/IPv6 routes empty |
+| Host identity | `net:[4026531833]` (before snapshot) |
+| Bridge | Observer-local `br-ha0` created DOWN, unnumbered |
+| Veth pair 1 | Sender `ha-s0@if3` DOWN ↔ observer `ha-o0@if2` DOWN |
+| Veth pair 2 | Receiver `ha-r0@if4` DOWN ↔ observer `ha-o1@if2` DOWN |
+| Sender links | Exactly 2: `lo`, `ha-s0`; both DOWN |
+| Receiver links | Exactly 2: `lo`, `ha-r0`; both DOWN |
+| Observer links | Exactly 4: `lo`, `br-ha0`, `ha-o0`, `ha-o1`; all DOWN |
+| Bridge membership | `ha-o0` and `ha-o1` attached to `br-ha0`, both `state disabled`, `M-DOWN` |
+| Network addressing | Script's new-link address and namespace route checks passed; no lab IP assigned |
+| Host snapshots | `HOST_SNAPSHOT: unchanged` — host netns ID, link listing, main IPv4 routes and IPv4/IPv6 policy rules matched within R2-B1 script |
+| Reported result | `RESULT: R2-B1 DOWN-ONLY LINK/BRIDGE CREATION PASS` |
+
+**Interpretation:** DOWN-only, unnumbered L2 topology exists in the owned namespaces and the in-script checks passed. Displayed `@ifN` values denote peer interface indices, but the pairings are not independently established by the displayed names alone; verify cross-namespace `iflink` vs peer `ifindex` before activation. The bridge MAC matching one observer veth MAC is not automatically abnormal; don't infer a traffic path from the MAC alone.
+
+**Not observed:** active forwarding, external isolation under link-up, IPv6 behavior, traffic, capture, packet-to-115-feature inference, enforcement, performance or scientific evidence.
+
+### R2-C0 — Read-only ownership/route audit before any link activation
+
+**Purpose:** Establish independent veth peer identity using kernel `ifindex`/`iflink`, review links/IPv4+IPv6 addresses/all-table routes and named-namespace processes, verify observer bridge membership and absence of host-visible lab endpoints. This is an **R0/R1 read-only inspection** of already approved objects; it does not create or activate anything.
+
+```bash
+bash <<'BASH'
+set -Eeuo pipefail
+sudo -v
+
+echo "========== VERIFY VETH PEER CROSS-REFERENCES =========="
+for item in \
+  'hn-aiss-sender:ha-s0:hn-aiss-observer:ha-o0' \
+  'hn-aiss-receiver:ha-r0:hn-aiss-observer:ha-o1'
+do
+  IFS=: read -r ns iface peer_ns peer_iface <<< "$item"
+  our_index="$(sudo ip netns exec "$ns" cat "/sys/class/net/$iface/ifindex")"
+  peer_link="$(sudo ip netns exec "$ns" cat "/sys/class/net/$iface/iflink")"
+  peer_index="$(sudo ip netns exec "$peer_ns" cat "/sys/class/net/$peer_iface/ifindex")"
+  our_link="$(sudo ip netns exec "$peer_ns" cat "/sys/class/net/$peer_iface/iflink")"
+  echo "$ns/$iface (ifindex=$our_index, iflink=$peer_link) <-> $peer_ns/$peer_iface (ifindex=$peer_index, iflink=$our_link)"
+  [ "$peer_link" = "$peer_index" ] && [ "$our_link" = "$our_index" ] || {
+    echo "STOP: veth peer indices do not match"; exit 1;
+  }
+done
+
+echo "========== NAMESPACE ADDRESS / ROUTE / PROCESS AUDIT =========="
+for ns in hn-aiss-sender hn-aiss-receiver hn-aiss-observer; do
+  echo "NAMESPACE: $ns"
+  sudo ip -n "$ns" -br link
+  sudo ip -n "$ns" -br -4 addr
+  sudo ip -n "$ns" -br -6 addr
+  echo "IPv4 routes:"
+  sudo ip -n "$ns" -4 route show table all
+  echo "IPv6 routes:"
+  sudo ip -n "$ns" -6 route show table all
+  echo "Namespace processes:"
+  sudo ip netns pids "$ns"
+done
+
+echo "========== OBSERVER BRIDGE PORTS =========="
+sudo ip netns exec hn-aiss-observer bridge link show
+
+echo "========== HOST LAB-OBJECT LEAK CHECK =========="
+if ip -o link show | grep -Eq '(^|[ :])(ha-s0|ha-r0|ha-o0|ha-o1|br-ha0)(@|:)'; then
+  echo "STOP: lab interface unexpectedly visible in default host namespace"
+  exit 1
+fi
+echo "PASS: no named lab interface in default host namespace"
+
+echo "RESULT: R2-C0 READ-ONLY OWNERSHIP AUDIT PASS"
+BASH
+```
+
+**Healthy:** exactly two cross-namespace peer-index matches; expected interfaces remain DOWN, no configured lab IP or unexpected routes; observer bridge has exactly the two intended ports; no host `ha-*`/`br-ha0` interface appears; no unexpected namespace processes; final `RESULT: R2-C0 READ-ONLY OWNERSHIP AUDIT PASS`. Note `ip route show table all` may display kernel local routes for built-in loopback if configured; interpret exact output, do not assume an empty table without checking. The audit checks interface names but not all conceivable external paths.
+
+**Failure handling:** If any `iflink` mismatch, namespace routing, unexpected interface or process appears, stop, preserve output and don't configure IPs or enable links. No automatic rollback; all existing lab objects remain to be inspected. Some `sudo ip netns pids` output may legitimately show a namespace resident process; investigate rather than terminating unrelated work.
+
+**Side effects:** Reads Linux sysfs/netns state, addresses/routes and bridge ports with sudo. No packet transmission, interface activation, root namespace mutation, Git worktree modification, or host firewall/VPN changes. The only expected host-side effect is sudo authentication logging.
+
+**Next gate:** On PASS, separately review authorization for R2-B2 (assign only `10.250.42.10/24` and `10.250.42.20/24` and bring approved lab links UP), followed by independent static isolation verification R2-C before any bounded benign traffic R2-D. R2-B2 **not yet authorized**.

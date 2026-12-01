@@ -1,7 +1,7 @@
 # HomeNet-AiSS — Active capstone status checkpoint
 
 **Date:** 2026-12-01
-**Overall:** OFFLINE ENGINEERING ACCEPTED; S1 laptop preflight ACCEPTED; S2 isolated-lab DESIGN PENDING
+**Overall:** OFFLINE ENGINEERING ACCEPTED; S1 laptop preflight ACCEPTED; S2 lab build PARTIAL (R2-A and R2-B1 accepted)
 **Scope:** Operator-run verification, not scientific experimentation or Jetson hardware testing.
 **Source:** [S1 inspection log](inspection/S1_HOST_INSPECTION_2026-12-01.md), [S2 design proposal](inspection/S2_TOPOLOGY_DESIGN_2026-12-01.md), [November dry-run acceptance](FINAL_CAPSTONE_READINESS.md), [November test evidence](TEST_EVIDENCE.md).
 
@@ -12,8 +12,8 @@
 | S0 laptop-only scope | COMPLETE | Jetson removed from active execution by project owner; original proposal limitations retained |
 | `DRY_RUN_CORE_ACCEPTED` | ACCEPTED (prior release) | 281 isolated regression tests, 83 final targeted tests, 15 browser screenshots and wheel checks in documented 2026-11-29 engineering sprint |
 | `LAPTOP_S1_PREFLIGHT_ACCEPTED` | **ACCEPTED 2026-12-01** | S1 inspections 1–12: x86 host/routing, tooling, packages, resources, six frozen hashes, benign IF/AE scores, localhost/SQLite trace and six stages, same-event recovery after process restart, final clean shutdown listener and integrity checks |
-| S2 isolated network build | **PARTIAL — R2-A ACCEPTED, R2-B1 PENDING AUTHORIZATION** | Three empty network namespaces verified; no veth, internal bridge, lab addresses or verified traffic/isolation yet |
-| `CONTROLLED_LAPTOP_LAB_ACCEPTED` | NOT ACCEPTED | Three namespaces exist, but no veth, isolated bridge, independently verified isolation or benign test traffic |
+| S2 isolated network build | **PARTIAL — R2-A AND R2-B1 ACCEPTED; R2-B2 NOT AUTHORIZED** | Three namespaces, two veth pairs and observer-local bridge, all links DOWN/unnumbered; no active isolation or traffic validated |
+| `CONTROLLED_LAPTOP_LAB_ACCEPTED` | NOT ACCEPTED | L2 objects exist but remain DOWN/unnumbered; independent peer proof, active isolation and owned benign traffic pending |
 | `PASSIVE_CAPTURE_ACCEPTED` | NOT REVALIDATED | B5 previous engineering acceptance is not physical/virtual controlled-live acceptance |
 | `PCAP_REPLAY_VERIFIED` (new lab) | PENDING | Existing offline metadata replayer is not an on-lab equivalence result |
 | `B6_B2_LIVE_INFERENCE_ACCEPTED` | NOT AUTHORIZED | Unresolved 100-vs-115 feature and AfterImage semantics/oracle contract |
@@ -37,6 +37,9 @@
 
 ## Next action
 
-**S2 inspections 1–2 PASSED (read-only). R2-A three empty named namespaces CREATED AND VERIFIED; `R2_A_NAMESPACE_CREATION_ACCEPTED`. R2-B1 AUTHORIZED BY OPERATOR; EXECUTION PENDING.** No host bridge members/veth devices reported, candidate lab prefix `10.250.42.0/24` has zero overlaps in host main IPv4 routes, and `net:[4026531833]` was the operator shell's netns inode. A staged R2-A namespace-only creation → R2-B internal veth/bridge → R2-C isolation proof → R2-D bounded traffic → R2-E cleanup plan is proposed in the [S2 design log](inspection/S2_TOPOLOGY_DESIGN_2026-12-01.md), but **no privileged stage is approved or executed**. Next: operator review of the staged scope and explicit authorization before any R2-A actions. It is **not** permission for sudo, namespace creation, interface manipulation, traffic generation, packet capture, firewall modifications, synthetic OOD scoring or B6-B2.
+**S2 inspections 1–2 PASSED (read-only). R2-A three empty named namespaces CREATED AND VERIFIED; `R2_A_NAMESPACE_CREATION_ACCEPTED`. R2-B1 CREATED/VERIFIED — ACCEPTED; R2-B2 NOT AUTHORIZED.** No host bridge members/veth devices reported, candidate lab prefix `10.250.42.0/24` has zero overlaps in host main IPv4 routes, and `net:[4026531833]` was the operator shell's netns inode. A staged R2-A namespace-only creation → R2-B internal veth/bridge → R2-C isolation proof → R2-D bounded traffic → R2-E cleanup plan is proposed in the [S2 design log](inspection/S2_TOPOLOGY_DESIGN_2026-12-01.md), but **no privileged stage is approved or executed**. Next: operator review of the staged scope and explicit authorization before any R2-A actions. It is **not** permission for sudo, namespace creation, interface manipulation, traffic generation, packet capture, firewall modifications, synthetic OOD scoring or B6-B2.
 
 Scientific acceptance remains entirely separate. A failed experiment remains evidence; no thresholds, trained model artifacts, research results or manuscript claims were altered during S1.
+
+
+**Next operator step (2026-12-01):** R2-C0, a read-only review of sysfs veth peer indices, namespace addresses/routes, bridge ports, processes, and host lab-object absence. See [S2 inspection log](inspection/S2_TOPOLOGY_DESIGN_2026-12-01.md). No activation or traffic permitted yet.
