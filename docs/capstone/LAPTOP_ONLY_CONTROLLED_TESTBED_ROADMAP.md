@@ -72,3 +72,8 @@ S3 scoped observer passive capture and full B5 session lifecycle accepted after 
 ## 2026-12-02 S5 decision update — documented no-go
 
 Read-only primary-code and governed-contract audit found frozen 115 vector vs pinned 100-feature extractor, unresolved 2018 generator/std-versus-var/historical radius uncertainty, no independent full-vector oracle, B5 parse timestamp vs PCAP packet-event timestamp distinction, and an internal B6-A prose 70/35/10 versus matrix 90/15/10 contradiction. `S5_READ_ONLY_AUDIT_COMPLETED_NO_GO` is an evidence-based stop, **not** `B6_B2_LIVE_INFERENCE_ACCEPTED`. S6–S8 remain conditional and unapproved. Work next on S9 read-only resource snapshot, accepted offline demo smoke/recovery, panel evidence/limitations and freeze. [S5 audit](inspection/S5_FEATURE_COMPATIBILITY_AUDIT_2026-12-02.md).
+
+
+## 2026-12-02 S6–S8 critical-path execution update
+
+The owner explicitly prioritizes completing S6–S8, not stopping at S5 and proceeding solely to S9. See [detailed gated parallel-lane execution plan](S6_S8_EXECUTION_CRITICAL_PATH_2026-12-02.md). S6-0 read-only oracle/semantics lock and S8-0 disabled-by-default rootless executor design proceed immediately in parallel. S6-1 and S7 depend on a separate science authorization and independent 115-vector parity; S8-1 actual namespace-only enforcement needs separate R3 rule-specific rollback/TTL safety review. S9 offline demo remains the safe panel fallback. No gate is silently approved.
