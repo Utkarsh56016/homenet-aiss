@@ -584,3 +584,123 @@ BASH
 **Stop/rollback:** If creation/configuration is partial, preserve output and do not rerun. A future scoped rollback must first inspect which exact IPs/links were changed, delete only assigned lab addresses and take down only approved lab links. Preserve the three namespaces and their R2-B1 veth/bridge objects unless a separately reviewed teardown is needed. Never reset host WARP, firewall or unrelated network devices.
 
 **Gate boundary:** R2-B2 is **PROPOSED / NOT AUTHORIZED**. Passing R2-B2 would not accept S2; R2-C active-state static isolation and R2-D bounded benign traffic remain necessary, each independently gated. No S3 passive capture, B6-B2 inference, synthetic OOD or enforcement is authorized by R2-C0.
+
+---
+
+## R2-B2 — Owner-approved lab-only IP assignment and link activation (2026-12-01)
+
+**Authorization:** After R2-C0 ownership audit PASSED, the project owner responded `yeah lets go` to a narrowly described R2-B2 step: assign the exact two endpoint IPv4 addresses and bring UP only the existing sender, receiver and observer interfaces. **Scope explicitly excludes** traffic probes, packet capture, host Wi-Fi/WARP, Docker/libvirt, host firewall/NAT, B6-B2 live feature inference or synthetic OOD. R2-B2 is **AUTHORIZED / EXECUTION PENDING**, not yet verified as a PASS.
+
+### Operator procedure — execute once, preserve output
+
+```bash
+bash <<'BASH'
+set -Eeuo pipefail
+trap 'rc=$?; echo "RESULT: R2-B2 STOP/FAIL (exit $rc at line $LINENO); preserve partial state and DO NOT rerun" >&2' ERR
+stop() { echo "STOP: $*" >&2; exit 1; }
+
+s=hn-aiss-sender
+r=hn-aiss-receiver
+o=hn-aiss-observer
+
+echo "========== R2-B2 PRECHECK =========="
+sudo -v || exit 1
+for ns in "$s" "$r" "$o"; do
+  [ -e "/run/netns/$ns" ] || stop "Missing namespace $ns"
+  [ -z "$(sudo ip netns pids "$ns")" ] || stop "Unexpected process inside $ns"
+  [ -z "$(sudo ip -n "$ns" -4 route show table all)" ] || stop "Unexpected IPv4 routes in $ns"
+  [ -z "$(sudo ip -n "$ns" -6 route show table all)" ] || stop "Unexpected IPv6 routes in $ns"
+done
+
+for spec in "$s:2:ha-s0" "$r:2:ha-r0" "$o:4:br-ha0"; do
+  IFS=: read -r ns expected iface <<< "$spec"
+  actual="$(sudo ip -n "$ns" -o link show | wc -l)"
+  [ "$actual" -eq "$expected" ] || stop "$ns link count: $actual (expected $expected)"
+  sudo ip -n "$ns" link show dev "$iface" >/dev/null
+done
+
+for spec in "$s:ha-s0" "$r:ha-r0" "$o:br-ha0" "$o:ha-o0" "$o:ha-o1"; do
+  IFS=: read -r ns iface <<< "$spec"
+  line="$(sudo ip -n "$ns" -o link show dev "$iface")"
+  [[ "$line" == *"state DOWN"* ]] || stop "$ns/$iface is not DOWN"
+  [ -z "$(sudo ip -n "$ns" -o addr show dev "$iface")" ] || stop "$ns/$iface has an address"
+done
+for iface in ha-o0 ha-o1; do
+  [[ "$(sudo ip -n "$o" -o link show dev "$iface")" == *"master br-ha0"* ]] ||
+    stop "Missing bridge membership for $iface"
+done
+
+host_ns="$(readlink /proc/self/ns/net)"
+host_links="$(ip -o link show)"
+host_routes="$(ip -4 route show table main)"
+host_rules4="$(ip -4 rule show)"
+host_rules6="$(ip -6 rule show)"
+echo "PRECHECK: existing namespaces/links DOWN, unnumbered, no routes or lab PIDs"
+echo "HOST_NETNS: $host_ns"
+
+echo "========== ASSIGN TWO LAB IPv4 ADDRESSES ONLY =========="
+sudo ip -n "$s" addr add 10.250.42.10/24 dev ha-s0
+sudo ip -n "$r" addr add 10.250.42.20/24 dev ha-r0
+
+echo "========== ACTIVATE APPROVED LAB LINKS ONLY =========="
+sudo ip -n "$o" link set dev br-ha0 up
+sudo ip -n "$o" link set dev ha-o0 up
+sudo ip -n "$o" link set dev ha-o1 up
+sudo ip -n "$s" link set dev lo up
+sudo ip -n "$r" link set dev lo up
+sudo ip -n "$o" link set dev lo up
+sudo ip -n "$s" link set dev ha-s0 up
+sudo ip -n "$r" link set dev ha-r0 up
+
+echo "========== VERIFY LAB ADDRESS / ROUTES / LINK STATES =========="
+for spec in "$s:ha-s0:10.250.42.10/24" "$r:ha-r0:10.250.42.20/24"; do
+  IFS=: read -r ns iface address <<< "$spec"
+  sudo ip -n "$ns" -br link show dev "$iface"
+  out="$(sudo ip -n "$ns" -o -4 addr show dev "$iface")"
+  echo "$out"
+  [[ "$out" == *"inet $address "* ]] || stop "Expected IPv4 address missing on $ns/$iface"
+  [ "$(printf '%s\n' "$out" | grep -c ' inet ')" -eq 1 ] || stop "Unexpected extra IPv4 address"
+done
+
+for ns in "$s" "$r" "$o"; do
+  echo "NAMESPACE: $ns"
+  sudo ip -n "$ns" -br link
+  sudo ip -n "$ns" -br -6 addr
+  echo "IPv4 routes (all tables):"
+  sudo ip -n "$ns" -4 route show table all
+  echo "IPv6 routes (all tables):"
+  sudo ip -n "$ns" -6 route show table all
+  if sudo ip -n "$ns" -4 route show table all | grep -Eq '^default '; then
+    stop "Unexpected IPv4 default route in $ns"
+  fi
+  if sudo ip -n "$ns" -6 route show table all | grep -Eq '^default '; then
+    stop "Unexpected IPv6 default route in $ns"
+  fi
+done
+
+echo "========== OBSERVER BRIDGE MEMBERS =========="
+sudo ip netns exec "$o" bridge link show
+
+echo "========== VERIFY HOST SNAPSHOT =========="
+[ "$(readlink /proc/self/ns/net)" = "$host_ns" ] || stop "Host network namespace changed"
+[ "$(ip -o link show)" = "$host_links" ] || stop "Host link inventory changed"
+[ "$(ip -4 route show table main)" = "$host_routes" ] || stop "Host IPv4 main routes changed"
+[ "$(ip -4 rule show)" = "$host_rules4" ] || stop "Host IPv4 rules changed"
+[ "$(ip -6 rule show)" = "$host_rules6" ] || stop "Host IPv6 rules changed"
+if ip -o link show | grep -Eq '(^|[ :])(ha-s0|ha-r0|ha-o0|ha-o1|br-ha0)(@|:)'; then
+  stop "Unexpected lab interface visible in host namespace"
+fi
+echo "HOST_SNAPSHOT: unchanged"
+echo "RESULT: R2-B2 LAB ADDRESS/LINK ACTIVATION PASS"
+BASH
+```
+
+**Why / expected result:** Confirm all namespaces persist, no resident processes, exact link counts, all lab links DOWN/unaddressed, no IPv4/IPv6 routes, and observer bridge ownership. Snapshot default-host namespace identity, link list, main IPv4 routes and IPv4+IPv6 policy rules. Assign `10.250.42.10/24` to `hn-aiss-sender/ha-s0` and `10.250.42.20/24` to `hn-aiss-receiver/ha-r0`. Bring UP only `br-ha0`, `ha-o0`, `ha-o1`, and `lo` and approved endpoint links in the owned namespaces. Confirm the two exact addresses, inspect all-table IPv4/IPv6 routes and bridge membership, detect any IPv4/IPv6 default route, verify unchanged sampled host links/routes/rules and absence of host lab interface. Print PASS only at the end.
+
+**Expected IPv4:** a connected `10.250.42.0/24` route in sender and receiver with corresponding local routes in the local tables. No default route. The observer bridge remains **without an intentionally assigned L3 address**.
+
+**IPv6 behavior:** UP interfaces can auto-assign `fe80::/64` link-local IPv6 addresses and emit kernel control frames/DAD/neighbor discovery within the isolated bridge. This is not deliberate traffic injection; inspect observed IPv6 addresses/routes and **no IPv6 default route**. No IPv6 disabling or sysctl change is authorized. The inspection does not claim absolutely zero frames on the new segment.
+
+**Failure handling:** If any precheck, command or postcondition fails, **do not rerun** (some addresses/links may already have changed). Preserve all output, inspect exact partial state and propose a bounded rollback of the two assigned addresses and only created lab link-UP states; keep accepted namespaces and veth/bridge for diagnosis. The script does not auto-delete/auto-flush anything. NetworkManager/WARP may asynchronously change host routing; if the host snapshot differs, do not assume root cause without checking.
+
+**Postcondition limitations:** A PASS verifies the requested configuration and checked host snapshot but **does not prove active isolation or safe network transport**. A separate R2-C1 **read-only** audit must inspect all namespace IPv4/IPv6 addresses, routes, rules, host/bridge ownership, WARP routing policy, IPv6 behavior and route-get outcomes before any deliberately generated benign packets (R2-D). S3 capture, actual packet-to-ML pipeline and enforcement remain unauthorized.
