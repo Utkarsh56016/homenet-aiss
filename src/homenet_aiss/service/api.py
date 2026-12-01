@@ -130,6 +130,29 @@ def create_app(service: DecisionService | None = None) -> FastAPI:
         from homenet_aiss.service.live_observer import snapshot
         return snapshot(os.getenv("HOMENET_AISS_OBSERVER_ROOT"), os.getenv("HOMENET_AISS_OBSERVER_FILE"))
 
+    @app.get("/v1/lab/shadow", tags=["Lab Shadow"])
+    def lab_shadow():
+        """Read an operator-configured experimental shadow database, without inference."""
+        import os
+        import stat
+        from homenet_aiss.lab_live.shadow import latest
+        configured = os.getenv("HOMENET_AISS_LAB_SHADOW_DB")
+        result = {"mode": "LAB_LIVE_MODEL_EXPERIMENTAL", "status": "NOT_AVAILABLE", "items": []}
+        if not configured:
+            return result
+        path = Path(configured)
+        try:
+            if (not path.is_absolute() or path.resolve() != path or not path.is_relative_to(Path.home().resolve())
+                    or path.parent.stat().st_uid != os.getuid() or path.parent.stat().st_mode & 0o022
+                    or path.is_symlink() or path.stat().st_uid != os.getuid() or path.stat().st_mode & 0o022
+                    or path.stat().st_nlink != 1 or not stat.S_ISREG(path.stat().st_mode)):
+                return result
+            result["items"] = latest(path)
+            result["status"] = "AVAILABLE" if result["items"] else "NOT_AVAILABLE"
+        except Exception:
+            return result
+        return result
+
     # --- API Routes ---
 
     @app.get(

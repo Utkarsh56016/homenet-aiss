@@ -579,6 +579,22 @@
     }
   }
 
+  async function refreshLabShadow() {
+    try {
+      const response = await fetch('/v1/lab/shadow', {cache: 'no-store'});
+      if (!response.ok) throw new Error('unavailable');
+      const data = await response.json();
+      document.getElementById('shadow-status').textContent = data.status;
+      const row = data.items[0];
+      document.getElementById('shadow-result').textContent = row
+        ? `${row.source} · session ${row.session_id} · window ${row.window_id} · event-time [${row.window_start_epoch}, ${row.window_end_epoch}) · ${row.schema} · ${row.decision} · score ${row.score} / threshold ${row.threshold} · compute ${row.inference_latency_ms.toFixed(3)} ms · event-to-inference ${row.event_to_inference_ms === null ? 'NOT_AVAILABLE' : row.event_to_inference_ms.toFixed(3) + ' ms'} · model SHA-256 ${row.model_sha256} · config SHA-256 ${row.training_config_sha256} · source SHA-256 ${row.source_sha256} · features ${JSON.stringify(row.feature_names.map((name, i) => [name, row.features[i]]))} · SHADOW_NO_ACTION`
+        : 'No experimental scores available.';
+    } catch (_) {
+      document.getElementById('shadow-status').textContent = 'NOT_AVAILABLE';
+      document.getElementById('shadow-result').textContent = 'No experimental scores available.';
+    }
+  }
+
   // --- Initialization ---
 
   async function init() {
@@ -605,7 +621,9 @@
       // 2. Initial Data Refresh
       await refreshData();
       await refreshLabObservation();
+      await refreshLabShadow();
       setInterval(refreshLabObservation, 3000);
+      setInterval(refreshLabShadow, 3000);
 
       // 3. Start Polling
       state.pollTimer = setInterval(refreshData, state.pollIntervalMs);
