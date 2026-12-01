@@ -1,7 +1,7 @@
 # HomeNet-AiSS — Active capstone status checkpoint
 
 **Date:** 2026-12-01
-**Overall:** OFFLINE ENGINEERING ACCEPTED; S1 laptop preflight ACCEPTED; S2 lab build PARTIAL (R2-A/B1/B2, R2-C0/C1, R2-D1/D2 accepted)
+**Overall:** OFFLINE ENGINEERING ACCEPTED; S1 laptop preflight ACCEPTED; S2 lab build PARTIAL (R2-A/B1/B2, R2-C0/C1, R2-D1/D2, R2-E1 accepted)
 **Scope:** Operator-run verification, not scientific experimentation or Jetson hardware testing.
 **Source:** [S1 inspection log](inspection/S1_HOST_INSPECTION_2026-12-01.md), [S2 design proposal](inspection/S2_TOPOLOGY_DESIGN_2026-12-01.md), [November dry-run acceptance](FINAL_CAPSTONE_READINESS.md), [November test evidence](TEST_EVIDENCE.md).
 
@@ -12,8 +12,8 @@
 | S0 laptop-only scope | COMPLETE | Jetson removed from active execution by project owner; original proposal limitations retained |
 | `DRY_RUN_CORE_ACCEPTED` | ACCEPTED (prior release) | 281 isolated regression tests, 83 final targeted tests, 15 browser screenshots and wheel checks in documented 2026-11-29 engineering sprint |
 | `LAPTOP_S1_PREFLIGHT_ACCEPTED` | **ACCEPTED 2026-12-01** | S1 inspections 1–12: x86 host/routing, tooling, packages, resources, six frozen hashes, benign IF/AE scores, localhost/SQLite trace and six stages, same-event recovery after process restart, final clean shutdown listener and integrity checks |
-| S2 isolated network build | **PARTIAL — R2-A/B1/B2, R2-C0/C1, R2-D1/D2 ACCEPTED; R2-E1 APPROVED; EXECUTION PENDING** | Owned bidirectional pings and structural no-uplink FDB/ARP/peer audit passed; no physical-NIC trace or cleanup/reproducibility yet |
-| `CONTROLLED_LAPTOP_LAB_ACCEPTED` | NOT ACCEPTED | Static routing and bounded owned connectivity accepted; independent no-uplink and cleanup/reproducibility verification still pending |
+| S2 isolated network build | **PARTIAL — R2-A/B1/B2, R2-C0/C1, R2-D1/D2, R2-E1 ACCEPTED; R2-E2 NOT AUTHORIZED** | Five owned lab links DOWN, bridge and peers retained, endpoint IP assertions and host preservation checks passed; exact-name deletion/cleanup pending |
+| `CONTROLLED_LAPTOP_LAB_ACCEPTED` | NOT ACCEPTED | Structural no-uplink evidence and bounded connectivity recorded; final exact-name cleanup, host restoration and reproducibility review pending; zero physical NIC leakage was not directly measured |
 | `PASSIVE_CAPTURE_ACCEPTED` | NOT REVALIDATED | B5 previous engineering acceptance is not physical/virtual controlled-live acceptance |
 | `PCAP_REPLAY_VERIFIED` (new lab) | PENDING | Existing offline metadata replayer is not an on-lab equivalence result |
 | `B6_B2_LIVE_INFERENCE_ACCEPTED` | NOT AUTHORIZED | Unresolved 100-vs-115 feature and AfterImage semantics/oracle contract |
@@ -58,3 +58,6 @@ Scientific acceptance remains entirely separate. A failed experiment remains evi
 
 
 **R2-D2 checkpoint (2026-12-01):** Operator read-only structural inspection PASS: host has no lab veth/bridge ports; intended veth peers validated; observer learned sender/receiver MACs on their respective two ports; ARP peers correct but STALE; no lab default routes. Host FIB for `10.250.42.x` would select WLAN default **without connecting to actual lab** — never test from host. Zero physical-NIC leakage not independently captured. Next proposal R2-E1 deactivate lab interfaces only (requires approval), then exact-name teardown with independent host restoration evidence. See [S2 inspection log](inspection/S2_TOPOLOGY_DESIGN_2026-12-01.md).
+
+
+**R2-E1 observed checkpoint (2026-12-01):** Operator's approved shutdown deactivated exactly five lab links, retained all three namespaces and lab L2 objects, two IPv4 endpoint addresses passed the assertion checks, loopbacks remain UP, observer ports became disabled, host snapshot unchanged. **`R2_E1_LAB_DEACTIVATION_ACCEPTED`.** Next: seek explicit R2-E2 authorization for exact-name veth/bridge/netns deletion and post-cleanup preservation checks. No deletion authorized yet. See [S2 inspection log](inspection/S2_TOPOLOGY_DESIGN_2026-12-01.md).

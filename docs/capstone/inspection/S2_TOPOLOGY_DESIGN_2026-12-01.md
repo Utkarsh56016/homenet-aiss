@@ -1241,3 +1241,36 @@ BASH
 **Failure/rollback:** STOP and paste full output; do **not rerun** because a subset of links may have been deactivated. Retain partial objects for scoped review, no automatic UP/teardown or broad cleanup. If WARP asynchronously changes host routing, investigate independent of the controlled lab operation.
 
 **Next gate:** R2-E2 exact-name veth/bridge/netns deletion remains **NOT AUTHORIZED**; only after R2-E1 verification may we separately propose approval for teardown and post-cleanup host preservation. S2 is **PARTIAL / not accepted** while lab objects remain.
+
+---
+
+## R2-E1 — Scoped interface deactivation successfully verified (2026-12-01)
+
+**Source:** Operator-pasted full output from the previously authorized R2-E1 one-shot block. **Decision: `R2_E1_LAB_DEACTIVATION_ACCEPTED` (engineering); full S2 still PARTIAL, exact object deletion not authorized.**
+
+| Verified object / property | Operator-observed outcome |
+|---|---|
+| Prechecks | Exact three owned namespaces, 2/2/4 interface inventory, zero unexpected PIDs/default routes, five original lab links UP and bridge ports attached, host namespace `net:[4026531833]` |
+| `hn-aiss-sender/ha-s0` | Administratively DOWN, `link-netns hn-aiss-observer`, retained expected endpoint address via postcheck |
+| `hn-aiss-receiver/ha-r0` | DOWN, `link-netns hn-aiss-observer`, retained expected endpoint address via postcheck |
+| `hn-aiss-observer/ha-o0` | DOWN, still `master br-ha0`, peer `hn-aiss-sender` |
+| `hn-aiss-observer/ha-o1` | DOWN, still `master br-ha0`, peer `hn-aiss-receiver` |
+| `hn-aiss-observer/br-ha0` | DOWN; bridge still exists |
+| Loopbacks | `lo` UP, LOWER_UP in all three lab namespaces |
+| Bridge members after shutdown | Exactly `ha-o0`, `ha-o1`, both `state disabled`, `M-DOWN` |
+| Host pre/post snapshot | `HOST_SNAPSHOT: unchanged` for namespace, interfaces, main IPv4 route, IPv4/IPv6 policy rules during command |
+| Final terminal marker | `RESULT: R2-E1 LAB-ONLY INTERFACE DEACTIVATION PASS` |
+
+**Interpretation:** All five scoped L2 devices were deactivated successfully without deleting or renaming lab network objects. IPv4 addresses were retained by explicit command assertions, though not printed separately. These observations are not proof that previously generated packets never reached any host physical NIC, and no application, security policy, capture or scientific ML inference was exercised. Host WARP/WLAN interfaces were not targeted.
+
+### Proposed R2-E2 — Exact-name teardown and host preservation (NOT YET AUTHORIZED)
+
+After **separate explicit owner approval**, first revalidate names and process absence and that all five owned links remain DOWN: sender has only `lo` and `ha-s0`; receiver has only `lo` and `ha-r0`; observer has only `lo`, `br-ha0`, `ha-o0`, `ha-o1`. Verify that `ha-o0`/`ha-o1` are still the only observer bridge ports and cross-namespace peer identities match. Confirm no named lab link on default host. Collect fresh host interface/route/rule snapshots and existing namespace identities.
+
+**Requested future destructive operation order:** delete ONLY `hn-aiss-observer/ha-o0`, then `hn-aiss-observer/ha-o1` (each veth peer in sender/receiver should disappear automatically); verify that sender and receiver now contain only loopback. Delete ONLY observer `br-ha0`; verify observer contains only loopback. Then delete exactly `hn-aiss-sender`, `hn-aiss-receiver`, and `hn-aiss-observer` by name, only after inspecting PIDs. Confirm the named namespaces no longer exist, no unexpected host veth/bridge member or lab interface appears, and Wi-Fi/WARP/Docker/libvirt host links, routes and policy rules remain unchanged relative to pre-operation and earlier S1/S2 evidence. **No blanket `ip netns del -all`, no host route reset or firewall flush, and never touch other namespaces.**
+
+**Failure policy:** A failure halfway may leave partially deleted lab objects; STOP, preserve full terminal output, don't rerun automatically. Use remaining exact object inventory to plan follow-up. Named netns deletion may not release all references if a process holds the netns despite no listed `ip netns pids`; review unexpected remnants instead of forcing system-wide cleanup.
+
+**Reproducibility caveat:** After R2-E2, require a final evidence review comparing host snapshots and recording the tested create/verify/activate/traffic/deactivate/delete sequence and available raw terminal evidence. R2-E2 alone does not establish scientifically calibrated isolation metrics, contemporaneous physical-NIC zero-leakage, or publication-grade performance. Preserve frozen research protocols and historical GSD milestones.
+
+**Current authorization:** R2-E2 deletion is **NOT AUTHORIZED**. Existing lab namespaces, bridge, veths and endpoint addresses remain in place but their five lab links are DOWN.
