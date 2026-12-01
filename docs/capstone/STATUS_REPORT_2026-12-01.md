@@ -12,8 +12,8 @@
 | S0 laptop-only scope | COMPLETE | Jetson removed from active execution by project owner; original proposal limitations retained |
 | `DRY_RUN_CORE_ACCEPTED` | ACCEPTED (prior release) | 281 isolated regression tests, 83 final targeted tests, 15 browser screenshots and wheel checks in documented 2026-11-29 engineering sprint |
 | `LAPTOP_S1_PREFLIGHT_ACCEPTED` | **ACCEPTED 2026-12-01** | S1 inspections 1–12: x86 host/routing, tooling, packages, resources, six frozen hashes, benign IF/AE scores, localhost/SQLite trace and six stages, same-event recovery after process restart, final clean shutdown listener and integrity checks |
-| S2 isolated network build | **PARTIAL — R2-A/B1/B2, R2-C0/C1, R2-D1/D2, R2-E1 ACCEPTED; R2-E2 AUTHORIZED; OPERATOR EXECUTION PENDING** | Five owned lab links DOWN, bridge and peers retained, endpoint IP assertions and host preservation checks passed; exact-name deletion/cleanup pending |
-| `CONTROLLED_LAPTOP_LAB_ACCEPTED` | NOT ACCEPTED | Structural no-uplink evidence and bounded connectivity recorded; final exact-name cleanup, host restoration and reproducibility review pending; zero physical NIC leakage was not directly measured |
+| S2 isolated network build | **R2-E2 PARTIAL — OWNED OBJECTS DELETED; HOST RESTORATION AUDIT PENDING** | Both veth pairs, observer bridge and three named namespaces removed and absence asserted; host IPv4 address raw-text comparison differed; remaining route/policy checks not executed; R2-E3 read-only audit next |
+| `CONTROLLED_LAPTOP_LAB_ACCEPTED` | NOT ACCEPTED | Scoped lab objects deleted; host IPv4 text mismatch unresolved and full route/policy postchecks unexecuted; no measured zero-NIC egress; final host audit pending |
 | `PASSIVE_CAPTURE_ACCEPTED` | NOT REVALIDATED | B5 previous engineering acceptance is not physical/virtual controlled-live acceptance |
 | `PCAP_REPLAY_VERIFIED` (new lab) | PENDING | Existing offline metadata replayer is not an on-lab equivalence result |
 | `B6_B2_LIVE_INFERENCE_ACCEPTED` | NOT AUTHORIZED | Unresolved 100-vs-115 feature and AfterImage semantics/oracle contract |
@@ -61,3 +61,6 @@ Scientific acceptance remains entirely separate. A failed experiment remains evi
 
 
 **R2-E1 observed checkpoint (2026-12-01):** Operator's approved shutdown deactivated exactly five lab links, retained all three namespaces and lab L2 objects, two IPv4 endpoint addresses passed the assertion checks, loopbacks remain UP, observer ports became disabled, host snapshot unchanged. **`R2_E1_LAB_DEACTIVATION_ACCEPTED`.** Next: seek explicit R2-E2 authorization for exact-name veth/bridge/netns deletion and post-cleanup preservation checks. No deletion authorized yet. See [S2 inspection log](inspection/S2_TOPOLOGY_DESIGN_2026-12-01.md).
+
+
+**R2-E2 observed checkpoint (2026-12-02):** Exact inode-checked teardown deleted both veth pairs, observer bridge, and all three named lab namespaces. Post-delete absence checks passed. Script stopped at raw `ip -o -4 addr show` equality; dynamic `valid_lft`/`preferred_lft` text may explain the mismatch but is not confirmed, and host route/policy/forwarding assertions did not run. **Verdict: `R2_E2_CLEANUP_PARTIAL`, not FAIL of deletion.** Next R2-E3 read-only address/prefix and host network audit. Never rerun deletion. See [S2 inspection log](inspection/S2_TOPOLOGY_DESIGN_2026-12-01.md).

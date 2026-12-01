@@ -1433,3 +1433,101 @@ BASH
 **Fail-stop:** No blind rerun if an error occurs after partial deletion. Preserve output; inspect exact surviving namespace and devices. Before deleting a namespace the script rechecks for resident PIDs. A namespace could still be referenced by external file descriptors not shown in `ip netns pids`; unexpected remnants require a bounded follow-up, not host network reset. A differing host WARP/route snapshot could be unrelated asynchronous activity; investigate rather than misassigning causality. Zero physical-NIC packet leakage was never directly measured, regardless of teardown success.
 
 **Next milestone:** after operator outputs are verified, decide `R2_E2_EXACT_TEARDOWN_ACCEPTED` and whether the scoped `CONTROLLED_LAPTOP_LAB_ACCEPTED` criteria have been fulfilled, preserving the physical NIC measurement limitation. Continue staged S3/S4 capture/replay tests by rebuilding an owned isolated topology with verified scripts rather than pretending the torn-down lab remains operational.
+
+---
+
+## R2-E2 — Exact-name deletion completed, host-address verification unresolved (2026-12-02)
+
+**Source:** Operator-pasted terminal output of the approved R2-E2 exact-object teardown. **Decision: `R2_E2_CLEANUP_PARTIAL` — owned objects were deleted and checked absent, but the host-address snapshot assertion failed.** Do **not** rerun any deletion command. No conclusion of changed addresses or complete host restoration without additional evidence.
+
+| Stage | Actual operator evidence |
+|---|---|
+| Pre-delete identities | Sender inode `4026533173` (2 links), receiver `4026533233` (2 links), observer `4026533286` (4 links); PIDs/default routes absent |
+| Pre-delete ownership and DOWN state | Addresses, DOWN states, exact peer indices and two disabled bridge members passed |
+| Delete observer `ha-o0`, `ha-o1` | Commands executed; peer-removal assertion passed: `PASS: both veth peers removed` |
+| Delete observer `br-ha0` | Command executed; assertion passed: `PASS: observer bridge removed` |
+| Delete three named namespaces | All three explicit `DELETE_NAMESPACE:` lines emitted, no errors |
+| Post-delete namespace checks | `sudo ip netns list` returned empty; each exact `/run/netns/...` existence/list check passed |
+| Post-delete lab interface checks | Host lab-name check passed |
+| Post-delete host ns and links | Script proceeded past those two preservation assertions |
+| Post-delete host IPv4 address text | `STOP: Host IPv4 addresses changed` |
+| Subsequent comparisons | Host main IPv4/IPv6 routes, policy rules, bridge ports, veth inventory, forwarding **not executed** because script stopped |
+| Script outcome | No final R2-E2 PASS marker; final verdict **PARTIAL** |
+
+**Potential false-positive (not confirmed):** The script compared literal `ip -o -4 addr show` output from two points in time. According to iproute2 `ip-address(8)`, address listings may include `valid_lft`/`preferred_lft` values in seconds; the text can change solely from ordinary lease aging. This would cause a raw-text mismatch without any change to actual IPv4 address/prefix. DHCP renewal or a genuine address change remains possible. Do not diagnose solely from the STOP line. The command's original before-snapshot was only held in shell variables and not preserved as a raw file, so the exact before/after diff cannot be reconstructed.
+
+### R2-E3 — Read-only post-teardown host-state and lifetime-drift audit (next operator block)
+
+```bash
+bash <<'BASH'
+set -Eeuo pipefail
+stop() { echo "STOP: $*" >&2; exit 1; }
+sudo -v || exit 1
+
+echo "========== ORIGINAL HOST NETWORK NAMESPACE =========="
+readlink /proc/self/ns/net
+[ "$(readlink /proc/self/ns/net)" = 'net:[4026531833]' ] ||
+  stop "Host namespace differs from accepted baseline"
+
+echo "========== EXACT LAB NAMESPACE REMNANT CHECK =========="
+sudo ip netns list
+for ns in hn-aiss-sender hn-aiss-receiver hn-aiss-observer; do
+  [ ! -e "/run/netns/$ns" ] ||
+    stop "Lab namespace handle remains: $ns"
+  if sudo ip netns list | awk '{print $1}' | grep -Fxq "$ns"; then
+    stop "Lab namespace name still listed: $ns"
+  fi
+done
+echo "LAB_NAMESPACE_NAMES_ABSENT: PASS"
+
+echo "========== HOST LINKS / BRIDGE AND VETH INVENTORY =========="
+ip -br link
+echo "Host veth devices:"
+ip -d -br link show type veth
+echo "Host bridge ports:"
+bridge link show
+if ip -o link show | grep -Eq '(^|[ :])(ha-s0|ha-r0|ha-o0|ha-o1|br-ha0)(@|:)'; then
+  stop "Lab-named interface visible in host namespace"
+fi
+echo "LAB_INTERFACE_NAMES_ABSENT_ON_HOST: PASS"
+
+echo "========== HOST IPv4 ADDRESSES (STABLE FIELDS) =========="
+ip -br -4 addr
+echo "interface + IPv4 prefix (lifetime-independent):"
+ip -o -4 addr show | awk '$3 == "inet" { print $2, $4 }' | sort
+
+echo "========== TEST WHETHER IPv4 LISTING TEXT DRIFTS WITH TIME =========="
+raw_before="$(ip -o -4 addr show)"
+stable_before="$(printf '%s\n' "$raw_before" | awk '$3 == "inet" { print $2, $4 }' | sort)"
+sleep 2
+raw_after="$(ip -o -4 addr show)"
+stable_after="$(printf '%s\n' "$raw_after" | awk '$3 == "inet" { print $2, $4 }' | sort)"
+if [ "$stable_before" = "$stable_after" ]; then
+  echo "IPv4_INTERFACE_PREFIXES_STABLE_OVER_2S: YES"
+else
+  echo "IPv4_INTERFACE_PREFIXES_STABLE_OVER_2S: NO"
+  printf 'BEFORE:\n%s\nAFTER:\n%s\n' "$stable_before" "$stable_after"
+fi
+if [ "$raw_before" = "$raw_after" ]; then
+  echo "FULL_IPv4_TEXT_IDENTICAL_OVER_2S: YES"
+else
+  echo "FULL_IPv4_TEXT_IDENTICAL_OVER_2S: NO (possible lifetime/metadata drift)"
+fi
+
+echo "========== HOST ROUTE AND POLICY SNAPSHOT =========="
+echo "IPv4 main routes:"; ip -4 route show table main
+echo "IPv6 main routes:"; ip -6 route show table main
+echo "IPv4 rules:"; ip -4 rule show
+echo "IPv6 rules:"; ip -6 rule show
+echo "Host forwarding (read only):"
+sysctl net.ipv4.ip_forward net.ipv6.conf.all.forwarding
+
+echo "RESULT: R2-E3 READ-ONLY POST-TEARDOWN AUDIT COMPLETED -- REVIEW REQUIRED"
+BASH
+```
+
+**Purpose:** Confirm host netns unchanged, all three specifically named lab namespaces absent, no host lab-named links, display current host network interfaces/veth/bridge state, inspect stable IPv4 address/prefix fields, test whether the full raw IPv4 output drifts across a two-second observation window without changing addresses, and display current main IPv4/IPv6 routes, WARP policy rules and forwarding settings. No network mutation, packet probe, capture or deletion. Output may include private IPs and VPN policy names; keep raw evidence private.
+
+**Expected:** Names absent; interface inventory consistent with S1/S2 host baseline (`lo`, `eno1`, `virbr0`, `docker0`, `wlan0`, `CloudflareWARP`), no host veth/bridge lab port, expected ordinary IPv4 addresses and WLAN/WARP policy routes. A `FULL_IPv4_TEXT_IDENTICAL_OVER_2S: NO` with `IPv4_INTERFACE_PREFIXES_STABLE_OVER_2S: YES` supports the lifetime-text hypothesis but does not definitively explain the initial pre/post mismatch. If stable address/prefixes changed, check DHCP/NetworkManager/WARP events without making changes.
+
+**Status discipline:** Script ends `AUDIT COMPLETED -- REVIEW REQUIRED` deliberately; it is **not** an automatic PASS for complete host restoration. The last R2-E2 in-process host routes/rules snapshots were lost, so compare against grounded S1/S2 inventories and note remaining limitations. Do not claim physically measured zero egress or scientific results.

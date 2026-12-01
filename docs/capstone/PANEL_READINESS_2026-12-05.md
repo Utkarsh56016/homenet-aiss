@@ -46,3 +46,9 @@
 - Never call a demo `publication-grade`, `fully agentic`, `live detection`, `guaranteed isolated` or `production enforced` without the corresponding accepted evidence.
 
 **Overall go/no-go:** A defensible panel-ready capstone can use the **accepted offline demonstration** with separately labeled controlled-network and capture/replay evidence. It does not require fabricating an anomaly alert, forcing a premature B6-B2 adapter, or claiming physical Jetson performance.
+
+---
+
+## 2026-12-02 R2-E2 execution checkpoint
+
+The operator completed both veth-pair removals, observer-bridge deletion and exact three-namespace deletion, with named-object absence checked. The host namespace and host link listing checks passed. The script then stopped on raw `ip -o -4 addr show` text mismatch; this can be ordinary address lifetime aging, but no before/after diff was saved and actual address change is unresolved. **R2-E2 is PARTIAL; no R2-E2 clean-host PASS and no `CONTROLLED_LAPTOP_LAB_ACCEPTED`** pending R2-E3 read-only host audit. Do not rerun teardown, change WARP or reconstruct evidence.
