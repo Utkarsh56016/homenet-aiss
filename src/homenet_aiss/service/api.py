@@ -153,6 +153,28 @@ def create_app(service: DecisionService | None = None) -> FastAPI:
             return result
         return result
 
+    @app.get("/v1/lab/shadow-v2", tags=["Lab Shadow"])
+    def lab_shadow_v2():
+        """Read only an operator-configured V2 SQLite result store."""
+        import os
+        import stat
+        from homenet_aiss.lab_live.v2_shadow import latest
+        result = {"mode": "LAB_LIVE_MODEL_EXPERIMENTAL", "schema": "LAB_WINDOW_V2", "status": "NOT_AVAILABLE", "items": []}
+        configured = os.getenv("HOMENET_AISS_LAB_V2_DB")
+        if not configured: return result
+        path = Path(configured)
+        try:
+            if (not path.is_absolute() or path.resolve() != path or not path.is_relative_to(Path.home().resolve())
+                    or path.parent.stat().st_uid != os.getuid() or path.parent.stat().st_mode & 0o022
+                    or path.is_symlink() or path.stat().st_uid != os.getuid() or path.stat().st_mode & 0o022
+                    or path.stat().st_nlink != 1 or not stat.S_ISREG(path.stat().st_mode)):
+                return result
+            result["items"] = latest(path)
+            result["status"] = "AVAILABLE" if result["items"] else "NOT_AVAILABLE"
+        except Exception:
+            return result
+        return result
+
     # --- API Routes ---
 
     @app.get(
