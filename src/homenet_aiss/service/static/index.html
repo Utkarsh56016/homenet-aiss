@@ -105,13 +105,12 @@
         <div class="non-research-pill">DEMO EVENT — NOT RESEARCH EVIDENCE</div>
       </div>
 
-      <section class="lab-observer" aria-label="Lab operations">
+      <section class="lab-observer" aria-label="B5 packet observations">
         <div class="lab-observer-head"><strong>LIVE_PACKET_OBSERVATION</strong><span id="lab-status">NOT_AVAILABLE</span></div>
-        <p>Read-only B5 log · no live model inference · timestamps are B5 processing time</p>
+        <p>B5 capture JSONL · <span id="lab-origin">—</span> · packet metadata only · B5 processing timestamps</p>
         <p>Session <span id="lab-session">—</span> · packets <span id="lab-count">0</span> · last event <span id="lab-time">—</span></p>
         <div id="lab-packets">No packet observations.</div><div id="lab-devices">No discovered devices.</div>
-        <p>OFFLINE_FROZEN_INFERENCE: approved fixture below · SIMULATED_OFFLINE: policy receipts below</p>
-        <p>LAB_ENFORCEMENT: NOT_AVAILABLE · lifetime, independent verification and rollback history unavailable</p>
+        <p id="lab-summary"></p>
       </section>
       <section class="lab-observer" aria-label="Experimental lab shadow inference">
         <div class="lab-observer-head"><strong>LAB_LIVE_MODEL_EXPERIMENTAL · SHADOW</strong><span id="shadow-status">NOT_AVAILABLE</span></div>
@@ -122,6 +121,15 @@
         <div class="lab-observer-head"><strong>LAB_WINDOW_V2 · EXPERIMENTAL SHADOW</strong><span id="shadow-v2-status">NOT_AVAILABLE</span></div>
         <p>Independent V2 model · bracketed windows · no frozen-model compatibility · no action</p>
         <div id="shadow-v2-result">No V2 scores available.</div>
+      </section>
+      <section class="lab-observer" aria-label="Containment availability and qualification evidence">
+        <div class="lab-observer-head"><strong>PRODUCTION CONTAINMENT</strong><span id="production-enforcement">NOT_AVAILABLE</span></div>
+        <p>Separate authorization required. Canonical live N-BaIoT compatibility is NO-GO.</p>
+        <p id="disposable-qualification">R3-2C historical qualification record unavailable.</p>
+      </section>
+      <section class="lab-observer" aria-label="Frozen offline inference and policy">
+        <div class="lab-observer-head"><strong>FROZEN OFFLINE IF/AE · SIMULATED_OFFLINE</strong></div>
+        <p>Use Run Demo Decision to score the approved N-BaIoT fixture and inspect the P0/P1/P2 decisions and simulated receipt below.</p>
       </section>
       <!-- Decision Pipeline Telemetry Canvas -->
       <div class="pipeline-canvas">

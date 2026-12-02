@@ -11,7 +11,8 @@ import httpx
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
-ARTIFACT = ROOT / 'experiments/track_a/HN-AISS-P1B-20260816-001/attempt_001/raw/Danmini_Doorbell/preprocessor.joblib'
+RESOURCE_ROOT = Path(os.getenv('HOMENET_AISS_RESOURCE_ROOT', ROOT)).resolve()
+ARTIFACT = RESOURCE_ROOT / 'experiments/track_a/HN-AISS-P1B-20260816-001/attempt_001/raw/Danmini_Doorbell/preprocessor.joblib'
 
 
 @pytest.mark.skipif(not ARTIFACT.is_file(), reason='trusted frozen Danmini artifacts not provisioned')
@@ -21,7 +22,7 @@ def test_offline_service_restart_and_correlated_events(tmp_path):
         port = sock.getsockname()[1]
     base = f'http://127.0.0.1:{port}'
     db = tmp_path / 'events.sqlite3'
-    env = {**os.environ, 'HOMENET_AISS_RESOURCE_ROOT': str(ROOT)}
+    env = {**os.environ, 'HOMENET_AISS_RESOURCE_ROOT': str(RESOURCE_ROOT)}
 
     def start():
         process = subprocess.Popen([sys.executable, '-m', 'homenet_aiss.service', '--host', '127.0.0.1',

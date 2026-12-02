@@ -20,6 +20,7 @@ def snapshot(root: str | None, name: str | None, *, now: datetime | None = None)
     result = {"source": "LIVE_PACKET_OBSERVATION", "status": "NOT_AVAILABLE", "session_id": None,
               "packet_count": 0, "packets": [], "devices": [], "last_event_utc": None,
               "inference": "NOT_PERFORMED", "timestamp_basis": "B5_PROCESSING_TIME",
+              "capture_summary": None,
               "notice": "Log observations only; recent writes do not prove a collector is alive."}
     if not root or not name:
         return result
@@ -53,9 +54,9 @@ def snapshot(root: str | None, name: str | None, *, now: datetime | None = None)
         if start.capture_session_id != session_id:
             raise ValueError('session mismatch')
         packets, devices = [], {}
-        stopped = False
+        stop = None
         for index, event in enumerate(events):
-            if event.capture_session_id != session_id or (index and event.event_type == 'SESSION_START') or stopped:
+            if event.capture_session_id != session_id or (index and event.event_type == 'SESSION_START') or stop is not None:
                 raise ValueError('invalid session sequence')
             if event.event_type == 'PACKET_OBSERVED':
                 packet = PacketMetadata.model_validate(event.data)
@@ -70,7 +71,6 @@ def snapshot(root: str | None, name: str | None, *, now: datetime | None = None)
                 stop = CaptureSessionRecord.model_validate(event.data)
                 if stop.capture_session_id != session_id or not stop.stop_timestamp_utc:
                     raise ValueError('invalid session stop')
-                stopped = True
         latest = datetime.fromisoformat(events[-1].timestamp_utc.replace('Z', '+00:00'))
         current = now or datetime.now(timezone.utc)
         if latest.tzinfo is None or current.tzinfo is None:
@@ -80,7 +80,11 @@ def snapshot(root: str | None, name: str | None, *, now: datetime | None = None)
             raise ValueError('future timestamp')
         result.update(session_id=session_id, packet_count=len(packets), packets=packets[-MAX_ITEMS:],
                       devices=list(devices.values())[-MAX_ITEMS:], last_event_utc=events[-1].timestamp_utc,
-                      status='STOPPED' if stopped else ('ACTIVE' if age <= STALE_SECONDS else 'STALE'))
+                      status='STOPPED' if stop else ('ACTIVE' if age <= STALE_SECONDS else 'STALE'))
+        if stop:
+            result["capture_summary"] = stop.model_dump(include={
+                "stop_timestamp_utc", "observed_packet_count", "parse_error_count", "ingestion_queue_drop_count",
+            })
     except FileNotFoundError:
         result['status'] = 'NOT_AVAILABLE'
     except (OSError, ValueError, TypeError, KeyError, UnicodeError):

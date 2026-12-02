@@ -215,6 +215,7 @@ body {
 /* Telemetry Grid Canvas */
 .pipeline-canvas {
   position: relative;
+  flex-shrink: 0;
   padding: 16px 20px;
   background: #0d0d10;
   border-bottom: 1px solid var(--border);

@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import json
+import sqlite3
 from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
@@ -38,6 +40,9 @@ def test_get_root_serves_html_console(api_client):
     assert "DEVICE IMPORTANCE D" in html
     assert "SIMULATED_OFFLINE" in html
     assert "Danmini_Doorbell" in html
+    assert 'id="production-enforcement">NOT_AVAILABLE' in html
+    assert 'id="disposable-qualification"' in html
+    assert 'FROZEN OFFLINE IF/AE' in html
 
 
 def test_static_assets_served(api_client):
@@ -70,6 +75,49 @@ def test_post_demo_run_valid(api_client):
     assert data["decision_record"]["source_identifier"] == "FIXTURE-DEMO-DANMINI-10-20260818:row:0"
     assert data["decision_record"]["context"]["composite_risk_r"] == 2
     assert data["decision_record"]["final_action"] == "MONITOR"
+
+
+def test_disposable_evidence_never_enables_production(api_client):
+    path = "/v1/lab/enforcement"
+    status = api_client.get(path, params={"production": "AVAILABLE", "path": "/tmp/journal"}).json()
+    assert status["production"] == {"status": "NOT_AVAILABLE", "authorization": "NOT_AUTHORIZED"}
+    proof = status["qualification"]
+    assert proof["run_id"] == "HN-AISS-R3-2C-20261202-c914fcca5c"
+    assert proof["source"] == "R3_2C_DISPOSABLE_KERNEL_EVIDENCE"
+    assert proof["scope"] == "DISPOSABLE_NAMESPACES_ONLY"
+    assert proof["result"] == "QUALIFICATION_PASS" and proof["production_worker"] == "NOT_USED"
+    assert proof["echo_replies"] == {"before": 3, "during": 0, "after_expiry": 3}
+    assert api_client.post(path, json={"action": "apply"}).status_code == 405
+    assert api_client.get("/v1/runtime/capabilities").json()["network_enforcement_available"] is False
+    assert api_client.get("/v1/events").json()["total_count"] == 0
+
+
+@pytest.mark.parametrize(("path", "env", "version"), [
+    ("/v1/lab/shadow", "HOMENET_AISS_LAB_SHADOW_DB", "v1"),
+    ("/v1/lab/shadow-v2", "HOMENET_AISS_LAB_V2_DB", "v2"),
+])
+def test_shadow_status_and_source_are_independent_of_offline_events(api_client, tmp_path, monkeypatch, path, env, version):
+    monkeypatch.setenv("HOME", str(tmp_path))
+    db = tmp_path / "shadow.sqlite3"
+    monkeypatch.setenv(env, str(db))
+    assert api_client.get(path).json()["status"] == "NOT_AVAILABLE"
+    db.write_text("invalid SQLite store")
+    response = api_client.get(path)
+    assert response.json()["status"] == "ERROR" and str(db) not in response.text
+    db.unlink()
+    table = f"lab_shadow_{version}"
+    row = {"mode": "LAB_LIVE_MODEL_EXPERIMENTAL", "policy": "SHADOW_NO_ACTION",
+           "schema": f"LAB_WINDOW_{version.upper()}", "source": "PCAP_REPLAY"}
+    with sqlite3.connect(db) as con:
+        con.execute(f"CREATE TABLE {table} (result_json TEXT)")
+        con.execute(f"INSERT INTO {table} VALUES (?)", (json.dumps(row),))
+    available = api_client.get(path).json()
+    assert available["status"] == "AVAILABLE" and available["items"] == [row]
+    assert api_client.get("/v1/events").json()["total_count"] == 0
+    with sqlite3.connect(db) as con:
+        con.execute(f"UPDATE {table} SET result_json=?", (json.dumps({**row, "source": "OFFLINE_N_BAIOT_FIXTURE"}),))
+    rejected = api_client.get(path).json()
+    assert rejected["status"] == "ERROR" and rejected["items"] == []
 
 
 def test_post_demo_run_out_of_bounds_fails(api_client):

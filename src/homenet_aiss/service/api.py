@@ -3,10 +3,13 @@
 from __future__ import annotations
 
 import logging
+import os
+import sqlite3
+import stat
 import uuid
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, List, Optional
+from typing import Any, Callable
 
 from fastapi import FastAPI, HTTPException, Query, Request, status
 from fastapi.exceptions import RequestValidationError
@@ -29,6 +32,38 @@ from homenet_aiss.service.schemas import (
 )
 
 logger = logging.getLogger(__name__)
+
+
+def shadow_snapshot(configured: str | None, schema: str, latest: Callable[[Path], list[dict]]) -> dict:
+    result = {"mode": "LAB_LIVE_MODEL_EXPERIMENTAL", "schema": schema,
+              "policy": "SHADOW_NO_ACTION", "status": "NOT_AVAILABLE", "items": []}
+    if not configured:
+        return result
+    path = Path(configured)
+    try:
+        if not path.is_absolute() or path.resolve() != path or not path.is_relative_to(Path.home().resolve()):
+            raise ValueError("invalid shadow store path")
+        parent = path.parent.stat()
+        info = path.stat()
+        if (parent.st_uid != os.getuid() or parent.st_mode & 0o022
+                or info.st_uid != os.getuid() or info.st_mode & 0o022
+                or info.st_nlink != 1 or not stat.S_ISREG(info.st_mode)):
+            raise ValueError("untrusted shadow store")
+        items = latest(path)
+        if any(
+            not isinstance(row, dict) or row.get("schema") != schema
+            or row.get("mode") != result["mode"] or row.get("policy") != result["policy"]
+            or row.get("source") not in ("PCAP_REPLAY", "LIVE_CAPTURE_FILE")
+            for row in items
+        ):
+            raise ValueError("invalid shadow source provenance")
+        if items:
+            result.update(status="AVAILABLE", items=items)
+    except FileNotFoundError:
+        pass
+    except (OSError, ValueError, RuntimeError, sqlite3.Error):
+        result["status"] = "ERROR"
+    return result
 
 
 def create_app(service: DecisionService | None = None) -> FastAPI:
@@ -126,54 +161,45 @@ def create_app(service: DecisionService | None = None) -> FastAPI:
     @app.get("/v1/lab/observation", tags=["Lab Observation"])
     def lab_observation():
         """Read only the evidence file selected in the operator environment."""
-        import os
         from homenet_aiss.service.live_observer import snapshot
-        return snapshot(os.getenv("HOMENET_AISS_OBSERVER_ROOT"), os.getenv("HOMENET_AISS_OBSERVER_FILE"))
+        result = snapshot(os.getenv("HOMENET_AISS_OBSERVER_ROOT"), os.getenv("HOMENET_AISS_OBSERVER_FILE"))
+        result["origin"] = ("ARCHIVED_CAPTURE" if os.getenv("HOMENET_AISS_OBSERVER_ARCHIVED") == "1"
+                            else "OPERATOR_CAPTURE_LOG")
+        return result
 
     @app.get("/v1/lab/shadow", tags=["Lab Shadow"])
     def lab_shadow():
-        """Read an operator-configured experimental shadow database, without inference."""
-        import os
-        import stat
+        """Read stored experimental V1 results."""
         from homenet_aiss.lab_live.shadow import latest
-        configured = os.getenv("HOMENET_AISS_LAB_SHADOW_DB")
-        result = {"mode": "LAB_LIVE_MODEL_EXPERIMENTAL", "status": "NOT_AVAILABLE", "items": []}
-        if not configured:
-            return result
-        path = Path(configured)
-        try:
-            if (not path.is_absolute() or path.resolve() != path or not path.is_relative_to(Path.home().resolve())
-                    or path.parent.stat().st_uid != os.getuid() or path.parent.stat().st_mode & 0o022
-                    or path.is_symlink() or path.stat().st_uid != os.getuid() or path.stat().st_mode & 0o022
-                    or path.stat().st_nlink != 1 or not stat.S_ISREG(path.stat().st_mode)):
-                return result
-            result["items"] = latest(path)
-            result["status"] = "AVAILABLE" if result["items"] else "NOT_AVAILABLE"
-        except Exception:
-            return result
-        return result
+        return shadow_snapshot(os.getenv("HOMENET_AISS_LAB_SHADOW_DB"), "LAB_WINDOW_V1", latest)
 
     @app.get("/v1/lab/shadow-v2", tags=["Lab Shadow"])
     def lab_shadow_v2():
-        """Read only an operator-configured V2 SQLite result store."""
-        import os
-        import stat
+        """Read stored experimental V2 results."""
         from homenet_aiss.lab_live.v2_shadow import latest
-        result = {"mode": "LAB_LIVE_MODEL_EXPERIMENTAL", "schema": "LAB_WINDOW_V2", "status": "NOT_AVAILABLE", "items": []}
-        configured = os.getenv("HOMENET_AISS_LAB_V2_DB")
-        if not configured: return result
-        path = Path(configured)
-        try:
-            if (not path.is_absolute() or path.resolve() != path or not path.is_relative_to(Path.home().resolve())
-                    or path.parent.stat().st_uid != os.getuid() or path.parent.stat().st_mode & 0o022
-                    or path.is_symlink() or path.stat().st_uid != os.getuid() or path.stat().st_mode & 0o022
-                    or path.stat().st_nlink != 1 or not stat.S_ISREG(path.stat().st_mode)):
-                return result
-            result["items"] = latest(path)
-            result["status"] = "AVAILABLE" if result["items"] else "NOT_AVAILABLE"
-        except Exception:
-            return result
-        return result
+        return shadow_snapshot(os.getenv("HOMENET_AISS_LAB_V2_DB"), "LAB_WINDOW_V2", latest)
+
+    @app.get("/v1/lab/enforcement", tags=["Lab Evidence"])
+    def lab_enforcement():
+        """Serve a reviewed historical result and the separate production gate."""
+        return {
+            "production": {
+                "status": "NOT_AVAILABLE",
+                "authorization": "NOT_AUTHORIZED",
+            },
+            "qualification": {
+                "source": "R3_2C_DISPOSABLE_KERNEL_EVIDENCE",
+                "scope": "DISPOSABLE_NAMESPACES_ONLY",
+                "result": "QUALIFICATION_PASS",
+                "run_id": "HN-AISS-R3-2C-20261202-c914fcca5c",
+                "code_commit": "fcafbae93c71e868f65553329e7c9fc6c5f6f1f4",
+                "finished_utc": "2026-12-02T13:46:19.825465+00:00",
+                "manifest_sha256": "ccb79ff5893a5cb2617561f3f97e1582cfc8f8bfde6ab6e86276a844cb095e99",
+                "echo_replies": {"before": 3, "during": 0, "after_expiry": 3},
+                "owned_removal_verified": True,
+                "production_worker": "NOT_USED",
+            },
+        }
 
     # --- API Routes ---
 

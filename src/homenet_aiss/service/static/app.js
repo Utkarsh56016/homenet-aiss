@@ -564,15 +564,22 @@
       if (!response.ok) throw new Error('unavailable');
       const data = await response.json();
       document.getElementById('lab-status').textContent = data.status + (data.status === 'ACTIVE' ? ' (recent log; collector not verified)' : '');
+      document.getElementById('lab-origin').textContent = data.origin;
       document.getElementById('lab-session').textContent = data.session_id || '—';
-      document.getElementById('lab-count').textContent = String(data.packet_count);
+      document.getElementById('lab-count').textContent = data.status === 'ERROR' ? '—' : String(data.packet_count);
+      const summary = data.capture_summary;
+      document.getElementById('lab-summary').textContent = summary
+        ? `Stopped ${summary.stop_timestamp_utc} · footer packets ${summary.observed_packet_count} · parse errors ${summary.parse_error_count} · queue drops ${summary.ingestion_queue_drop_count}`
+        : data.status === 'ERROR' ? 'B5 capture log could not be read or validated.' : '';
       document.getElementById('lab-time').textContent = data.last_event_utc || '—';
       document.getElementById('lab-packets').textContent = data.packets.length ? data.packets.map(p => `${p.timestamp_utc} · ${p.src_ip || p.src_mac || '?'} → ${p.dst_ip || p.dst_mac || '?'} · ${p.protocol || '?'}`).join(' | ') : 'No packet observations.';
       document.getElementById('lab-devices').textContent = data.devices.length ? 'Devices: ' + data.devices.map(d => `${d.mac} (${d.ips.join(', ') || 'no IP'})`).join(' | ') : 'No discovered devices.';
     } catch (_) {
-      document.getElementById('lab-status').textContent = 'NOT_AVAILABLE';
+      document.getElementById('lab-status').textContent = 'ERROR';
+      document.getElementById('lab-origin').textContent = '—';
+      document.getElementById('lab-summary').textContent = 'B5 observation endpoint unavailable.';
       document.getElementById('lab-session').textContent = '—';
-      document.getElementById('lab-count').textContent = '0';
+      document.getElementById('lab-count').textContent = '—';
       document.getElementById('lab-time').textContent = '—';
       document.getElementById('lab-packets').textContent = 'No packet observations.';
       document.getElementById('lab-devices').textContent = 'No discovered devices.';
@@ -588,10 +595,10 @@
       const row = data.items[0];
       document.getElementById('shadow-result').textContent = row
         ? `${row.source} · session ${row.session_id} · window ${row.window_id} · event-time [${row.window_start_epoch}, ${row.window_end_epoch}) · ${row.schema} · ${row.decision} · score ${row.score} / threshold ${row.threshold} · compute ${row.inference_latency_ms.toFixed(3)} ms · event-to-inference ${row.event_to_inference_ms === null ? 'NOT_AVAILABLE' : row.event_to_inference_ms.toFixed(3) + ' ms'} · model SHA-256 ${row.model_sha256} · config SHA-256 ${row.training_config_sha256} · source SHA-256 ${row.source_sha256} · features ${JSON.stringify(row.feature_names.map((name, i) => [name, row.features[i]]))} · SHADOW_NO_ACTION`
-        : 'No experimental scores available.';
+        : data.status === 'ERROR' ? 'V1 shadow store could not be read or validated.' : 'No experimental scores available.';
     } catch (_) {
-      document.getElementById('shadow-status').textContent = 'NOT_AVAILABLE';
-      document.getElementById('shadow-result').textContent = 'No experimental scores available.';
+      document.getElementById('shadow-status').textContent = 'ERROR';
+      document.getElementById('shadow-result').textContent = 'V1 shadow endpoint unavailable.';
     }
   }
 
@@ -603,17 +610,48 @@
       document.getElementById('shadow-v2-status').textContent = data.status;
       const row = data.items[0];
       document.getElementById('shadow-v2-result').textContent = row
-        ? `${row.source} · ${row.window_id} · [${row.window_start_epoch}, ${row.window_end_epoch}) · ${row.model_version} · ${row.decision} · score ${row.score} / threshold ${row.threshold} · compute ${row.inference_latency_ms.toFixed(3)} ms · model ${row.model_sha256} · schema ${row.schema_sha256} · config ${row.config_sha256} · source ${row.source_sha256} · ${JSON.stringify(row.feature_names.map((name, i) => [name, row.features[i]]))} · SHADOW_NO_ACTION`
-        : 'No V2 scores available.';
+        ? `${row.source} · session ${row.session_id} · window ${row.window_id} · [${row.window_start_epoch}, ${row.window_end_epoch}) · ${row.model_version} · ${row.decision} · score ${row.score} / threshold ${row.threshold} · compute ${row.inference_latency_ms.toFixed(3)} ms · model ${row.model_sha256} · schema ${row.schema_sha256} · config ${row.config_sha256} · source ${row.source_sha256} · ${JSON.stringify(row.feature_names.map((name, i) => [name, row.features[i]]))} · SHADOW_NO_ACTION`
+        : data.status === 'ERROR' ? 'V2 shadow store could not be read or validated.' : 'No V2 scores available.';
     } catch (_) {
-      document.getElementById('shadow-v2-status').textContent = 'NOT_AVAILABLE';
-      document.getElementById('shadow-v2-result').textContent = 'No V2 scores available.';
+      document.getElementById('shadow-v2-status').textContent = 'ERROR';
+      document.getElementById('shadow-v2-result').textContent = 'V2 shadow endpoint unavailable.';
+    }
+  }
+
+  async function refreshEnforcement() {
+    const production = document.getElementById('production-enforcement');
+    const history = document.getElementById('disposable-qualification');
+    try {
+      const response = await fetch('/v1/lab/enforcement', {cache: 'no-store'});
+      if (!response.ok) throw new Error('unavailable');
+      const data = await response.json();
+      const proof = data.qualification;
+      const replies = proof.echo_replies;
+      production.textContent = `${data.production.status} · ${data.production.authorization}`;
+      history.textContent = `${proof.source} · ${proof.scope} · ${proof.result} · run ${proof.run_id} · ${proof.finished_utc} · echo replies ${replies.before}/${replies.during}/${replies.after_expiry} (before/during/after expiry) · owned removal verified · production worker ${proof.production_worker}`;
+    } catch (_) {
+      production.textContent = 'NOT_AVAILABLE';
+      history.textContent = 'R3-2C historical qualification record unavailable.';
+    }
+  }
+
+  let labRefreshInProgress = false;
+
+  async function refreshLabViews() {
+    if (labRefreshInProgress) return;
+    labRefreshInProgress = true;
+    try {
+      await Promise.all([refreshLabObservation(), refreshLabShadow(), refreshLabShadowV2(), refreshEnforcement()]);
+    } finally {
+      labRefreshInProgress = false;
     }
   }
 
   // --- Initialization ---
 
   async function init() {
+    refreshLabViews();
+    setInterval(refreshLabViews, 3000);
     try {
       // 1. Load capabilities & devices
       const [devices, caps] = await Promise.all([api.getDevices(), api.getCapabilities()]);
@@ -636,12 +674,6 @@
 
       // 2. Initial Data Refresh
       await refreshData();
-      await refreshLabObservation();
-      await refreshLabShadow();
-      await refreshLabShadowV2();
-      setInterval(refreshLabShadowV2, 3000);
-      setInterval(refreshLabObservation, 3000);
-      setInterval(refreshLabShadow, 3000);
 
       // 3. Start Polling
       state.pollTimer = setInterval(refreshData, state.pollIntervalMs);

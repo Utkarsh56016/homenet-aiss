@@ -46,9 +46,16 @@ def test_rootless_capture_log_visible_and_no_inference(tmp_path, monkeypatch):
     assert data['packets'][0]['src_ip'] == '10.250.42.10'
     assert data['devices'][0]['mac'] == '02:00:00:00:00:01'
     assert 'scores' not in data and data['timestamp_basis'] == 'B5_PROCESSING_TIME'
+    assert data['origin'] == 'OPERATOR_CAPTURE_LOG' and data['capture_summary'] is None
     sniffer.stop()
-    assert c.get('/v1/lab/observation').json()['status'] == 'STOPPED'
-    assert c.get('/v1/lab/observation').json()['packet_count'] == 1
+    data = client(tmp_path).get('/v1/lab/observation').json()
+    assert data['status'] == 'STOPPED' and data['packet_count'] == 1
+    assert data['capture_summary']['stop_timestamp_utc']
+    assert data['capture_summary']['observed_packet_count'] == 1
+    assert data['capture_summary']['parse_error_count'] == data['capture_summary']['ingestion_queue_drop_count'] == 0
+    monkeypatch.setenv('HOMENET_AISS_OBSERVER_ARCHIVED', '1')
+    archived = c.get('/v1/lab/observation').json()
+    assert archived['origin'] == 'ARCHIVED_CAPTURE' and archived['session_id'] == data['session_id']
     assert 'LIVE_PACKET_OBSERVATION' in c.get('/').text
 
 
