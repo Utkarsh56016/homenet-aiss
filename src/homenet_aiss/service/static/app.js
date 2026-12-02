@@ -566,11 +566,13 @@
       document.getElementById('lab-status').textContent = data.status + (data.status === 'ACTIVE' ? ' (recent log; collector not verified)' : '');
       document.getElementById('lab-origin').textContent = data.origin;
       document.getElementById('lab-session').textContent = data.session_id || '—';
-      document.getElementById('lab-count').textContent = data.status === 'ERROR' ? '—' : String(data.packet_count);
+      document.getElementById('lab-count').textContent = data.session_id ? String(data.packet_count) : '—';
       const summary = data.capture_summary;
       document.getElementById('lab-summary').textContent = summary
         ? `Stopped ${summary.stop_timestamp_utc} · footer packets ${summary.observed_packet_count} · parse errors ${summary.parse_error_count} · queue drops ${summary.ingestion_queue_drop_count}`
-        : data.status === 'ERROR' ? 'B5 capture log could not be read or validated.' : '';
+        : data.status === 'ERROR' ? 'B5 capture log could not be read or validated.'
+          : data.parse_error_count == null ? ''
+            : `Parse errors ${data.parse_error_count} · queue drops ${data.ingestion_queue_drop_count}`;
       document.getElementById('lab-time').textContent = data.last_event_utc || '—';
       document.getElementById('lab-packets').textContent = data.packets.length ? data.packets.map(p => `${p.timestamp_utc} · ${p.src_ip || p.src_mac || '?'} → ${p.dst_ip || p.dst_mac || '?'} · ${p.protocol || '?'}`).join(' | ') : 'No packet observations.';
       document.getElementById('lab-devices').textContent = data.devices.length ? 'Devices: ' + data.devices.map(d => `${d.mac} (${d.ips.join(', ') || 'no IP'})`).join(' | ') : 'No discovered devices.';
@@ -635,13 +637,30 @@
     }
   }
 
+  async function refreshMonitoring() {
+    const health = document.getElementById('lab-monitor-health');
+    try {
+      const response = await fetch('/v1/lab/monitoring', {cache: 'no-store'});
+      if (!response.ok) throw new Error('unavailable');
+      const data = await response.json();
+      health.hidden = data.status === 'NOT_AVAILABLE';
+      const totals = data.completed_sessions == null ? '' : ` · ${data.completed_sessions} finalized · ${data.failed_sessions} failed · queue capacity ${data.queue_capacity} · retained session limit ${data.retention_sessions}`;
+      const last = data.last_capture?.session;
+      const counts = last ? ` · last finalized ${last.capture_session_id} · packets ${last.observed_packet_count} · parse errors ${last.parse_error_count} · queue drops ${last.ingestion_queue_drop_count}` : '';
+      health.textContent = `Supervisor ${data.status}${data.reason ? ' · ' + data.reason : ''}${totals}${counts}`;
+    } catch (_) {
+      health.hidden = false;
+      health.textContent = 'Supervisor status unavailable.';
+    }
+  }
+
   let labRefreshInProgress = false;
 
   async function refreshLabViews() {
     if (labRefreshInProgress) return;
     labRefreshInProgress = true;
     try {
-      await Promise.all([refreshLabObservation(), refreshLabShadow(), refreshLabShadowV2(), refreshEnforcement()]);
+      await Promise.all([refreshLabObservation(), refreshLabShadow(), refreshLabShadowV2(), refreshEnforcement(), refreshMonitoring()]);
     } finally {
       labRefreshInProgress = false;
     }

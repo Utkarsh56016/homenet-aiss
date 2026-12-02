@@ -304,8 +304,9 @@ class LiveSniffer:
                 try:
                     self.logger.log_queue_drop(total_drops=drops, queue_size=self.queue_size)
                 except Exception as err:
-                    self._consumer_error = err
-                    threading.Thread(target=self._background_stop, daemon=True).start()
+                    if self._consumer_error is None:
+                        self._consumer_error = err
+                        threading.Thread(target=self._background_stop, daemon=True).start()
 
     def _consumer_worker(self) -> None:
         try:

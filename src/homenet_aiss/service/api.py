@@ -161,10 +161,25 @@ def create_app(service: DecisionService | None = None) -> FastAPI:
     @app.get("/v1/lab/observation", tags=["Lab Observation"])
     def lab_observation():
         """Read only the evidence file selected in the operator environment."""
-        from homenet_aiss.service.live_observer import snapshot
+        from homenet_aiss.service.live_observer import snapshot, supervisor_snapshot
+        monitored = os.getenv("HOMENET_AISS_MONITOR_ROOT")
+        if monitored:
+            health, source = supervisor_snapshot(monitored)
+            result = snapshot(str(source) if source else None, "capture.jsonl")
+            result.update(origin="SUPERVISED_CAPTURE", monitor_status=health["status"])
+            if source is None and health["status"] in {"STALE", "ERROR", "FAILED"}:
+                result["status"] = health["status"]
+            return result
         result = snapshot(os.getenv("HOMENET_AISS_OBSERVER_ROOT"), os.getenv("HOMENET_AISS_OBSERVER_FILE"))
         result["origin"] = ("ARCHIVED_CAPTURE" if os.getenv("HOMENET_AISS_OBSERVER_ARCHIVED") == "1"
                             else "OPERATOR_CAPTURE_LOG")
+        return result
+
+    @app.get("/v1/lab/monitoring", tags=["Lab Observation"])
+    def lab_monitoring():
+        """Expose persisted supervisor health without starting or controlling capture."""
+        from homenet_aiss.service.live_observer import supervisor_snapshot
+        result, _ = supervisor_snapshot(os.getenv("HOMENET_AISS_MONITOR_ROOT"))
         return result
 
     @app.get("/v1/lab/shadow", tags=["Lab Shadow"])
