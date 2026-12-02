@@ -171,6 +171,33 @@ def test_scope_rejects_launch_namespace_and_recreated_interface(monkeypatch):
             scope.check_identity()
 
 
+def test_topology_rejects_extra_interface_and_default_route(monkeypatch):
+    scope = monitor.Scope(100, 300, 21, 22, 23, "approved-boot")
+    monkeypatch.setattr(monitor.Scope, "check_identity", lambda self: None)
+    links = [{"ifname": "lo"}, {"ifname": "br-ha0", "flags": ["UP"], "linkinfo": {"info_kind": "bridge"}}]
+    links.extend({"ifname": name, "master": "br-ha0", "flags": ["LOWER_UP"],
+                  "link_netnsid": peer, "linkinfo": {"info_kind": "veth"}}
+                 for peer, name in enumerate(("ha-o0", "ha-o1")))
+    routes = [{"dst": "127.0.0.0/8", "dev": "lo"}]
+    outputs = {("-d", "link", "show"): links, ("addr", "show"): [],
+               ("-4", "route", "show", "table", "all"): routes,
+               ("-6", "route", "show", "table", "all"): []}
+
+    def command(argv, **kwargs):
+        assert argv[:2] == [monitor.IP, "-j"]
+        return SimpleNamespace(stdout=json.dumps(outputs[tuple(argv[2:])]))
+
+    monkeypatch.setattr(monitor.subprocess, "run", command)
+    scope.verify()
+    links.append({"ifname": "wlan0"})
+    with pytest.raises(ValueError, match="interface inventory"):
+        scope.verify()
+    links.pop()
+    routes.append({"dst": "default", "dev": "br-ha0"})
+    with pytest.raises(ValueError, match="unexpected route"):
+        scope.verify()
+
+
 def test_stale_health_and_read_only_api(spool, monkeypatch, tmp_path):
     from fastapi.testclient import TestClient
     from homenet_aiss.service.api import create_app
