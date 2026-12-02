@@ -10,7 +10,7 @@
 S9 bounded demo [frozen]        Milestone A supervised B5 capture [bounded ACCEPTED]
                                           |
                                           v
-                             B0 data contract / protocol review [IN PROGRESS]
+                             B0 data contract / protocol review [COMPLETE, B1 REVIEWED ROOTLESS-ONLY]
                                /                             \
                               v                               v
                 B1 feature/window extraction             Independent 2018/115
@@ -46,7 +46,7 @@ Two independent detector routes must remain distinguishable:
 | Milestone | Objective and minimum deliverables | Gate to advance |
 | --- | --- | --- |
 | **A — Observe** | One supervised passive collector, owned-ns identity, bounded sessions/logs, rotation, retention, fail-safe recovery, read-only API/console. | **BOUNDED REAL-LAB ACCEPTED**: 20-min operator qualification, 23 sessions, 12 packets; kernel loss/rotation-gap loss not quantified and not 24/7 proof. |
-| **B0 — Decide feature/data science** | Source-field audit; event-time and device attribution; new feature/window contract; candidate datasets/training/validation/attack/benign test splits; baselines; metrics; research-impact and GO/NO-GO dossier. | Human/research review; no model training and no actuation under B0. |
+| **B0 — Decide feature/data science** | **DOCUMENTATION COMPLETE** at `607d821f`: source-field audit; event-time, device binding, proposed `B_DEVICE_WINDOW_V1`, prospective split and metrics contract. | Rootless feature-only B1 engineering scope reviewed; **research protocol, model training, privileged collection and actuation still gated**. [Review](B0_REVIEW_AND_B1_HANDOFF.md). |
 | **B1 — Build extractor** | Stable typed packet->window schema; capture timestamps; bounded state; device mapping; explicit incomplete/invalid windows; replay/rootless fixtures; independent expected-value tests. | Reproducible golden examples, deterministic replay, missing/stale/restart/rotation/unknown-device rejection; no silent fabricated values. |
 | **B2 — Validate model** | Versioned candidate model + frozen preprocessing, config, hash and calibration protocol; appropriate IF/simple-statistical baselines; benign/attack/variant held-outs. | Report false-alert rates and detection/precision/recall (as applicable), per-device and per-window burden, uncertainty, data leakage audit, resources; no final-test threshold tuning. Negative results do not pass themselves into enforcement. |
 | **B3 — Shadow live inference** | Real captured event->approved feature->model version/score->shadow decision lineage, durable read-only UI; independent source labels. | Prospective real-run traceability, restart/idempotence, fail-closed unknowns, bounded cost/latency, no actuating calls. |
@@ -70,4 +70,4 @@ Predeclare thresholds and error bars/statistical tests. No claims about unmeasur
 
 ## Immediate next increment
 
-**B0 only**: Codex reviews and proposes the live detector contract. No B1 coding or training until reviewed. Parallel documentation-only work goes on a different branch; do not mutate `.planning/STATE.md` or the B0 files while B0 Codex runs. Reconcile after the B0 PR rather than force-merging competing snapshots.
+**B1 feature-only rootless engineering next**: B0 artifacts are documentation-complete on separate [B0 draft PR #9](https://github.com/Utkarsh56016/homenet-aiss/pull/9). Implement strict event/receipt/binding contracts, independent fixture/PCAP normalization, deterministic 5-second eligible windows, and isolated transactional derived store per [B0 handoff](B0_REVIEW_AND_B1_HANDOFF.md). No training, scoring, live producer wiring, privileged capture, or enforcement. Review B0 and documentation PRs separately before intentional merge. Do not modify `.planning/STATE.md` concurrently.
