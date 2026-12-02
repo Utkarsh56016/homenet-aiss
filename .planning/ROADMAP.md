@@ -2,7 +2,7 @@
 
 ---
 
-> **ACTIVE EXECUTION AMENDMENT — 2026-11-29 (laptop-only capstone).** The original phase descriptions below are retained as historical planning context. Physical Jetson Nano deployment and benchmarking are no longer active acceptance requirements because the project owner reports faulty hardware. The controlling execution plan is [Laptop-only controlled testbed roadmap](../docs/capstone/LAPTOP_ONLY_CONTROLLED_TESTBED_ROADMAP.md); the decision/rationale is in [Hardware scope change](../docs/capstone/HARDWARE_SCOPE_CHANGE_2026-11-29.md). Existing RQ results remain frozen; this is not a B6-B2 or synthetic OOD approval. The next task is **S1 non-destructive laptop preflight**, not implementation of live model inference. No active network topology has yet been validated.
+> **HISTORICAL EXECUTION AMENDMENT — 2026-11-29 (laptop-only capstone; not the current checkpoint).** The original phase descriptions below are retained as historical planning context. Physical Jetson Nano deployment and benchmarking are no longer active acceptance requirements because the project owner reports faulty hardware. The controlling execution plan is [Laptop-only controlled testbed roadmap](../docs/capstone/LAPTOP_ONLY_CONTROLLED_TESTBED_ROADMAP.md); the decision/rationale is in [Hardware scope change](../docs/capstone/HARDWARE_SCOPE_CHANGE_2026-11-29.md). Existing RQ results remain frozen; this is not a B6-B2 or synthetic OOD approval. The next task is **S1 non-destructive laptop preflight**, not implementation of live model inference. No active network topology has yet been validated.
 
 ---
 
