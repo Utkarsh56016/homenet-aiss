@@ -35,7 +35,7 @@
 | --- | --- | --- | --- |
 | AD-001 | Use isolated Linux x86_64 laptop as active testbed; Jetson target historical/deferred. | Hardware scope amendment; operator accepted S2–S9/A runs. | No physical ARM performance claims. |
 | AD-002 | Preserve independent B5 capture, frozen offline IF/AE, V1/V2 shadow, and disposable nftables lanes. | Known incompatible input semantics and separate safety approvals. | No fabricated end-to-end autonomous bridge. |
-| AD-003 | A accepted only as bounded real **observation**, not 24/7 network defense. | 20 min, 23 sessions, 12 ICMP observations, restart hashes, no independent loss measurement. | B0 first; sustained-load checks later under G. |
+| AD-003 | A accepted only as bounded real **observation**, not 24/7 network defense. | 20 min, 23 sessions, 12 ICMP observations, restart hashes, no independent loss measurement. | B0 feasibility review complete; B1 rootless feature-only next, sustained-load checks later under G. |
 | AD-004 | B0 evaluates a **new, separately versioned live-window model route** alongside the canonical N-BaIoT archaeological path. | 2018 115-vs-100 semantic mismatch, missing independent oracle, V1/V2 false-negative/false-alarm issues. | Provisional option, NOT approval to train, deploy, retune or claim superiority. |
 | AD-005 | New controller must use `MONITOR_ONLY -> SHADOW -> LAB_ARMED -> AUTO_LAB` transitions with explicit authority and fail-closed recovery. | Safety requirement, not current implemented behavior. | No AUTO_LAB before B3/C validation plus R3 actuation approvals. |
 | AD-006 | Keep all evidence, failure attempts and the manuscript provenance unchanged. | Reproducibility and paper traceability. | No edits to evidence roots, science freeze, accepted code gates. |
