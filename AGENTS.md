@@ -40,16 +40,16 @@ GSD "Ship" means the engineering increment passed acceptance criteria. It does n
 
 If the repository state and research methodology documents diverge, stop and surface the conflict before proceeding.
 
-## Active hands-on laptop validation workflow (2026-12-01)
+## Active capstone autonomy workflow (2026-12-03)
 
-The active capstone execution direction is **laptop-only, operator-run, step-by-step gated inspection**. The dry-run offline engineering core is accepted; real live capture and B6-B2 ML integration are separate gates. The physical Jetson Nano is excluded from active acceptance because the project owner reports faulty hardware.
+**Read before every new capstone/Codex task:** [program index](docs/autonomy/README.md), [A–G roadmap](docs/autonomy/ROADMAP.md), [implementation workflow](docs/autonomy/WORKFLOW.md), [gate ledger](docs/autonomy/DECISIONS_AND_GATES.md), `.planning/STATE.md`, and relevant latest scoped runbook/inspection result.
 
-**Before any capstone inspection, Codex task or Linux networking step, read**:
-1. `.planning/STATE.md`
-2. `docs/capstone/LAPTOP_ONLY_CONTROLLED_TESTBED_ROADMAP.md`
-3. `docs/capstone/HANDS_ON_VALIDATION_PROTOCOL.md`
-4. The most recent `docs/capstone/inspection/` evidence log
+**Current verified engineering boundary:** Milestone A **BOUNDED REAL LAB ACCEPTED** on reviewed branch `feat/autonomous-monitoring-a` at `8aa25e9e1983127581f88f1cc2ab8526122745d1`, based on the operator's 20-minute run, 23 finalized sessions, 12 real owned ICMP observations, zero reported failures, restart evidence and SHA-256 verification of 69 operator-local files. B0 live-detector feasibility/data contract is **in progress**; do not presume its result.
 
-For laptop testing: reviewing assistant issues a **small explained R0 read-only command block** -> operator runs it -> pastes real output -> reviewer separates Facts/Evidence/Hypotheses/Unknowns, decides PASS/PARTIAL/FAIL/BLOCKED -> only then advance. Explain why/healthy/failure/rollback for commands. Never assume the repository is a live terminal, or advance gates from Codex's self-report alone. No privileged network changes, live adapter, synthetic OOD inference, or real enforcement without their separate specific authorizations. Preserve 16 uncommitted manuscript changes and frozen research evidence. Do not commit personal IP/MAC data.
+**Never imply** that completed monitoring means canonical live 115-feature IF/AE inference, a trained/validated new live detector, 24/7 availability, zero kernel packet loss or automatic containment. V1/V2 remain non-actuating shadow experiments; RQ3 is deferred. Production S8 worker inactive and `NOT_AUTHORIZED`; independent disposable R3-2C qualification is not production actuation.
 
-**Current hands-on gate:** `LAPTOP_S1_PREFLIGHT_ACCEPTED` (2026-12-01); **S2 isolated-lab DESIGN ONLY**, no privileged construction approved. See `docs/capstone/STATUS_REPORT_2026-12-01.md`, `docs/capstone/inspection/S1_HOST_INSPECTION_2026-12-01.md` and `docs/capstone/inspection/S2_TOPOLOGY_DESIGN_2026-12-01.md` before issuing another command.
+**Task selection:** For this research program the owner explicitly elected GSD Discuss -> Plan -> Execute -> Verify -> Ship for substantial Codex engineering increments. Preserve the installer-managed GSD configuration above; use the project workflow documents for scientific/safety constraints, and reconcile any contradictory automated-task guidance rather than silently deleting managed instructions.
+
+**Parallel editing:** Codex currently owns B0 science/data-contract outputs and may update `.planning/STATE.md`. Documentation alignment is in a distinct docs branch; do not modify Codex's worktree, overwrite protected manuscript files (16 historically dirty paths), or merge/rebase/reset without reviewing Git status and PR diffs.
+
+**Operator discipline:** R0 read-only first; R1 benign offline; R2 isolated owned-lab bounded and specifically reviewed; R3 requires a separate research/actuation gate. Operator runs and reports actual evidence; no root commands from a source-code review or model output. Preserve every failed run, immutable S9/Milestone A evidence and original frozen experiment contracts. An engineering PR does not grant research or enforcement authorization.
