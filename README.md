@@ -4,7 +4,7 @@
 
 **Current implementation lanes:** real passive monitoring in an owned namespace; frozen IF/AE and contextual P0/P1/P2 on approved **offline** fixtures; read-only dashboard/SQLite; separately qualified disposable nftables mechanism. **Not** yet an integrated live packet->ML->automatic response platform. No changes to host Wi-Fi/WARP/Docker/libvirt without an explicitly reviewed permission/safety scope.
 
-HomeNet-AiSS is a research prototype for anomaly detection and contextual IoT response. Its supported demonstration is offline: frozen device-specific Isolation Forest and autoencoder models score N-BaIoT feature vectors, compare detector agreement, and evaluate policies using binary context. Actions are simulated; no live network enforcement is implied.
+HomeNet-AiSS is a research prototype for anomaly detection and contextual IoT response. Two accepted engineering lanes are intentionally separate: (1) real, supervised passive observation inside an isolated x86 lab and (2) frozen device-specific Isolation Forest and autoencoder scoring of **offline N-BaIoT fixture vectors**, with detector agreement, contextual policies and **simulated** action receipts. Live packets do not feed these frozen models; actual policy-triggered enforcement is not authorized.
 
 ## Setup
 
