@@ -38,6 +38,8 @@ NFT_EXE = "/usr/bin/nft"
 PING_EXE = "/usr/bin/ping"
 MAX_CMD_SECONDS = 20
 NFT_SNAPSHOT = (NFT_EXE, "-j", "-a", "-y", "list", "ruleset")
+SELF_NETNS = "/proc/self/ns/net"
+HOST_NETNS_STAT = ("/usr/bin/stat", "-Lc", "%i", "/proc/1/ns/net")
 
 
 def stamp():
@@ -341,9 +343,16 @@ class Experiment:
         for ns in (self.r, self.s):
             if os.path.lexists(Path("/run/netns", ns)):
                 raise RuntimeError(f"refusing existing namespace {ns}")
-        if os.stat("/proc/self/ns/net").st_ino != os.stat("/proc/1/ns/net").st_ino:
-            raise RuntimeError("launch namespace differs from PID 1 network namespace")
         self.call(["sudo", "-v"], name="sudo-check")
+        launch_inode = os.stat(SELF_NETNS).st_ino
+        self.results["launch_netns_inode"] = launch_inode
+        host_stat = self.sudo(HOST_NETNS_STAT, name="host-inode")
+        if re.fullmatch(r"[1-9][0-9]*\n?", host_stat.stdout) is None:
+            raise RuntimeError("invalid PID 1 network namespace inode output")
+        host_inode = int(host_stat.stdout)
+        self.results["host_pid1_netns_inode"] = host_inode
+        if launch_inode != host_inode:
+            raise RuntimeError("launch namespace differs from PID 1 network namespace")
         self.call(["git", "rev-parse", "HEAD"], name="git-commit")
         self.call(["uname", "-r"], name="kernel-version")
         self.call([NFT_EXE, "--version"], name="nft-version")
@@ -362,8 +371,6 @@ class Experiment:
             inode = int(self.sudo(["/usr/bin/stat", "-Lc", "%i", f"/run/netns/{ns}"],
                                   name=f"inode-{ns}").stdout.strip())
             self.inodes[ns] = inode
-        host_inode = int(self.sudo(["/usr/bin/stat", "-Lc", "%i", "/proc/1/ns/net"],
-                                   name="host-inode").stdout.strip())
         if len({host_inode, *self.inodes.values()}) != 3:
             raise RuntimeError("new namespace aliases host or peer")
         self.results["inodes"] = {**self.inodes, "host_pid1": host_inode}
@@ -609,6 +616,7 @@ def main():
         if worker.returncode != 0 or worker.stdout.strip() != "inactive":
             raise RuntimeError("production worker inactivity not established")
         print("PRODUCTION_WORKER_INACTIVE")
+        print(f"LAUNCH_NETNS_INODE={os.stat(SELF_NETNS).st_ino}")
         print("PREFLIGHT_COMPLETE_NO_MUTATION")
         return 0
     e = Experiment(driver, args.expected_commit)

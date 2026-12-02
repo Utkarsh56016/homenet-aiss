@@ -1,6 +1,7 @@
 # R3-2C disposable kernel qualification
 
-**Status** — Prospective. A separate operator decision is required before execution.
+**Status** — Attempt 001 is preserved as NO-GO. A separate operator decision
+is required before executing the repaired revision.
 
 ## Discuss
 
@@ -13,6 +14,12 @@ byte equality failed. Both raw JSON files contain 176 entries. The only
 changed values are in the anonymous counter on the Docker NAT PREROUTING
 rule with handle 3. Packets changed from 800 to 804 and bytes from 189187 to
 190947. A read-only comparison of those files exercised the new comparator.
+
+R3-2C Attempt 001 stopped before namespace creation when the unprivileged
+runner could not stat `/proc/1/ns/net`. Its `NO_GO_PRESERVE_EVIDENCE` record
+and manifest remain at `~/HN-AISS-R3-2C-DISPOSABLE-firry16n`. The repair
+keeps the qualification criteria and records both launch and PID 1 inodes
+in the new run's evidence.
 
 ## Plan
 
@@ -49,7 +56,7 @@ there is no concurrent privileged namespace replacement.
 
 Run the following preflight as the ordinary operator. It checks the
 reviewed clean checkout, tool versions and worker status, and prints the
-candidate transaction without applying it.
+launch namespace inode and candidate transaction. This mode uses no sudo.
 
 ```sh
 cd /home/mishaz/Documents/homenet-aiss-r3-2c
@@ -62,7 +69,12 @@ PYTHONPATH="$PWD/src" "$R3_2C_PY" scripts/qualification/r3_2c.py \
 Only after separate authorization for this exact disposable run and after
 `PREFLIGHT_COMPLETE_NO_MUTATION`, use the following command from the same
 shell. The runner requests sudo itself for its fixed command inventory.
-Do not invoke the Python runner as root.
+Do not invoke the Python runner as root. After `sudo -v` succeeds, the
+runner reads `/proc/self/ns/net` as the ordinary user and obtains the PID 1
+inode via `sudo -n /usr/bin/stat -Lc %i /proc/1/ns/net`. A failed lookup,
+malformed inode, or mismatch stops the run before host snapshots or
+namespace creation. The same verified PID 1 inode is used for the later
+disposable namespace alias check.
 
 ```sh
 PYTHONPATH="$PWD/src" "$R3_2C_PY" scripts/qualification/r3_2c.py \

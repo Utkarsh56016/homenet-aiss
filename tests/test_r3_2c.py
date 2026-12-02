@@ -3,10 +3,12 @@ from copy import deepcopy
 import hashlib
 import json
 from pathlib import Path
+from subprocess import CompletedProcess
 from types import SimpleNamespace
 
 import pytest
 
+from scripts.qualification import r3_2c
 from scripts.qualification.r3_2c import Experiment, compare_host_nft, qualification_passed
 
 
@@ -142,3 +144,78 @@ def test_nft_write_requires_owned_receiver_inode(tmp_path, monkeypatch):
         ["sudo", "-n", "/usr/bin/ip", "netns", "exec", exp.r, *nft_write],
         ["sudo", "-n", *NFT_SNAPSHOT],
     ]
+
+
+@pytest.fixture
+def namespace_preflight(tmp_path, monkeypatch):
+    monkeypatch.setattr(Path, "home", lambda: tmp_path)
+    exp = Experiment(None, "a" * 40)
+    events = []
+    behavior = {"sudo_exit": 0, "stat_exit": 0, "stat_output": "4026531840\n", "self_error": False}
+
+    def user_stat(path):
+        events.append(("user stat", path))
+        if path == "/proc/1/ns/net" or behavior["self_error"]:
+            raise PermissionError(path)
+        assert path == "/proc/self/ns/net"
+        return SimpleNamespace(st_ino=4026531840)
+
+    def fake_raw(argv, **kwargs):
+        argv = tuple(argv)
+        events.append(argv)
+        if argv == r3_2c.WORKER_STATUS:
+            return CompletedProcess(argv, 0, "inactive\n", "")
+        if argv == ("sudo", "-v"):
+            return CompletedProcess(argv, behavior["sudo_exit"], "", "")
+        if argv == ("sudo", "-n", "/usr/bin/stat", "-Lc", "%i", "/proc/1/ns/net"):
+            return CompletedProcess(argv, behavior["stat_exit"], behavior["stat_output"], "")
+        if argv == ("sudo", "-n", *r3_2c.NFT_SNAPSHOT):
+            return CompletedProcess(argv, 0, json.dumps(BASE), "")
+        if argv[:5] == ("sudo", "-n", r3_2c.NETNS_EXE, "netns", "add"):
+            raise RuntimeError("test stopped at first namespace creation")
+        return CompletedProcess(argv, 0, "", "")
+
+    monkeypatch.setattr(r3_2c, "os", SimpleNamespace(
+        stat=user_stat, path=SimpleNamespace(lexists=lambda path: False),
+    ))
+    monkeypatch.setattr(r3_2c, "raw", fake_raw)
+    return exp, events, behavior
+
+
+def test_pid1_inode_uses_privileged_stat_after_authorization(namespace_preflight):
+    exp, events, _ = namespace_preflight
+    with pytest.raises(RuntimeError, match="test stopped at first namespace creation"):
+        exp.prepare()
+    assert events[:4] == [
+        r3_2c.WORKER_STATUS,
+        ("sudo", "-v"),
+        ("user stat", "/proc/self/ns/net"),
+        ("sudo", "-n", "/usr/bin/stat", "-Lc", "%i", "/proc/1/ns/net"),
+    ]
+    assert events[-1] == ("sudo", "-n", r3_2c.NETNS_EXE, "netns", "add", exp.r)
+    assert exp.results["launch_netns_inode"] == exp.results["host_pid1_netns_inode"] == 4026531840
+
+
+@pytest.mark.parametrize(("overrides", "error", "message"), [
+    ({"sudo_exit": 1}, RuntimeError, "sudo-check returned 1"),
+    ({"self_error": True}, PermissionError, "/proc/self/ns/net"),
+    ({"stat_exit": 1}, RuntimeError, "host-inode returned 1"),
+    ({"stat_output": "4026531841\n"}, RuntimeError, "differs from PID 1"),
+    ({"stat_output": ""}, RuntimeError, "invalid PID 1"),
+    ({"stat_output": "0\n"}, RuntimeError, "invalid PID 1"),
+    ({"stat_output": "4026531840\nextra\n"}, RuntimeError, "invalid PID 1"),
+])
+def test_identity_failure_prevents_namespace_mutation(namespace_preflight, overrides, error, message):
+    exp, events, behavior = namespace_preflight
+    behavior.update(overrides)
+    with pytest.raises(error, match=message):
+        exp.prepare()
+    exp.cleanup()
+    assert not exp.created
+    assert exp.results["namespaces_deleted"] is True
+    assert set(events) <= {
+        r3_2c.WORKER_STATUS,
+        ("sudo", "-v"),
+        ("user stat", "/proc/self/ns/net"),
+        ("sudo", "-n", "/usr/bin/stat", "-Lc", "%i", "/proc/1/ns/net"),
+    }
