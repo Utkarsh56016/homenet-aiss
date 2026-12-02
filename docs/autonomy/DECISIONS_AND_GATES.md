@@ -11,9 +11,9 @@
 | S9 laptop panel | TERMINAL-ONLY EVIDENCE ACCEPTED by operator | 54-file `SHA256SUMS` checked; no screenshots collected despite original runbook requesting them. |
 | A rootless supervisor | ROOTLESS PASS reported | 158 passing tests, injected driver, 25 sessions across restart. |
 | A real supervisor | **BOUNDED LAB ACCEPTED by operator** | 69-file sealed run: 23 sessions, 12 real owned ICMP packets, 20-minute observed service uptime, 0 failed sessions, old 21 session hashes unchanged across restart. |
-| B0 data/research contract | IN PROGRESS (Codex) | No scientific review or new detector authorization yet. |
+| B0 data/research contract | **DOCUMENTATION COMPLETE / FEATURE-ONLY ENGINEERING REVIEWED** | `607d821f`; proposed 5-second `B_DEVICE_WINDOW_V1`, independent event time, device binding and coverage abstention. [Review and B1 scope](B0_REVIEW_AND_B1_HANDOFF.md). No model-science, acquisition or live-inference authorization. |
 | S5/S6 canonical 115-feature compatibility | NO-GO | Historical feature semantics, packet event time and device binding unresolved. |
-| B1/B2/B3 new live-window detector | NOT IMPLEMENTED/NOT ACCEPTED | Proposed alternative requiring versioned protocol, approved training/splits and independent evaluation. |
+| B1/B2/B3 new live-window detector | NOT IMPLEMENTED/NOT ACCEPTED | Rootless B1 feature-only implementation is the next reviewed engineering step; B2 collection/training and B3 live shadow inference require independent acceptance. |
 | C autonomous shadow policy | NOT IMPLEMENTED | No continuous authorized live model scores to consume. |
 | R3-2C disposable kernel mechanism | PASS for disposable test | 3/0/3 reachability in isolated temporary namespace; NOT production action-worker qualification. |
 | D automatic lab containment | NOT AUTHORIZED | Production worker inactive and no S8 policy bridge approved. |
@@ -39,6 +39,7 @@
 | AD-004 | B0 evaluates a **new, separately versioned live-window model route** alongside the canonical N-BaIoT archaeological path. | 2018 115-vs-100 semantic mismatch, missing independent oracle, V1/V2 false-negative/false-alarm issues. | Provisional option, NOT approval to train, deploy, retune or claim superiority. |
 | AD-005 | New controller must use `MONITOR_ONLY -> SHADOW -> LAB_ARMED -> AUTO_LAB` transitions with explicit authority and fail-closed recovery. | Safety requirement, not current implemented behavior. | No AUTO_LAB before B3/C validation plus R3 actuation approvals. |
 | AD-006 | Keep all evidence, failure attempts and the manuscript provenance unchanged. | Reproducibility and paper traceability. | No edits to evidence roots, science freeze, accepted code gates. |
+| AD-007 | B0 feasibility documentation is complete; B1 may proceed solely as a rootless feature-only engineering increment. | Pushed `607d821f` architecture, protocol and feasibility review; [scope review](B0_REVIEW_AND_B1_HANDOFF.md). | Strict provenance/abstention; no live connection, training, model inference, R3 approval or research claim. |
 
 ## Outstanding source contradictions
 
@@ -50,7 +51,8 @@
 
 ## Future review checkpoints
 
-- [ ] B0 primary data-source inventory and research-protocol decision accepted or explicitly NO-GO
+- [x] B0 primary data-source inventory and proposed feature/protocol review **documented**; scientific validation/authorization not granted
+- [ ] B1 feature-only implementation accepted after independent golden fixture and negative tests
 - [ ] B1 schema/window/device/time semantics validated from independent fixtures
 - [ ] B2 benign false-alert and malicious detection held-out evaluations, resource costs and uncertainty approved
 - [ ] B3 real monitored source to shadow model scores with complete lineage, zero actuation
