@@ -78,3 +78,21 @@ Progress: ░░░░░░░░░░ [██████████] 100% o
 ## Dry-run release candidate engineering follow-up (2026-11-29)
 
 Core acceptance remains pending saved browser screenshots and completion of the required browser/recovery matrix. A separate isolated 274-test regression and clean-wheel offline service/restart check passed; see `docs/capstone/TEST_EVIDENCE.md`. The synthetic OOD protocol remains proposed and B6-B2 remains NOT_AUTHORIZED. This engineering status changes no frozen research outcome.
+
+## B6-B2 semantic qualification increment (2026-12-04)
+
+Scoped offline engineering authorization is recorded in
+`research/gates/b6b2-engineering-authorization-20261203.json`. The complete
+115-position mapping and pinned AfterImage comparison are recorded in
+`research/compatibility/b6b2-semantic-mapping.md`,
+`research/compatibility/b6b2-oracle-results.json`, and
+`docs/capstone/B6B2_PROVENANCE_DOSSIER.md`; the signed decision record is
+`research/gates/b6b2-semantic-qualification-20261204.json`.
+
+**Status:** `B6B2_CANONICAL_SEMANTIC_QUALIFICATION_NO_GO`.
+
+The engineering adapter remains available only as
+`ENGINEERING_UNQUALIFIED`; `STRICT_CANONICAL` remains fail-closed. Frozen-model
+packet inference, live capture, S8 activation, and enforcement remain disabled
+and unauthorized. This increment changes no frozen model, threshold, dataset,
+manuscript finding, or prior evidence.

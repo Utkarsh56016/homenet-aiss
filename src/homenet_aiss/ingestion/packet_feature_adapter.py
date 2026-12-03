@@ -172,10 +172,14 @@ class PacketFeatureAdapter:
         if not protocol or len(protocol) > 32 or any(ord(c) < 32 for c in protocol):
             raise AdapterInputError("packet protocol is missing or malformed")
         if protocol == "ARP":
-            src = self._mac(packet.src_mac, "src_mac")
-            dst = self._mac(packet.dst_mac, "dst_mac")
-            src_host = src
-            dst_host = dst
+            src_mac = self._mac(packet.src_mac, "src_mac")
+            dst_mac = self._mac(packet.dst_mac, "dst_mac")
+            # ARP carries both L2 and (when present) psrc/pdst identities. The
+            # H/HH/jitter families are host-IP keyed; only HpHp uses MAC keys.
+            src_host = self._ip(packet.src_ip, "src_ip") if packet.src_ip else src_mac
+            dst_host = self._ip(packet.dst_ip, "dst_ip") if packet.dst_ip else dst_mac
+            src = src_host
+            dst = dst_host
         else:
             # MI_dir's governed key includes the Ethernet source identity.  A
             # missing MAC is therefore an evidence gap, not a value to replace
@@ -198,8 +202,8 @@ class PacketFeatureAdapter:
         if port is not None:
             if not isinstance(port, int) or not 0 <= port <= 65535:
                 raise AdapterInputError("transport ports must be integers in [0, 65535]")
-            return f"{host}:{port}"
-        return f"{host}:{protocol}"
+            return f"{host}{port}"
+        return f"{host}{protocol}"
 
     @staticmethod
     def _one(stats: DampedStat1D) -> tuple[float, float, float]:
@@ -239,11 +243,11 @@ class PacketFeatureAdapter:
 
         src_mac = self._mac(packet.src_mac, "src_mac") if packet.src_mac else None
         dst_mac = self._mac(packet.dst_mac, "dst_mac") if packet.dst_mac else None
-        mi_key = f"{src_mac or src}|{src}"
+        mi_key = f"{src_mac or ''}{src}"
         h_key = src
         hp_src = self._endpoint(src, protocol, packet.src_port, src_mac)
         hp_dst = self._endpoint(dst, protocol, packet.dst_port, dst_mac)
-        hp_pair = f"{hp_src}\x1f{hp_dst}"
+        hp_pair = f"{src}{dst}"
         length = float(packet.packet_length)
 
         for lam in LAMBDAS:

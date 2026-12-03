@@ -97,3 +97,10 @@ imported by the adapter.
 No privileged operation was needed. No host networking, namespaces, firewall,
 routes, Docker/VPN state, or external endpoints were changed. No prior evidence,
 frozen model, manuscript file, or research result was modified.
+
+The subsequent complete-vector comparison is recorded in
+`research/compatibility/b6b2-oracle-results.json`: 575 values compared at
+`rtol=atol=1e-12`, with 129 mismatches concentrated in H/HH state wiring.
+The signed decision record is
+`research/gates/b6b2-semantic-qualification-20261204.json`. This preserves the
+canonical **NO-GO** decision and does not authorize frozen detector integration.

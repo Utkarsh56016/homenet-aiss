@@ -30,6 +30,11 @@ Canonical approval must still name the reviewer, timestamp, scope, artifact
 hashes, and authorization expiry. The engineering adapter may exist only as an
 explicitly unqualified fixture/replay component until that approval is granted.
 
+The completed engineering review is recorded as
+`research/gates/b6b2-semantic-qualification-20261204.json` with status `NO_GO`:
+the complete-vector comparison preserved 129 mismatches out of 575 comparisons,
+and the exact 2018 extractor lineage remains unavailable.
+
 ## S8/R3 action authorization
 
 This is a second, independent approval. It must specify:
