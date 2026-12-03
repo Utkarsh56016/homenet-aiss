@@ -10,11 +10,14 @@ on import or during planning.
 from __future__ import annotations
 
 from dataclasses import dataclass
+from datetime import datetime, timezone
+import json
 from pathlib import Path
 import time
 from typing import Any, Callable
 
 from homenet_aiss.ingestion.r3_authorization import AuthorizationBundle, AuthorizationError
+from homenet_aiss.ingestion.capture_backend import InstrumentedSocketFactory
 from homenet_aiss.ingestion.r3_qualification import QualificationBridge, QualificationSession, QualificationSourceConfig
 from homenet_aiss.ingestion.sniffer import LiveSniffer, get_git_commit_sha
 from homenet_aiss.operational_v1.runtime import OperationalRuntime
@@ -27,6 +30,8 @@ class StageAConfig:
     max_duration_seconds: float = 30.0
     evidence_dir: Path = Path("evidence/r3-stage-a")
     session_id: str = "R3-STAGE-A-PENDING"
+    readiness_timeout_seconds: float = 5.0
+    readiness_path: Path | None = None
 
     def source(self) -> QualificationSourceConfig:
         return QualificationSourceConfig(
@@ -78,6 +83,8 @@ class StageARunner:
         )
         bridge = QualificationBridge(session)
         runtime_started = False
+        capture_backend = InstrumentedSocketFactory() if self.sniffer_factory is None else None
+        capture_started = False
         evidence: Path
         try:
             if self.runtime is not None:
@@ -89,6 +96,7 @@ class StageARunner:
                 capture_session_id=session.session_id,
                 duration_seconds=source.max_duration_seconds,
                 sniffer_factory=self.sniffer_factory,
+                capture_socket_factory=capture_backend,
                 enqueue_observer=bridge.on_enqueue,
                 metadata_callback=self._runtime_callback(bridge),
                 queue_drop_observer=bridge.on_queue_drop,
@@ -96,18 +104,38 @@ class StageARunner:
             session.start()
             try:
                 sniffer.start()
+                capture_started = True
+                if capture_backend is not None:
+                    if not capture_backend.ready_event.wait(timeout=self.config.readiness_timeout_seconds):
+                        raise TimeoutError("capture socket did not become ready before workload release")
+                session.record_capture_ready()
+                if self.config.readiness_path is not None:
+                    self.config.readiness_path.parent.mkdir(parents=True, exist_ok=True)
+                    self.config.readiness_path.write_text(
+                        json.dumps({"session_id": session.session_id, "ready_utc": session.process["capture_ready_utc"]}, sort_keys=True) + "\n",
+                        encoding="utf-8",
+                    )
                 deadline = time.monotonic() + source.max_duration_seconds + 1.0
                 while sniffer.is_running and time.monotonic() < deadline:
                     time.sleep(0.05)
                 if sniffer.is_running:
                     sniffer.stop()
             except BaseException:
+                if capture_started and sniffer.is_running:
+                    try:
+                        sniffer.stop()
+                    except BaseException:
+                        pass
                 if session.state.value == "RUNNING":
                     session.request_stop("CAPTURE_ERROR")
                 evidence = session.finalize(buffered_or_unaccounted="UNKNOWN")
             else:
                 if session.state.value == "RUNNING":
                     session.request_stop("BOUNDED_DURATION")
+                if sniffer.capture_backend_snapshot is not None:
+                    session.record_backend_snapshot(sniffer.capture_backend_snapshot)
+                elif capture_backend is not None:
+                    session.record_backend_snapshot(capture_backend.snapshot().as_dict())
                 evidence = session.finalize()
         finally:
             if runtime_started and self.runtime is not None and self.runtime.state.value == "RUNNING":

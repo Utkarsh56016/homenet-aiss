@@ -7,6 +7,9 @@ import json
 
 import pytest
 
+from scapy.layers.inet import ICMP, IP
+from scapy.layers.l2 import Ether
+
 from homenet_aiss.ingestion.packet_types import PacketMetadata
 from homenet_aiss.ingestion.r3_qualification import (
     QualificationBridge,
@@ -147,3 +150,33 @@ def test_rootless_capture_metadata_to_runtime_to_api(tmp_path):
     assert response.status_code == 200
     assert response.json()["items"][0]["source_label"] == "LIVE_PACKET_OBSERVATION"
     assert response.json()["items"][0]["detector"]["model_version"].startswith("LIVE_OPERATIONAL_V1")
+
+
+def test_kernel_timestamp_sequence_and_supported_drop_snapshot_can_qualify(tmp_path):
+    session = _session(tmp_path)
+    session.start()
+    session.record_capture_ready(timestamp_utc="2026-12-04T00:00:00+00:00")
+    bridge = QualificationBridge(session)
+    packet = Ether(src="02:00:00:00:00:01", dst="02:00:00:00:00:02") / IP(src="10.250.42.10", dst="10.250.42.20") / ICMP(seq=7)
+    packet.time = 1796342400.123456
+    bridge.on_enqueue(packet, 1)
+    bridge.on_metadata(_metadata())
+    session.record_backend_snapshot({
+        "backend": "fixture-kernel-socket",
+        "scapy_version": "2.8.0",
+        "scapy_use_pcap": False,
+        "timestamp_support": "SO_TIMESTAMPNS_KERNEL",
+        "timestamp_clock_domain": "CLOCK_REALTIME",
+        "timestamp_precision": "nanoseconds",
+        "kernel_packet_count": 1,
+        "kernel_drop_count": 0,
+        "kernel_counter_source": "LINUX_PACKET_STATISTICS",
+        "ready": True,
+    })
+    session.request_stop("SUPPORTED_FIXTURE")
+    evidence = session.finalize()
+    payload = json.loads(evidence.read_text())
+    assert payload["qualification_status"] == "PASS"
+    assert payload["events"][0]["capture_timestamp_utc"] != "UNKNOWN"
+    assert payload["events"][0]["icmp_sequence"] == 7
+    assert payload["counters"]["kernel_capture_drops"] == 0

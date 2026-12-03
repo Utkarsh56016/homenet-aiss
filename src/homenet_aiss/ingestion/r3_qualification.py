@@ -73,34 +73,57 @@ def _sha256_file(path: Path) -> str:
     return digest.hexdigest()
 
 
-def process_provenance() -> dict[str, Any]:
-    """Capture process/executable identity without privileged inspection."""
-    executable = UNKNOWN
-    executable_sha256 = UNKNOWN
+def executable_identity() -> dict[str, str]:
+    """Return both the invoked interpreter path and the kernel-resolved path."""
+    invoked = sys.executable or UNKNOWN
     try:
-        executable = os.readlink("/proc/self/exe")
-        executable_path = Path(executable)
-        if executable_path.is_file():
-            executable_sha256 = _sha256_file(executable_path)
+        proc_link = os.readlink("/proc/self/exe")
+    except OSError:
+        proc_link = UNKNOWN
+    canonical = str(Path(invoked).resolve()) if invoked != UNKNOWN else UNKNOWN
+    if proc_link != UNKNOWN:
+        canonical = str(Path(proc_link).resolve())
+    digest = UNKNOWN
+    try:
+        digest = _sha256_file(Path(canonical))
     except OSError:
         pass
+    return {
+        "invoked_executable": invoked,
+        "canonical_executable": canonical,
+        "proc_self_exe": proc_link,
+        "executable_sha256": digest,
+    }
+
+
+def process_provenance() -> dict[str, Any]:
+    """Capture process/executable identity without privileged inspection."""
+    identity = executable_identity()
     try:
         namespace_inode = os.stat("/proc/self/ns/net").st_ino
     except OSError:
         namespace_inode = UNKNOWN
     return {
         "pid": os.getpid(),
-        "executable": executable,
-        "executable_sha256": executable_sha256,
+        "executable": identity["proc_self_exe"],
+        "invoked_executable": identity["invoked_executable"],
+        "canonical_executable": identity["canonical_executable"],
+        "proc_self_exe": identity["proc_self_exe"],
+        "executable_sha256": identity["executable_sha256"],
         "python": sys.version,
         "platform": platform.platform(),
         "git_commit": get_git_commit_sha(),
         "process_namespace_inode": namespace_inode,
         "timestamp_origin": "B5_APPLICATION_OBSERVATION_UTC",
         "capture_timestamp_support": UNKNOWN,
+        "capture_timestamp_clock_domain": UNKNOWN,
         "capture_timestamp_precision": UNKNOWN,
         "kernel_drop_counter": UNKNOWN,
         "kernel_drop_counter_source": UNKNOWN,
+        "kernel_packet_count": UNKNOWN,
+        "capture_ready": False,
+        "capture_ready_utc": UNKNOWN,
+        "capture_backend": UNKNOWN,
     }
 
 
@@ -111,6 +134,9 @@ class _PendingFrame:
     captured_length: int
     original_length: str = UNKNOWN
     truncation: str = UNKNOWN
+    capture_timestamp_utc: str = UNKNOWN
+    capture_timestamp_raw: str | int | float = UNKNOWN
+    icmp_sequence: int | str = UNKNOWN
 
 
 @dataclass
@@ -132,10 +158,12 @@ class QualificationSession:
     buffered_or_unaccounted: int | str = 0
     duplicate_count: int = 0
     ordinal_gap_count: int = 0
+    icmp_sequence_gap_count: int = 0
     _pending: dict[int, _PendingFrame] = field(default_factory=dict, repr=False)
     _events: list[dict[str, Any]] = field(default_factory=list, repr=False)
     _seen_digests: set[str] = field(default_factory=set, repr=False)
     _last_ordinal: int | None = field(default=None, repr=False)
+    _last_icmp_sequence: int | None = field(default=None, repr=False)
     _started_monotonic: float | None = field(default=None, repr=False)
 
     def start(self) -> None:
@@ -152,14 +180,40 @@ class QualificationSession:
         except Exception:
             raw = repr(raw_packet).encode("utf-8", "replace")
         digest = hashlib.sha256(raw).hexdigest()
+        capture_timestamp_raw: Any = getattr(raw_packet, "time", UNKNOWN)
+        capture_timestamp_utc = UNKNOWN
+        if capture_timestamp_raw != UNKNOWN:
+            try:
+                capture_timestamp_utc = datetime.fromtimestamp(float(capture_timestamp_raw), timezone.utc).isoformat()
+            except (TypeError, ValueError, OverflowError, OSError):
+                capture_timestamp_raw = UNKNOWN
+        icmp_sequence: int | str = UNKNOWN
+        try:
+            icmp = raw_packet.getlayer("ICMP") if hasattr(raw_packet, "getlayer") else None
+            value = getattr(icmp, "seq", None)
+            if value is not None:
+                icmp_sequence = int(value)
+        except (TypeError, ValueError, AttributeError):
+            icmp_sequence = UNKNOWN
         self.enqueue_count += 1
         if self._last_ordinal is not None and ordinal != self._last_ordinal + 1:
             self.ordinal_gap_count += max(1, ordinal - self._last_ordinal - 1)
         self._last_ordinal = ordinal
+        if isinstance(icmp_sequence, int):
+            if self._last_icmp_sequence is not None and icmp_sequence != self._last_icmp_sequence + 1:
+                self.icmp_sequence_gap_count += max(1, icmp_sequence - self._last_icmp_sequence - 1)
+            self._last_icmp_sequence = icmp_sequence
         if digest in self._seen_digests:
             self.duplicate_count += 1
         self._seen_digests.add(digest)
-        self._pending[ordinal] = _PendingFrame(ordinal=ordinal, digest=digest, captured_length=len(raw))
+        self._pending[ordinal] = _PendingFrame(
+            ordinal=ordinal,
+            digest=digest,
+            captured_length=len(raw),
+            capture_timestamp_utc=capture_timestamp_utc,
+            capture_timestamp_raw=capture_timestamp_raw,
+            icmp_sequence=icmp_sequence,
+        )
         if len(self._pending) > self.source.queue_capacity:
             self.buffered_or_unaccounted = UNKNOWN
             oldest = min(self._pending)
@@ -175,16 +229,31 @@ class QualificationSession:
             self.parse_errors += 1
         event = {
             "ordinal": ordinal if ordinal is not None else UNKNOWN,
-            "capture_timestamp_utc": UNKNOWN,
+            "capture_timestamp_utc": pending.capture_timestamp_utc if pending else UNKNOWN,
+            "capture_timestamp_raw": pending.capture_timestamp_raw if pending else UNKNOWN,
             "application_observation_timestamp_utc": metadata.timestamp_utc,
-            "timestamp_origin": "B5_APPLICATION_OBSERVATION_UTC",
+            "timestamp_origin": "SO_TIMESTAMPNS_KERNEL" if pending and pending.capture_timestamp_utc != UNKNOWN else "B5_APPLICATION_OBSERVATION_UTC",
             "frame_digest_sha256": pending.digest if pending else UNKNOWN,
             "captured_length": pending.captured_length if pending else UNKNOWN,
             "original_length": pending.original_length if pending else UNKNOWN,
             "truncation": pending.truncation if pending else UNKNOWN,
+            "icmp_sequence": pending.icmp_sequence if pending else UNKNOWN,
             "metadata": metadata.model_dump(),
         }
         self._events.append(event)
+
+    def record_capture_ready(self, *, timestamp_utc: str | None = None) -> None:
+        self.process["capture_ready"] = True
+        self.process["capture_ready_utc"] = timestamp_utc or datetime.now(timezone.utc).isoformat()
+
+    def record_backend_snapshot(self, snapshot: dict[str, Any]) -> None:
+        self.process["capture_backend"] = snapshot
+        self.process["capture_timestamp_support"] = snapshot.get("timestamp_support", UNKNOWN)
+        self.process["capture_timestamp_clock_domain"] = snapshot.get("timestamp_clock_domain", UNKNOWN)
+        self.process["capture_timestamp_precision"] = snapshot.get("timestamp_precision", UNKNOWN)
+        self.process["kernel_drop_counter"] = snapshot.get("kernel_drop_count", UNKNOWN)
+        self.process["kernel_drop_counter_source"] = snapshot.get("kernel_counter_source", UNKNOWN)
+        self.process["kernel_packet_count"] = snapshot.get("kernel_packet_count", UNKNOWN)
 
     def record_queue_drop(self) -> None:
         self.application_queue_drops += 1
@@ -212,9 +281,11 @@ class QualificationSession:
             or self.buffered_or_unaccounted != 0
             or self.application_queue_drops > 0
             or self.ordinal_gap_count > 0
+            or self.icmp_sequence_gap_count > 0
             or any(event["frame_digest_sha256"] == UNKNOWN for event in self._events)
-            or self.process["capture_timestamp_support"] == UNKNOWN
-            or self.process["kernel_drop_counter"] == UNKNOWN
+            or not self.process.get("capture_ready", False)
+            or self.process.get("capture_timestamp_support", UNKNOWN) == UNKNOWN
+            or self.process.get("kernel_drop_counter", UNKNOWN) == UNKNOWN
         )
         if incomplete:
             self.state = QualificationState.INCONCLUSIVE
@@ -236,6 +307,7 @@ class QualificationSession:
                 "buffered_or_unaccounted": self.buffered_or_unaccounted,
                 "duplicates": self.duplicate_count,
                 "ordinal_gaps": self.ordinal_gap_count,
+                "icmp_sequence_gaps": self.icmp_sequence_gap_count,
             },
             "events": self._events,
             "sealed_utc": datetime.now(timezone.utc).isoformat(),

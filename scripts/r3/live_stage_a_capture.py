@@ -38,6 +38,7 @@ def main() -> int:
     parser.add_argument("--db", type=Path, required=True)
     parser.add_argument("--session-id", required=True)
     parser.add_argument("--commit", required=True)
+    parser.add_argument("--readiness-file", type=Path, required=True)
     args = parser.parse_args()
 
     bundle = _load_bundle(args.authorization)
@@ -46,7 +47,7 @@ def main() -> int:
     runtime = OperationalRuntime(OperationalPipeline(detector=detector, store=store))
     runner = StageARunner(
         bundle,
-        StageAConfig(evidence_dir=args.evidence, session_id=args.session_id),
+        StageAConfig(evidence_dir=args.evidence, session_id=args.session_id, readiness_path=args.readiness_file),
         runtime=runtime,
         current_commit=args.commit,
     )

@@ -234,6 +234,7 @@ class LiveSniffer:
         duration_seconds: float | None = None,
         packet_count_limit: int | None = None,
         sniffer_factory: Callable[..., Any] | None = None,
+        capture_socket_factory: Callable[..., Any] | None = None,
         metadata_callback: Callable[[PacketMetadata], None] | None = None,
         enqueue_observer: Callable[[Any, int], None] | None = None,
         queue_drop_observer: Callable[[], None] | None = None,
@@ -254,6 +255,8 @@ class LiveSniffer:
         self.duration_seconds = duration_seconds
         self.packet_count_limit = packet_count_limit
         self._sniffer_factory = sniffer_factory or AsyncSniffer
+        self.capture_socket_factory = capture_socket_factory
+        self.capture_backend_snapshot: dict[str, Any] | None = None
         # Optional downstream observer.  When unset, the accepted B5 behavior
         # and event format are unchanged.  Observers must be non-enforcing.
         self.metadata_callback = metadata_callback
@@ -302,6 +305,7 @@ class LiveSniffer:
 
     def _packet_callback(self, pkt: Any) -> None:
         """Producer callback invoked by Scapy AsyncSniffer on packet reception."""
+        enqueued = False
         with self._lock:
             if not self._running:
                 return
@@ -309,6 +313,7 @@ class LiveSniffer:
             enqueue_ordinal = self._enqueue_ordinal
             try:
                 self._queue.put_nowait(pkt)
+                enqueued = True
             except queue.Full:
                 self.session_record.ingestion_queue_drop_count += 1
                 if self.queue_drop_observer is not None:
@@ -322,7 +327,7 @@ class LiveSniffer:
                 except Exception as err:
                     self._consumer_error = err
                     threading.Thread(target=self._background_stop, daemon=True).start()
-        if self.enqueue_observer is not None:
+        if enqueued and self.enqueue_observer is not None:
             try:
                 self.enqueue_observer(pkt, enqueue_ordinal)
             except BaseException as err:
@@ -428,6 +433,8 @@ class LiveSniffer:
                 }
                 if self.bpf_filter:
                     sniffer_kwargs["filter"] = self.bpf_filter
+                if self.capture_socket_factory is not None:
+                    sniffer_kwargs["L2socket"] = self.capture_socket_factory
 
                 self._sniffer_instance = self._sniffer_factory(**sniffer_kwargs)
                 if hasattr(self._sniffer_instance, "start"):
@@ -476,6 +483,13 @@ class LiveSniffer:
             except BaseException as err:
                 error = err
             finally:
+                if self.capture_socket_factory is not None and hasattr(self.capture_socket_factory, "snapshot"):
+                    try:
+                        snapshot = self.capture_socket_factory.snapshot()
+                        self.capture_backend_snapshot = snapshot.as_dict() if hasattr(snapshot, "as_dict") else dict(snapshot)
+                    except BaseException as err:
+                        if error is None:
+                            error = err
                 self._producer_done.set()
 
             if self._consumer_thread:
