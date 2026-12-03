@@ -18,6 +18,7 @@ from .blive0_contract import Frame, Receipt
 
 MAX_CAPTURE_BYTES = 2 * 1024 * 1024
 MAX_RECORDS = 4096
+MAX_REFERENCE_FRAME_BYTES = 65535  # Scapy's public raw-PCAP iterator limit.
 MAX_WINDOWS = 128
 CLOCK_TOLERANCE_NS = 1_000_000
 NS_PER_SECOND = 1_000_000_000
@@ -56,9 +57,11 @@ def _reference(pcap: bytes) -> tuple[int, int, tuple[_ReferencePacket, ...]]:
             except StopIteration as error:
                 raise ValueError("incomplete reference PCAP record header") from error
             captured, original = metadata.caplen, metadata.wirelen
+            if captured > MAX_REFERENCE_FRAME_BYTES:
+                raise ValueError("reference frame exceeds iterator byte limit")
             if len(raw) != captured or stream.tell() != position + 16 + captured:
                 raise ValueError("incomplete reference PCAP record payload")
-            if not 42 <= captured <= min(reader.snaplen, 65549) or captured != original:
+            if not 42 <= captured <= reader.snaplen or captured != original:
                 raise ValueError("truncated or invalid reference frame lengths")
             if not 0 <= metadata.usec < NS_PER_SECOND // resolution:
                 raise ValueError("invalid reference timestamp fraction")

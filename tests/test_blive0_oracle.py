@@ -165,6 +165,11 @@ def test_reference_truncation_and_record_cap_are_rejected():
         compare(pcap[:-1], frames, receipt, bindings)
     with pytest.raises(ValueError, match="record capacity|packet capacity"):
         compare(pcap[:24] + pcap[24:82] * 4097, (), receipt, bindings)
+    large_frame = FORWARD.ljust(65536, b"\x00")
+    header = pack("<IHHIIII", 0xA1B2C3D4, 2, 4, 0, 0, len(large_frame), 1)
+    record = pack("<IIII", BASE // NS, 0, len(large_frame), len(large_frame))
+    with pytest.raises(ValueError, match="iterator byte limit"):
+        qualify(header + record + large_frame, (), receipt, bindings)
 
 
 def test_reference_is_required_and_its_metadata_is_checked_independently():
