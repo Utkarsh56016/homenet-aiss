@@ -125,6 +125,22 @@ class CandidateReceipt:
                       or not _score(row["threshold"])):
             raise ValueError("invalid B3 model or threshold proof")
 
+        if proof:
+            # B3 carries the fields needed to reconstruct the canonical B2 calibration.
+            calibration = {
+                "schema": "B2_TEST_CALIBRATION_V1",
+                "purpose": TEST_ONLY,
+                "model_sha256": model,
+                "calibration_manifest_sha256": row["calibration_manifest_sha256"],
+                "quantile": 0.95,
+                "method": "higher",
+                "comparator": row["comparator"],
+                "threshold": row["threshold"],
+                "score_direction": row["score_direction"],
+            }
+            if threshold != digest(calibration):
+                raise ValueError("B3 calibration digest does not match the receipt")
+
         score, anomaly = row["score"], row["is_anomaly"]
         status, reason = row["status"], row["reason"]
         if status == "SCORED":

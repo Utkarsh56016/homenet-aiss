@@ -76,6 +76,19 @@ def test_malformed_receipt_never_creates_ledger(tmp_path, windows, key, value):
     assert not ledger.directory.exists()
 
 
+@pytest.mark.parametrize("changed", [
+    {"threshold": 6.0, "is_anomaly": False},
+    {"threshold": 1.0},
+    {"calibration_manifest_sha256": "0" * 64},
+])
+def test_calibration_manifest_must_match_approved_digest(tmp_path, windows, changed):
+    receipt, context = score_receipt(tmp_path / "b3", windows["eligible"])
+    ledger = ProposalLedger(tmp_path / "c0")
+    with pytest.raises(ValueError, match="calibration digest"):
+        propose(ledger, {**receipt, **changed}, context, WINDOW_NS)
+    assert not ledger.directory.exists()
+
+
 def test_strict_comparator_abstention_and_staleness(tmp_path, windows):
     ledger = ProposalLedger(tmp_path / "c0")
     receipt, context = score_receipt(tmp_path / "b3", windows["eligible"], score=2.0)
