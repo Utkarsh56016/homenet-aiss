@@ -211,3 +211,15 @@ firewall rule, namespace mutation, or policy-triggered live action was run.
 Status: `OPERATIONAL_BACKEND_ROOTLESS_PASS_STAGE_B_BLOCKED`.
 See `docs/capstone/FINAL_OPERATIONAL_BACKEND_ACCEPTANCE.md` for the acceptance
 matrix and exact preflight boundary. Canonical B6-B2 remains NO-GO.
+
+## Issue #16 completion increment (2026-12-04)
+
+Added an explicit operational score-to-risk policy, a namespace-local `tc`
+RATE_LIMIT transport with owner-scoped read-back/rollback, action-specific
+authorization validation, and the safe CLI `actions`/`logs` surfaces. Rootless
+BLOCK, RATE_LIMIT, watchdog, persistence, API and lifecycle seams remain
+passing. No Stage-B kernel action was executed: the required fresh approval
+must bind exact namespace/interface identities, owner, TTL, timeout evidence,
+watchdog, rollback and host snapshots.
+
+Status: `ISSUE16_ROOTLESS_PASS_STAGE_B_BLOCKED_ACTION_APPROVAL_PENDING`.

@@ -22,6 +22,7 @@ from homenet_aiss.operational_v1.action_boundary import (
     SimulatedActionExecutor,
 )
 from homenet_aiss.operational_v1.detector import OperationalDetector
+from homenet_aiss.operational_v1.policy import OPERATIONAL_POLICY_VERSION, OperationalRiskDecision, OperationalRiskPolicy
 from homenet_aiss.operational_v1.evaluation import EvaluationWindow, OperationalEvaluation, evaluate_detector, validate_split_disjointness
 from homenet_aiss.operational_v1.pipeline import OperationalPipeline
 from homenet_aiss.operational_v1.runtime import OperationalRuntime, RuntimeState
@@ -37,6 +38,9 @@ __all__ = [
     "ActionState",
     "OPERATIONAL_FEATURE_SCHEMA",
     "OperationalDetector",
+    "OPERATIONAL_POLICY_VERSION",
+    "OperationalRiskDecision",
+    "OperationalRiskPolicy",
     "EvaluationWindow",
     "OperationalEvaluation",
     "OperationalEventStore",

@@ -36,6 +36,7 @@ starts the S8 worker and never invokes privileged commands.
 | Typed detection-to-action contract | PASS | `tests/test_operational_actions.py` |
 | Idempotent SQLite lifecycle audit | PASS | Action event store tests |
 | S8 fake action seam | PASS | Reviewed S8 rootless tests and adapter test |
+| tc RATE_LIMIT transport | PASS (rootless) | `tests/test_tc_lab.py` |
 | Real nftables apply | BLOCKED | Requires separate Stage-B approval and supervised root worker |
 | Independent watchdog | PASS (implementation), NOT LIVE-QUALIFIED | `s8_worker.py`; no worker started |
 | Stage-B traffic-effect qualification | PENDING | Must be executed only from the R3 operator package |
@@ -52,6 +53,8 @@ homenet-aiss start --mode operational-replay --db runtime_data/operational_event
 homenet-aiss start --mode passive-live   # exits: R3 authorization required
 homenet-aiss lab preflight                # read-only gate; no mutation
 homenet-aiss lab status
+homenet-aiss actions --db runtime_data/operational_events.sqlite3
+homenet-aiss logs --db runtime_data/operational_events.sqlite3
 homenet-aiss stop
 homenet-aiss emergency-recover            # points to approved S8 procedure
 ```
@@ -76,6 +79,12 @@ Before any privileged operation, an operator must seal:
 The procedure must be run only in the owned disposable namespace topology.
 No host firewall, physical NIC, default route, VPN, DNS, or production worker
 may be modified.
+
+The BLOCK transport uses the reviewed timed nftables set; RATE_LIMIT uses a
+receiver-ingress `tc` police rule. Both reject foreign pre-existing state,
+bind to the receiver namespace identity, and require a fresh action-specific
+approval before apply. BLOCK and RATE_LIMIT must be qualified as separate
+cases with separate owners and evidence directories.
 
 ## Known limitations
 

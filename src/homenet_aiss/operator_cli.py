@@ -22,8 +22,12 @@ def build_parser() -> argparse.ArgumentParser:
     start.add_argument("--mode", choices=("offline", "operational-replay", "passive-live"), required=True)
     start.add_argument("--db", type=Path, default=Path("runtime_data/operational_events.sqlite3"))
     lab = commands.add_parser("lab", help="read-only lab preflight/status controls")
-    lab.add_argument("lab_command", choices=("preflight", "up", "verify", "scenario", "status", "down"))
+    lab.add_argument("lab_command", choices=("preflight", "up", "verify", "scenario", "action", "status", "down"))
     lab.add_argument("scenario_name", nargs="?")
+    actions = commands.add_parser("actions", help="list persisted action lifecycle events")
+    actions.add_argument("--db", type=Path, default=Path("runtime_data/operational_events.sqlite3"))
+    logs = commands.add_parser("logs", help="show local evidence/log locations")
+    logs.add_argument("--db", type=Path, default=Path("runtime_data/operational_events.sqlite3"))
     commands.add_parser("stop", help="stop only a process explicitly owned by this runtime")
     commands.add_parser("emergency-recover", help="show the separately authorized emergency procedure")
     return parser
@@ -62,6 +66,17 @@ def main(argv: list[str] | None = None) -> int:
             return 0
         print("lab resource mutation is unavailable from the safe entrypoint; use the separately approved R3/S8 runbook", file=sys.stderr)
         return 2
+    if args.command == "actions":
+        from homenet_aiss.operational_v1.store import OperationalEventStore
+        items, total = OperationalEventStore(args.db).list_action_events()
+        print(json.dumps({"items": items, "total_count": total,
+                          "execution_mode": "SIMULATED_OFFLINE",
+                          "enforcement_status": "NOT_AUTHORIZED"}, sort_keys=True))
+        return 0
+    if args.command == "logs":
+        print(json.dumps({"db": str(args.db), "evidence": "operator-owned runtime directory",
+                          "raw_capture": "not opened by this command"}, sort_keys=True))
+        return 0
     if args.command == "stop":
         print("no background process is owned by the safe entrypoint")
         return 0

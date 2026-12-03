@@ -13,6 +13,7 @@ from homenet_aiss.executor.network_actions import (
     Authorization,
     NetworkActionExecutor,
 )
+from homenet_aiss.executor.tc_lab import RateLimitExecutor, RateLimitRequest
 from homenet_aiss.operational_v1.action_boundary import (
     ActionBoundaryError,
     ActionReceipt,
@@ -86,4 +87,42 @@ class S8ActionExecutorAdapter:
             owner=low.owner,
             error=low.error,
         )
+
+
+class S8RateLimitActionExecutorAdapter:
+    """Rootless adapter for the reviewed tc fake/transport boundary."""
+
+    def __init__(self, executor: RateLimitExecutor, *, owner: str) -> None:
+        self.executor = executor
+        self.owner = owner
+
+    def _request(self, request: ActionRequest) -> RateLimitRequest:
+        if not request.authorization_reference:
+            raise ActionBoundaryError("RATE_LIMIT requires an exact Stage-B authorization")
+        return RateLimitRequest(
+            action_id=request.action_id,
+            owner=self.owner,
+            rate_kbit=256,
+            ttl_seconds=request.ttl_seconds,
+            namespace=request.namespace,
+            interface=request.interface,
+            source=request.source,
+            destination=request.destination,
+        )
+
+    def execute(self, request: ActionRequest) -> ActionReceipt:
+        request.validate()
+        if request.action != "RATE_LIMIT":
+            raise ActionBoundaryError("tc adapter supports only RATE_LIMIT")
+        low = self.executor.execute(self._request(request))
+        return ActionReceipt(request.action_id, low["status"], low["effect"], "LAB_EXECUTE",
+                             ActionState.ACTION_VERIFIED.value if low["status"] in {"VERIFIED", "IDEMPOTENT"} else ActionState.ACTION_FAILED.value,
+                             None, (ActionState.ACTION_AUTHORIZED.value, ActionState.ACTION_APPLIED.value,
+                                    ActionState.ACTION_VERIFIED.value), owner=request.authorization_reference)
+
+    def rollback(self, request: ActionRequest) -> ActionReceipt:
+        low = self.executor.rollback(request.action_id)
+        return ActionReceipt(request.action_id, low["status"], low["effect"], "LAB_EXECUTE",
+                             ActionState.ACTION_ROLLED_BACK.value, None,
+                             (ActionState.ACTION_ROLLED_BACK.value,), owner=request.authorization_reference)
 

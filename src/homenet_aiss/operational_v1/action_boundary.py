@@ -202,3 +202,20 @@ class ActionGateway:
                 record_once(ActionState.ACTION_FAILED, detail=f"unknown executor state: {state}")
         return receipt
 
+    def rollback(self, request: ActionRequest, *, expired: bool = False) -> ActionReceipt:
+        """Request owned-object rollback; expiry is an explicit lifecycle state."""
+        request.validate()
+        state = ActionState.ACTION_EXPIRED if expired else ActionState.ACTION_ROLLED_BACK
+        self._record(request, state)
+        try:
+            receipt = self.executor.rollback(request)
+        except Exception as exc:
+            self._record(request, ActionState.ACTION_FAILED, detail=str(exc))
+            raise
+        for item in receipt.history:
+            try:
+                self._record(request, ActionState(item))
+            except ValueError:
+                self._record(request, ActionState.ACTION_FAILED, detail=f"unknown rollback state: {item}")
+        return receipt
+
