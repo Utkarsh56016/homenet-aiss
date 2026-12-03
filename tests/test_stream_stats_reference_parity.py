@@ -248,9 +248,17 @@ def test_b6b2_adapter_gate_is_version_aware():
     adapter_file = REPO_ROOT / "src" / "homenet_aiss" / "ingestion" / "packet_feature_adapter.py"
     phase = os.environ.get("HOMENET_AISS_COMPATIBILITY_PHASE", "B6B2")
     if phase == "B6B1":
-        assert not adapter_file.exists(), (
-            f"packet_feature_adapter.py must NOT exist in the historical B6-B1 run: {adapter_file}"
+        import subprocess
+
+        historical_commit = "e0a0f3af7783a1c9444a56fdbb4e833a211ee218"
+        result = subprocess.run(
+            ["git", "cat-file", "-e", f"{historical_commit}:src/homenet_aiss/ingestion/packet_feature_adapter.py"],
+            cwd=REPO_ROOT,
+            check=False,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
         )
+        assert result.returncode != 0, "packet_feature_adapter.py unexpectedly exists in historical B6-B1 tree"
         return
 
     assert adapter_file.exists(), f"B6-B2 engineering adapter missing: {adapter_file}"

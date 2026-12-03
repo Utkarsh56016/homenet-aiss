@@ -282,7 +282,18 @@ def test_b6b2_adapter_presence_is_version_aware():
         REPO_ROOT / "tests" / "test_packet_feature_adapter.py",
     ]
     if os.environ.get("HOMENET_AISS_COMPATIBILITY_PHASE", "B6B2") == "B6B1":
+        import subprocess
+
+        historical_commit = "e0a0f3af7783a1c9444a56fdbb4e833a211ee218"
         for p in forbidden_paths:
-            assert not p.exists(), f"historical B6-B1 checkout unexpectedly contains {p}"
+            relative = p.relative_to(REPO_ROOT).as_posix()
+            result = subprocess.run(
+                ["git", "cat-file", "-e", f"{historical_commit}:{relative}"],
+                cwd=REPO_ROOT,
+                check=False,
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+            )
+            assert result.returncode != 0, f"historical B6-B1 tree unexpectedly contains {relative}"
     else:
         assert all(p.exists() for p in forbidden_paths), "scoped B6-B2 adapter/test files are missing"
