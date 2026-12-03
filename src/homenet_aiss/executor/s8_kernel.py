@@ -77,7 +77,9 @@ class Kernel:
             raise ActionError("unexpected receiver link topology")
         addresses = [(item["ifname"], addr["local"], addr["prefixlen"])
                      for item in topology["addresses"] for addr in item["addr_info"]]
-        if set(addresses) != {("lo", "127.0.0.1", 8), (INTERFACE, DESTINATION, 24)}:
+        # The reviewed disposable R3 topology uses the receiver's isolated
+        # /29 segment (10.250.42.16/29), not a host-wide /24.
+        if set(addresses) != {("lo", "127.0.0.1", 8), (INTERFACE, DESTINATION, 29)}:
             raise ActionError("unexpected receiver IPv4 addresses")
         for route in topology["routes"] + topology["ipv6_routes"]:
             if route.get("dst") in (None, "default") or "gateway" in route or "nexthops" in route:

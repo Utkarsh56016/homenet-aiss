@@ -14,7 +14,7 @@ OWNER = "a" * 32
 TOPOLOGY = {
     "links": [{"ifname": "lo"}, {"ifname": "ha-r0", "flags": ["UP"], "linkinfo": {"info_kind": "veth"}}],
     "addresses": [{"ifname": "lo", "addr_info": [{"local": "127.0.0.1", "prefixlen": 8}]},
-                  {"ifname": "ha-r0", "addr_info": [{"local": "10.250.42.20", "prefixlen": 24}]}],
+                  {"ifname": "ha-r0", "addr_info": [{"local": "10.250.42.20", "prefixlen": 29}]}],
     "routes": [], "ipv6_routes": [], "rules": [],
 }
 APPROVED = worker.Approval("test", OWNER, 1, 42, "boot", "kernel", "nft",
