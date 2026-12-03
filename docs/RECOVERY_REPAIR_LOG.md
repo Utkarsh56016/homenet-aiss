@@ -30,8 +30,10 @@ packets, experimental detectors, or S8 actions.
 
 ## Verification outcome
 
-The focused runtime/API suite passed 82 tests. The full repository suite ran 362
-tests: 329 passed and 33 failed because this clean checkout intentionally lacks
+The focused runtime/API suite passed 82 tests. The baseline full repository
+suite at `d0e2ab9` ran 362 tests: 329 passed and 33 failed. The final exact
+commit run collected 364 tests: 331 passed and the same 33 failed because this
+clean checkout intentionally lacks
 large ignored portability/workload artifacts and the other eight device model
 sets. Those failures are pre-existing input-availability failures, not launcher
 failures; the focused suite provisions the trusted Danmini archive and passes.

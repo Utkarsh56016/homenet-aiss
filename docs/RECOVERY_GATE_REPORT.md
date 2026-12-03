@@ -5,7 +5,7 @@
 | Safe offline runtime integration | **PASS** | launcher/API/demo regression suite: 82 passed |
 | Frozen artifact/schema integrity | **PASS for provisioned Danmini seed 42** | existing recovery helper, manifest SHA-256 checks, demo dry-run |
 | Service persistence/restart/error paths | **PASS for existing supported scope** | existing service/API and running-service regressions included in 82-test run |
-| Full repository regression | **PARTIAL / ENVIRONMENT-BLOCKED** | 329 passed, 33 failures classified in `RECOVERY_FULL_SUITE_CLASSIFICATION.md`; all are unavailable ignored portability/workload/eight-device artifacts |
+| Full repository regression | **PARTIAL / ENVIRONMENT-BLOCKED** | Final exact-commit run: 331 passed, 33 failed (364 collected); the same 33 failures are classified in `RECOVERY_FULL_SUITE_CLASSIFICATION.md` |
 | Fresh-checkout provisioning | **PASS for supported demo** | `RECOVERY_ARTIFACT_REQUIREMENTS.md`, `provision` command, manifest/hash-checked recovery |
 | Live packet → canonical 115-feature inference | **NO-GO / NOT IMPLEMENTED** | B6-A/B6-B1/S6 compatibility decisions remain unchanged |
 | Experimental V1/V2 detector promotion | **NO-GO** | shadow-only research contract preserved |
