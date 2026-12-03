@@ -1,11 +1,14 @@
 """Independently sealed candidate events and reference PCAP for offline comparison."""
 
 from hashlib import sha256
+import json
+
+from homenet_aiss.ingestion.monitor import FILTER
 
 from .b1_contract import canonical_bytes
 from .blive0_cli import MAX_PCAP_BYTES, MAX_RECEIPT_BYTES, _frames
 from .blive0_contract import Receipt
-from .blive0_oracle import qualify
+from .blive0_oracle import _compare, qualify
 
 CANDIDATE_SCHEMA = "BLIVE1_CANDIDATE_SEAL_V1"
 REFERENCE_SCHEMA = "BLIVE1_REFERENCE_SEAL_V1"
@@ -41,7 +44,44 @@ def _sealed(record, schema, hash_name, data):
     return actual, None if legacy else receipt_hash, receipt
 
 
-def qualify_sealed(candidate_events, candidate_seal, reference_pcap, reference_seal, bindings):
+def _review_instrumentation(instrumentation, candidate):
+    """Check recorded clock and counters; unresolved capture remains inconclusive."""
+    reasons = {"SOURCE_AUTHENTICITY_NOT_ESTABLISHED"}
+    samples = instrumentation.get("clock_samples")
+    if type(samples) is not list or len(samples) < 2 or len(samples) > 8192:
+        reasons.add("CLOCK_SAMPLES_MISSING_OR_INVALID")
+    else:
+        previous = None
+        for sample in samples:
+            fields = ("utc_ns", "monotonic_ns", "boottime_ns", "uncertainty_ns")
+            if (type(sample) is not dict or set(sample) != set(fields)
+                    or any(type(sample[name]) is not int or sample[name] < 0 for name in fields)
+                    or sample["uncertainty_ns"] > 20_000_000):
+                reasons.add("CLOCK_SAMPLES_MISSING_OR_INVALID")
+                break
+            if previous is not None:
+                elapsed = sample["monotonic_ns"] - previous["monotonic_ns"]
+                allowance = 20_000_000 + sample["uncertainty_ns"] + previous["uncertainty_ns"]
+                if (elapsed <= 0 or elapsed > 1_000_000_000 or any(
+                        abs(sample[field] - previous[field] - elapsed) > allowance
+                        for field in ("utc_ns", "boottime_ns"))):
+                    reasons.add("CLOCK_DISCONTINUITY_OR_SAMPLING_GAP")
+            previous = sample
+        for sample, boundary in ((samples[0], candidate.ready), (samples[-1], candidate.stopped)):
+            if (type(sample) is not dict or boundary is None
+                    or any(sample.get(name) != getattr(boundary, name)
+                           for name in ("utc_ns", "monotonic_ns", "boottime_ns"))):
+                reasons.add("CLOCK_BOUNDARY_MISMATCH")
+    stats = instrumentation.get("socket_stats")
+    if (type(stats) is not dict or stats.get("kernel_drops") != candidate.kernel_drops
+            or stats.get("kernel_drops") is None):
+        reasons.add("KERNEL_COUNTER_UNKNOWN_OR_INCONSISTENT")
+    if instrumentation.get("capture_completeness") != "ESTABLISHED":
+        reasons.add("CAPTURE_COMPLETENESS_UNKNOWN")
+    return reasons
+
+
+def _compare_sealed(candidate_events, candidate_seal, reference_pcap, reference_seal, bindings, *, purpose):
     """Check separate source artifacts and run the existing fixture-only oracle.
 
     Legacy oracle receipts require the reference hash in both inputs. Temporary
@@ -52,6 +92,12 @@ def qualify_sealed(candidate_events, candidate_seal, reference_pcap, reference_s
     candidate envelopes additionally bind the instrumentation. Hashes
     check consistency only and do not authenticate the sources or observations.
     """
+    if purpose == "OFFLINE_REVIEW":
+        if (type(candidate_seal) is not dict
+                or candidate_seal.get("schema") != INSTRUMENTED_CANDIDATE_SCHEMA
+                or type(reference_seal) is not dict
+                or reference_seal.get("schema") != REFERENCE_SCHEMA_V2):
+            raise ValueError("offline review requires independently sealed V3 candidate and V2 reference")
     instrumentation_hash = None
     if type(candidate_seal) is dict and candidate_seal.get("schema") == INSTRUMENTED_CANDIDATE_SCHEMA:
         if set(candidate_seal) != {"schema", "candidate_event_sha256", "receipt_sha256",
@@ -79,8 +125,40 @@ def qualify_sealed(candidate_events, candidate_seal, reference_pcap, reference_s
                                     reference_pcap)
     candidate_receipt = Receipt.from_mapping({**candidate, "pcap_sha256": pcap_hash})
     reference_receipt = Receipt.from_mapping({**reference, "pcap_sha256": pcap_hash})
-    result = qualify(reference_pcap, _frames(candidate_events), candidate_receipt, bindings,
-                     reference_receipt=reference_receipt)
+    if purpose == "TEST_ONLY":
+        result = qualify(reference_pcap, _frames(candidate_events), candidate_receipt, bindings,
+                         reference_receipt=reference_receipt)
+    else:
+        if ({binding.ip for binding in bindings} != {"10.250.42.10", "10.250.42.20"}
+                or candidate_receipt.scope.interface != "ha-o0"
+                or reference_receipt.scope.interface != "ha-o0"
+                or candidate_receipt.scope.filter_sha256 != sha256(FILTER.encode()).hexdigest()
+                or reference_receipt.scope.filter_sha256 != sha256(FILTER.encode()).hexdigest()):
+            raise ValueError("offline review requires the approved owned-lab tap and endpoints")
+        frames = _frames(candidate_events)
+        result = _compare(reference_pcap, frames, candidate_receipt, bindings,
+                          reference_receipt=reference_receipt, expected_purpose="OFFLINE_REVIEW")
+        result["schema"] = "B_LIVE1_OFFLINE_REVIEW_REPORT_V1"
+        result["purpose"] = "OFFLINE_REVIEW"
+        for loss in (result["loss"], result["reference_loss"]):
+            if loss is not None:
+                for counter in loss.values():
+                    if counter["status"] == "FIXTURE_REPORTED":
+                        counter["status"] = "SOURCE_REPORTED"
+        review_reasons = _review_instrumentation(instrumentation, candidate_receipt)
+        # V2 reference receipts include endpoint samples, not a periodic clock trace.
+        review_reasons.add("REFERENCE_PERIODIC_CLOCK_SAMPLES_UNAVAILABLE")
+        review_reasons.add("REFERENCE_INSTRUMENTATION_UNVERIFIED")
+        if any(after.event_time_ns < before.event_time_ns for before, after in zip(frames, frames[1:])):
+            review_reasons.add("EVENT_TIMESTAMP_REVERSED")
+        result["reasons"] = sorted(set(result["reasons"]) | review_reasons)
+        result["status"] = "INELIGIBLE"
+        for window in result["windows"]:
+            window["reasons"] = sorted(set(window["reasons"]) | review_reasons)
+            window["status"] = "INELIGIBLE"
+        result["limitations"] = ["ARTIFACT_HASHES_DO_NOT_AUTHENTICATE_CAPTURE",
+                                 "LIVE_SOURCE_QUALIFICATION_REQUIRES_SEPARATE_REVIEW"]
+
     result["provenance"]["candidate_event_sha256"] = event_hash
     result["provenance"]["candidate_instrumentation_sha256"] = instrumentation_hash
     result["provenance"]["reference_pcap_sha256"] = pcap_hash
@@ -94,3 +172,32 @@ def qualify_sealed(candidate_events, candidate_seal, reference_pcap, reference_s
     )
     result["provenance"]["legacy_receipt_hashes_are_internal_adapters"] = True
     return result
+
+
+
+def qualify_sealed(candidate_events, candidate_seal, reference_pcap, reference_seal, bindings):
+    """Compare independently sealed TEST_ONLY fixture evidence."""
+    return _compare_sealed(candidate_events, candidate_seal, reference_pcap, reference_seal,
+                           bindings, purpose="TEST_ONLY")
+
+
+def review_sealed(candidate_events, candidate_seal, reference_pcap, reference_seal, bindings, *,
+                  candidate_seal_bytes, finalized_bytes):
+    """Compare finalized evidence for offline review without qualifying live capture."""
+    if (type(candidate_seal_bytes) is not bytes or len(candidate_seal_bytes) > MAX_INSTRUMENTATION_BYTES
+            or type(finalized_bytes) is not bytes or len(finalized_bytes) > 4096):
+        raise ValueError("candidate finalization evidence missing or oversized")
+    try:
+        seal_on_disk = json.loads(candidate_seal_bytes)
+        marker = json.loads(finalized_bytes)
+    except (ValueError, UnicodeDecodeError) as error:
+        raise ValueError("malformed candidate finalization evidence") from error
+    if seal_on_disk != candidate_seal or type(marker) is not dict:
+        raise ValueError("candidate finalized seal does not match supplied receipt")
+    if (set(marker) != {"schema", "event_sha256", "candidate_seal_sha256"}
+            or marker["schema"] != "BLIVE1_CANDIDATE_FINAL_V1"
+            or marker["event_sha256"] != sha256(candidate_events).hexdigest()
+            or marker["candidate_seal_sha256"] != sha256(candidate_seal_bytes).hexdigest()):
+        raise ValueError("candidate finalization marker mismatch")
+    return _compare_sealed(candidate_events, candidate_seal, reference_pcap, reference_seal,
+                           bindings, purpose="OFFLINE_REVIEW")

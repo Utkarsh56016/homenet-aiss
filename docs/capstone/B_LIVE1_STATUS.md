@@ -62,3 +62,37 @@ B-LIVE1_ROOTLESS_ENGINEERING is BLOCKED and R2_PROCEDURE_REVIEW is
 BLOCKED. LIVE_SOURCE_QUALIFICATION and B2_SCIENTIFIC_EVALUATION remain
 PENDING. OPERATIONAL_B3 remains NO-GO and D_R3_ACTUATION remains
 NOT_AUTHORIZED. See [R2 review draft](B_LIVE1_R2_REVIEW_DRAFT.md).
+
+## Stop-boundary and offline-review increment
+
+The scoped collector now records RUNNING, STOP_REQUESTED, BOUNDED_DRAIN,
+CLOSED and INCONCLUSIVE. Its drain is bounded to 512 reads and 100 ms.
+Application queue drops, kernel socket counters, delivered frames, persisted
+frames, late packets and an unknown unaccounted tail are distinct. A zero
+read or zero kernel drop count does not establish capture completeness.
+The worker has a deadline and parent-death handling. The event file and
+candidate seal are finalized before a final marker binding both artifacts.
+A successful process exit and validated marker are both required for a
+completed artifact set. Failed or ambiguous finalization remains unusable.
+
+A separate OFFLINE_REVIEW path checks V3 candidate and independently sealed
+reference receipts against the shared packet and coverage checks. It
+requires the exact finalized marker and checks the approved filter. Review
+results remain INELIGIBLE because source authenticity and reference
+instrumentation are unestablished. TEST_ONLY retains its fixture-only
+contract. Neither path can establish LIVE_SOURCE_QUALIFICATION.
+
+The collector uses an externally approved inherited host network namespace
+descriptor rather than PID 1. It checks selected committed source files,
+a pinned interpreter and the mapped libpcap file. Python imports happen
+before verification and transitive dependencies and mapped in-memory bytes
+are not verified. Runtime source identity therefore remains UNKNOWN. The
+operator must independently establish the host pin. Capture timestamps,
+actual interface counter semantics and capture buffer completeness remain
+unknown until independent interface-specific validation.
+
+The scoped code is rootless tested. B-LIVE1_ROOTLESS_ENGINEERING remains
+BLOCKED for the exact executed-code identity and reviewed production-ready
+capture lifecycle. R2_PROCEDURE_REVIEW remains BLOCKED. The command inventory
+in the R2 draft remains a review proposal with unresolved capture entry and
+bounded reference supervision.

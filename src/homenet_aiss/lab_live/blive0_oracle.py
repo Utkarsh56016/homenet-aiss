@@ -179,7 +179,7 @@ def _loss(receipt: Receipt, reasons: set[str], *, prefix: str = "") -> dict:
     return result
 
 
-def qualify(
+def _compare(
     pcap: bytes,
     frames: tuple[Frame, ...],
     receipt: Receipt,
@@ -187,19 +187,22 @@ def qualify(
     *,
     reference_receipt: Receipt | None = None,
     previous: Receipt | None = None,
+    expected_purpose: str,
 ) -> dict:
     """Compare an independently supplied PCAP and proposed event/coverage metadata.
 
     FIXTURE_PASS describes consistency only. This offline path cannot authenticate
     capture origin, packet loss, observations outside the tap or live qualification.
     """
-    if not isinstance(receipt, Receipt) or receipt.purpose != "TEST_ONLY":
-        raise ValueError("qualification harness requires an explicit TEST_ONLY receipt")
+    if not isinstance(receipt, Receipt) or receipt.purpose != expected_purpose:
+        if expected_purpose == "TEST_ONLY":
+            raise ValueError("qualification harness requires an explicit TEST_ONLY receipt")
+        raise ValueError(f"comparison requires an explicit {expected_purpose} receipt")
     if previous is not None and not isinstance(previous, Receipt):
         raise ValueError("previous receipt must use the capture contract")
     if reference_receipt is not None and (not isinstance(reference_receipt, Receipt)
-                                          or reference_receipt.purpose != "TEST_ONLY"):
-        raise ValueError("reference receipt must use the TEST_ONLY capture contract")
+                                          or reference_receipt.purpose != expected_purpose):
+        raise ValueError(f"reference receipt must use the {expected_purpose} capture contract")
     if type(frames) is not tuple or len(frames) > MAX_RECORDS or any(not isinstance(item, Frame) for item in frames):
         raise ValueError("bounded tuple of capture frames required")
     resolution, snaplen, reference = _reference(pcap)
@@ -347,3 +350,17 @@ def qualify(
         "reference_coverage": reference_coverage,
         "windows": windows,
     }
+
+
+def qualify(
+    pcap: bytes,
+    frames: tuple[Frame, ...],
+    receipt: Receipt,
+    bindings: tuple[Binding, ...],
+    *,
+    reference_receipt: Receipt | None = None,
+    previous: Receipt | None = None,
+) -> dict:
+    """Run the existing test-only fixture qualification."""
+    return _compare(pcap, frames, receipt, bindings, reference_receipt=reference_receipt,
+                    previous=previous, expected_purpose="TEST_ONLY")
