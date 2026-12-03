@@ -7,6 +7,22 @@ from homenet_aiss.ingestion.monitor import FILTER, Scope
 from homenet_aiss.lab_live import blive1_pcap as pcap
 
 
+
+def _fixture_runtime_snapshot():
+    """Synthetic provenance for tests using a fake capture backend."""
+    return {
+        "schema": "BLIVE1_FILE_MAPPING_INVENTORY_V1",
+        "status": "TEST_ONLY_INJECTED",
+        "files": [{
+            "path": "synthetic://capture-backend",
+            "sha256": "f" * 64,
+        }],
+        "in_memory_code_verified": False,
+        "python_imports_verified": False,
+        "skipped_nonfile_executable_mappings": 0,
+    }
+
+
 class FakeLibpcap:
     def __init__(self, fail=None):
         self.fail = fail
@@ -374,6 +390,9 @@ def test_synthetic_acquisition_is_refused_by_fixture_only_oracle(tmp_path, monke
 
     monkeypatch.setattr(runner, "_host_check", lambda scope: None)
     monkeypatch.setattr(runner, "RestrictedPcap", FakeSource)
+    monkeypatch.setattr(
+        runner, "current_process_snapshot", _fixture_runtime_snapshot
+    )
     monkeypatch.setattr(runner, "clock_sample", clock)
     options = {"host_inode": 1, "observer_inode": 2, "ifindex": 3, "bridge_ifindex": 4,
                "peer_ifindex": 5, "boot_id": "test-boot", "duration": 5, "output": str(tmp_path),
@@ -419,6 +438,9 @@ def test_acquisition_failure_closes_source_and_leaves_no_receipt(tmp_path, monke
 
     monkeypatch.setattr(runner, "_host_check", lambda scope: None)
     monkeypatch.setattr(runner, "RestrictedPcap", CrashingSource)
+    monkeypatch.setattr(
+        runner, "current_process_snapshot", _fixture_runtime_snapshot
+    )
     monkeypatch.setattr(runner, "clock_sample", clock)
     options = {"host_inode": 1, "observer_inode": 2, "ifindex": 3,
                "bridge_ifindex": 4, "peer_ifindex": 5, "boot_id": "test-boot",

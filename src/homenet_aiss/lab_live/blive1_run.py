@@ -28,11 +28,13 @@ from .b1_contract import Binding, canonical_bytes, digest
 from .blive0_contract import ClockSample, Frame, Receipt, Scope
 from .blive1_pcap import RestrictedPcap
 from .blive1_integrity import verify_committed_files, verify_executable, verify_host_anchor
+from .blive1_runtime_inventory import current_process_snapshot
 
 SOURCE_PATHS = (
     "src/homenet_aiss/lab_live/blive1_run.py",
     "src/homenet_aiss/lab_live/blive1_pcap.py",
     "src/homenet_aiss/lab_live/blive1_integrity.py",
+    "src/homenet_aiss/lab_live/blive1_runtime_inventory.py",
     "src/homenet_aiss/lab_live/b1_contract.py",
     "src/homenet_aiss/lab_live/blive0_contract.py",
     "src/homenet_aiss/ingestion/monitor.py",
@@ -140,6 +142,7 @@ def _capture(options):
     packet_queue = queue.Queue(maxsize=QUEUE_SIZE)
     source.open()
     try:
+        runtime_after_open = current_process_snapshot()
         check_host()
         ready = clock_sample()
         previous = ready
@@ -207,6 +210,7 @@ def _capture(options):
         stats = source.stats()
     finally:
         source.close()
+    runtime_after_close = current_process_snapshot()
     output = Path(options["output"])
     event_bytes = b"".join(canonical_bytes(asdict(event)) + b"\n" for event in events)
     scope_record = Scope(options["boot_id"], options["observer_inode"], options["ifindex"], "ha-o0",
@@ -214,7 +218,7 @@ def _capture(options):
                          hashlib.sha256(FILTER.encode()).hexdigest(), options["binding_sha256"])
     legacy = asdict(Receipt(options["segment_id"], scope_record, "0" * 64, options["commit"],
                             _boundary(ready), _boundary(stopped), stats["kernel_drops"],
-                            None, 0, len(events), purpose="OFFLINE_REVIEW"))
+                            0, 0, len(events), purpose="OFFLINE_REVIEW"))
     legacy.pop("pcap_sha256")
     metadata = {"receipt": legacy, "clock_samples": samples, "socket_stats": stats,
                 "lifecycle": ["RUNNING", "STOP_REQUESTED", "BOUNDED_DRAIN", "CLOSED", "INCONCLUSIVE"],
@@ -227,6 +231,19 @@ def _capture(options):
                 "buffered_or_unaccounted_at_shutdown": "UNKNOWN",
                 "capture_completeness": "UNKNOWN",
                 "dependency_integrity": "UNKNOWN",
+                "runtime_file_mappings": {
+                    "schema": "BLIVE1_CAPTURE_PROCESS_MAPPINGS_V1",
+                    "after_backend_open": runtime_after_open,
+                    "after_backend_close": runtime_after_close,
+                    "after_backend_open_sha256": digest(runtime_after_open),
+                    "after_backend_close_sha256": digest(runtime_after_close),
+                    "file_set_changed": (
+                        digest(runtime_after_open["files"])
+                        != digest(runtime_after_close["files"])
+                    ),
+                    "in_memory_code_verified": False,
+                    "assessment": "ON_DISK_MAPPING_IDENTITIES_ONLY",
+                },
                 "capture_bytes": total_bytes, "clock_uncertainty_units": "nanoseconds",
                 "scope_filter": FILTER, "packet_queue_capacity": QUEUE_SIZE}
     event_hash = hashlib.sha256(event_bytes).hexdigest()

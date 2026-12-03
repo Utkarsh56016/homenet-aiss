@@ -10,6 +10,23 @@ from homenet_aiss.lab_live import blive1_run as runner
 from homenet_aiss.lab_live.b1_contract import Binding, digest
 from homenet_aiss.lab_live.blive1_pcap import Packet
 
+
+
+def _fixture_runtime_snapshot():
+    """Synthetic provenance for tests using a fake capture backend."""
+    return {
+        "schema": "BLIVE1_FILE_MAPPING_INVENTORY_V1",
+        "status": "TEST_ONLY_INJECTED",
+        "files": [{
+            "path": "synthetic://capture-backend",
+            "sha256": "f" * 64,
+        }],
+        "in_memory_code_verified": False,
+        "python_imports_verified": False,
+        "skipped_nonfile_executable_mappings": 0,
+    }
+
+
 BINDINGS = [
     Binding("sender", "test", "02:00:00:00:00:01", "10.250.42.10", 0, 20_000_000_000),
     Binding("receiver", "test", "02:00:00:00:00:02", "10.250.42.20", 0, 20_000_000_000),
@@ -55,6 +72,9 @@ def prepare(monkeypatch, source):
                 "boottime_ns": value, "uncertainty_ns": 0}
     monkeypatch.setattr(runner, "_host_check", lambda scope: None)
     monkeypatch.setattr(runner, "RestrictedPcap", Source)
+    monkeypatch.setattr(
+        runner, "current_process_snapshot", _fixture_runtime_snapshot
+    )
     monkeypatch.setattr(runner, "clock_sample", clock)
 
 
@@ -74,7 +94,15 @@ def test_drain_preserves_pre_stop_frames_and_marks_uncertain(tmp_path, monkeypat
     assert metadata["late_packets_after_stop"] == 1
     assert metadata["application_queue_drops"] == 0
     assert metadata["buffered_or_unaccounted_at_shutdown"] == "UNKNOWN"
-    assert sealed["receipt"]["queue_drops"] is None
+    assert sealed["receipt"]["queue_drops"] == 0
+    mappings = metadata["runtime_file_mappings"]
+    assert mappings["schema"] == "BLIVE1_CAPTURE_PROCESS_MAPPINGS_V1"
+    assert mappings["after_backend_open"]["status"] == "TEST_ONLY_INJECTED"
+    assert mappings["after_backend_close"]["status"] == "TEST_ONLY_INJECTED"
+    assert mappings["after_backend_open_sha256"] == digest(mappings["after_backend_open"])
+    assert mappings["after_backend_close_sha256"] == digest(mappings["after_backend_close"])
+    assert mappings["in_memory_code_verified"] is False
+    assert metadata["dependency_integrity"] == "UNKNOWN"
 
 
 def test_empty_nonblocking_read_is_not_completion_proof(tmp_path, monkeypatch):
@@ -177,3 +205,25 @@ def test_supervised_fork_retains_operator_descriptors(monkeypatch):
     finally:
         os.close(read_fd)
         os.close(write_fd)
+
+
+def test_runtime_inventory_failure_prevents_finalization(
+    tmp_path, monkeypatch
+):
+    source = {"records": [None], "timeouts": []}
+    prepare(monkeypatch, source)
+
+    def rejected_inventory():
+        raise ValueError("runtime mapping identity mismatch")
+
+    monkeypatch.setattr(
+        runner, "current_process_snapshot", rejected_inventory
+    )
+
+    with pytest.raises(ValueError, match="runtime mapping identity"):
+        runner._capture(options(tmp_path))
+
+    assert source["closed"]
+    assert not (tmp_path / "events.jsonl").exists()
+    assert not (tmp_path / "candidate-seal.json").exists()
+    assert not (tmp_path / "finalized.json").exists()
