@@ -17,6 +17,7 @@ from homenet_aiss.ingestion.r3_lab import DisposableTopologyController, Topology
 
 
 COMMIT = "a" * 64
+GIT_COMMIT = "a" * 40
 FILTER = "ip and icmp and src host 10.250.42.10 and dst host 10.250.42.20"
 
 
@@ -82,6 +83,13 @@ def test_pre_creation_requires_explicit_approval_and_expiry():
         _approval(plan, approved=False).validate(current_commit=COMMIT, now=datetime(2029, 1, 2, tzinfo=timezone.utc))
     with pytest.raises(AuthorizationError):
         _approval(plan, expires="2028-01-01T00:00:00Z").validate(current_commit=COMMIT, now=datetime(2029, 1, 2, tzinfo=timezone.utc))
+
+
+def test_pre_creation_accepts_actual_git_sha1_length():
+    plan = TopologyPlan()
+    approval = _approval(plan)
+    approval = PreCreationApproval(**{key: value for key, value in approval.as_dict().items() if key != "schema"} | {"commit_sha": GIT_COMMIT})
+    approval.validate(current_commit=GIT_COMMIT, now=datetime(2029, 1, 2, tzinfo=timezone.utc))
 
 
 def test_bundle_requires_post_creation_identity_seal(tmp_path):

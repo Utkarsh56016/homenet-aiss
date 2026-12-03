@@ -24,6 +24,7 @@ from typing import Any, Mapping
 UNKNOWN = "UNKNOWN"
 _NAME = re.compile(r"^[a-z][a-z0-9-]{0,30}$")
 _IFACE = re.compile(r"^[a-z][a-z0-9-]{0,14}$")
+_COMMIT = re.compile(r"^(?:[0-9a-f]{40}|[0-9a-f]{64})$")
 _SHA256 = re.compile(r"^[0-9a-f]{64}$")
 
 
@@ -90,8 +91,8 @@ class PreCreationApproval:
     def validate(self, *, current_commit: str | None = None, now: datetime | None = None) -> None:
         if not self.experiment_id or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{2,100}", self.experiment_id):
             raise AuthorizationError("invalid experiment id")
-        if not _SHA256.fullmatch(self.commit_sha):
-            raise AuthorizationError("commit must be a 64-character lowercase SHA-256")
+        if not _COMMIT.fullmatch(self.commit_sha):
+            raise AuthorizationError("commit must be a 40-character Git SHA-1 or 64-character object hash")
         if current_commit is not None and self.commit_sha != current_commit:
             raise AuthorizationError("approval commit does not match current commit")
         if not self.namespace_names or len(set(self.namespace_names)) != len(self.namespace_names):
