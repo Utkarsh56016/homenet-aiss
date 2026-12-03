@@ -25,6 +25,14 @@ from homenet_aiss.ingestion.r3_qualification import (
     QualificationSourceConfig,
     QualificationState,
 )
+from homenet_aiss.ingestion.r3_authorization import (
+    AuthorizationBundle,
+    AuthorizationError,
+    PostCreationIdentitySeal,
+    PreCreationApproval,
+)
+from homenet_aiss.ingestion.r3_lab import DisposableTopologyController, TopologyPlan
+from homenet_aiss.ingestion.r3_stage_a import StageAConfig, StageARunner
 
 __all__ = [
     "CaptureEvent",
@@ -44,4 +52,12 @@ __all__ = [
     "QualificationSession",
     "QualificationSourceConfig",
     "QualificationState",
+    "AuthorizationBundle",
+    "AuthorizationError",
+    "PostCreationIdentitySeal",
+    "PreCreationApproval",
+    "DisposableTopologyController",
+    "TopologyPlan",
+    "StageAConfig",
+    "StageARunner",
 ]

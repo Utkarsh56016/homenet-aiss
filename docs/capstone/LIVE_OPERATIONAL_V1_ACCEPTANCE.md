@@ -21,7 +21,7 @@ artifacts, frozen thresholds, B6-B2 findings, or S8 code paths.
 | Offline frozen 115-feature behavior | PRESERVED | existing decision service unchanged |
 | API/dashboard operational feed | PASS | Torch-free operational API test; status/events fields verified |
 | R3 qualification instrumentation | PASS (rootless) | `tests/test_r3_qualification.py`; unknown capture/kernel semantics fail closed |
-| Disposable topology and authorization package | READY FOR REVIEW | `LIVE_OPERATIONAL_V1_R3_PACKAGE.md` and authorization template |
+| Two-stage authorization and disposable topology plan | PASS (rootless) | `tests/test_r3_authorization.py`, `tests/test_r3_stage_a.py`, package/runbook |
 | LIVE_SOURCE_QUALIFICATION | BLOCKED_NOT_AUTHORIZED | no completed immutable R3 authorization or live evidence |
 | B6-B2 canonical compatibility | NO-GO | prior signed qualification remains authoritative |
 | S8 enforcement | NOT_AUTHORIZED | no worker/action dispatch or networking performed |
@@ -29,8 +29,8 @@ artifacts, frozen thresholds, B6-B2 findings, or S8 code paths.
 ## Commands
 
 ```bash
-PYTHONPATH=src .venv/bin/pytest -q tests/test_operational_v1.py tests/test_operational_v1_api.py tests/test_live_ingestion.py tests/test_action_simulator.py tests/test_b6a_feature_contract.py tests/test_b6b2_semantic_oracle.py tests/test_packet_feature_adapter.py tests/test_pcap_replay.py tests/test_stream_stats_reference_parity.py
-# 79 passed
+PYTHONPATH=src .venv/bin/pytest -q tests/test_r3_authorization.py tests/test_r3_stage_a.py tests/test_r3_qualification.py tests/test_operational_v1.py tests/test_operational_v1_api.py tests/test_live_ingestion.py tests/test_action_simulator.py tests/test_b6a_feature_contract.py tests/test_b6b2_semantic_oracle.py tests/test_packet_feature_adapter.py tests/test_pcap_replay.py tests/test_stream_stats_reference_parity.py
+# 98 passed in the current rootless focused suite (including Stage-A authorization/topology tests).
 PYTHONPATH=src .venv/bin/python -m homenet_aiss.operational_v1.cli --db /tmp/ops.sqlite3
 # LIVE_OPERATIONAL_V1 fixture records=1 ... action_mode=SIMULATED_OFFLINE enforcement_status=NOT_AUTHORIZED
 python -m py_compile src/homenet_aiss/operational_v1/*.py tests/test_operational_v1*.py

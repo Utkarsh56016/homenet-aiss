@@ -129,3 +129,11 @@ template are reviewable, but no namespace, capture socket, traffic generator,
 firewall, or production worker has been executed. `LIVE_SOURCE_QUALIFIED`
 remains pending a completed immutable operator authorization and observed
 evidence package.
+
+The R3 Stage-A tooling now enforces a two-stage authorization boundary:
+`PreCreationApproval` gates only the exact disposable namespace/argv plan;
+`PostCreationIdentitySeal` binds actual inodes, interfaces, routes, capture
+provenance, watchdog and cleanup identities before capture. Rootless topology
+planning, fail-closed gating, callback wiring, and immutable templates are
+covered by `tests/test_r3_authorization.py` and `tests/test_r3_stage_a.py`.
+No privileged operation or live packet capture has been executed.

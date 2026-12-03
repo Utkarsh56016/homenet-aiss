@@ -93,3 +93,39 @@ re-run the health endpoint after restart and inspect the SQLite WAL files. A
 future live qualification must define an external watchdog and an emergency
 rollback before receiving authorization; this runbook does not provide that
 authorization.
+
+## R3 Stage-A preparation (operator approval required; not executed)
+
+The disposable lab is a source → gateway → receiver topology owned entirely by
+the approved namespaces. Use `TopologyPlan.commands()` to render the exact
+argv inventory. The plan uses `hn-aiss-source`, `hn-aiss-gateway`,
+`hn-aiss-receiver`, veths `ha-s0`, `ha-gs`, `ha-gr`, `ha-r0`, private
+`10.250.42.0/29`, `10.250.42.8/29`, and `10.250.42.16/29`, with source
+`10.250.42.10`, receiver `10.250.42.20`, and namespace-local gateway
+forwarding. It does not alter the host default route, physical interfaces,
+VPN, DNS, firewall, or host routes.
+
+Approval is two-stage. Before creation, seal an immutable
+`PreCreationApproval` containing the exact commit, names, argv tuples,
+30-second maximum, host baseline hash, rollback, operator and expiry. After
+creation, seal a `PostCreationIdentitySeal` containing actual namespace inodes,
+ifindexes/MACs, addresses, routes, capture executable/library hashes, exact
+ICMP filter, evidence path, and independent watchdog/cleanup identities.
+`StageARunner` refuses to start without both records and a matching digest; no
+inode or interface may be guessed and no `/proc/1` fallback is permitted.
+
+Once separately approved, run the read-only preflight, execute only the
+approved argv tuples, collect the post-creation seal, and start the runner with
+a fresh evidence directory. The runner connects B5 observers to
+`QualificationSession`, feeds the existing operational 18-feature runtime, and
+keeps actions simulated. B5 currently reports application-observation time
+and unsupported kernel loss (`UNKNOWN`), so a real run remains
+`INCONCLUSIVE` until the backend proves those capabilities.
+
+At the 30-second deadline, stop capture, bounded-drain callbacks, atomically
+seal evidence, stop the operational runtime, and verify API/dashboard records.
+Use a separately supervised watchdog and fresh-process reverse-order cleanup.
+Compare pre/post namespace, links, addresses, routes and host firewall
+snapshots. Any mismatch, timeout, unknown ownership, failed cleanup, or
+incomplete evidence is a failure stop. This task did not execute the procedure
+and did not create namespaces or open a capture socket.
