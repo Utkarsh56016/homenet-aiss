@@ -34,6 +34,7 @@ scripts/*
 !scripts/validate-manuscript-static.cjs
 !scripts/validate-rq4-governance.cjs
 !scripts/validate-rq4-governance.test.cjs
+!scripts/homenet-aiss.sh
 !scripts/research/
 !scripts/research/analyze_rq1_integrated_results.py
 !scripts/research/run_rq4_pilot.py
@@ -92,6 +93,7 @@ venv/
 *.sqlite3
 *.db
 runtime_data/
+.homenet-aiss-runtime/
 var/
 
 # ============================================================
