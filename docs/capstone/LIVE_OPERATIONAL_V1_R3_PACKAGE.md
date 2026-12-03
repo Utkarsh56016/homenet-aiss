@@ -105,8 +105,9 @@ veth names `ha-s0`, `ha-gs`, `ha-gr`, `ha-r0`, private `/29` ranges, a
 30-second maximum, host-baseline hash, rollback text, operator identity, and
 expiry. `TopologyPlan.commands()` is the canonical no-shell command inventory:
 it contains no host default route, physical NIC, firewall, VPN, DNS, or host
-routing operation; forwarding is enabled only inside the approved gateway
-namespace.
+routing operation. The source-side gateway is `10.250.42.9/29` (same subnet
+as `10.250.42.10`); the receiver-side gateway is `10.250.42.17/29`.
+Forwarding is enabled only inside the approved gateway namespace.
 
 The pre-creation record is validated before resource creation. After creation,
 the operator must independently record the externally pinned host namespace

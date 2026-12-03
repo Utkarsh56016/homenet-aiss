@@ -101,8 +101,9 @@ the approved namespaces. Use `TopologyPlan.commands()` to render the exact
 argv inventory. The plan uses `hn-aiss-source`, `hn-aiss-gateway`,
 `hn-aiss-receiver`, veths `ha-s0`, `ha-gs`, `ha-gr`, `ha-r0`, private
 `10.250.42.0/29`, `10.250.42.8/29`, and `10.250.42.16/29`, with source
-`10.250.42.10`, receiver `10.250.42.20`, and namespace-local gateway
-forwarding. It does not alter the host default route, physical interfaces,
+`10.250.42.10`, receiver `10.250.42.20`, gateway addresses `10.250.42.9` and
+`10.250.42.17`, and namespace-local gateway forwarding. It does not alter the
+host default route, physical interfaces,
 VPN, DNS, firewall, or host routes.
 
 Approval is two-stage. Before creation, seal an immutable

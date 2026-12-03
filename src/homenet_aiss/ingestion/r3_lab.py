@@ -25,7 +25,7 @@ class TopologyPlan:
     receiver_veth: str = "ha-r0"
     source_address: str = "10.250.42.10/29"
     receiver_address: str = "10.250.42.20/29"
-    gateway_source_address: str = "10.250.42.1/29"
+    gateway_source_address: str = "10.250.42.9/29"
     gateway_receiver_address: str = "10.250.42.17/29"
 
     def commands(self) -> tuple[tuple[str, ...], ...]:
@@ -50,7 +50,7 @@ class TopologyPlan:
             ("ip", "-n", self.gateway_namespace, "link", "set", self.gateway_receiver_veth, "up"),
             ("ip", "-n", self.receiver_namespace, "link", "set", self.receiver_veth, "up"),
             ("ip", "netns", "exec", self.gateway_namespace, "sysctl", "-w", "net.ipv4.ip_forward=1"),
-            ("ip", "-n", self.source_namespace, "route", "add", "10.250.42.16/29", "via", "10.250.42.1"),
+            ("ip", "-n", self.source_namespace, "route", "add", "10.250.42.16/29", "via", "10.250.42.9"),
             ("ip", "-n", self.receiver_namespace, "route", "add", "10.250.42.8/29", "via", "10.250.42.17"),
         )
 
