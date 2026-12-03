@@ -2,10 +2,11 @@
 
 | Gate | Decision | Evidence |
 | --- | --- | --- |
-| Safe offline runtime integration | **PASS** | `tests/test_runtime_launcher.py`; focused suite 71 passed |
+| Safe offline runtime integration | **PASS** | launcher/API/demo regression suite: 82 passed |
 | Frozen artifact/schema integrity | **PASS for provisioned Danmini seed 42** | existing recovery helper, manifest SHA-256 checks, demo dry-run |
-| Service persistence/restart/error paths | **PASS for existing supported scope** | existing service/API and running-service regressions included in 71-test run |
-| Full repository regression | **PARTIAL / ENVIRONMENT-BLOCKED** | 329 passed, 33 failures due intentionally absent ignored portability/workload/eight-device artifacts |
+| Service persistence/restart/error paths | **PASS for existing supported scope** | existing service/API and running-service regressions included in 82-test run |
+| Full repository regression | **PARTIAL / ENVIRONMENT-BLOCKED** | 329 passed, 33 failures classified in `RECOVERY_FULL_SUITE_CLASSIFICATION.md`; all are unavailable ignored portability/workload/eight-device artifacts |
+| Fresh-checkout provisioning | **PASS for supported demo** | `RECOVERY_ARTIFACT_REQUIREMENTS.md`, `provision` command, manifest/hash-checked recovery |
 | Live packet → canonical 115-feature inference | **NO-GO / NOT IMPLEMENTED** | B6-A/B6-B1/S6 compatibility decisions remain unchanged |
 | Experimental V1/V2 detector promotion | **NO-GO** | shadow-only research contract preserved |
 | S8 production worker or enforcement | **NOT AUTHORIZED** | API capabilities remain `network_enforcement_available=false`; launcher has no privileged path |
@@ -19,6 +20,10 @@ artifacts. Those files are intentionally ignored and must be recovered from a
 trusted archive under the relevant experiment procedure; this increment does
 not copy or commit them. B-LIVE compatibility, approved anomalous fixture
 selection, live capture, and any action authorization remain separate gates.
+
+`.planning/STATE.md` still records B6-B1 parity accepted, B6-B2 not authorized,
+offline B1-B3 acceptance, and deferred hardware/live work. This recovery branch
+does not modify those research decisions.
 
 ## Next operator verification
 

@@ -23,6 +23,14 @@ python -m homenet_aiss.demo.recover_artifacts \
   --device Danmini_Doorbell --seed 42
 ```
 
+The equivalent release launcher command (from the checkout root) is:
+
+```sh
+./scripts/homenet-aiss.sh provision \
+  --source /absolute/path/to/trusted/attempt_001 \
+  --device Danmini_Doorbell --seed 42
+```
+
 The helper checks the manifest and every SHA-256 before linking bytes and never
 replaces a different existing artifact. The raw model files are ignored by
 Git and must not be committed.

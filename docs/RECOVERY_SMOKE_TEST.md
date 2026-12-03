@@ -14,9 +14,12 @@ PYTHONPATH=src .venv/bin/pytest -q \
   tests/test_runtime_launcher.py
 ```
 
-The expected result after this increment is 71 passed (the service restart test
+The expected result after this increment is 82 passed (the service restart test
 is skipped when artifacts are not provisioned). The baseline before launcher
-changes was 69 passed with the same artifact set.
+changes was 69 passed with the same artifact set. The two additional launcher
+tests cover stale-owner recovery and port-conflict cleanup; the launcher test
+also verifies restart, model provenance, persisted event lookup, six stage
+records, and the simulated receipt.
 
 ```sh
 PYTHONPATH=src .venv/bin/python -m homenet_aiss.demo \
