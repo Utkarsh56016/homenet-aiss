@@ -235,6 +235,8 @@ class LiveSniffer:
         packet_count_limit: int | None = None,
         sniffer_factory: Callable[..., Any] | None = None,
         metadata_callback: Callable[[PacketMetadata], None] | None = None,
+        enqueue_observer: Callable[[Any, int], None] | None = None,
+        queue_drop_observer: Callable[[], None] | None = None,
     ) -> None:
         if not interface or not isinstance(interface, str):
             raise ValueError(
@@ -255,6 +257,9 @@ class LiveSniffer:
         # Optional downstream observer.  When unset, the accepted B5 behavior
         # and event format are unchanged.  Observers must be non-enforcing.
         self.metadata_callback = metadata_callback
+        self.enqueue_observer = enqueue_observer
+        self.queue_drop_observer = queue_drop_observer
+        self._enqueue_ordinal = 0
 
         self._lock = threading.RLock()
         self._running = False
@@ -300,16 +305,30 @@ class LiveSniffer:
         with self._lock:
             if not self._running:
                 return
+            self._enqueue_ordinal += 1
+            enqueue_ordinal = self._enqueue_ordinal
             try:
                 self._queue.put_nowait(pkt)
             except queue.Full:
                 self.session_record.ingestion_queue_drop_count += 1
+                if self.queue_drop_observer is not None:
+                    try:
+                        self.queue_drop_observer()
+                    except BaseException as err:
+                        self._consumer_error = err
                 drops = self.session_record.ingestion_queue_drop_count
                 try:
                     self.logger.log_queue_drop(total_drops=drops, queue_size=self.queue_size)
                 except Exception as err:
                     self._consumer_error = err
                     threading.Thread(target=self._background_stop, daemon=True).start()
+        if self.enqueue_observer is not None:
+            try:
+                self.enqueue_observer(pkt, enqueue_ordinal)
+            except BaseException as err:
+                with self._lock:
+                    self._consumer_error = err
+                threading.Thread(target=self._background_stop, daemon=True).start()
 
     def _consumer_worker(self) -> None:
         try:

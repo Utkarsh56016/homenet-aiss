@@ -89,3 +89,8 @@ source/destination/filter, maximum TTL, watchdog identity, authorized action
 class, rollback command, host snapshots, connectivity checks, evidence path,
 and explicit `R3_AUTHORIZED=true`. Without that record the result is
 `BLOCKED_NOT_AUTHORIZED`.
+
+The repository contains the unapproved placeholder
+`research/gates/live-operational-v1-r3-authorization-template.json`. It has no
+operator, inode, binary hash, watchdog, evidence directory, or approval time;
+it cannot authorize execution.

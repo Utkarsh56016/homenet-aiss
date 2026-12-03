@@ -61,6 +61,13 @@ For the read-only FastAPI console use
 The exact disposable topology, preflight, watchdog, and authorization template
 are in `docs/capstone/LIVE_OPERATIONAL_V1_R3_PACKAGE.md`.
 
+For a rootless qualification rehearsal, construct a
+`QualificationSession`/`QualificationBridge`, pass
+`bridge.on_enqueue`, `bridge.on_metadata`, and `bridge.on_queue_drop` to the
+optional B5 observer hooks, then call `request_stop()` and `finalize()` into a
+new evidence directory. The resulting JSON is sealed atomically and will be
+`INCONCLUSIVE` while capture-time timestamps or kernel counters are `UNKNOWN`.
+
 ## Required operator review before any live-source work
 
 No live command is approved by this document. A future R2/R3 review must pin a

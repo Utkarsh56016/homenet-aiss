@@ -20,7 +20,9 @@ artifacts, frozen thresholds, B6-B2 findings, or S8 code paths.
 | B5 regression | PASS | `tests/test_live_ingestion.py`: 31 passed |
 | Offline frozen 115-feature behavior | PRESERVED | existing decision service unchanged |
 | API/dashboard operational feed | PASS | Torch-free operational API test; status/events fields verified |
-| LIVE_SOURCE_QUALIFICATION | PENDING | no live capture executed; timestamp origin is application observation |
+| R3 qualification instrumentation | PASS (rootless) | `tests/test_r3_qualification.py`; unknown capture/kernel semantics fail closed |
+| Disposable topology and authorization package | READY FOR REVIEW | `LIVE_OPERATIONAL_V1_R3_PACKAGE.md` and authorization template |
+| LIVE_SOURCE_QUALIFICATION | BLOCKED_NOT_AUTHORIZED | no completed immutable R3 authorization or live evidence |
 | B6-B2 canonical compatibility | NO-GO | prior signed qualification remains authoritative |
 | S8 enforcement | NOT_AUTHORIZED | no worker/action dispatch or networking performed |
 

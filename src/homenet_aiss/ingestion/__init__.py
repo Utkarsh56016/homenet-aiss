@@ -19,6 +19,12 @@ from homenet_aiss.ingestion.sniffer import (
     generate_session_id,
     list_available_interfaces,
 )
+from homenet_aiss.ingestion.r3_qualification import (
+    QualificationBridge,
+    QualificationSession,
+    QualificationSourceConfig,
+    QualificationState,
+)
 
 __all__ = [
     "CaptureEvent",
@@ -34,4 +40,8 @@ __all__ = [
     "get_utc_timestamp_iso",
     "list_available_interfaces",
     "normalize_mac",
+    "QualificationBridge",
+    "QualificationSession",
+    "QualificationSourceConfig",
+    "QualificationState",
 ]

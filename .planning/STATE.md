@@ -113,3 +113,19 @@ the accepted offline decision store, or S8 enforcement. Records are labeled
 `LIVE_PACKET_OBSERVATION` with `ENGINEERING_ONLY`, `SIMULATED_OFFLINE`, and
 `NOT_AUTHORIZED` boundaries. Live acquisition, threshold tuning, privileged
 networking, and containment require separate operator authorization.
+
+## R3 LIVE_SOURCE qualification readiness (2026-12-04)
+
+Rootless qualification instrumentation now records process/executable identity,
+pre-enqueue ordinals, raw-frame digests, application observation timestamps,
+queue drops, duplicate/gap evidence, bounded drain state, and immutable JSON
+evidence. Unsupported capture-time timestamps and kernel-loss counters remain
+`UNKNOWN`; such sessions are explicitly `INCONCLUSIVE`.
+
+Status: `R3_PROCEDURE_READY_BLOCKED_NOT_AUTHORIZED`.
+
+The disposable topology, preflight, watchdog, rollback, and authorization
+template are reviewable, but no namespace, capture socket, traffic generator,
+firewall, or production worker has been executed. `LIVE_SOURCE_QUALIFIED`
+remains pending a completed immutable operator authorization and observed
+evidence package.
