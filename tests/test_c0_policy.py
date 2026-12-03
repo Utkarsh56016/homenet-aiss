@@ -111,6 +111,16 @@ def test_immutable_comparison_only_proposal_with_scope_and_ttl(tmp_path, windows
     assert propose(restored, receipt, context, emitted.expires_ns - 1) == emitted
     expired = propose(restored, receipt, context, emitted.expires_ns)
     assert expired.status == "SUPPRESSED" and expired.reason == "PROPOSAL_EXPIRED_OR_FUTURE"
+    reversed_clock = propose(ProposalLedger(ledger.directory), receipt, context, emitted.expires_ns - 1)
+    assert reversed_clock.reason == "C0_CLOCK_REVERSED" and reversed_clock.proposal_id is None
+
+
+def test_stale_source_replay_advances_existing_ledger_clock(tmp_path, windows):
+    receipt, context = score_receipt(tmp_path / "b3", windows["eligible"])
+    sink = tmp_path / "c0"
+    assert propose(ProposalLedger(sink), receipt, context, WINDOW_NS).status == "REVIEW_CONTEXT"
+    assert propose(ProposalLedger(sink), receipt, context, WINDOW_NS + MAX_AGE_NS).reason == "STALE_OR_FUTURE_SOURCE"
+    assert propose(ProposalLedger(sink), receipt, context, WINDOW_NS + 1).reason == "C0_CLOCK_REVERSED"
 
 
 def test_binding_conflict_model_rebound_and_context_pin(tmp_path, windows):

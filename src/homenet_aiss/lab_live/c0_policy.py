@@ -213,7 +213,7 @@ class ProposalLedger:
         )
         if event.status == "ABSTAINED":
             return replace(result, reason="B3_ABSTAINED")
-        if now_ns < event.evaluated_at_ns or now_ns >= event.window_end_ns + MAX_AGE_NS:
+        if now_ns < event.evaluated_at_ns:
             return replace(result, reason="STALE_OR_FUTURE_SOURCE")
         approved = (event.device_id, event.binding_sha256, event.model_sha256, event.threshold_sha256)
         if context is None:
@@ -224,12 +224,14 @@ class ProposalLedger:
             return replace(result, reason="CONTEXT_BINDING_MISMATCH")
 
         root = self.directory
+        path = root / DB_NAME
+        if now_ns >= event.window_end_ns + MAX_AGE_NS and not path.exists():
+            return replace(result, reason="STALE_OR_FUTURE_SOURCE")
         if root.resolve() != root:
             raise ValueError("C0 ledger directory must not traverse a symlink")
         root.mkdir(mode=0o700, exist_ok=True)
         if root.stat().st_uid != os.getuid() or root.stat().st_mode & 0o077:
             raise ValueError("C0 ledger requires a dedicated private directory")
-        path = root / DB_NAME
         journal = path.with_name(DB_NAME + "-journal")
         for entry in root.iterdir():
             info = entry.lstat()
@@ -263,6 +265,8 @@ class ProposalLedger:
                     "device_id TEXT NOT NULL, seen_ns INTEGER NOT NULL, issued_ns INTEGER, "
                     "body BLOB NOT NULL, body_sha TEXT NOT NULL)"
                 )
+                conn.execute("CREATE TABLE clock (id INTEGER PRIMARY KEY CHECK (id=1), high_ns INTEGER NOT NULL)")
+                conn.execute("INSERT INTO clock VALUES (1, 0)")
             elif current_app != APP_ID:
                 raise ValueError("path is not a C0 ledger")
             return self._record(conn, event, context, result, now_ns)
@@ -275,6 +279,7 @@ class ProposalLedger:
         existing = conn.execute(
             "SELECT input_sha, body, body_sha FROM decisions WHERE window_id=?", (event.window_id,)
         ).fetchone()
+        entry = None
         if existing is not None:
             known, body, checksum = existing
             if inputs != known:
@@ -282,15 +287,23 @@ class ProposalLedger:
             if type(body) is not bytes or len(body) > MAX_INPUT_BYTES or sha256(body).hexdigest() != checksum:
                 raise ValueError("C0 stored decision integrity mismatch")
             entry = Proposal(**json.loads(body))
+        clock = conn.execute("SELECT high_ns FROM clock WHERE id=1").fetchone()
+        if clock is None or not _time(clock[0]):
+            raise ValueError("C0 ledger clock integrity mismatch")
+        if now_ns < clock[0]:
+            return replace(result, reason="C0_CLOCK_REVERSED")
+        if now_ns > clock[0]:
+            conn.execute("UPDATE clock SET high_ns=? WHERE id=1", (now_ns,))
+        if now_ns >= event.window_end_ns + MAX_AGE_NS:
+            return replace(result, reason="STALE_OR_FUTURE_SOURCE")
+        if entry is not None:
             if entry.issued_ns is not None and not entry.issued_ns <= now_ns < entry.expires_ns:
                 return replace(result, reason="PROPOSAL_EXPIRED_OR_FUTURE")
             return entry
 
-        count, latest = conn.execute("SELECT COUNT(*), MAX(seen_ns) FROM decisions").fetchone()
+        count = conn.execute("SELECT COUNT(*) FROM decisions").fetchone()[0]
         if count >= ROW_LIMIT:
             raise OverflowError("C0 proposal ledger retention exhausted")
-        if latest is not None and now_ns < latest:
-            return replace(result, reason="C0_CLOCK_REVERSED")
         last_issued = conn.execute(
             "SELECT MAX(issued_ns) FROM decisions WHERE device_id=?", (event.device_id,)
         ).fetchone()[0]
