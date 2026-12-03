@@ -18,6 +18,8 @@ progress:
 
 # Project State: HomeNet-AiSS
 
+> **MILESTONE B ROOTLESS ENGINEERING VERIFIED (2026-12-03):** B1 feature-only replay and recovery, B2 TEST_ONLY candidate evaluation, and B3 TEST_ONLY non-actuating receipts passed their rootless engineering tests. The final regression selection passed 356 tests. Independent live-source qualification and scientific B2 validation remain pending, operational B3 and canonical 115-feature live inference remain NO-GO, and S8 production is NOT_AUTHORIZED. [Implementation and verification](../docs/capstone/MILESTONE_B_ENGINEERING.md).
+
 > **MILESTONE B0 LIVE DETECTOR FEASIBILITY REVIEW COMPLETE (2026-12-03):** Reviewed the 69-file sealed Milestone A real capture acceptance, B6 compatibility evidence and V1/V2 negative findings. Canonical frozen-model live inference remains NO-GO. A separate per-device event-time window contract is proposed for rootless B1 feature-only work after explicit review. No training, scoring, implementation or actuation in B0. [Feasibility record](../docs/capstone/inspection/MILESTONE_B0_FEASIBILITY_2026-12-03.md) · [Data contract](../docs/capstone/MILESTONE_B0_DATA_CONTRACT.md) · [Protocol and B1 plan](../docs/capstone/MILESTONE_B0_EXPERIMENT_AND_B1_PLAN.md).
 
 > **MILESTONE A BOUNDED REAL MONITORING ACCEPTED (2026-12-03 local):** At `8aa25e9e1983127581f88f1cc2ab8526122745d1`, 23 finalized sessions, 12 ICMP observations, zero reported queue drops or parse errors, and preserved pre-restart sessions. Scope is the owned isolated lab and the bounded 20-minute observation profile. Kernel and rotation loss remain unmeasured. Worker inactive and containment unauthorized. [Sealed evidence review](../docs/capstone/inspection/MILESTONE_B0_FEASIBILITY_2026-12-03.md).
