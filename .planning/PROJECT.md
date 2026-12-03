@@ -141,3 +141,22 @@ This document evolves at phase transitions and milestone boundaries.
 
 ---
 *Last updated: 2026-08-14 after initialization*
+
+
+---
+
+## Current deployment decision — Laptop-only (2026-12-04)
+
+## Binding deployment-scope decision (2026-12-04): LAPTOP ONLY
+
+The project owner has explicitly removed NVIDIA Jetson deployment from the remaining HomeNet-AiSS delivery plan.
+
+- **Target deployment and final live demonstration:** the owner's Linux laptop.
+- **Do NOT implement, provision, package, benchmark, troubleshoot, or qualify deployment on Jetson Nano / JetPack / ARM64.**
+- Do not block final operational completion on Jetson compatibility or hardware resource results.
+- Keep the current laptop-first backend, controlled disposable network tests, approved S8 qualification, CLI/API, evidence, and eventual dashboard redesign as the priorities.
+- Physical M5StickC Plus2 + phone-hotspot testing is deferred and will be scoped independently after the laptop software is complete; do not start it in this issue.
+- Preserve the older proposal, frozen research findings, and prior Jetson/ARM64 evidence as historical artifacts. Do not rewrite historical research claims or claim that laptop measurements establish Jetson performance.
+- Where old project planning text says Jetson is a deployment target, treat it as historical intent superseded by this explicit **current implementation decision**.
+
+Acceptance for Issue #16 is laptop-only. No Jetson-related checklist item, test, hardware purchase, or deployment task should remain a blocker.
