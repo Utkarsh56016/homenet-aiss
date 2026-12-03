@@ -27,6 +27,7 @@ from homenet_aiss.service.schemas import (
     HealthResponse,
     RuntimeCapabilities,
 )
+from homenet_aiss.operational_v1.store import OperationalEventStore
 
 logger = logging.getLogger(__name__)
 
@@ -35,6 +36,9 @@ def create_app(service: DecisionService | None = None) -> FastAPI:
     """Factory creating configured FastAPI application instance."""
     app_service = service or DecisionService()
     fixture_loader = DemoFixtureLoader()
+    # Operational V1 has a separate store and schema.  It is read-only from
+    # this API; no capture worker or enforcement worker is started here.
+    operational_store = OperationalEventStore(app_service.config.runtime_dir / "operational_events.sqlite3")
 
     app = FastAPI(
         title="HomeNet-AiSS Offline Capstone Demonstration API & Web Console",
@@ -180,6 +184,22 @@ def create_app(service: DecisionService | None = None) -> FastAPI:
                       limit: int = Query(50, ge=1, le=500), offset: int = Query(0, ge=0)):
         items, total = app_service.event_store.list_failures(correlation_id, limit, offset)
         return {"items": items, "total_count": total, "limit": limit, "offset": offset}
+
+    @app.get("/v1/operational/events", tags=["Operational V1"])
+    def list_operational_events(
+        limit: int = Query(50, ge=1, le=500), offset: int = Query(0, ge=0)
+    ) -> dict[str, Any]:
+        """Read-only LIVE_OPERATIONAL_V1 history; never invokes capture or enforcement."""
+        items, total = operational_store.list(limit=limit, offset=offset)
+        return {"items": items, "total_count": total, "limit": limit, "offset": offset,
+                "source_label": "LIVE_PACKET_OBSERVATION", "enforcement_status": "NOT_AUTHORIZED"}
+
+    @app.get("/v1/operational/health", tags=["Operational V1"])
+    def operational_health() -> dict[str, Any]:
+        """Return operational-store health and explicit qualification boundaries."""
+        return {**operational_store.health(), "inference_mode": "LIVE_OPERATIONAL_V1",
+                "qualification_status": "ENGINEERING_ONLY", "action_mode": "SIMULATED_OFFLINE",
+                "enforcement_status": "NOT_AUTHORIZED"}
 
     @app.get("/v1/stages", tags=["Events"])
     def list_stages(correlation_id: str | None = None, stage: str | None = None,

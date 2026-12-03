@@ -1,0 +1,177 @@
+"""Rootless tests for the separately governed LIVE_OPERATIONAL_V1 path."""
+
+from __future__ import annotations
+
+from datetime import datetime, timezone, timedelta
+
+import pytest
+
+from homenet_aiss.ingestion.packet_types import PacketMetadata
+from homenet_aiss.ingestion.sniffer import LiveSniffer
+from scapy.layers.inet import ICMP, IP
+from scapy.layers.l2 import Ether
+from homenet_aiss.operational_v1.contracts import (
+    FEATURE_NAMES,
+    OPERATIONAL_FEATURE_SCHEMA,
+    OperationalPacket,
+    OperationalWindowExtractor,
+)
+from homenet_aiss.operational_v1.detector import OperationalDetector
+from homenet_aiss.operational_v1.pipeline import OperationalPipeline
+from homenet_aiss.operational_v1.store import OperationalEventStore
+
+
+def _packet(ts: float, *, src: str = "10.0.0.1", dst: str = "10.0.0.2", n: int = 100, session: str = "S1") -> PacketMetadata:
+    stamp = datetime.fromtimestamp(ts, timezone.utc).isoformat()
+    return PacketMetadata(
+        capture_session_id=session,
+        timestamp_utc=stamp,
+        interface="lo",
+        src_mac="02:00:00:00:00:01",
+        dst_mac="02:00:00:00:00:02",
+        src_ip=src,
+        dst_ip=dst,
+        ip_version=4,
+        protocol="ICMP",
+        packet_length=n,
+    )
+
+
+def _benign_rows() -> tuple[list[list[float]], list[list[float]]]:
+    train = [[float(i + j) for j in range(len(FEATURE_NAMES))] for i in range(4)]
+    validation = [[float(i + j) for j in range(len(FEATURE_NAMES))] for i in range(4, 8)]
+    return train, validation
+
+
+def test_operational_features_are_deterministic_and_bounded():
+    packets = [_packet(1000.0), _packet(1001.0, n=120), _packet(1002.0, src="10.0.0.2", dst="10.0.0.1")]
+    one = OperationalWindowExtractor()
+    two = OperationalWindowExtractor()
+    first = one.ingest(packets[0]) + one.ingest(packets[1]) + one.ingest(packets[2])
+    second = two.ingest(packets[0]) + two.ingest(packets[1]) + two.ingest(packets[2])
+    vector_a = one.flush()[0]
+    vector_b = two.flush()[0]
+    assert not first and not second
+    assert vector_a.as_dict() == vector_b.as_dict()
+    assert vector_a.feature_schema == OPERATIONAL_FEATURE_SCHEMA
+    assert vector_a.complete is True
+    assert vector_a.features[0] == 3.0
+    assert vector_a.features[1] == 320.0
+    assert vector_a.features[3] + vector_a.features[4] == 3.0
+
+
+def test_invalid_timestamp_and_missing_endpoint_are_rejected():
+    bad = _packet(1000.0).model_copy(update={"timestamp_utc": "not-a-time"})
+    missing = _packet(1000.0).model_copy(update={"src_ip": None, "src_mac": None})
+    extractor = OperationalWindowExtractor()
+    assert extractor.ingest(bad) == []
+    assert extractor.ingest(missing) == []
+    assert extractor.rejected_packets == 2
+
+
+def test_late_event_marks_vector_uncertain():
+    extractor = OperationalWindowExtractor()
+    extractor.ingest(_packet(1000.0))
+    extractor.ingest(_packet(1002.0))
+    extractor.ingest(_packet(1001.0))
+    vector = extractor.flush()[0]
+    assert vector.complete is False
+    assert "OUT_OF_ORDER_EVENT_TIME" in vector.uncertainty_reasons
+
+
+def test_duplicate_packet_is_counted_once():
+    extractor = OperationalWindowExtractor()
+    packet = _packet(1000.0)
+    extractor.ingest(packet)
+    extractor.ingest(packet)
+    vector = extractor.flush()[0]
+    assert vector.features[0] == 1.0
+    assert extractor.duplicate_packets == 1
+
+
+def test_state_limits_reject_new_windows_without_unbounded_growth():
+    extractor = OperationalWindowExtractor(max_active_windows=1)
+    extractor.ingest(_packet(1000.0))
+    assert extractor.ingest(_packet(1005.0)) == []
+    assert extractor.overflow_packets == 1
+
+
+def test_b5_optional_metadata_callback_feeds_operational_boundary(tmp_path):
+    observed = []
+
+    class FakeDriver:
+        def start(self):
+            return None
+
+        def stop(self):
+            return None
+
+    sniffer = LiveSniffer(
+        interface="lo",
+        capture_session_id="CALLBACK-001",
+        output_log_path=tmp_path / "capture.jsonl",
+        sniffer_factory=lambda **_: FakeDriver(),
+        metadata_callback=observed.append,
+    )
+    sniffer.start()
+    sniffer._packet_callback(Ether() / IP(src="10.0.0.1", dst="10.0.0.2") / ICMP())
+    sniffer.stop()
+    assert observed and observed[0].capture_session_id == "CALLBACK-001"
+
+
+def test_detector_requires_fit_and_records_separate_provenance():
+    detector = OperationalDetector()
+    with pytest.raises(RuntimeError):
+        detector.score([0.0] * len(FEATURE_NAMES))
+    train, validation = _benign_rows()
+    provenance = detector.fit(train, validation, dataset_id="fixture-benign-v1")
+    result = detector.score(train[0])
+    assert result.feature_schema == OPERATIONAL_FEATURE_SCHEMA
+    assert result.model_schema.startswith("LIVE_OPERATIONAL_V1")
+    assert provenance["research_claim"] == "NOT_N_BAIOT_REPRODUCTION"
+    assert detector.manifest()["feature_names"] == list(FEATURE_NAMES)
+
+
+def test_detector_artifact_round_trip_is_versioned(tmp_path):
+    detector = OperationalDetector()
+    train, validation = _benign_rows()
+    detector.fit(train, validation)
+    artifact = tmp_path / "operational-if.joblib"
+    manifest = detector.save(artifact)
+    restored = OperationalDetector.load(artifact)
+    assert manifest["artifact_sha256"]
+    assert restored.score(train[0]).threshold == detector.score(train[0]).threshold
+    with pytest.raises(FileExistsError):
+        detector.save(artifact)
+
+
+def test_pipeline_persists_idempotent_simulated_operational_event(tmp_path):
+    train, validation = _benign_rows()
+    detector = OperationalDetector()
+    detector.fit(train, validation)
+    store = OperationalEventStore(tmp_path / "operational.sqlite3")
+    pipeline = OperationalPipeline(detector=detector, store=store)
+    pipeline.ingest(_packet(1000.0))
+    pipeline.ingest(_packet(1001.0, n=110))
+    decisions = pipeline.flush()
+    assert len(decisions) == 1
+    record = decisions[0].record
+    assert record["source_label"] == "LIVE_PACKET_OBSERVATION"
+    assert record["action_mode"] == "SIMULATED_OFFLINE"
+    assert record["enforcement_status"] == "NOT_AUTHORIZED"
+    assert store.get(decisions[0].event_id) == record
+    store.append(record)
+    assert store.list()[1] == 1
+
+
+def test_uncertain_window_is_excluded_from_inference():
+    train, validation = _benign_rows()
+    detector = OperationalDetector()
+    detector.fit(train, validation)
+    pipeline = OperationalPipeline(detector=detector)
+    pipeline.ingest(_packet(1000.0))
+    pipeline.ingest(_packet(1002.0))
+    pipeline.ingest(_packet(1001.0))
+    assert pipeline.flush() == []
+
+

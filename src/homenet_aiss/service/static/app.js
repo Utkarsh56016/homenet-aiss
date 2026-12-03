@@ -51,6 +51,12 @@
       return res.json();
     },
 
+    async operationalHealth() {
+      const res = await fetch('/v1/operational/health');
+      if (!res.ok) throw new Error(`Operational health failed: ${res.status}`);
+      return res.json();
+    },
+
     async getEvent(eventId) {
       const res = await fetch(`/v1/events/${encodeURIComponent(eventId)}`);
       if (!res.ok) throw new Error(`Get event failed: ${res.status}`);
@@ -516,6 +522,13 @@
         api.listEvents(state.filterDevice, state.filterAction),
         fetch("/v1/failures?limit=1").then(r => { if (!r.ok) throw new Error("Failure history unavailable"); return r.json(); }),
       ]);
+      try {
+        const operational = await api.operationalHealth();
+        const status = document.getElementById('operational-status');
+        status.textContent = `LIVE_OPERATIONAL_V1: ${operational.event_count} persisted engineering events · ${operational.inference_mode} · enforcement ${operational.enforcement_status}`;
+      } catch (_) {
+        document.getElementById('operational-status').textContent = 'LIVE_OPERATIONAL_V1: feed unavailable · enforcement NOT_AUTHORIZED';
+      }
       const failure = failuresResp.items[0];
       document.getElementById("pipeline-failure-status").textContent = failure ? `LATEST FAILURE (RECORDED): ${failure.failure_stage} · last confirmed ${failure.last_confirmed_stage} · ${failure.correlation_id}` : "FAILURES: none recorded";
 

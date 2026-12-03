@@ -234,6 +234,7 @@ class LiveSniffer:
         duration_seconds: float | None = None,
         packet_count_limit: int | None = None,
         sniffer_factory: Callable[..., Any] | None = None,
+        metadata_callback: Callable[[PacketMetadata], None] | None = None,
     ) -> None:
         if not interface or not isinstance(interface, str):
             raise ValueError(
@@ -251,6 +252,9 @@ class LiveSniffer:
         self.duration_seconds = duration_seconds
         self.packet_count_limit = packet_count_limit
         self._sniffer_factory = sniffer_factory or AsyncSniffer
+        # Optional downstream observer.  When unset, the accepted B5 behavior
+        # and event format are unchanged.  Observers must be non-enforcing.
+        self.metadata_callback = metadata_callback
 
         self._lock = threading.RLock()
         self._running = False
@@ -364,6 +368,8 @@ class LiveSniffer:
                 if dev:
                     self.logger.log_device_observed(dev, is_update=is_update)
                 self.logger.log_packet(meta)
+                if self.metadata_callback is not None:
+                    self.metadata_callback(meta)
                 if (
                     self.packet_count_limit is not None
                     and current_count >= self.packet_count_limit

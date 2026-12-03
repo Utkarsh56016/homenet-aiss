@@ -96,3 +96,20 @@ The engineering adapter remains available only as
 packet inference, live capture, S8 activation, and enforcement remain disabled
 and unauthorized. This increment changes no frozen model, threshold, dataset,
 manuscript finding, or prior evidence.
+
+## LIVE_OPERATIONAL_V1 engineering increment (2026-12-04)
+
+`LIVE_OPERATIONAL_V1` is a separately governed engineering path. It uses a
+bounded five-second flow/window extractor over B5 packet metadata, a newly
+versioned Isolation Forest baseline, a separate SQLite operational event store,
+and read-only API/dashboard telemetry. The timestamp origin is explicitly
+`B5_APPLICATION_OBSERVATION_UTC`; no kernel timestamp or N-BaIoT equivalence is
+claimed.
+
+Status: `ROOTLESS_ENGINEERING_PENDING_VERIFICATION`.
+
+The operational path is never connected to the frozen 115-feature IF/AE engine,
+the accepted offline decision store, or S8 enforcement. Records are labeled
+`LIVE_PACKET_OBSERVATION` with `ENGINEERING_ONLY`, `SIMULATED_OFFLINE`, and
+`NOT_AUTHORIZED` boundaries. Live acquisition, threshold tuning, privileged
+networking, and containment require separate operator authorization.
