@@ -39,10 +39,27 @@ Only records with `source_label=LIVE_PACKET_OBSERVATION`,
 line is informational and does not start a collector.
 
 For a separately reviewed, non-privileged integration harness, an application
-may pass `metadata_callback=operational_pipeline.ingest` to the existing
+may pass `metadata_callback=operational_runtime.submit` to the existing
 `LiveSniffer`. The callback is optional and defaults to `None`, so B5 JSONL
 format and accepted capture behavior remain unchanged. This callback path is
 not a live qualification or authorization to open a raw socket.
+
+The bounded runtime lifecycle is available through the Torch-free entrypoint:
+
+```bash
+homenet-aiss-operational preflight --db runtime_data/operator/operational.sqlite3
+homenet-aiss-operational replay --db runtime_data/operator/operational.sqlite3
+homenet-aiss-operational health --db runtime_data/operator/operational.sqlite3
+homenet-aiss-operational events --db runtime_data/operator/operational.sqlite3
+homenet-aiss-operational logs --db runtime_data/operator/operational.sqlite3
+homenet-aiss-operational shutdown --db runtime_data/operator/operational.sqlite3
+```
+
+For the read-only FastAPI console use
+`homenet-aiss-operational-api`; it binds loopback only and reports
+`collector_state=NOT_RUNNING` until a separately reviewed runtime is supplied.
+The exact disposable topology, preflight, watchdog, and authorization template
+are in `docs/capstone/LIVE_OPERATIONAL_V1_R3_PACKAGE.md`.
 
 ## Required operator review before any live-source work
 

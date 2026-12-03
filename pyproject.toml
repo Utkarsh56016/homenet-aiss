@@ -41,6 +41,7 @@ homenet-aiss-api = "homenet_aiss.service.cli:main"
 homenet-aiss-panel = "homenet_aiss.service.panel_cli:main"
 homenet-aiss-sniffer = "homenet_aiss.ingestion.cli:main"
 homenet-aiss-operational = "homenet_aiss.operational_v1.cli:main"
+homenet-aiss-operational-api = "homenet_aiss.service.operational_api:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]

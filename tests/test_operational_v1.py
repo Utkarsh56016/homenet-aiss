@@ -17,7 +17,9 @@ from homenet_aiss.operational_v1.contracts import (
     OperationalWindowExtractor,
 )
 from homenet_aiss.operational_v1.detector import OperationalDetector
+from homenet_aiss.operational_v1.evaluation import EvaluationWindow, evaluate_detector, validate_split_disjointness
 from homenet_aiss.operational_v1.pipeline import OperationalPipeline
+from homenet_aiss.operational_v1.runtime import OperationalRuntime, RuntimeState
 from homenet_aiss.operational_v1.store import OperationalEventStore
 
 
@@ -145,6 +147,43 @@ def test_detector_artifact_round_trip_is_versioned(tmp_path):
         detector.save(artifact)
 
 
+def test_evaluation_is_held_out_and_session_disjoint():
+    train, validation = _benign_rows()
+    detector = OperationalDetector()
+    detector.fit(train, validation)
+    benign = [EvaluationWindow(tuple(train[0]), "benign-test", "2026-12-04T00:00:00+00:00", 0)]
+    suspicious = [EvaluationWindow(tuple([value + 100 for value in train[0]]), "attack-test", "2026-12-04T00:01:00+00:00", 1)]
+    result = evaluate_detector(detector, benign, suspicious)
+    assert result.benign_test_count == 1
+    assert result.suspicious_test_count == 1
+    assert len(result.benign_scores) == 1 and len(result.suspicious_scores) == 1
+    assert result.input_sha256
+    with pytest.raises(ValueError, match="session leakage"):
+        validate_split_disjointness(benign, [EvaluationWindow(tuple(train[1]), "benign-test", "2026-12-04T00:02:00+00:00", 1)])
+
+
+def test_supervised_runtime_start_replay_stop_and_restart(tmp_path):
+    train, validation = _benign_rows()
+    detector = OperationalDetector()
+    detector.fit(train, validation)
+    store = OperationalEventStore(tmp_path / "runtime.sqlite3")
+    runtime = OperationalRuntime(OperationalPipeline(detector=detector, store=store), queue_size=8)
+    assert runtime.state == RuntimeState.STOPPED
+    with pytest.raises(RuntimeError, match="cannot submit"):
+        runtime.submit(_packet(1000.0))
+    runtime.start()
+    assert runtime.state == RuntimeState.RUNNING
+    assert runtime.submit(_packet(1000.0)) is True
+    assert runtime.submit(_packet(1001.0, n=110)) is True
+    runtime.stop()
+    assert runtime.state == RuntimeState.STOPPED
+    assert store.list()[1] == 1
+    runtime.start()
+    runtime.submit(_packet(1010.0, session="S2"))
+    runtime.stop()
+    assert store.list()[1] == 2
+
+
 def test_pipeline_persists_idempotent_simulated_operational_event(tmp_path):
     train, validation = _benign_rows()
     detector = OperationalDetector()
@@ -159,6 +198,8 @@ def test_pipeline_persists_idempotent_simulated_operational_event(tmp_path):
     assert record["source_label"] == "LIVE_PACKET_OBSERVATION"
     assert record["action_mode"] == "SIMULATED_OFFLINE"
     assert record["enforcement_status"] == "NOT_AUTHORIZED"
+    expected_action = "BLOCK_CONTAIN_PROPOSED" if record["detector"]["anomaly"] else "MONITOR"
+    assert record["policy"]["action_proposed"] == expected_action
     assert store.get(decisions[0].event_id) == record
     store.append(record)
     assert store.list()[1] == 1

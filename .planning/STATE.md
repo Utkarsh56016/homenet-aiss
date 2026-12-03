@@ -106,7 +106,7 @@ and read-only API/dashboard telemetry. The timestamp origin is explicitly
 `B5_APPLICATION_OBSERVATION_UTC`; no kernel timestamp or N-BaIoT equivalence is
 claimed.
 
-Status: `ROOTLESS_ENGINEERING_PENDING_VERIFICATION`.
+Status: `ROOTLESS_INTEGRATION_PASS_LIVE_SOURCE_PENDING`.
 
 The operational path is never connected to the frozen 115-feature IF/AE engine,
 the accepted offline decision store, or S8 enforcement. Records are labeled

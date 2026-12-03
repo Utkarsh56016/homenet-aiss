@@ -57,6 +57,12 @@
       return res.json();
     },
 
+    async operationalEvents(limit = 20) {
+      const res = await fetch(`/v1/operational/events?limit=${limit}&offset=0`);
+      if (!res.ok) throw new Error(`Operational events failed: ${res.status}`);
+      return res.json();
+    },
+
     async getEvent(eventId) {
       const res = await fetch(`/v1/events/${encodeURIComponent(eventId)}`);
       if (!res.ok) throw new Error(`Get event failed: ${res.status}`);
@@ -523,11 +529,18 @@
         fetch("/v1/failures?limit=1").then(r => { if (!r.ok) throw new Error("Failure history unavailable"); return r.json(); }),
       ]);
       try {
-        const operational = await api.operationalHealth();
+        const [operational, operationalEvents] = await Promise.all([
+          api.operationalHealth(), api.operationalEvents(),
+        ]);
         const status = document.getElementById('operational-status');
-        status.textContent = `LIVE_OPERATIONAL_V1: ${operational.event_count} persisted engineering events · ${operational.inference_mode} · enforcement ${operational.enforcement_status}`;
+        status.textContent = `LIVE_OPERATIONAL_V1: ${operational.event_count} persisted engineering events · ${operational.inference_mode || 'ROOTLESS_REPLAY'} · enforcement ${operational.enforcement_status}`;
+        const latest = operationalEvents.items?.[0];
+        document.getElementById('operational-history').textContent = latest
+          ? `OPERATIONAL EVENT ${latest.event_id} · window ${latest.feature_vector?.window_id || '--'} · score ${latest.detector?.score ?? '--'} · policy ${latest.policy?.action_proposed || '--'} · ${latest.created_at_utc}`
+          : 'OPERATIONAL EVENTS: none';
       } catch (_) {
         document.getElementById('operational-status').textContent = 'LIVE_OPERATIONAL_V1: feed unavailable · enforcement NOT_AUTHORIZED';
+        document.getElementById('operational-history').textContent = 'OPERATIONAL EVENTS: unavailable';
       }
       const failure = failuresResp.items[0];
       document.getElementById("pipeline-failure-status").textContent = failure ? `LATEST FAILURE (RECORDED): ${failure.failure_stage} · last confirmed ${failure.last_confirmed_stage} · ${failure.correlation_id}` : "FAILURES: none recorded";

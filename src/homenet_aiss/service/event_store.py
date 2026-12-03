@@ -10,7 +10,7 @@ from abc import ABC, abstractmethod
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
-from homenet_aiss.demo.artifact_resolver import GOVERNED_AE_SEEDS, GOVERNED_DEVICES
+from homenet_aiss.demo.constants import GOVERNED_AE_SEEDS, GOVERNED_DEVICES
 
 logger = logging.getLogger(__name__)
 

@@ -2,25 +2,28 @@
 
 from __future__ import annotations
 
-import pytest
-
-pytest.importorskip("torch")
 from fastapi.testclient import TestClient
 
-from homenet_aiss.service.api import create_app
-from homenet_aiss.service.config import ApplicationConfig
-from homenet_aiss.service.decision_service import DecisionService
-from homenet_aiss.service.event_store import SQLiteEventStore
+from homenet_aiss.service.operational_api import create_operational_app
+from homenet_aiss.operational_v1.store import OperationalEventStore
 
 
 def test_operational_api_feed_is_separate_from_offline_events(tmp_path):
-    config = ApplicationConfig(runtime_dir=tmp_path, db_path=tmp_path / "offline.sqlite3")
-    service = DecisionService(config=config, event_store=SQLiteEventStore(config.db_path))
-    client = TestClient(create_app(service=service))
+    store = OperationalEventStore(tmp_path / "operational_events.sqlite3")
+    store.append({
+        "event_id": "HN-AISS-OPS-API-001",
+        "created_at_utc": "2026-12-04T00:00:00+00:00",
+        "source_label": "LIVE_PACKET_OBSERVATION",
+        "action_mode": "SIMULATED_OFFLINE",
+        "enforcement_status": "NOT_AUTHORIZED",
+    })
+    client = TestClient(create_operational_app(tmp_path))
     response = client.get("/v1/operational/events")
     assert response.status_code == 200
     payload = response.json()
-    assert payload["items"] == []
+    assert payload["items"][0]["event_id"] == "HN-AISS-OPS-API-001"
     assert payload["source_label"] == "LIVE_PACKET_OBSERVATION"
     health = client.get("/v1/operational/health").json()
     assert health["enforcement_status"] == "NOT_AUTHORIZED"
+    assert health["collector_state"] == "NOT_RUNNING"
+    assert client.get("/v1/events").json()["items"] == []

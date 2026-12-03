@@ -7,6 +7,7 @@ import uuid
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, List, Optional
+from typing import TYPE_CHECKING
 
 from fastapi import FastAPI, HTTPException, Query, Request, status
 from fastapi.exceptions import RequestValidationError
@@ -14,10 +15,9 @@ from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
 from homenet_aiss.data.schema_verifier import SchemaVerifier
-from homenet_aiss.demo.artifact_resolver import GOVERNED_DEVICES
+from homenet_aiss.demo.constants import GOVERNED_DEVICES
 from homenet_aiss.demo.fixture_loader import DemoFixtureLoader
 from homenet_aiss.service.config import ApplicationConfig
-from homenet_aiss.service.decision_service import DecisionService
 from homenet_aiss.service.schemas import (
     PolicySimulationRequest,
     DecisionRequest,
@@ -31,9 +31,15 @@ from homenet_aiss.operational_v1.store import OperationalEventStore
 
 logger = logging.getLogger(__name__)
 
+if TYPE_CHECKING:  # pragma: no cover
+    from homenet_aiss.service.decision_service import DecisionService
+
 
 def create_app(service: DecisionService | None = None) -> FastAPI:
     """Factory creating configured FastAPI application instance."""
+    if service is None:
+        from homenet_aiss.service.decision_service import DecisionService
+
     app_service = service or DecisionService()
     fixture_loader = DemoFixtureLoader()
     # Operational V1 has a separate store and schema.  It is read-only from
@@ -198,6 +204,8 @@ def create_app(service: DecisionService | None = None) -> FastAPI:
     def operational_health() -> dict[str, Any]:
         """Return operational-store health and explicit qualification boundaries."""
         return {**operational_store.health(), "inference_mode": "LIVE_OPERATIONAL_V1",
+                "collector_state": "NOT_RUNNING", "extractor_state": "READY_FOR_CALLBACKS",
+                "model_status": "OPERATOR_ARTIFACT_REQUIRED",
                 "qualification_status": "ENGINEERING_ONLY", "action_mode": "SIMULATED_OFFLINE",
                 "enforcement_status": "NOT_AUTHORIZED"}
 
@@ -346,4 +354,15 @@ def create_app(service: DecisionService | None = None) -> FastAPI:
     return app
 
 
-app = create_app()
+try:
+    app = create_app()
+except ModuleNotFoundError as exc:
+    # A clean operational installation may intentionally omit Torch.  Keep the
+    # legacy offline API strict when explicitly constructed, but make the
+    # module-level ASGI target honest and usable for operational telemetry.
+    if exc.name != "torch":
+        raise
+    from homenet_aiss.service.operational_api import create_operational_app
+
+    logger.warning("Torch unavailable; module-level API target is operational-only")
+    app = create_operational_app()
