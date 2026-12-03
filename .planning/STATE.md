@@ -173,3 +173,26 @@ The immutable decision is `LIVE_SOURCE_INCONCLUSIVE`, not qualified: only 2 of
 drop counters are `UNKNOWN`, and the sealed venv executable path differed from
 the process `/proc/self/exe` path. Evidence:
 `/home/mishaz/HN-AISS-R3-STAGE-A-20261204-yI2oVA`.
+
+## R3 Stage-A corrective qualification (2026-12-04)
+
+Corrective experiment `R3-STAGE-A-20261204-tBZ5bY` executed at commit
+`9962ca6f28d433f47f971d3c847257cfd91191bb` under a fresh authorization bundle.
+The instrumented socket emitted a readiness record before traffic release.
+Three source ICMP transmissions were correlated to receiver packets with
+sequence IDs 1, 2, and 3; all three were durably observed with ordinals 1–3,
+zero application queue drops, and Linux `PACKET_STATISTICS` reporting three
+packets and zero kernel drops. Native Scapy `L2ListenSocket` proved
+`SO_TIMESTAMPNS_KERNEL`, `CLOCK_REALTIME`, and nanosecond precision.
+
+The canonical executable (`/usr/bin/python3.14`) and Scapy library path/hash
+matched the process and post-creation seal. One expected five-second
+operational feature window produced one IF score, simulated policy decision,
+SQLite event, and read-only API/dashboard record. Host links, addresses,
+routes, and nftables were unchanged; cleanup and the 73-file evidence manifest
+passed.
+
+Decision: `LIVE_SOURCE_QUALIFIED` for this bounded passive Stage-A source only.
+This does not qualify the canonical 115-feature path, authorize S8, or claim
+attack-detection effectiveness or containment. Evidence:
+`/home/mishaz/HN-AISS-R3-STAGE-A-20261204-tBZ5bY`.

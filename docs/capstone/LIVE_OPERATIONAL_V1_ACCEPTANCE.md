@@ -22,7 +22,7 @@ artifacts, frozen thresholds, B6-B2 findings, or S8 code paths.
 | API/dashboard operational feed | PASS | Torch-free operational API test; status/events fields verified |
 | R3 qualification instrumentation | PASS (rootless) | `tests/test_r3_qualification.py`; unknown capture/kernel semantics fail closed |
 | Two-stage authorization and disposable topology plan | PASS (rootless) | `tests/test_r3_authorization.py`, `tests/test_r3_stage_a.py`, package/runbook |
-| LIVE_SOURCE_QUALIFICATION | BLOCKED_NOT_AUTHORIZED | no completed immutable R3 authorization or live evidence |
+| LIVE_SOURCE_QUALIFICATION | PASS (bounded Stage-A source) | corrective evidence `HN-AISS-R3-STAGE-A-20261204-tBZ5bY`; prior inconclusive evidence preserved |
 | B6-B2 canonical compatibility | NO-GO | prior signed qualification remains authoritative |
 | S8 enforcement | NOT_AUTHORIZED | no worker/action dispatch or networking performed |
 
