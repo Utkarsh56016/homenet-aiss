@@ -11,6 +11,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from pathlib import Path
+import time
 from typing import Any, Callable
 
 from homenet_aiss.ingestion.r3_authorization import AuthorizationBundle, AuthorizationError
@@ -95,7 +96,11 @@ class StageARunner:
             session.start()
             try:
                 sniffer.start()
-                sniffer.stop()
+                deadline = time.monotonic() + source.max_duration_seconds + 1.0
+                while sniffer.is_running and time.monotonic() < deadline:
+                    time.sleep(0.05)
+                if sniffer.is_running:
+                    sniffer.stop()
             except BaseException:
                 if session.state.value == "RUNNING":
                     session.request_stop("CAPTURE_ERROR")
