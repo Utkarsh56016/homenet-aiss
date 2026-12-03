@@ -241,9 +241,23 @@ def test_database_capacity_limit_rejection():
         db.register_1d("k3", 1.0)
 
 
-def test_b6b2_and_live_inference_not_implemented():
-    """B6-B2 full adapter and live detector connection MUST NOT exist in B6-B1."""
+def test_b6b2_adapter_gate_is_version_aware():
+    """Preserve the historical B6-B1 absence result while testing B6-B2 separately."""
+    import os
+
     adapter_file = REPO_ROOT / "src" / "homenet_aiss" / "ingestion" / "packet_feature_adapter.py"
-    assert not adapter_file.exists(), (
-        f"packet_feature_adapter.py must NOT exist in B6-B1: {adapter_file}"
+    phase = os.environ.get("HOMENET_AISS_COMPATIBILITY_PHASE", "B6B2")
+    if phase == "B6B1":
+        assert not adapter_file.exists(), (
+            f"packet_feature_adapter.py must NOT exist in the historical B6-B1 run: {adapter_file}"
+        )
+        return
+
+    assert adapter_file.exists(), f"B6-B2 engineering adapter missing: {adapter_file}"
+    from homenet_aiss.ingestion.packet_feature_adapter import (
+        PacketFeatureAdapter,
+        SemanticCompatibilityError,
     )
+
+    with pytest.raises(SemanticCompatibilityError):
+        PacketFeatureAdapter().feature_vector()

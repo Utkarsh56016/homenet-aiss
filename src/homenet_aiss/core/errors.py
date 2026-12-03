@@ -49,3 +49,11 @@ class ArtifactIntegrityError(HomeNetAiSSError):
 
 class WorkloadIntegrityError(HomeNetAiSSError):
     """Raised when representative resource workload generation or validation fails."""
+
+
+class AdapterInputError(HomeNetAiSSError, ValueError):
+    """Raised when packet metadata cannot be mapped without inventing semantics."""
+
+
+class SemanticCompatibilityError(HomeNetAiSSError):
+    """Raised when a vector would cross the canonical B6-B2 gate with unresolved semantics."""

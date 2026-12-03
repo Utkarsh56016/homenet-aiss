@@ -1,8 +1,10 @@
 # Exact approval request for the next live increment
 
-This is a review package, not an authorization record. The requested work must
-be approved before any adapter, live detector, namespace traffic, or enforcement
-command is added to the governed branch.
+This remains a review package for canonical/live promotion. The operator has
+authorized the bounded offline engineering slice in
+`research/gates/b6b2-engineering-authorization-20261203.json`; that record is
+not a research acceptance or live-source authorization, and its independent
+reviewer field is intentionally empty.
 
 ## B6-B2 research/engineering authorization
 
@@ -24,8 +26,9 @@ Approve a separately versioned, non-publication engineering increment with:
 6. A separate output directory and explicit statement that the result is
    engineering/live-lab evidence, not RQ1/RQ2/RQ4 publication evidence.
 
-The approval must name the reviewer, timestamp, scope, artifact hashes, and
-authorization expiry. Until then, `packet_feature_adapter.py` must remain absent.
+Canonical approval must still name the reviewer, timestamp, scope, artifact
+hashes, and authorization expiry. The engineering adapter may exist only as an
+explicitly unqualified fixture/replay component until that approval is granted.
 
 ## S8/R3 action authorization
 
