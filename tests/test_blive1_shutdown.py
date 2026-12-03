@@ -95,6 +95,14 @@ def test_drain_preserves_pre_stop_frames_and_marks_uncertain(tmp_path, monkeypat
     assert metadata["application_queue_drops"] == 0
     assert metadata["buffered_or_unaccounted_at_shutdown"] == "UNKNOWN"
     assert sealed["receipt"]["queue_drops"] == 0
+    assert sealed["receipt"]["scope"]["timestamp_origin"] == "UNKNOWN"
+    assert sealed["receipt"]["scope"]["resolution_ns"] == 1
+    claims = metadata["timestamp_claims"]
+    assert claims["type_requested"] == "PCAP_TSTAMP_HOST"
+    assert claims["precision_requested_ns"] == 1
+    assert claims["clock_origin_verified"] is False
+    assert claims["utc_alignment_verified"] is False
+    assert claims["timestamp_accuracy_ns"] is None
     mappings = metadata["runtime_file_mappings"]
     assert mappings["schema"] == "BLIVE1_CAPTURE_PROCESS_MAPPINGS_V1"
     assert mappings["after_backend_open"]["status"] == "TEST_ONLY_INJECTED"

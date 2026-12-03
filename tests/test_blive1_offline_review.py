@@ -59,6 +59,19 @@ def review(*args):
     return review_sealed(*args, candidate_seal_bytes=seal_bytes, finalized_bytes=marker)
 
 
+def test_unknown_candidate_clock_origin_remains_ineligible():
+    events, candidate, pcap, reference, bindings = sealed_evidence()
+    candidate["receipt"]["scope"]["timestamp_origin"] = "UNKNOWN"
+    candidate["receipt_sha256"] = digest(candidate["receipt"])
+    candidate["instrumentation_sha256"] = digest(
+        candidate["instrumentation"]
+    )
+    report = review(events, candidate, pcap, reference, bindings)
+    assert report["status"] == "INELIGIBLE"
+    assert report["live_source_qualification"] == "NOT_ESTABLISHED"
+    assert "UNAPPROVED_TIMESTAMP_ORIGIN" in report["reasons"]
+
+
 def test_review_reports_parity_but_does_not_qualify_source():
     args = sealed_evidence()
     report = review(*args)

@@ -214,7 +214,7 @@ def _capture(options):
     output = Path(options["output"])
     event_bytes = b"".join(canonical_bytes(asdict(event)) + b"\n" for event in events)
     scope_record = Scope(options["boot_id"], options["observer_inode"], options["ifindex"], "ha-o0",
-                         "libpcap-host-nanosecond", "KERNEL_HOST_UTC", 1, 65535,
+                         "libpcap-host-nanosecond", "UNKNOWN", 1, 65535,
                          hashlib.sha256(FILTER.encode()).hexdigest(), options["binding_sha256"])
     legacy = asdict(Receipt(options["segment_id"], scope_record, "0" * 64, options["commit"],
                             _boundary(ready), _boundary(stopped), stats["kernel_drops"],
@@ -231,6 +231,14 @@ def _capture(options):
                 "buffered_or_unaccounted_at_shutdown": "UNKNOWN",
                 "capture_completeness": "UNKNOWN",
                 "dependency_integrity": "UNKNOWN",
+                "timestamp_claims": {
+                    "type_requested": "PCAP_TSTAMP_HOST",
+                    "precision_requested_ns": 1,
+                    "clock_origin_verified": False,
+                    "utc_alignment_verified": False,
+                    "timestamp_accuracy_ns": None,
+                    "source": "LIBPCAP_REQUEST_NOT_INDEPENDENT_CLOCK_PROOF",
+                },
                 "runtime_file_mappings": {
                     "schema": "BLIVE1_CAPTURE_PROCESS_MAPPINGS_V1",
                     "after_backend_open": runtime_after_open,

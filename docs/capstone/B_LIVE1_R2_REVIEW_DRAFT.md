@@ -16,8 +16,9 @@ nonblocking selectable descriptor. Its process supervisor uses a
 60-second maximum segment duration and the source limits each segment to
 4096 frames and 2 MiB of captured frame bytes. Interface-specific clock
 origin, loss counters and stop-time buffered packets remain unverified.
-The candidate event receipt currently records unknown queue loss because
-stop-time capture buffer accounting remains unresolved. The existing
+Successfully finalized candidate runs report zero application queue
+overflows. The socket-buffer tail and capture completeness remain
+UNKNOWN; these are not application queue drops. The existing
 fixture oracle intentionally refuses OFFLINE_REVIEW source receipts.
 
 Read-only local inventory on 2026-12-03 found:
@@ -66,3 +67,28 @@ Useful reference descriptions are available from
 [libpcap nonblocking capture](https://www.tcpdump.org/manpages/pcap_setnonblock.3pcap.html),
 [libpcap timestamps](https://github.com/the-tcpdump-group/libpcap/blob/master/pcap-tstamp.manmisc.in),
 and [libpcap packet statistics](https://github.com/the-tcpdump-group/libpcap/blob/master/pcap_stats.3pcap.in).
+
+## 2026-12-03 interface-specific timestamp preflight
+
+The rebuilt observer network namespace (inode 4026533270) exposes
+`ha-o0` (ifindex 3). The pinned libpcap 1.11.0 library was verified.
+
+A pre-activation capability query advertised only `PCAP_TSTAMP_HOST`.
+Both the host timestamp request and nanosecond precision request
+returned success. No capture socket was activated.
+
+`ethtool -T` reported software receive/system-clock timestamping
+without a hardware PTP clock. GRO was disabled; GSO, TSO and
+RX/TX VLAN offloads were enabled.
+
+The collector now declares `timestamp_origin=UNKNOWN`, keeping the
+requested type and precision separate from verified clock properties.
+The recorded resolution is reported precision, not measured accuracy.
+
+Clock UTC alignment, timestamp accuracy, activated-handle behavior,
+kernel loss-counter semantics and socket-buffer completeness remain
+unverified. Offline-review evidence stays INELIGIBLE. No live source
+qualification or new R2 capture authorization is implied.
+
+Namespace and interface identities must be verified again on any
+subsequent boot or topology rebuild.
