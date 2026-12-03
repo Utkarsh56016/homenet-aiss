@@ -6,9 +6,11 @@ from dataclasses import dataclass
 from datetime import datetime, timezone
 import hashlib
 import json
+from dataclasses import asdict
 from typing import Any
 
 from homenet_aiss.ingestion.packet_types import PacketMetadata
+from homenet_aiss.operational_v1.action_boundary import ActionGateway, ActionRequest
 from homenet_aiss.operational_v1.contracts import OperationalFeatureVector, OperationalWindowExtractor
 from homenet_aiss.operational_v1.detector import OperationalDetector
 from homenet_aiss.operational_v1.store import OperationalEventStore
@@ -36,10 +38,12 @@ class OperationalPipeline:
         extractor: OperationalWindowExtractor | None = None,
         detector: OperationalDetector | None = None,
         store: OperationalEventStore | None = None,
+        action_gateway: ActionGateway | None = None,
     ) -> None:
         self.extractor = extractor or OperationalWindowExtractor()
         self.detector = detector or OperationalDetector()
         self.store = store
+        self.action_gateway = action_gateway or ActionGateway(store=store)
 
     def ingest(self, packet: PacketMetadata) -> list[OperationalDecision]:
         return self._evaluate(self.extractor.ingest(packet))
@@ -55,6 +59,18 @@ class OperationalPipeline:
             score = self.detector.score(vector.features)
             action = "MONITOR" if not score.anomaly else "BLOCK_CONTAIN_PROPOSED"
             event_id = _stable_id(vector, score.model_version)
+            action_id = "HN-AISS-ACTION-" + hashlib.sha256(f"{event_id}|{action}".encode()).hexdigest()[:24]
+            requested_action = "BLOCK_CONTAIN" if action == "BLOCK_CONTAIN_PROPOSED" else "MONITOR"
+            action_request = ActionRequest(
+                action_id=action_id,
+                event_id=event_id,
+                device_identity=vector.device_binding,
+                source_identity=vector.source_label,
+                feature_window_id=vector.window_id,
+                action=requested_action,
+                execution_mode="SIMULATED_OFFLINE",
+            )
+            receipt = self.action_gateway.submit(action_request)
             now = datetime.now(timezone.utc).isoformat()
             receipt_id = "HN-AISS-OPS-RECEIPT-" + hashlib.sha256(event_id.encode()).hexdigest()[:20]
             record = {
@@ -80,12 +96,19 @@ class OperationalPipeline:
                     "policy_version": OPERATIONAL_POLICY_VERSION,
                     "action_proposed": action,
                     "context_source": "OPERATOR_SUPPLIED_NOT_RESEARCH_CONTEXT",
+                    "risk_context": {
+                        "source": "OPERATOR_SUPPLIED_NOT_RESEARCH_CONTEXT",
+                        "validated_for_action": False,
+                    },
                 },
+                "action_request": asdict(action_request),
+                "authorization_reference": action_request.authorization_reference,
+                "action_id": action_id,
                 "action_mode": "SIMULATED_OFFLINE",
                 "enforcement_status": "NOT_AUTHORIZED",
                 "action_receipt": {
                     "receipt_id": receipt_id,
-                    "status": "SIMULATED",
+                    **receipt.as_dict(),
                     "requested_action": action,
                     "mode": "SIMULATED_OFFLINE",
                     "message": "Operational proposal only; S8 enforcement is unavailable and was not called.",

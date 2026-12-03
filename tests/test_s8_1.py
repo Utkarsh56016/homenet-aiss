@@ -82,6 +82,31 @@ def test_namespace_fd_pinned_and_recreation_rejected(tmp_path,monkeypatch):
         with s8_1.pinned_receiver(inode): pass
 
 
+def test_pid1_identity_permission_failure_is_fail_closed_without_mutation(tmp_path, monkeypatch):
+    target = tmp_path / 'namespace'
+    target.write_text('fake namespace')
+    inode = target.stat().st_ino
+    original_open, original_stat = os.open, os.stat
+
+    def fake_open(path, *args, **kwargs):
+        return original_open(target, *args, **kwargs) if str(path) == '/run/netns/hn-aiss-receiver' else original_open(path, *args, **kwargs)
+
+    def fake_stat(path, *args, **kwargs):
+        if str(path) == '/proc/self/ns/net':
+            return SimpleNamespace(st_ino=1)
+        if str(path) == '/proc/1/ns/net':
+            raise PermissionError(13, 'permission denied')
+        return original_stat(path, *args, **kwargs)
+
+    monkeypatch.setattr(os, 'open', fake_open)
+    monkeypatch.setattr(os, 'stat', fake_stat)
+    monkeypatch.setattr(s8_1.fcntl, 'ioctl', lambda fd, op: s8_1.CLONE_NEWNET)
+    with pytest.raises(ActionError, match='PID1_NAMESPACE_IDENTITY_UNAVAILABLE'):
+        with s8_1.pinned_receiver(inode):
+            pytest.fail('unreadable PID1 identity must prevent entering the namespace')
+    assert target.read_text() == 'fake namespace'
+
+
 def test_journal_duplicate_conflict_and_integrity(tmp_path):
     path=tmp_path/'journal'; req=ActionRequest('case')
     first=s8_1.reserve(path,req,OWNER,42,1,100)

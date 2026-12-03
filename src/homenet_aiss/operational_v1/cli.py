@@ -37,7 +37,7 @@ def _fixture_packet(index: int) -> PacketMetadata:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Run the rootless LIVE_OPERATIONAL_V1 lifecycle")
-    parser.add_argument("command", nargs="?", choices=("preflight", "start", "replay", "health", "events", "logs", "shutdown"), default="replay")
+    parser.add_argument("command", nargs="?", choices=("preflight", "start", "replay", "health", "events", "actions", "logs", "shutdown"), default="replay")
     parser.add_argument("--db", type=Path, default=Path("runtime_data/operational_events.sqlite3"))
     args = parser.parse_args(argv)
     store = OperationalEventStore(args.db)
@@ -50,6 +50,12 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "events":
         items, total = store.list()
         print(json.dumps({"items": items, "total_count": total}, sort_keys=True))
+        return 0
+    if args.command == "actions":
+        items, total = store.list_action_events()
+        print(json.dumps({"items": items, "total_count": total,
+                          "execution_mode": "SIMULATED_OFFLINE",
+                          "enforcement_status": "NOT_AUTHORIZED"}, sort_keys=True))
         return 0
     if args.command == "logs":
         print(json.dumps({"db": str(args.db), "log_source": "SQLite operational event store", "evidence": "NO_RAW_CAPTURE"}, sort_keys=True))

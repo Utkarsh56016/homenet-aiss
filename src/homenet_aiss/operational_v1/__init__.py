@@ -12,6 +12,15 @@ from homenet_aiss.operational_v1.contracts import (
     OperationalPacket,
     OperationalWindowExtractor,
 )
+from homenet_aiss.operational_v1.action_boundary import (
+    ACTION_SCHEMA,
+    ActionBoundaryError,
+    ActionGateway,
+    ActionReceipt,
+    ActionRequest,
+    ActionState,
+    SimulatedActionExecutor,
+)
 from homenet_aiss.operational_v1.detector import OperationalDetector
 from homenet_aiss.operational_v1.evaluation import EvaluationWindow, OperationalEvaluation, evaluate_detector, validate_split_disjointness
 from homenet_aiss.operational_v1.pipeline import OperationalPipeline
@@ -20,6 +29,12 @@ from homenet_aiss.operational_v1.store import OperationalEventStore
 
 __all__ = [
     "FEATURE_NAMES",
+    "ACTION_SCHEMA",
+    "ActionBoundaryError",
+    "ActionGateway",
+    "ActionReceipt",
+    "ActionRequest",
+    "ActionState",
     "OPERATIONAL_FEATURE_SCHEMA",
     "OperationalDetector",
     "EvaluationWindow",
@@ -31,6 +46,7 @@ __all__ = [
     "OperationalRuntime",
     "RuntimeState",
     "OperationalWindowExtractor",
+    "SimulatedActionExecutor",
     "evaluate_detector",
     "validate_split_disjointness",
 ]

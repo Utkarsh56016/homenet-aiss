@@ -31,6 +31,17 @@ TOKEN = re.compile(r'[0-9a-f]{32}\Z')
 REAL_APPLY_STATUS = 'NO_GO_UNVERIFIED_KERNEL_EXPIRY_AND_WATCHDOG'
 
 
+def _namespace_inode(path: str, label: str) -> int:
+    """Read one namespace identity and convert permission failures to a gate."""
+    try:
+        inode = os.stat(path).st_ino
+    except OSError as exc:
+        raise ActionError(f'{label}_NAMESPACE_IDENTITY_UNAVAILABLE') from exc
+    if type(inode) is not int or inode <= 0:
+        raise ActionError(f'{label}_NAMESPACE_IDENTITY_MALFORMED')
+    return inode
+
+
 @contextmanager
 def pinned_receiver(expected_inode: int):
     """Open and retain the fixed netns FD, reject process/PID1 namespace aliases.
@@ -43,8 +54,11 @@ def pinned_receiver(expected_inode: int):
     fd = os.open('/run/netns/hn-aiss-receiver', os.O_RDONLY | os.O_CLOEXEC | os.O_NOFOLLOW)
     try:
         actual = os.fstat(fd).st_ino
-        own = os.stat('/proc/self/ns/net').st_ino
-        pid1 = os.stat('/proc/1/ns/net').st_ino
+        own = _namespace_inode('/proc/self/ns/net', 'PROCESS')
+        # PID 1 is only an independently observed identity sample.  It is not
+        # assumed to be the host namespace; unreadable/malformed identity is a
+        # hard safety failure rather than a reason to continue.
+        pid1 = _namespace_inode('/proc/1/ns/net', 'PID1')
         if fcntl.ioctl(fd, NS_GET_NSTYPE) != CLONE_NEWNET:
             raise ActionError('namespace FD is not a network namespace')
         if actual != expected_inode or actual in {own, pid1}:

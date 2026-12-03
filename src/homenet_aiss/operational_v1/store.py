@@ -23,6 +23,16 @@ class OperationalEventStore:
                     record_json TEXT NOT NULL
                 )"""
             )
+            conn.execute(
+                """CREATE TABLE IF NOT EXISTS operational_action_events (
+                    action_event_id TEXT PRIMARY KEY,
+                    action_id TEXT NOT NULL,
+                    event_id TEXT NOT NULL,
+                    state TEXT NOT NULL,
+                    recorded_at_utc TEXT NOT NULL,
+                    record_json TEXT NOT NULL
+                )"""
+            )
 
     def _connection(self) -> sqlite3.Connection:
         conn = sqlite3.connect(str(self.db_path), timeout=10.0)
@@ -74,6 +84,55 @@ class OperationalEventStore:
         try:
             with self._connection() as conn:
                 count = int(conn.execute("SELECT COUNT(*) FROM operational_events").fetchone()[0])
-            return {"status": "HEALTHY", "backend": "sqlite", "event_count": count, "writable": True}
+                action_count = int(conn.execute("SELECT COUNT(*) FROM operational_action_events").fetchone()[0])
+            return {"status": "HEALTHY", "backend": "sqlite", "event_count": count,
+                    "action_event_count": action_count, "writable": True}
         except Exception:
-            return {"status": "UNHEALTHY", "backend": "sqlite", "event_count": 0, "writable": False}
+            return {"status": "UNHEALTHY", "backend": "sqlite", "event_count": 0,
+                    "action_event_count": 0, "writable": False}
+
+    def append_action_event(self, event: dict[str, Any]) -> str:
+        """Persist one idempotent action lifecycle transition.
+
+        Action events are intentionally separate from operational inference
+        records so the historical simulated-only event contract is preserved.
+        """
+        required = ("schema", "action_id", "event_id", "state", "recorded_at_utc")
+        if any(not event.get(key) for key in required):
+            raise ValueError("action lifecycle event is missing required fields")
+        action_event_id = f"{event['action_id']}:{event['state']}"
+        encoded = json.dumps(event, sort_keys=True, separators=(",", ":"))
+        with self._connection() as conn:
+            row = conn.execute(
+                "SELECT record_json FROM operational_action_events WHERE action_event_id=?",
+                (action_event_id,),
+            ).fetchone()
+            if row is not None:
+                previous = json.loads(row["record_json"])
+                immutable = ("schema", "action_id", "event_id", "state", "device_identity",
+                             "source_identity", "feature_window_id", "action",
+                             "authorization_reference", "execution_mode", "request_digest_sha256")
+                if any(previous.get(key) != event.get(key) for key in immutable):
+                    raise ValueError("action lifecycle id reused with different identity")
+                if previous.get("detail") != event.get("detail"):
+                    raise ValueError("action lifecycle id reused with different detail")
+                # Lifecycle transitions are at-most-once.  Retries may carry a
+                # fresh timestamp or detail, but can never create a second
+                # transition for the same action/state pair.
+                return action_event_id
+            conn.execute(
+                "INSERT INTO operational_action_events(action_event_id, action_id, event_id, state, recorded_at_utc, record_json) VALUES(?,?,?,?,?,?)",
+                (action_event_id, event["action_id"], event["event_id"], event["state"], event["recorded_at_utc"], encoded),
+            )
+        return action_event_id
+
+    def list_action_events(self, *, limit: int = 100, offset: int = 0) -> tuple[list[dict[str, Any]], int]:
+        if not 1 <= limit <= 500 or offset < 0:
+            raise ValueError("invalid action event pagination")
+        with self._connection() as conn:
+            total = int(conn.execute("SELECT COUNT(*) FROM operational_action_events").fetchone()[0])
+            rows = conn.execute(
+                "SELECT record_json FROM operational_action_events ORDER BY recorded_at_utc DESC, action_event_id DESC LIMIT ? OFFSET ?",
+                (limit, offset),
+            ).fetchall()
+        return [json.loads(row["record_json"]) for row in rows], total

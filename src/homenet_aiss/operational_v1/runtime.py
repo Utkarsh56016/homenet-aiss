@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from enum import StrEnum
+from enum import Enum
 import queue
 import threading
 from typing import Any
@@ -11,7 +11,7 @@ from homenet_aiss.ingestion.packet_types import PacketMetadata
 from homenet_aiss.operational_v1.pipeline import OperationalDecision, OperationalPipeline
 
 
-class RuntimeState(StrEnum):
+class RuntimeState(str, Enum):
     STOPPED = "STOPPED"
     STARTING = "STARTING"
     RUNNING = "RUNNING"
@@ -55,6 +55,8 @@ class OperationalRuntime:
             "last_error": self._error,
             "action_mode": "SIMULATED_OFFLINE",
             "enforcement_status": "NOT_AUTHORIZED",
+            "action_executor": "SIMULATED_ACTION_GATEWAY",
+            "watchdog_status": "NOT_AUTHORIZED",
         }
 
     def start(self) -> None:

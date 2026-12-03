@@ -1,0 +1,90 @@
+# Final Operational Backend Integration (Engineering Release)
+
+Date: 2026-12-04 (Asia/Calcutta)
+
+This increment integrates the already-qualified bounded passive source with the
+operational 18-feature detector, policy proposal, typed action boundary,
+durable action lifecycle audit, and read-only FastAPI telemetry. It does not
+change the frozen 115-feature research path.
+
+## Implemented boundary
+
+```text
+B5 packet observation
+  -> LIVE_OPERATIONAL_V1 window
+  -> versioned operational IF score
+  -> versioned operational policy proposal
+  -> ActionRequest / authorization gate
+  -> simulated or explicitly injected executor
+  -> structured receipt
+  -> SQLite inference + action lifecycle records
+  -> FastAPI read-only endpoints
+```
+
+The default gateway is `SIMULATED_OFFLINE`. `BLOCK_CONTAIN`, `RATE_LIMIT`, and
+`REDIRECT` proposals are rejected unless an explicit Stage-B authorization
+reference and an injected executor are supplied. The FastAPI process never
+starts the S8 worker and never invokes privileged commands.
+
+## Acceptance matrix
+
+| Area | Result | Evidence |
+|---|---|---|
+| Operational feature extraction | PASS | Existing LIVE_OPERATIONAL_V1 regression suite |
+| IF artifact/provenance boundary | PASS (engineering) | Existing detector/evaluation tests |
+| Policy mapping | PASS (engineering only) | `LIVE_OPERATIONAL_V1_POLICY_001`; no research threshold reuse |
+| Typed detection-to-action contract | PASS | `tests/test_operational_actions.py` |
+| Idempotent SQLite lifecycle audit | PASS | Action event store tests |
+| S8 fake action seam | PASS | Reviewed S8 rootless tests and adapter test |
+| Real nftables apply | BLOCKED | Requires separate Stage-B approval and supervised root worker |
+| Independent watchdog | PASS (implementation), NOT LIVE-QUALIFIED | `s8_worker.py`; no worker started |
+| Stage-B traffic-effect qualification | PENDING | Must be executed only from the R3 operator package |
+| API/dashboard telemetry | PASS (read-only) | `/v1/operational/health`, `/events`, `/actions` |
+| Production enforcement | NOT AUTHORIZED | Worker remains inactive |
+| Canonical B6-B2 inference | NO-GO | Frozen compatibility decision preserved |
+
+## Safe operator entrypoint
+
+```text
+homenet-aiss doctor
+homenet-aiss start --mode offline
+homenet-aiss start --mode operational-replay --db runtime_data/operational_events.sqlite3
+homenet-aiss start --mode passive-live   # exits: R3 authorization required
+homenet-aiss lab preflight                # read-only gate; no mutation
+homenet-aiss lab status
+homenet-aiss stop
+homenet-aiss emergency-recover            # points to approved S8 procedure
+```
+
+`lab up`, `lab scenario`, and any enforcement operation intentionally stop
+with an authorization error. The exact namespace, nftables, tc, watchdog,
+expiry, and recovery commands remain in the reviewed S8/R3 packages and must
+be recorded in a fresh immutable Stage-B approval before use.
+
+## Stage-B procedure prerequisites
+
+Before any privileged operation, an operator must seal:
+
+1. Current Git commit and executable/library hashes.
+2. Host namespace, receiver namespace, interface and veth identities.
+3. Empty receiver ruleset/topology baseline and host firewall snapshot.
+4. Exact action class, source/destination, interface, protocol and maximum TTL.
+5. Supervised watchdog identity, journal path, emergency rollback command and
+   failure-stop conditions.
+6. Before/during/after connectivity and host-state comparisons.
+
+The procedure must be run only in the owned disposable namespace topology.
+No host firewall, physical NIC, default route, VPN, DNS, or production worker
+may be modified.
+
+## Known limitations
+
+- No live Stage-B action was executed in this increment.
+- The S8 kernel driver and worker are separately supervised and are not called
+  by FastAPI or the operational detector.
+- No legitimate suspicious workload dataset is currently sealed for detector
+  effectiveness claims; policy-triggered action remains pending evaluation.
+- The canonical N-BaIoT 115-feature compatibility gate remains NO-GO.
+- Full historical tests that import Torch cannot run in the lightweight
+  rootless environment unless the trusted Torch dependency is provisioned.
+

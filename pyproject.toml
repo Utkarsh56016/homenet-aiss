@@ -36,6 +36,7 @@ browser = [
 ]
 
 [project.scripts]
+homenet-aiss = "homenet_aiss.operator_cli:main"
 homenet-aiss-demo = "homenet_aiss.demo.cli:main"
 homenet-aiss-api = "homenet_aiss.service.cli:main"
 homenet-aiss-panel = "homenet_aiss.service.panel_cli:main"

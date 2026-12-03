@@ -19,9 +19,11 @@ PYTHONPATH=src .venv/bin/python -m pytest -q tests/test_operational_v1.py
 
 The operational feature schema is
 `LIVE_OPERATIONAL_V1_FEATURES_2026-12-04`. It is a bounded, five-second,
-event-time flow/window schema built only from B5 metadata. B5 currently stamps
-metadata at application observation time, so the timestamp origin is explicitly
-`B5_APPLICATION_OBSERVATION_UTC`; this is not a kernel capture timestamp.
+event-time flow/window schema built only from B5 metadata. The corrective R3
+Stage-A source qualification separately proved kernel capture timestamps for
+its exact backend; the operational feature contract remains explicitly
+labelled `B5_APPLICATION_OBSERVATION_UTC` and makes no N-BaIoT equivalence
+claim.
 
 To exercise the API feed with an isolated database:
 
@@ -38,6 +40,13 @@ Only records with `source_label=LIVE_PACKET_OBSERVATION`,
 `enforcement_status=NOT_AUTHORIZED` belong in this feed. The dashboard status
 line is informational and does not start a collector.
 
+Action lifecycle records are exposed separately at
+`/v1/operational/actions`. They record detection, policy selection,
+authorization, submission and receipt states. The default gateway is
+`SIMULATED_OFFLINE`; an enforcement proposal without a fresh Stage-B approval
+is rejected and recorded as `ACTION_AUTHORIZATION_REJECTED`, with no network
+command attempted.
+
 For a separately reviewed, non-privileged integration harness, an application
 may pass `metadata_callback=operational_runtime.submit` to the existing
 `LiveSniffer`. The callback is optional and defaults to `None`, so B5 JSONL
@@ -51,6 +60,7 @@ homenet-aiss-operational preflight --db runtime_data/operator/operational.sqlite
 homenet-aiss-operational replay --db runtime_data/operator/operational.sqlite3
 homenet-aiss-operational health --db runtime_data/operator/operational.sqlite3
 homenet-aiss-operational events --db runtime_data/operator/operational.sqlite3
+homenet-aiss-operational actions --db runtime_data/operator/operational.sqlite3
 homenet-aiss-operational logs --db runtime_data/operator/operational.sqlite3
 homenet-aiss-operational shutdown --db runtime_data/operator/operational.sqlite3
 ```
@@ -119,9 +129,10 @@ Once separately approved, run the read-only preflight, execute only the
 approved argv tuples, collect the post-creation seal, and start the runner with
 a fresh evidence directory. The runner connects B5 observers to
 `QualificationSession`, feeds the existing operational 18-feature runtime, and
-keeps actions simulated. B5 currently reports application-observation time
-and unsupported kernel loss (`UNKNOWN`), so a real run remains
-`INCONCLUSIVE` until the backend proves those capabilities.
+keeps actions simulated. The corrective Stage-A source qualification proved
+kernel timestamps and Linux packet statistics for its exact capture backend.
+A later Stage-B action qualification still requires a separate approval,
+independent timeout evidence, and a supervised worker.
 
 At the 30-second deadline, stop capture, bounded-drain callbacks, atomically
 seal evidence, stop the operational runtime, and verify API/dashboard records.

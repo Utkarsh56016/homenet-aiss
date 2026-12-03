@@ -207,7 +207,18 @@ def create_app(service: DecisionService | None = None) -> FastAPI:
                 "collector_state": "NOT_RUNNING", "extractor_state": "READY_FOR_CALLBACKS",
                 "model_status": "OPERATOR_ARTIFACT_REQUIRED",
                 "qualification_status": "ENGINEERING_ONLY", "action_mode": "SIMULATED_OFFLINE",
-                "enforcement_status": "NOT_AUTHORIZED"}
+                "enforcement_status": "NOT_AUTHORIZED",
+                "action_executor": "SIMULATED_ACTION_GATEWAY",
+                "watchdog_status": "NOT_AUTHORIZED"}
+
+    @app.get("/v1/operational/actions", tags=["Operational V1"])
+    def list_operational_actions(
+        limit: int = Query(100, ge=1, le=500), offset: int = Query(0, ge=0)
+    ) -> dict[str, Any]:
+        """Expose action lifecycle records without submitting network actions."""
+        items, total = operational_store.list_action_events(limit=limit, offset=offset)
+        return {"items": items, "total_count": total, "limit": limit, "offset": offset,
+                "execution_mode": "SIMULATED_OFFLINE", "enforcement_status": "NOT_AUTHORIZED"}
 
     @app.get("/v1/stages", tags=["Events"])
     def list_stages(correlation_id: str | None = None, stage: str | None = None,

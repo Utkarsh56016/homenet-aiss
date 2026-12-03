@@ -196,3 +196,18 @@ Decision: `LIVE_SOURCE_QUALIFIED` for this bounded passive Stage-A source only.
 This does not qualify the canonical 115-feature path, authorize S8, or claim
 attack-detection effectiveness or containment. Evidence:
 `/home/mishaz/HN-AISS-R3-STAGE-A-20261204-tBZ5bY`.
+
+## Final operational backend integration (2026-12-04)
+
+The operational 18-feature detector now has a typed, fail-closed
+detector-to-action boundary in `src/homenet_aiss/operational_v1/action_boundary.py`.
+Inference records remain `SIMULATED_OFFLINE` and `NOT_AUTHORIZED`; action
+lifecycle transitions are persisted in a separate SQLite table and exposed
+read-only at `/v1/operational/actions`. The reviewed S8-1B nftables transport
+and supervised worker are available as an independently gated operator seam,
+with a rootless adapter for fake-backend tests only. No production worker,
+firewall rule, namespace mutation, or policy-triggered live action was run.
+
+Status: `OPERATIONAL_BACKEND_ROOTLESS_PASS_STAGE_B_BLOCKED`.
+See `docs/capstone/FINAL_OPERATIONAL_BACKEND_ACCEPTANCE.md` for the acceptance
+matrix and exact preflight boundary. Canonical B6-B2 remains NO-GO.

@@ -56,6 +56,8 @@ def create_operational_app(runtime_dir: Path | str = "runtime_data") -> FastAPI:
             "qualification_status": "ENGINEERING_ONLY",
             "action_mode": "SIMULATED_OFFLINE",
             "enforcement_status": "NOT_AUTHORIZED",
+            "action_executor": "SIMULATED_ACTION_GATEWAY",
+            "watchdog_status": "NOT_AUTHORIZED",
         }
 
     @app.get("/v1/operational/events")
@@ -67,6 +69,19 @@ def create_operational_app(runtime_dir: Path | str = "runtime_data") -> FastAPI:
             "limit": limit,
             "offset": offset,
             "source_label": "LIVE_PACKET_OBSERVATION",
+            "enforcement_status": "NOT_AUTHORIZED",
+        }
+
+    @app.get("/v1/operational/actions")
+    def operational_actions(limit: int = Query(100, ge=1, le=500), offset: int = Query(0, ge=0)) -> dict[str, Any]:
+        """Read-only action lifecycle history; never submits an action."""
+        items, total = store.list_action_events(limit=limit, offset=offset)
+        return {
+            "items": items,
+            "total_count": total,
+            "limit": limit,
+            "offset": offset,
+            "execution_mode": "SIMULATED_OFFLINE",
             "enforcement_status": "NOT_AUTHORIZED",
         }
 
