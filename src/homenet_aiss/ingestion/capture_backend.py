@@ -79,6 +79,7 @@ class InstrumentedL2ListenSocket(L2ListenSocket):
         self._r3_drops: int | str = "UNKNOWN"
         self._r3_closed = False
         super().__init__(*args, **kwargs)
+        self._r3_timestamp_support = "SO_TIMESTAMPNS_KERNEL" if getattr(self, "auxdata_available", False) else "UNKNOWN"
         self._r3_ready_event.set()
 
     def _read_statistics(self) -> None:
@@ -97,9 +98,9 @@ class InstrumentedL2ListenSocket(L2ListenSocket):
             backend="scapy.arch.linux.L2ListenSocket",
             scapy_version=str(getattr(scapy, "__version__", "UNKNOWN")),
             scapy_use_pcap=bool(getattr(conf, "use_pcap", False)) if conf is not None else "UNKNOWN",
-            timestamp_support="SO_TIMESTAMPNS_KERNEL",
-            timestamp_clock_domain="CLOCK_REALTIME",
-            timestamp_precision="nanoseconds",
+            timestamp_support=self._r3_timestamp_support,
+            timestamp_clock_domain="CLOCK_REALTIME" if self._r3_timestamp_support != "UNKNOWN" else "UNKNOWN",
+            timestamp_precision="nanoseconds" if self._r3_timestamp_support != "UNKNOWN" else "UNKNOWN",
             kernel_packet_count=self._r3_packets,
             kernel_drop_count=self._r3_drops,
             kernel_counter_source="LINUX_PACKET_STATISTICS",
