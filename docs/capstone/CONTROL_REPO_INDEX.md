@@ -1,5 +1,7 @@
 # HomeNet-AiSS — Control Repository Index and Operating Contract
 
+> **Current checkpoint, 2026-12-05:** [Current Control Status](CURRENT_CONTROL_STATUS_20261205.md) supersedes this document's earlier M0-in-progress, M5 pending, feature-branch and sudo-cleanup-pending statements. PR #18 has merged into `main`; M0–M5 is scoped-closed with L3 inconclusive and M6 implementation is underway separately, not accepted. The temporary unrestricted sudo rule was removed according to [M1–M5 closure](M1_M5_FINAL_ENGINEERING_CLOSURE_20261205.md). The detailed 2026-12-04 state below remains historical context.
+
 **Effective:** 2026-12-04  
 **Active delivery:** Linux x86_64 laptop only; original autonomous defence + deception + governed adaptation vision remains in scope  
 **Current development gate:** **M3 engineering barrier and M4 rootless nonadaptive integration delivered; RQ3 adaptation and privileged detector-triggered containment remain gated.** M0 closeout remains an engineering result with the documented 33 frozen-input failures and local-only verification of ignored raw evidence.

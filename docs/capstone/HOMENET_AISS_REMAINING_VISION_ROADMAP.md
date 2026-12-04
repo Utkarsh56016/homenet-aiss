@@ -1,5 +1,7 @@
 # HomeNet-AiSS — Remaining Vision and Milestone Control
 
+> **Current checkpoint, 2026-12-05:** The milestone statuses and M6-not-started statements below describe the earlier execution plan. See [Current Control Status](CURRENT_CONTROL_STATUS_20261205.md): M0–M5 engineering scoped-closed, M5 L3 inconclusive, M6 audit complete and owner-approved dashboard implementation on a separate branch in progress but not accepted. Research findings and safety gates are unchanged.
+
 **Decision date:** 2026-12-04  
 **Status:** ACTIVE ENGINEERING CONTINUATION ROADMAP (not a research-gate approval)  
 **Target:** Linux x86_64 laptop demonstration; no Jetson/JetPack/ARM64 deployment  
