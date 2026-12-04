@@ -3,6 +3,9 @@
 ---
 
 # Sprint completion status — 2026-11-29
+# Historical sprint completion status — 2026-11-29
+
+> **HISTORICAL:** The active engineering delivery contract is [Control Repository Index](CONTROL_REPO_INDEX.md) and [Remaining Vision Roadmap](HOMENET_AISS_REMAINING_VISION_ROADMAP.md). M0 remains IN PROGRESS. This document preserves previous sprint decisions and is not a directive to pursue Jetson or B6-B2 adaptation.
 
 Offline core acceptance is supported by the saved browser evidence, isolated regression, targeted failure tests, trusted-artifact preflight and installed-wheel smoke documented in `TEST_EVIDENCE.md`. The synthetic OOD generator remains gated and no governed sample was generated. PCAP replay is independent of ML; B6-B2, real enforcement and physical Jetson validation remain separately blocked or untested. Continue only through the review package and authorized controlled-testbed milestones.
 

@@ -8,7 +8,7 @@ from pydantic import BaseModel, ConfigDict, Field, StrictFloat, StrictInt, field
 
 from homenet_aiss.core.contract_loader import GovernedContractLoader
 from homenet_aiss.data.schema_verifier import SchemaVerifier
-from homenet_aiss.demo.artifact_resolver import GOVERNED_AE_SEEDS, GOVERNED_DEVICES
+from homenet_aiss.demo.constants import GOVERNED_AE_SEEDS, GOVERNED_DEVICES
 
 NumericValue = Union[StrictFloat, StrictInt]
 

@@ -1,5 +1,7 @@
 # HomeNet-AiSS
 
+> **CURRENT OVERRIDE (2026-12-04):** This file retains the *original* research proposal and Phase-0 planning text below for historical traceability; its statements that the project is still in Phase 0, that only scaffolding exists, and that Jetson is the delivery target are **not current operational status**. The controlling implementation sequence is [Control Repository Index](../docs/capstone/CONTROL_REPO_INDEX.md) → [Remaining Vision Roadmap](../docs/capstone/HOMENET_AISS_REMAINING_VISION_ROADMAP.md). **M0 remains IN PROGRESS** pending its Codex result; then combined shots M1+M2, M3+M4, M5+M6. No Jetson deployment. Scientific research gate and freeze records remain authoritative for methodology.
+
 ## What This Is
 
 HomeNet-AiSS is a final-year capstone and reproducible research system for adaptive cyber-defence of home IoT networks. The intended system is an edge-deployable Linux/Jetson pipeline that observes network traffic, constructs flows, detects anomalies, fuses contextual risk, selects detector-consensus-aware responses, applies network actions, uses deception/honeypot evidence, adapts, and re-evaluates outcomes.
@@ -141,3 +143,10 @@ This document evolves at phase transitions and milestone boundaries.
 
 ---
 *Last updated: 2026-08-14 after initialization*
+
+
+## Binding current implementation scope (2026-12-04)
+
+**Current delivery target: Linux x86_64 laptop only. Jetson Nano/JetPack/ARM64 deployment and benchmarking are not required.** Jetson mentions earlier in this historical GSD project brief describe original intent and must not be interpreted as current implementation obligations. Preserve old research evidence without rewriting its scientific claims.
+
+**Remaining original-vision requirements are NOT cancelled:** autonomous defence under validated policy and scoped execution, isolated deception/honeypot and authorized REDIRECT, separately governed adversarial adaptation and re-evaluation, integrated tests, research benchmarking, and genuine laptop dashboard/physical IoT demonstration. The controlling engineering continuation and exit criteria are in `docs/capstone/HOMENET_AISS_REMAINING_VISION_ROADMAP.md` (M0–M6); the research roadmap and gates continue to control methodology and claims. In particular, RQ3 is deferred pending explicit research approval, canonical B6-B2 remains NO-GO, and live autonomous enforcement remains unvalidated and disabled by default.

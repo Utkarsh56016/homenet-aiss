@@ -139,7 +139,8 @@ class RepresentativeWorkloadGenerator:
 
             # Partition range metadata
             benign_csv_path = self.resolver.get_benign_csv_path(dev)
-            total_benign_rows = sum(1 for _ in open(benign_csv_path, "r")) - 1
+            with open(benign_csv_path, "r", encoding="utf-8") as benign_stream:
+                total_benign_rows = sum(1 for _ in benign_stream) - 1
             ranges = SplitManager.compute_partition_ranges(total_benign_rows)
             t_start, t_end = ranges[PartitionRole.BENIGN_TRAIN.value]
             v_start, v_end = ranges[PartitionRole.BENIGN_VALIDATION.value]
