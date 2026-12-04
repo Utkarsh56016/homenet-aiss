@@ -84,3 +84,13 @@ pre-existing permission warnings for unrelated sudoers files.
 - RQ3 adaptation: **DEFERRED/NO-GO**
 - Production enforcement: **NOT_AUTHORIZED**
 - M6 dashboard: **READY ONLY AFTER OWNER REVIEW; NOT STARTED HERE**
+
+---
+
+## Later M6 supersession note — 2026-12-05
+
+This M1–M5 closure remains the authoritative historical acceptance for M1–M5 and its scoped M5 measurements. Its statement that M6 was not started describes the state at the time this document was written and is superseded by the later M6 implementation and final release.
+
+M6 dashboard engineering was subsequently accepted with documented limitations and merged to `main` by PR #23, merge commit `905657a69059aff585d85bb278e755f738d25139`. See [M6 final release acceptance](m6/M6_FINAL_RELEASE_ACCEPTANCE_20261205.md) and [repository audit](REPOSITORY_AUDIT_20261205.md).
+
+No M1–M5 result changes: M5-L3 remains inconclusive; detector effectiveness and genuine detector-triggered containment remain NOT_VALIDATED; B6-B2 remains NO-GO; RQ3 remains deferred; production enforcement remains NOT_AUTHORIZED.
