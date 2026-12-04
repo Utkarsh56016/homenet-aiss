@@ -63,3 +63,16 @@ increment. The following remain required before live qualification:
 
 Until those records exist, `LIVE_DETECTOR_TO_KERNEL`, detector effectiveness,
 RQ3 and production enforcement remain `NOT_VALIDATED`/`NO-GO`.
+
+## Qualification addendum (2026-12-04)
+
+The required disposable records now exist for one scoped action-layer run:
+`HN-AISS-S8-ACTION-20261204-ecc16223`, commit
+`48109b79b22865c4a3ea4d277618313cef8b5890`, manifest
+`690df3162d13a869b860da875476bf2691be23458eaf70e4aaa9c73fa50b5f85`.
+The exact receiver BLOCK produced 0/3 replies, the independent action
+watchdog returned `ACTION_ROLLED_BACK`, 3/3 replies recovered, and the
+namespace watchdog removed its owned resources with host-baseline equality.
+This qualifies the opt-in disposable action layer only. The genuine
+operational detector selected `MONITOR`; no detector-triggered kernel action,
+detector-effectiveness claim, or production-worker authorization follows.

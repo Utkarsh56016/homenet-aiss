@@ -612,8 +612,32 @@ inactive. Rootless bridge/worker-handler tests pass; no live bridge, namespace,
 nftables rule or detector-triggered action was executed. Live M0–M4 remains
 `BLOCKED` pending fresh action-specific approval and kernel qualification.
 
-The exact post-bridge full-tree rerun collected 577 tests: 544 passed and 33
-governed frozen-artifact/workload tests failed, with 32,084 warnings. The raw
-log is `evidence/final-observability/test-logs/HN-AISS-S8-bridge-full-suite-20261204.txt`
-and is SHA-256 listed in the evidence manifest. No historical artifact or
-research assertion was regenerated or weakened.
+The post-bridge full-tree rerun at the final checkout collected 578 tests: 545
+passed and 33 governed frozen-artifact/workload tests failed, with 32,084
+warnings. The raw log is
+`evidence/final-observability/test-logs/HN-AISS-S8-bridge-final-20261204.txt`
+(SHA-256 `a8126221b0928a96ad2d3bf3cd60dddb8a11f743e1ada000a00eb0df571a6c85`).
+No historical artifact or research assertion was regenerated or weakened.
+
+## Final S8 live bridge qualification (2026-12-04)
+
+The authenticated bridge was qualified in a fresh disposable source → gateway
+→ receiver topology at commit `48109b79b22865c4a3ea4d277618313cef8b5890`.
+Experiment `HN-AISS-S8-ACTION-20261204-ecc16223` bound the actual host and
+receiver namespace identities, owner, exact ICMP scope, model/request digests,
+worker identity, independent action watchdog, and a 30-second namespace lease.
+
+The genuine B5/operational run supplied a real 18-feature window and IF score
+`0.13032011728418125` below the frozen threshold, so policy selected `MONITOR`.
+No detector-triggered action was fabricated or claimed. A separately authorized
+action-layer request installed the exact receiver-owned nftables BLOCK, changed
+the source probe from 3/3 replies to 0/3, rolled back through the independent
+watchdog to `ACTION_ROLLED_BACK`/`OBJECT_ABSENCE_VERIFIED`, restored 3/3 replies,
+and then let the namespace watchdog remove all claimed resources. Host before /
+after state was equal. Immutable evidence is at
+`/home/mishaz/HN-AISS-S8-ACTION-20261204-ecc16223` with manifest
+`801c362e950702e64a00eeaaa79a25e1645069a58e1dad89b4b869651203ea07`.
+
+Status: `S8_ACTION_LAYER_QUALIFIED_SCOPED; DETECTOR_TRIGGERED_CONTAINMENT_NOT_VALIDATED`.
+Production enforcement remains inactive and unauthorized; canonical B6-B2 and
+RQ3 decisions are unchanged; M5/M6 were not started.

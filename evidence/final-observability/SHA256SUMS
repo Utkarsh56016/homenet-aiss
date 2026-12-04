@@ -376,5 +376,6 @@ e407165b48a65706d432fd5ade639220cc0a34cc33ecb875088fa324cbc3b216  evidence/final
 a2684f4df9c3d79fd32978bc196ee2f8a263fdced4f4f0a9a0a454cce2d5abdc  evidence/final-observability/test-logs/HN-AISS-M0-M4-final-20261204.txt
 17c8f131d0c2babf0a0aff93ee87987ac2c2a9b0d8700a748fd95399001306d3  evidence/final-observability/test-logs/HN-AISS-M0-M4-final-hardening-20261204.txt
 de74b54218336a6909486efce430f7b2824dba5b6904bbc238d5aae32455f4d1  evidence/final-observability/test-logs/HN-AISS-S8-bridge-full-suite-20261204.txt
+a8126221b0928a96ad2d3bf3cd60dddb8a11f743e1ada000a00eb0df571a6c85  evidence/final-observability/test-logs/HN-AISS-S8-bridge-final-20261204.txt
 705b928cc8c9034dd1d78a8b57bd24d017163c2ab15b0fd119e2f7d0523ecc98  evidence/final-observability/stage-b/M1-M2-PREFLIGHT-20261204/host-preflight-summary.json
 # UNREADABLE source preserved at /home/mishaz/HN-AISS-R3-STAGE-A-20261204-tBZ5bY/R3-STAGE-A-20261204-tBZ5bY.json; root-owned 0400; hash unavailable without operator read authority

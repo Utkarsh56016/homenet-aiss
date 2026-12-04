@@ -8,6 +8,7 @@
 | D: M2 DNAT/deception | `HN-AISS-M2-STAGE-C-20261204-puzzl7cv` | PASS_SCOPED | Prior sealed namespace action-layer qualification |
 | E: M3 UNKNOWN evidence | Rootless M3/M4 tests | PASS | UNKNOWN ground truth cannot promote adaptation |
 | F: combined failure/recovery | Rootless harness and prior scoped watchdog tests | PASS, rootless/scoped | No claim of genuine autonomous containment |
+| G: authenticated S8 bridge action layer | `HN-AISS-S8-ACTION-20261204-ecc16223` | PASS_SCOPED, 3/3 → 0/3 → 3/3; apply, independent rollback, namespace cleanup and host equality | Independently authorized action-layer request; genuine detector remained MONITOR |
 
 The Stage-A manifest is
 `12848e0661e6b888ddc172de9bb79e82a37333627150aa1fbdcd5fe749c5e4e4`; the

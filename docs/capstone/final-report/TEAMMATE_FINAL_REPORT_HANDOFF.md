@@ -95,15 +95,20 @@ governed frozen-input failures; the raw log and SHA-256 entry are in
 not detector-effectiveness or autonomous-containment validation.
 
 The final live closed-loop review is recorded in
-`../M0_M4_LIVE_CLOSED_LOOP_QUALIFICATION.md`. Read-only preflight succeeded,
-and the opt-in production bridge from operational actions to the separately
-supervised S8 worker is now rootless-verified. No detector-triggered kernel
-action was executed because fresh action-specific approval and live identity
-seals are still missing. Keep the result `BLOCKED`, not PASS; the existing
-Stage-A/B/C records remain separate scoped evidence. See
-`../S8_WORKER_BRIDGE_CONTRACT.md`.
+`../M0_M4_LIVE_CLOSED_LOOP_QUALIFICATION.md`. A fresh, separately authorized
+disposable run now qualifies the opt-in bridge action layer: the exact BLOCK
+changed traffic from 3/3 replies to 0/3, the independent watchdog rolled it
+back, 3/3 replies returned, the namespace watchdog cleaned the topology and
+the host baseline matched. Evidence is
+`/home/mishaz/HN-AISS-S8-ACTION-20261204-ecc16223` with manifest
+`690df3162d13a869b860da875476bf2691be23458eaf70e4aaa9c73fa50b5f85`.
+Keep this as `PASS_SCOPED_ACTION_LAYER`, not autonomous containment: the
+genuine operational score selected `MONITOR`, so detector-triggered action is
+still `NOT_VALIDATED`. See `../S8_WORKER_BRIDGE_CONTRACT.md`.
 
-After the bridge was added, the exact full-tree rerun collected 577 tests and
-completed with 544 passed and the same 33 governed frozen-input failures. The
-raw output is `evidence/final-observability/test-logs/HN-AISS-S8-bridge-full-suite-20261204.txt`.
+The final exact-checkout full-tree rerun collected 578 tests and completed with
+545 passed and the same 33 governed frozen-input failures. The raw output is
+`evidence/final-observability/test-logs/HN-AISS-S8-bridge-final-20261204.txt`
+with SHA-256
+`a8126221b0928a96ad2d3bf3cd60dddb8a11f743e1ada000a00eb0df571a6c85`.
 

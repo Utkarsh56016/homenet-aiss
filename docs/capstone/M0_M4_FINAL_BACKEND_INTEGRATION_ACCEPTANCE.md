@@ -3,7 +3,7 @@
 **Run date:** 2026-12-04
 **Branch:** `feat/issue16-operational-complete`
 **Baseline:** `1f02acc55c391d7869f5b3010e5c3c1be841dd48`
-**Scope:** Linux x86_64, rootless engineering verification plus previously sealed disposable Stage-A/B/C evidence. No new privileged experiment was executed.
+**Scope:** Linux x86_64, rootless engineering verification plus previously sealed disposable Stage-A/B/C evidence and the final scoped S8 bridge action-layer qualification below.
 
 ## Decision
 
@@ -29,6 +29,7 @@ The repository-wide suite is not green: 33 tests remain blocked by unavailable o
 | M0 bounded queue and shutdown lifecycle | PASS (rootless) | Runtime is non-enforcing |
 | M1 packet→18-feature→IF→policy→simulated receipt | PASS (engineering) | Not canonical N-BaIoT; no attack efficacy |
 | M1 BLOCK/RATE_LIMIT kernel action layer | PASS (scoped prior evidence) | `ACTION_LAYER_ONLY`; watchdog/controller caveats retained |
+| S8 authenticated bridge BLOCK action layer | PASS (scoped) | Fresh disposable apply, 0/3 during rule, independent rollback, 3/3 recovery and host equality |
 | M2 namespace deception/DNAT | PASS (scoped prior evidence) | No public exposure or detector coupling |
 | M3 governance barrier | PASS | `DEFERRED`; RQ3 research remains NO-GO |
 | M4 rootless nonadaptive closed loop | PASS | Kernel branches not requalified here |
@@ -38,6 +39,20 @@ The repository-wide suite is not green: 33 tests remain blocked by unavailable o
 | Production worker/S8 | NOT_AUTHORIZED | Worker inactive |
 | B6-B2 canonical 115-feature path | NO-GO | Frozen decision unchanged |
 | M5/M6 | NOT_STARTED | Explicitly out of scope |
+
+## Final S8 bridge superseding increment
+
+`HN-AISS-S8-ACTION-20261204-ecc16223` at commit
+`48109b79b22865c4a3ea4d277618313cef8b5890` completed the separately
+authorized bridge action-layer qualification. The worker applied the exact
+receiver-owned ICMP BLOCK, the source probe changed from 3/3 to 0/3, the
+independent action watchdog returned `ACTION_ROLLED_BACK` and the probe
+returned to 3/3. The namespace watchdog removed its claimed resources and
+the host baseline matched. Evidence manifest:
+`690df3162d13a869b860da875476bf2691be23458eaf70e4aaa9c73fa50b5f85`.
+
+The genuine operational score selected `MONITOR`; this action request was
+explicitly separate and does not qualify detector-triggered containment.
 
 ## Safety conclusion
 

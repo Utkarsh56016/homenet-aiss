@@ -11,6 +11,7 @@
 | FULL-SUITE-BASELINE-20261204 | Historical regression classification | CPU-only Torch, installed scikit-learn 1.9.1 | 475 passed / 41 failed (36/5 split) | `manifests/HN-AISS-full-suite-torch-20261204.txt` |
 | FULL-SUITE-COMPAT-20261204 | Historical regression compatibility rerun | CPU-only Torch, scikit-learn 1.9.0 | 483 passed / 33 failed before cleanup; intermediate rerun 485/33; committed-code rerun 486/33; remaining failures are frozen inputs | `manifests/HN-AISS-full-suite-sklearn190-final-20261204.txt` |
 | M0-M4-BACKEND-20261204 | Final active backend integration and recovery | Rootless x86_64, compatible Python 3.14, synthetic fixtures plus prior sealed Stage-A/B/C evidence | Focused 86 passed; exact full tree 536 passed / 33 governed failures | `docs/capstone/M0_M4_FINAL_BACKEND_INTEGRATION_ACCEPTANCE.md`; `evidence/final-observability/test-logs/HN-AISS-M0-M4-final-20261204.txt` |
+| HN-AISS-S8-ACTION-20261204-ecc16223 | Authenticated S8 bridge action layer | Disposable source→gateway→receiver, exact ICMP BLOCK | PASS_SCOPED: 3/3 → 0/3 → 3/3; independent rollback and host equality | `/home/mishaz/HN-AISS-S8-ACTION-20261204-ecc16223`; manifest `690df3162d13a869b860da875476bf2691be23458eaf70e4aaa9c73fa50b5f85` |
 
 No new privileged experiment was run in this increment. Existing evidence is
 not overwritten.

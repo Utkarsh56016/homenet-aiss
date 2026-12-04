@@ -41,6 +41,11 @@
   replay/live source provenance labels.
 - The synthetic overhead benchmark is reproducible and performance-only.
 - Existing disposable Stage-A/B results remain preserved and scoped.
+- Final S8 bridge action-layer evidence is sealed at
+  `/home/mishaz/HN-AISS-S8-ACTION-20261204-ecc16223` (manifest
+  `690df3162d13a869b860da875476bf2691be23458eaf70e4aaa9c73fa50b5f85`):
+  authenticated BLOCK, 0/3 during apply, independent rollback, 3/3 recovery,
+  namespace cleanup and host-baseline equality.
 - The compatible test environment resolves the five scikit-learn version
   failures; 33 frozen artifact/workload failures remain.
 
@@ -48,6 +53,9 @@
 
 - Operational detector effectiveness is `NOT_VALIDATED`.
 - Genuine detector-triggered containment is `NOT_VALIDATED`.
+- The genuine live score selected `MONITOR`; the S8 request was an explicitly
+  separate action-layer qualification and must not be relabelled as
+  detector-triggered.
 - Production enforcement remains inactive and `NOT_AUTHORIZED`.
 - Canonical B6-B2 remains `NO-GO`.
 - One Stage-A root-owned session JSON remains unreadable without operator read

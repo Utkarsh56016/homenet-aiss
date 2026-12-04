@@ -13,7 +13,8 @@
 | BLOCK | PASS, scoped prior evidence | Clean static effect; watchdog interval separately INCONCLUSIVE |
 | RATE_LIMIT | PASS, scoped prior evidence | Traffic effect and rollback evidence |
 | Detector effectiveness | NOT_VALIDATED | No independent held-out operational dataset |
-| Genuine detector-triggered containment | NOT_VALIDATED | Must not force anomaly/action |
+| Genuine detector-triggered containment | NOT_VALIDATED | Genuine live score selected MONITOR; no score/action was forced |
+| S8 disposable action layer | PASS_SCOPED | Authenticated BLOCK, independent rollback, traffic recovery and host equality; evidence `HN-AISS-S8-ACTION-20261204-ecc16223` |
 | Production enforcement | NOT_AUTHORIZED | Worker inactive by default |
 | B6-B2 canonical path | NO-GO | Frozen research decision |
 

@@ -24,6 +24,8 @@ Sources copied without modification:
 - `stage-b/ISSUE16-PREFLIGHT-FAIL-pJGdnd` from `/tmp/homenet-aiss-stageb-pJGdnd`
 - `stage-b/ISSUE16-TC-WATCH-FAIL-NPiQ7q` from `/tmp/homenet-aiss-stageb-tc-NPiQ7q`
 - `stage-b/ISSUE16-TC-001-copYGL` from `/tmp/homenet-aiss-stageb-tc-copYGL`
+- `test-logs/HN-AISS-S8-bridge-final-20261204.txt` from the exact final
+  checkout regression (`578 collected, 545 passed, 33 governed failures`)
 
 The Stage-A source directory is root-owned and one file,
 `R3-STAGE-A-20261204-tBZ5bY.json`, is not readable by the ordinary user. It
