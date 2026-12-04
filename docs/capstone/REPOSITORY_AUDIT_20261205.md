@@ -1,6 +1,6 @@
 # HomeNet-AiSS repository audit — 5 December 2026
 
-**Audit baseline:** `main` at `905657a69059aff585d85bb278e755f738d25139`  
+**Audit baseline:** `main` at `905657a69059aff585d85bb278e755f738d25139`; documentation refresh PR #24 subsequently merged, current `main` is `c9d4a710420f15b4fbc36b08aee7c9f156713f28`  
 **Release merged:** PR [#23 — M6 final dashboard release audit and hardening](https://github.com/Utkarsh56016/homenet-aiss/pull/23)  
 **Repository:** `Utkarsh56016/homenet-aiss`  
 **Audit type:** GitHub repository, architecture, control-documentation, evidence-index and workflow-state audit
