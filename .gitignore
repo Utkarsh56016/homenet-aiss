@@ -35,6 +35,7 @@ scripts/*
 !scripts/validate-rq4-governance.cjs
 !scripts/validate-rq4-governance.test.cjs
 !scripts/homenet-aiss.sh
+!scripts/homenet-aiss-operational.sh
 !scripts/research/
 !scripts/research/analyze_rq1_integrated_results.py
 !scripts/research/run_rq4_pilot.py

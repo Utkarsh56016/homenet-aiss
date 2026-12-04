@@ -34,6 +34,8 @@ class OwnerRecord:
     duration: float | None
     port: int | None
     command: list[str]
+    replay_input: str | None = None
+    replay_interval_ms: float | None = None
 
 
 class RuntimeSupervisor:
@@ -103,6 +105,7 @@ class RuntimeSupervisor:
               manifest: Path | None = None, interface: str | None = None,
               bpf_filter: str | None = None, authorization: Path | None = None,
               duration: float | None = None, port: int | None = None,
+              replay_input: Path | None = None, replay_interval_ms: float | None = None,
               wait_seconds: float = 12.0) -> OwnerRecord:
         self.stale_recover()
         current = self.load_owner()
@@ -132,6 +135,10 @@ class RuntimeSupervisor:
                 command += ["--authorization", str(authorization)]
             if duration is not None:
                 command += ["--duration", str(duration)]
+            if replay_input is not None:
+                command += ["--replay-input", str(replay_input)]
+            if replay_interval_ms is not None:
+                command += ["--replay-interval-ms", str(replay_interval_ms)]
         log_fd = os.open(self.log_path, os.O_WRONLY | os.O_CREAT | os.O_APPEND, 0o600)
         try:
             process = subprocess.Popen(command, stdout=log_fd, stderr=log_fd,
@@ -141,7 +148,8 @@ class RuntimeSupervisor:
         owner = OwnerRecord(process.pid, self.process_starttime(process.pid) or "", token,
                             mode, str(self.runtime_dir), str(db), str(model) if model else None,
                             str(manifest) if manifest else None, interface, bpf_filter,
-                            str(authorization) if authorization else None, duration, port, command)
+                            str(authorization) if authorization else None, duration, port, command,
+                            str(replay_input) if replay_input else None, replay_interval_ms)
         self.write_owner(owner)
         deadline = time.monotonic() + wait_seconds
         while time.monotonic() < deadline:

@@ -42,6 +42,7 @@ class LifecycleLedger:
         self.path.parent.mkdir(parents=True, exist_ok=True)
         self._lock = threading.RLock()
         self._events: dict[str, dict[str, Any]] = {}
+        self._loaded_size: int = -1
         self._load()
 
     @staticmethod
@@ -50,8 +51,11 @@ class LifecycleLedger:
 
     def _load(self) -> None:
         if not self.path.exists():
+            self._loaded_size = -1
             return
         try:
+            stat_size = self.path.stat().st_size
+            loaded: dict[str, dict[str, Any]] = {}
             for line in self.path.read_text(encoding="utf-8").splitlines():
                 if not line.strip():
                     continue
@@ -60,9 +64,17 @@ class LifecycleLedger:
                 if digest != hashlib.sha256(self._canonical(record).encode()).hexdigest():
                     raise ClosedLoopError("closed-loop ledger digest mismatch")
                 event_id = str(record["event_id"])
-                self._events[event_id] = {**record, "event_digest_sha256": digest}
+                loaded[event_id] = {**record, "event_digest_sha256": digest}
+            self._events = loaded
+            self._loaded_size = stat_size
         except (OSError, ValueError, KeyError, TypeError) as exc:
             raise ClosedLoopError(f"closed-loop ledger is unreadable: {exc}") from exc
+
+    def _sync(self) -> None:
+        if not self.path.exists():
+            return
+        if self.path.stat().st_size != self._loaded_size:
+            self._load()
 
     def append(self, event: dict[str, Any]) -> dict[str, Any]:
         required = ("event_id", "correlation_id", "stage", "recorded_at_utc")
@@ -82,16 +94,19 @@ class LifecycleLedger:
                 stream.flush()
                 os.fsync(stream.fileno())
             self._events[record["event_id"]] = record
+            self._loaded_size = self.path.stat().st_size
             return dict(record)
 
     def list(self, *, limit: int = 200) -> list[dict[str, Any]]:
         if not 1 <= limit <= 1000:
             raise ValueError("limit must be between 1 and 1000")
         with self._lock:
+            self._sync()
             return list(self._events.values())[-limit:]
 
     def get(self, event_id: str) -> dict[str, Any] | None:
         with self._lock:
+            self._sync()
             value = self._events.get(event_id)
             return dict(value) if value else None
 

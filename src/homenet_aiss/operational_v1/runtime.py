@@ -32,7 +32,7 @@ class OperationalRuntime:
         self.pipeline = pipeline
         self.metrics = metrics or pipeline.metrics
         self.queue_size = queue_size
-        self._queue: queue.Queue[PacketMetadata | None] = queue.Queue(maxsize=queue_size)
+        self._queue: queue.Queue[PacketMetadata | tuple[threading.Event, list[OperationalDecision]] | None] = queue.Queue(maxsize=queue_size)
         self._thread: threading.Thread | None = None
         self._lock = threading.RLock()
         self._state = RuntimeState.STOPPED
@@ -103,6 +103,20 @@ class OperationalRuntime:
                 self.dropped_packets += 1
                 self.metrics.increment("application_queue_drops")
             return False
+
+    def flush(self, *, timeout: float = 5.0) -> list[OperationalDecision]:
+        """Flush any active feature windows through the worker without stopping."""
+        if timeout <= 0:
+            raise ValueError("timeout must be positive")
+        with self._lock:
+            if self._state != RuntimeState.RUNNING:
+                raise RuntimeError(f"cannot flush while runtime is {self._state.value}")
+        done = threading.Event()
+        flushed: list[OperationalDecision] = []
+        self._queue.put((done, flushed), timeout=timeout)
+        if not done.wait(timeout):
+            raise TimeoutError("operational runtime flush did not complete before deadline")
+        return flushed
 
     def stop(self, *, timeout: float = 5.0) -> list[OperationalDecision]:
         if timeout <= 0:
@@ -177,6 +191,15 @@ class OperationalRuntime:
                     if packet is None:
                         self._decisions.extend(self.pipeline.flush())
                         return
+                    if isinstance(packet, tuple):
+                        done, flushed = packet
+                        try:
+                            decisions = self.pipeline.flush()
+                            flushed.extend(decisions)
+                            self._decisions.extend(decisions)
+                        finally:
+                            done.set()
+                        continue
                     self._decisions.extend(self.pipeline.ingest(packet))
                     self.processed_packets += 1
                     self.metrics.increment("processed_packets")

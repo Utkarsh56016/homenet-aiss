@@ -39,6 +39,7 @@ class OperationalPipeline:
         action_gateway: ActionGateway | None = None,
         policy: OperationalRiskPolicy | None = None,
         metrics: OperationalMetrics | None = None,
+        lifecycle_ledger: Any | None = None,
         action_execution_mode: str = "SIMULATED_OFFLINE",
         action_authorization_reference: str | None = None,
     ) -> None:
@@ -48,6 +49,7 @@ class OperationalPipeline:
         self.action_gateway = action_gateway or ActionGateway(store=store)
         self.policy = policy or OperationalRiskPolicy()
         self.metrics = metrics or OperationalMetrics()
+        self.lifecycle_ledger = lifecycle_ledger
         if action_execution_mode not in {"SIMULATED_OFFLINE", "LAB_EXECUTE"}:
             raise ValueError("unsupported action execution mode")
         if action_execution_mode == "LAB_EXECUTE" and not action_authorization_reference:
@@ -159,7 +161,55 @@ class OperationalPipeline:
                 self.store.append(record)
                 self.metrics.observe("database_commit", monotonic() - db_started)
                 self.metrics.increment("database_commits")
+            if self.lifecycle_ledger is not None:
+                self._record_lifecycle_stages(event_id=event_id, record=record, recorded_at_utc=now)
             self.metrics.set_last("last_successful_processing_timestamp_utc", now)
             self.metrics.observe("event_end_to_end", monotonic() - evaluation_started)
             decisions.append(OperationalDecision(event_id=event_id, record=record))
         return decisions
+
+    def _record_lifecycle_stages(self, *, event_id: str, record: dict[str, Any], recorded_at_utc: str) -> None:
+        """Append idempotent M4 closed-loop stages for one persisted operational decision."""
+        stages = (
+            ("FEATURE_WINDOW_FINALIZED", {
+                "event_id": event_id,
+                "window_id": record.get("feature_vector", {}).get("window_id"),
+                "feature_digest_sha256": record.get("feature_digest_sha256"),
+                "source_label": record.get("source_label"),
+            }),
+            ("MODEL_SCORED", {
+                "event_id": event_id,
+                "model_version": record.get("detector", {}).get("model_version"),
+                "score": record.get("detector", {}).get("score"),
+                "threshold": record.get("detector", {}).get("threshold"),
+                "anomaly": record.get("detector", {}).get("anomaly"),
+            }),
+            ("POLICY_DECIDED", {
+                "event_id": event_id,
+                "action_proposed": record.get("policy", {}).get("action_proposed"),
+                "risk_level": record.get("policy", {}).get("risk_context", {}).get("risk_level"),
+                "action_mode": record.get("action_mode"),
+            }),
+            ("ACTION_DISPATCHED", {
+                "event_id": event_id,
+                "action_id": record.get("action_id"),
+                "receipt_id": record.get("action_receipt", {}).get("receipt_id"),
+                "status": record.get("action_receipt", {}).get("status"),
+                "execution_mode": record.get("action_mode"),
+            }),
+            ("PERSISTED", {
+                "event_id": event_id,
+                "store": "OperationalEventStore" if self.store is not None else "NONE",
+            }),
+        )
+        for index, (stage, payload) in enumerate(stages, start=1):
+            stage_id = f"{event_id}:{index:02d}:{stage}"
+            if self.lifecycle_ledger.get(stage_id) is not None:
+                continue
+            self.lifecycle_ledger.append({
+                "event_id": stage_id,
+                "correlation_id": event_id,
+                "stage": stage,
+                "recorded_at_utc": recorded_at_utc,
+                "payload": payload,
+            })

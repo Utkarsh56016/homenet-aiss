@@ -7,8 +7,10 @@ cannot load, score, or mutate frozen IF/AE artifacts.
 
 from __future__ import annotations
 
-from pathlib import Path
+import argparse
 import json
+import os
+from pathlib import Path
 from typing import Any
 
 from fastapi import FastAPI, Query
@@ -16,6 +18,7 @@ from fastapi.responses import FileResponse, HTMLResponse
 
 from homenet_aiss.operational_v1.contracts import source_provenance_for_label
 from homenet_aiss.operational_v1.store import OperationalEventStore
+from homenet_aiss.operational_v1.metric_history import MetricHistoryStore, derive_counter_rates
 from homenet_aiss.operational_v1.closed_loop import LifecycleLedger
 from homenet_aiss.adaptation.pipeline import AdaptationPipeline
 from homenet_aiss.deception.contracts import IsolationContract
@@ -23,9 +26,24 @@ from homenet_aiss.deception.evidence import DeceptionEvidenceStore
 from homenet_aiss.deception.provider import LoopbackDeceptionProvider
 
 
-def create_operational_app(runtime_dir: Path | str = "runtime_data") -> FastAPI:
-    root = Path(runtime_dir).resolve()
-    store = OperationalEventStore(root / "operational_events.sqlite3")
+def create_operational_app(
+    runtime_dir: Path | str | None = None,
+    db_path: Path | str | None = None,
+) -> FastAPI:
+    resolved_runtime = (
+        runtime_dir
+        if runtime_dir is not None
+        else os.environ.get("HOMENET_AISS_RUNTIME_DIR", "runtime_data/operator")
+    )
+    root = Path(resolved_runtime).resolve()
+    if db_path is not None:
+        resolved_db = Path(db_path).resolve()
+    elif runtime_dir is None and os.environ.get("HOMENET_AISS_OPERATIONAL_DB"):
+        resolved_db = Path(os.environ["HOMENET_AISS_OPERATIONAL_DB"]).resolve()
+    else:
+        resolved_db = root / "operational_events.sqlite3"
+    store = OperationalEventStore(resolved_db)
+    metric_history = MetricHistoryStore(root / "metrics_history.sqlite3")
     lifecycle = LifecycleLedger(root / "closed-loop" / "events.jsonl")
     adaptation = AdaptationPipeline(root / "adaptation")
     deception_evidence = DeceptionEvidenceStore(root / "deception")
@@ -85,6 +103,23 @@ def create_operational_app(runtime_dir: Path | str = "runtime_data") -> FastAPI:
         metric_counters = metrics.get("counters") if isinstance(metrics.get("counters"), dict) else {}
         metric_gauges = metrics.get("gauges") if isinstance(metrics.get("gauges"), dict) else {}
         metric_last = metrics.get("last") if isinstance(metrics.get("last"), dict) else {}
+        latest_items, _ = store.list(limit=1, offset=0)
+        latest_event = latest_items[0] if latest_items else None
+        latest_detector = (
+            latest_event.get("detector")
+            if isinstance(latest_event, dict) and isinstance(latest_event.get("detector"), dict)
+            else {}
+        )
+        latest_policy = (
+            latest_event.get("policy")
+            if isinstance(latest_event, dict) and isinstance(latest_event.get("policy"), dict)
+            else {}
+        )
+        latest_risk = (
+            latest_policy.get("risk_context")
+            if isinstance(latest_policy.get("risk_context"), dict)
+            else {}
+        )
         return {
             "schema": "HOMENET_AISS_OPERATIONAL_HEALTH_V1",
             **store.health(),
@@ -115,8 +150,16 @@ def create_operational_app(runtime_dir: Path | str = "runtime_data") -> FastAPI:
             "last_observed_packet_timestamp_utc": metric_last.get("last_observed_packet_timestamp_utc"),
             "last_processed_timestamp_utc": metric_last.get("last_processed_timestamp_utc"),
             "last_successful_processing_timestamp_utc": metric_last.get("last_successful_processing_timestamp_utc"),
-            "detector": {"score": None, "threshold": None},
-            "policy": {"risk": None, "proposed_action": None},
+            "detector": {
+                "score": latest_detector.get("score"),
+                "threshold": latest_detector.get("threshold"),
+                "anomaly": latest_detector.get("anomaly"),
+                "model_version": latest_detector.get("model_version"),
+            },
+            "policy": {
+                "risk": latest_risk.get("risk_level"),
+                "proposed_action": latest_policy.get("action_proposed"),
+            },
             "authorization_state": "NOT_AUTHORIZED",
             "applied_kernel_action_state": "NOT_AUTHORIZED",
             "action_ttl_seconds": None,
@@ -135,8 +178,19 @@ def create_operational_app(runtime_dir: Path | str = "runtime_data") -> FastAPI:
                 "enforcement_status": "NOT_AUTHORIZED"}
 
     @app.get("/v1/operational/events")
-    def operational_events(limit: int = Query(50, ge=1, le=500), offset: int = Query(0, ge=0)) -> dict[str, Any]:
-        raw_items, total = store.list(limit=limit, offset=offset)
+    def operational_events(limit: int = Query(50, ge=1, le=500), offset: int = Query(0, ge=0),
+                            source_label: str | None = Query(None),
+                            source_provenance: str | None = Query(None)) -> dict[str, Any]:
+        try:
+            raw_items, total, labels = store.list_filtered(
+                limit=limit,
+                offset=offset,
+                source_label=source_label,
+                source_provenance=source_provenance,
+            )
+        except ValueError as exc:
+            from fastapi import HTTPException
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
         # Derive provenance from the validated source label.  Never trust a
         # persisted free-form provenance field to turn replay into live data.
         items = []
@@ -144,8 +198,7 @@ def create_operational_app(runtime_dir: Path | str = "runtime_data") -> FastAPI:
             item = dict(raw_item)
             item["source_provenance"] = source_provenance_for_label(item.get("source_label", "UNKNOWN"))
             items.append(item)
-        labels = sorted({item.get("source_label", "UNKNOWN") for item in items})
-        provenance = sorted({item.get("source_provenance", "UNKNOWN") for item in items})
+        provenance = sorted({source_provenance_for_label(label) for label in labels})
         return {
             "items": items,
             "total_count": total,
@@ -155,6 +208,52 @@ def create_operational_app(runtime_dir: Path | str = "runtime_data") -> FastAPI:
             "source_provenance": provenance[0] if len(provenance) == 1 else ("MIXED" if provenance else "UNKNOWN"),
             "enforcement_status": "NOT_AUTHORIZED",
         }
+
+    @app.get("/v1/operational/metrics/history")
+    def operational_metric_history(
+        window_seconds: int = Query(300, ge=1, le=900),
+        source_provenance: str | None = Query(None),
+    ) -> dict[str, Any]:
+        """Read bounded metric samples and safely derived counter rates."""
+        samples = metric_history.list_samples(window_seconds=window_seconds, source_provenance=source_provenance)
+        series: dict[str, list[dict[str, Any]]] = {}
+        for counter in ("submitted_packets", "processed_packets", "application_queue_drops"):
+            series[f"{counter}_per_second"] = derive_counter_rates(samples, counter)
+        for row in samples:
+            name = row.get("metric_name")
+            if not isinstance(name, str) or name in {"submitted_packets", "processed_packets", "application_queue_drops"}:
+                continue
+            if row.get("validity") != "VALID":
+                continue
+            series.setdefault(name, []).append({
+                "captured_at_utc": row.get("captured_at_utc"),
+                "value": row.get("numeric_value"),
+                "unit": row.get("unit"),
+                "validity": row.get("validity"),
+                "source_provenance": row.get("source_provenance", "UNKNOWN"),
+                "runtime_id": row.get("runtime_id"),
+                "session_id": row.get("session_id"),
+            })
+        provenance = sorted({row.get("source_provenance", "UNKNOWN") for row in samples})
+        return {
+            "schema": "HOMENET_AISS_METRIC_HISTORY_V1",
+            "status": "ACTIVE" if samples else "EMPTY",
+            "window_seconds": window_seconds,
+            "source_provenance": provenance[0] if len(provenance) == 1 else ("MIXED" if provenance else "UNKNOWN"),
+            "items": samples,
+            "series": series,
+            "retention": metric_history.health(),
+        }
+
+    @app.get("/v1/operational/events/{event_id}")
+    def operational_event(event_id: str) -> dict[str, Any]:
+        item = store.get(event_id)
+        if item is None:
+            from fastapi import HTTPException
+            raise HTTPException(status_code=404, detail="Operational event not found")
+        result = dict(item)
+        result["source_provenance"] = source_provenance_for_label(result.get("source_label", "UNKNOWN"))
+        return result
 
     @app.get("/v1/operational/actions")
     def operational_actions(limit: int = Query(100, ge=1, le=500), offset: int = Query(0, ge=0)) -> dict[str, Any]:
@@ -237,8 +336,21 @@ def create_operational_app(runtime_dir: Path | str = "runtime_data") -> FastAPI:
 app = create_operational_app()
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
     import uvicorn
 
-    uvicorn.run("homenet_aiss.service.operational_api:app", host="127.0.0.1", port=8000)
+    parser = argparse.ArgumentParser(description="Run the read-only LIVE_OPERATIONAL_V1 FastAPI server.")
+    parser.add_argument("--host", default="127.0.0.1")
+    parser.add_argument("--port", type=int, default=int(os.environ.get("HOMENET_AISS_SERVER_PORT", "8000")))
+    parser.add_argument("--runtime-dir", type=Path, default=None)
+    parser.add_argument("--db", type=Path, default=None)
+    args = parser.parse_args(argv)
+    if args.host not in {"127.0.0.1", "localhost", "::1"}:
+        raise SystemExit("operational API refuses non-loopback binding")
+    operational_app = create_operational_app(runtime_dir=args.runtime_dir, db_path=args.db)
+    uvicorn.run(operational_app, host=args.host, port=args.port)
     return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
