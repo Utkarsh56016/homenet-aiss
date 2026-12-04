@@ -32,6 +32,14 @@ from homenet_aiss.ingestion.r3_authorization import (
     PreCreationApproval,
 )
 from homenet_aiss.ingestion.r3_lab import DisposableTopologyController, TopologyPlan
+from homenet_aiss.ingestion.r3_watchdog import (
+    IpNamespaceBackend,
+    StageAWatchdog,
+    TopologySnapshot,
+    WatchdogError,
+    WatchdogReceipt,
+    WatchdogScope,
+)
 
 __all__ = [
     "CaptureEvent",
@@ -57,4 +65,10 @@ __all__ = [
     "PreCreationApproval",
     "DisposableTopologyController",
     "TopologyPlan",
+    "IpNamespaceBackend",
+    "StageAWatchdog",
+    "TopologySnapshot",
+    "WatchdogError",
+    "WatchdogReceipt",
+    "WatchdogScope",
 ]
