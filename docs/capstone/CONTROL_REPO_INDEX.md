@@ -10,6 +10,7 @@
 
 ## What to read first (in order)
 
+| 0. Latest repository audit | [REPOSITORY_AUDIT_20261205.md](REPOSITORY_AUDIT_20261205.md) | Current GitHub HEAD, architecture inventory, control drift, open PR/issues, test-count discrepancy and local verification actions |
 | Authority | File | What it controls |
 |---|---|---|
 | 1. Scientific | Project research roadmap and approved `research/gates/` research contracts | RQs, hypotheses, datasets, thresholds, experimental validity, publication claims, RQ3 deferral. Frozen findings cannot be changed by engineering convenience |
