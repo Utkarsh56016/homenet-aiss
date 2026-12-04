@@ -67,3 +67,22 @@ The separately scoped operational/action/capture regression gate remains
 Torch produced 22 collection errors; the isolated CPU-only Torch rerun proves
 that collection can proceed, but does not supply the intentionally absent
 research artifacts.
+
+---
+
+## M6 final checkout snapshot — 2026-12-05
+
+The M6 final release acceptance records a focused M6/runtime selection of
+**131 passed, 1 warning** and a full checkout run described as **618 collected,
+580 passed, 38 failed, 1 skipped**. The reported result categories sum to 619.
+The PR description and an earlier current-control snapshot instead report
+**579 passed, 38 failed, 1 skipped**, which sums to 618. The raw pytest output
+from the exact final M6 checkout must be retrieved to reconcile the count.
+
+Until that raw output is checked, the full M6 suite result is
+**UNRECONCILED — do not quote a definitive total**. Preserve both recorded
+snapshots and their source documents; do not change test selection, regenerate
+frozen artifacts or relabel governed failures as passes. The M6 focused result
+and browser acceptance are separate scoped results, not a full-suite PASS.
+See [M6 final release acceptance](../m6/M6_FINAL_RELEASE_ACCEPTANCE_20261205.md)
+and [repository audit](../REPOSITORY_AUDIT_20261205.md).
