@@ -41,7 +41,7 @@ The project is not a scientifically validated autonomous production defence syst
 | Open pull requests | 8 |
 | Open issues | 3 |
 
-The merge commit has the expected parents: the pre-M6 main integration baseline `81170c328340ca918af02fecc43c8c9d68a254b2` and M6 head `45c76682a22c83d5f00e920666109b91957118c6`. The merge commit is the current main HEAD.
+The merge commit has the expected parents: the pre-M6 main integration baseline `81170c328340ca918af02fecc43c8c9d68a254b2` and M6 head `45c76682a22c83d5f00e920666109b91957118c6`. The merge commit was the main HEAD at the M6 audit baseline. PR #24 subsequently merged the repository audit/control refresh, followed by small documentation-consistency commits; fetch live `main` before any new work.
 
 ### Open pull requests observed
 
