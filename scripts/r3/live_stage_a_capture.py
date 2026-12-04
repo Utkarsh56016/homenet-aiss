@@ -39,7 +39,11 @@ def main() -> int:
     parser.add_argument("--session-id", required=True)
     parser.add_argument("--commit", required=True)
     parser.add_argument("--readiness-file", type=Path, required=True)
+    parser.add_argument("--duration", type=float, default=30.0,
+                        help="bounded capture duration in seconds (1..30)")
     args = parser.parse_args()
+    if not 0 < args.duration <= 30:
+        parser.error("--duration must be between 1 and 30 seconds")
 
     bundle = _load_bundle(args.authorization)
     detector = OperationalDetector.load(args.model_artifact)
@@ -47,7 +51,12 @@ def main() -> int:
     runtime = OperationalRuntime(OperationalPipeline(detector=detector, store=store))
     runner = StageARunner(
         bundle,
-        StageAConfig(evidence_dir=args.evidence, session_id=args.session_id, readiness_path=args.readiness_file),
+        StageAConfig(
+            evidence_dir=args.evidence,
+            session_id=args.session_id,
+            readiness_path=args.readiness_file,
+            max_duration_seconds=args.duration,
+        ),
         runtime=runtime,
         current_commit=args.commit,
     )
