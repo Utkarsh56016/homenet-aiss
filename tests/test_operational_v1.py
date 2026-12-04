@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from datetime import datetime, timezone, timedelta
 import json
+import threading
+import time
 
 import pytest
 
@@ -184,6 +186,89 @@ def test_supervised_runtime_start_replay_stop_and_restart(tmp_path):
     runtime.submit(_packet(1010.0, session="S2"))
     runtime.stop()
     assert store.list()[1] == 2
+
+
+def test_runtime_stop_is_bounded_and_idempotent_for_concurrent_callers(tmp_path):
+    """A second shutdown caller waits for the first finalization."""
+    train, validation = _benign_rows()
+    detector = OperationalDetector()
+    detector.fit(train, validation)
+    runtime = OperationalRuntime(
+        OperationalPipeline(detector=detector, store=OperationalEventStore(tmp_path / "stop.sqlite3")),
+        queue_size=2,
+    )
+    runtime.start()
+    assert runtime.submit(_packet(1000.0)) is True
+    results: list[list[object]] = []
+    errors: list[BaseException] = []
+
+    def stop() -> None:
+        try:
+            results.append(runtime.stop(timeout=2.0))
+        except BaseException as exc:  # pragma: no cover - assertion below reports it
+            errors.append(exc)
+
+    first = threading.Thread(target=stop)
+    second = threading.Thread(target=stop)
+    first.start()
+    second.start()
+    first.join(timeout=3)
+    second.join(timeout=3)
+    assert not errors
+    assert len(results) == 2
+    assert runtime.state == RuntimeState.STOPPED
+    assert runtime.stop(timeout=0.1) == results[0]
+
+
+def test_runtime_queue_backpressure_is_reported_without_unbounded_growth(tmp_path):
+    train, validation = _benign_rows()
+    detector = OperationalDetector()
+    detector.fit(train, validation)
+    runtime = OperationalRuntime(
+        OperationalPipeline(detector=detector),
+        queue_size=1,
+    )
+    runtime.start()
+    try:
+        packets = [_packet(1000.0 + i, session=f"PRESSURE-{i}") for i in range(128)]
+        accepted = sum(runtime.submit(packet) for packet in packets)
+        assert accepted <= len(packets)
+        assert runtime.dropped_packets == len(packets) - accepted
+        assert runtime.readiness()["queue_capacity"] == 1
+        assert runtime.readiness()["dropped_packets"] == runtime.dropped_packets
+    finally:
+        runtime.stop(timeout=2.0)
+
+
+def test_runtime_worker_failure_is_visible_and_recoverable(tmp_path):
+    train, validation = _benign_rows()
+    detector = OperationalDetector()
+    detector.fit(train, validation)
+    pipeline = OperationalPipeline(detector=detector)
+    original_ingest = pipeline.ingest
+    failed_once = False
+
+    def fail_once(packet):
+        nonlocal failed_once
+        if not failed_once:
+            failed_once = True
+            raise RuntimeError("injected-detector-process-failure")
+        return original_ingest(packet)
+
+    pipeline.ingest = fail_once
+    runtime = OperationalRuntime(pipeline, queue_size=2)
+    runtime.start()
+    assert runtime.submit(_packet(1000.0)) is True
+    deadline = time.monotonic() + 2.0
+    while runtime.state != RuntimeState.FAILED and time.monotonic() < deadline:
+        time.sleep(0.01)
+    assert runtime.state == RuntimeState.FAILED
+    assert "injected-detector-process-failure" in (runtime.readiness()["last_error"] or "")
+    runtime.recover()
+    assert runtime.state == RuntimeState.RUNNING
+    runtime.submit(_packet(1000.0, session="RECOVERED"))
+    runtime.stop(timeout=2.0)
+    assert runtime.state == RuntimeState.STOPPED
 
 
 def test_pipeline_persists_idempotent_simulated_operational_event(tmp_path):

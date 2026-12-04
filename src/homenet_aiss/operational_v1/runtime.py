@@ -5,6 +5,7 @@ from __future__ import annotations
 from enum import Enum
 import queue
 import threading
+import time
 from typing import Any
 
 from homenet_aiss.ingestion.packet_types import PacketMetadata
@@ -37,6 +38,9 @@ class OperationalRuntime:
         self._state = RuntimeState.STOPPED
         self._error: str | None = None
         self._decisions: list[OperationalDecision] = []
+        self._stop_complete = threading.Event()
+        self._stop_failure: BaseException | None = None
+        self._stop_complete.set()
         self.submitted_packets = 0
         self.dropped_packets = 0
         self.processed_packets = 0
@@ -75,6 +79,8 @@ class OperationalRuntime:
                 raise RuntimeError("operational model must be fitted or loaded before start")
             self._state = RuntimeState.STARTING
             self._error = None
+            self._stop_failure = None
+            self._stop_complete.clear()
             self._queue = queue.Queue(maxsize=self.queue_size)
             self._thread = threading.Thread(target=self._worker, name="OperationalV1Runtime", daemon=True)
             self._thread.start()
@@ -99,22 +105,61 @@ class OperationalRuntime:
             return False
 
     def stop(self, *, timeout: float = 5.0) -> list[OperationalDecision]:
+        if timeout <= 0:
+            raise ValueError("timeout must be positive")
+        started = time.monotonic()
         with self._lock:
             if self._state == RuntimeState.STOPPED:
                 return list(self._decisions)
-            if self._state != RuntimeState.RUNNING:
+            if self._state == RuntimeState.STOPPING:
+                stopper = False
+            elif self._state == RuntimeState.RUNNING:
+                self._state = RuntimeState.STOPPING
+                stopper = True
+            else:
                 raise RuntimeError(f"cannot stop while runtime is {self._state.value}")
-            self._state = RuntimeState.STOPPING
-        self._queue.put(None)
-        if self._thread is not None:
-            self._thread.join(timeout=timeout)
-        if self._thread is not None and self._thread.is_alive():
+
+        if not stopper:
+            if not self._stop_complete.wait(timeout):
+                raise TimeoutError("operational runtime finalization did not complete before deadline")
+            with self._lock:
+                if self._stop_failure is not None:
+                    raise RuntimeError("operational runtime finalization failed") from self._stop_failure
+                if self._state == RuntimeState.FAILED:
+                    raise RuntimeError(self._error or "operational runtime finalization failed")
+                return list(self._decisions)
+
+        remaining = max(0.0, timeout - (time.monotonic() - started))
+        try:
+            # The sentinel must be bounded too: a full queue must never turn a
+            # caller's stop request into an unbounded wait.
+            self._queue.put(None, timeout=remaining)
+        except queue.Full as exc:
+            with self._lock:
+                self._state = RuntimeState.FAILED
+                self._error = "SHUTDOWN_QUEUE_DEADLINE_EXPIRED"
+                self._stop_failure = exc
+                self._stop_complete.set()
+            raise TimeoutError("operational runtime could not enqueue shutdown before deadline") from exc
+
+        thread = self._thread
+        remaining = max(0.0, timeout - (time.monotonic() - started))
+        if thread is not None:
+            thread.join(timeout=remaining)
+        if thread is not None and thread.is_alive():
             with self._lock:
                 self._state = RuntimeState.FAILED
                 self._error = "SHUTDOWN_DEADLINE_EXPIRED"
+                self._stop_failure = TimeoutError(self._error)
+                self._stop_complete.set()
             raise TimeoutError("operational runtime did not stop before deadline")
         with self._lock:
+            if self._state == RuntimeState.FAILED:
+                failure = self._stop_failure or RuntimeError(self._error or "operational runtime failed")
+                self._stop_complete.set()
+                raise RuntimeError("operational runtime finalization failed") from failure
             self._state = RuntimeState.STOPPED
+            self._stop_complete.set()
             return list(self._decisions)
 
     def recover(self) -> None:
@@ -144,3 +189,5 @@ class OperationalRuntime:
             with self._lock:
                 self._state = RuntimeState.FAILED
                 self._error = f"{type(exc).__name__}: {exc}"
+                self._stop_failure = exc
+                self._stop_complete.set()

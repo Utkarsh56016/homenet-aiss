@@ -539,3 +539,31 @@ cleanup warnings in historical service/worker tests. Evidence manifest:
 Status: `M3_ENGINEERING_BARRIER_PASS_RQ3_DEFERRED` /
 `M4_ROOTLESS_NONADAPTIVE_INTEGRATION_PASS`. Privileged detector-triggered
 containment, adaptive promotion, M5 and M6 remain out of scope and unvalidated.
+
+## Final M0–M4 backend integration acceptance (2026-12-04)
+
+The final acceptance increment repaired `OperationalRuntime.stop()` so queue
+sentinel insertion and worker join are deadline-bounded, concurrent stop callers
+wait for the same finalized result, and worker/finalization errors propagate as
+`FAILED` rather than a false successful shutdown. Three regression tests cover
+concurrent idempotent stop, bounded queue backpressure and worker failure
+recovery.
+
+The focused M0–M4 gate passed 86 tests, including service/CLI/API/SQLite
+restart, 18-feature operational inference, action boundaries, Stage-A/B/C
+contracts, M3 governance, M4 lifecycle, and runtime shutdown tests. The exact
+committed-code full suite collected 569 tests and completed with 536 passed,
+33 failures and 32,084 warnings. All 33 failures remain the governed missing or
+integrity-invalid research artifact/workload class; no artifacts were
+regenerated and no assertions were weakened. The fresh log is preserved at
+`evidence/final-observability/test-logs/HN-AISS-M0-M4-final-20261204.txt` and
+passes the tracked SHA-256 inventory.
+
+Decision: `PARTIAL_ACTIVE_BACKEND_PASS_WITH_LIMITATIONS`. M0 rootless backend,
+M1/M2 scoped prior action-layer evidence, M3 engineering barrier and M4
+rootless nonadaptive workflow pass their declared scopes. Detector
+effectiveness, genuine detector-triggered containment, controller-death
+containment, canonical B6-B2 inference, RQ3 adaptation, and production S8
+remain NOT_VALIDATED/NO-GO/NOT_AUTHORIZED. M5/M6 were not started. See
+`docs/capstone/M0_M4_FINAL_BACKEND_INTEGRATION_ACCEPTANCE.md`, the test matrix,
+failure log and performance report.

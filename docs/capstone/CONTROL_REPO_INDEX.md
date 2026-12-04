@@ -30,6 +30,12 @@
 - M4 now has a rootless nonadaptive closed-loop ledger and read-only lifecycle/adaptation status surfaces; privileged detector-triggered containment remains `NOT_VALIDATED`.
 - Historical canonical 115-feature B6-B2 remains **NO-GO**; separate 18-feature operational baseline is **not** N-BaIoT-equivalent.
 - Latest rootless evidence: 175 scoped operational/action tests pass; final compatible full suite is 486 PASS / 33 frozen-artifact failures; synthetic telemetry benchmark 15,860.14 vs 15,663.14 packets/s for the matched configuration.
+- Final M0–M4 backend acceptance (2026-12-04) adds a bounded/idempotent
+  operational-runtime shutdown repair and 86-test focused integration gate.
+  The exact committed-tree suite collected 569 tests: 536 passed and 33
+  governed frozen-artifact/workload tests remained unavailable. See
+  `M0_M4_FINAL_BACKEND_INTEGRATION_ACCEPTANCE.md`; this does not change the
+  scoped live/action or scientific gates above.
 
 ## Approved implementation batches
 

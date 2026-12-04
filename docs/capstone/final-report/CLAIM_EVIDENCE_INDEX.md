@@ -16,6 +16,7 @@
 | M1/M2 final gap closure | `M1_M2_GAP_CLOSURE_MATRIX.md` and sealed Stage-B/Stage-C evidence | M1 action-layer plus M2 namespace/DNAT qualification | M1 PASS_ACTION_LAYER_ONLY / M2 PASS_SCOPED | Separate action-layer evidence from detector and scientific claims. |
 | Governed adaptation barrier | `adaptation/contracts.py`, `adaptation/pipeline.py` | `M3_M4_ROOTLESS_EVIDENCE_20261204.json`, rootless contract tests | ENGINEERING PASS / RQ3 NO-GO | Candidate provenance, held-out and benign gates exist; no adaptation claim or promotion follows. |
 | Nonadaptive closed loop | `operational_v1/closed_loop.py`, `operational_api.py` | `M3_M4_ROOTLESS_EVIDENCE_20261204.json`, M4 acceptance record | ROOTLESS PASS / LIVE ACTION NOT_VALIDATED | Packet→score→policy→simulated gateway→SQLite/lifecycle/deception correlation is tested; enforcement remains unavailable. |
+| M0–M4 active backend integration | `operational_v1/runtime.py`, M3/M4 seams and cross-component harness | `docs/capstone/M0_M4_FINAL_BACKEND_INTEGRATION_ACCEPTANCE.md`, 86-test focused gate, SHA-verified full-suite log | PARTIAL / ACTIVE BACKEND PASS | Backend seams and recovery are verified in declared rootless scope; 33 governed historical inputs and live/scientific gates remain blocked. |
 
 ## Final M1 Stage-B / M2 Stage-C qualification (2026-12-04)
 
