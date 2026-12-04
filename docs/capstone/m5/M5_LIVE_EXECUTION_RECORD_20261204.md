@@ -67,6 +67,17 @@ and the watchdog receipt lists all exact owned resources as removed. The low
 level uses the watchdog's validated baseline reference; the medium/high levels
 also contain direct before/after snapshots.
 
+Earlier attempts were retained unchanged and are not pooled into the result:
+
+- `...-5d15edad`: capture rows completed, but the parent harness raised a
+  permission error while hashing a root-owned high-load artifact before the
+  watchdog receipt/manifest seal; exact owned cleanup was subsequently verified.
+- `...-retry-c84ff229`: traffic rows completed, but the watchdog was armed
+  after setup and refused the run because the required durable `ARMED` barrier
+  was missing; cleanup was performed and recorded.
+- `...-final-a88522ad`: the low slice completed, then the orchestration loop
+  stopped before medium/high; it is preserved as an incomplete attempt.
+
 ## Action-group decisions
 
 | Group | Decision | Reason |
