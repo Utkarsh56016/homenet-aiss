@@ -1,5 +1,7 @@
 # HomeNet-AiSS
 
+> **CURRENT OVERRIDE (2026-12-04):** This file retains the *original* research proposal and Phase-0 planning text below for historical traceability; its statements that the project is still in Phase 0, that only scaffolding exists, and that Jetson is the delivery target are **not current operational status**. The controlling implementation sequence is [Control Repository Index](../docs/capstone/CONTROL_REPO_INDEX.md) → [Remaining Vision Roadmap](../docs/capstone/HOMENET_AISS_REMAINING_VISION_ROADMAP.md). **M0 remains IN PROGRESS** pending its Codex result; then combined shots M1+M2, M3+M4, M5+M6. No Jetson deployment. Scientific research gate and freeze records remain authoritative for methodology.
+
 ## What This Is
 
 HomeNet-AiSS is a final-year capstone and reproducible research system for adaptive cyber-defence of home IoT networks. The intended system is an edge-deployable Linux/Jetson pipeline that observes network traffic, constructs flows, detects anomalies, fuses contextual risk, selects detector-consensus-aware responses, applies network actions, uses deception/honeypot evidence, adapts, and re-evaluates outcomes.
