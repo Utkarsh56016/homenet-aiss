@@ -73,6 +73,8 @@ class Runner:
 
     def run(self, label: str, argv: list[str], *, check: bool = True, timeout: float = 30,
             stdin: str | None = None, cwd: Path | None = None) -> subprocess.CompletedProcess:
+        if argv and argv[0] == "git":
+            argv = ["git", "-c", f"safe.directory={REPO}", *argv[1:]]
         result = subprocess.run(argv, input=stdin, text=True, capture_output=True,
                                 check=False, timeout=timeout, cwd=cwd or REPO,
                                 env={**os.environ, "LC_ALL": "C", "PYTHONPATH": PYTHON_MODULE_PATH})
