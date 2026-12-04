@@ -46,6 +46,10 @@ watchdog expiry and exact rollback only.
 Fresh evidence is sealed at
 `/home/mishaz/HN-AISS-M2-STAGE-C-20261204-puzzl7cv` with manifest SHA-256
 `7cebe9ce7b3e55cea8610414ecc4c4296726a524a0017ea271be599de12d3236`.
+The prior failed Stage-C attempt is preserved at
+`/home/mishaz/HN-AISS-M2-STAGE-C-20261204-0p0xip5k` and is explicitly
+excluded from the passing evidence because its watchdog ownership check failed
+closed before the repaired run.
 The authorization binds commit `2756eb1302948b4527fd021100a3c748ddae3c15`,
 host inode `4026531833`, gateway inode `4026533147`, the three namespaces and
 four veths, private routes only, receiver `10.250.42.20`, listener ports

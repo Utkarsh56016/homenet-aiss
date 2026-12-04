@@ -30,6 +30,11 @@ honeypot qualification.
 The final Stage-C qualification is sealed at
 `/home/mishaz/HN-AISS-M2-STAGE-C-20261204-puzzl7cv`; its manifest SHA-256 is
 `7cebe9ce7b3e55cea8610414ecc4c4296726a524a0017ea271be599de12d3236`.
+The earlier failed attempt remains preserved unchanged at
+`/home/mishaz/HN-AISS-M2-STAGE-C-20261204-0p0xip5k`; it is excluded from
+acceptance because its first watchdog run reported ambiguous ownership and its
+client/protocol matrix was incomplete. Its host restoration digest still
+matched and its disposable namespaces were removed.
 The namespace provider and DNAT executor are separately gated; the ordinary
 provider still rejects non-loopback binding and the default gateway remains
 dry-run. See
