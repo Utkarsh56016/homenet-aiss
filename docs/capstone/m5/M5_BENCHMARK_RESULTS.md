@@ -56,3 +56,12 @@ averaged 0.302 ms and restart recovery averaged 0.184 ms.
 packets/s disabled metrics; 15,663.14 enabled; API health p50 4.249758 ms).
 It is not pooled with M5-001, which uses the current bridge-enabled checkout,
 different workload sweep and explicit complete-pipeline persistence.
+
+## Live closeout
+
+The fresh M5 live preflight found host namespace inode `4026531833`, no
+pre-existing `hn-aiss-*` namespaces or `ha-*` interfaces, and equal semantic
+host baselines before/after. No live capture or privileged action was started
+because a completed action-specific approval record was not present. Prior
+Stage-A/B/C and S8 results remain references only; they are not fresh M5
+repetitions. See [`M5_LIVE_CLOSEOUT.md`](M5_LIVE_CLOSEOUT.md).

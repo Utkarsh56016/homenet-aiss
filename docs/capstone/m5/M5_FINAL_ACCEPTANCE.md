@@ -25,6 +25,16 @@ M5 is accepted only for the supported rootless engineering scope. This record
 does not authorize M6, production enforcement, model promotion, threshold
 tuning, RQ3 adaptation, or a claim of autonomous detector-triggered response.
 
+## Live systems closeout
+
+The required read-only preflight passed at
+`/home/mishaz/HN-AISS-M5-LIVE-PREFLIGHT-20261204-c55e8bfb/` (manifest
+`7557a53462071bd545b407cb1e6fd4b1176047f1a4cb34e47ab1a6062ae01771`). Fresh
+M5-L1 through M5-L4 execution is not claimed: no completed action-specific
+approval record was available, so no privileged mutation was performed. M5-L5
+remains INCONCLUSIVE based on the prior controller-death interval. See
+[`M5_LIVE_CLOSEOUT.md`](M5_LIVE_CLOSEOUT.md).
+
 ## Regression verification
 
 The final repository run collected 581 tests: 548 passed and 33 governed

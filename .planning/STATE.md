@@ -662,3 +662,20 @@ M6 and the teammate handoff were not started. See
 The exact post-M5 full suite collected 581 tests: 548 passed and the same 33
 governed failures; its raw log is
 `evidence/final-observability/test-logs/HN-AISS-M5-full-suite-20261204.txt`.
+
+## M5 live systems closeout (2026-12-04)
+
+Read-only preflight at commit `259724f55c7e5b5cb86ff03f61d2255b8fd1ce13`
+verified sudo availability, host namespace inode `4026531833`, boot ID
+`ee997f7b-7b41-4e0d-b4cf-13f803168d90`, an empty approved namespace inventory,
+and equal semantic host links/addresses/nftables plus byte-equal routes before
+and after. Evidence is outside Git at
+`/home/mishaz/HN-AISS-M5-LIVE-PREFLIGHT-20261204-c55e8bfb/` with manifest
+`7557a53462071bd545b407cb1e6fd4b1176047f1a4cb34e47ab1a6062ae01771`.
+
+No privileged mutation was performed because a fresh completed
+action-specific approval record was not present. M5-L1 live capture is
+`BLOCKED_PENDING_AUTHORIZATION`; fresh M5-L2 BLOCK, M5-L3 RATE_LIMIT and M5-L4
+DNAT timing are `NOT_EVALUATED`; prior M5-L5 controller-death recovery remains
+`INCONCLUSIVE`. Rootless M5 remains `PASS_SCOPED_ROOTLESS_ENGINEERING`; M6 was
+not started.

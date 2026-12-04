@@ -20,3 +20,9 @@ variation and deception stop time are retained in the derived CSVs; no outlier
 was silently discarded. A future live qualification must use packet-level
 capture timestamps, kernel counters and independent namespace runs rather than
 extrapolating these synthetic values.
+
+The prior S8 action journal contains one non-pooled timing trace: 207.883 ms
+`QUEUED→INSTALLING`, 15.207 ms `INSTALLING→ACTIVE`, and 7,913.937 ms
+`ACTIVE→OBJECT_ABSENCE_VERIFIED`. Because this is one historical action and not
+an M5 repetition set, no confidence interval or capacity statistic is reported
+for it. Fresh M5-L2/L3/L4/L5 measurements remain pending authorization.

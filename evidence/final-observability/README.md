@@ -40,3 +40,9 @@ Stage-A files were copied and hashed.
 
 This archive is preservation-only. It does not authorize rerunning capture,
 namespace creation, firewall actions, or model evaluation.
+
+The M5 live closeout read-only preflight is preserved outside Git at
+`/home/mishaz/HN-AISS-M5-LIVE-PREFLIGHT-20261204-c55e8bfb/` with manifest
+SHA-256 `7557a53462071bd545b407cb1e6fd4b1176047f1a4cb34e47ab1a6062ae01771`.
+It records equal before/after semantic host baselines and an empty approved
+namespace inventory. It is not an authorization or live qualification result.
