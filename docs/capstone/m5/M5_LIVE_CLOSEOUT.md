@@ -3,7 +3,7 @@
 ## Scope and decision
 
 This closeout is bound to commit
-`259724f55c7e5b5cb86ff03f61d2255b8fd1ce13`. The required read-only host
+`a473beb26d8a82cbd850567562125c3baff4bbc9`. The required read-only host
 preflight completed successfully, but no new namespace, capture, nftables, tc,
 DNAT or watchdog mutation was performed: the repository requires a fresh,
 action-specific approval record for each privileged experiment and no signed
@@ -71,3 +71,6 @@ records; no production worker or host firewall writer is permitted.
 Any identity, watchdog, counter, timestamp, receipt, cleanup or host-baseline
 uncertainty is a stop condition. No live-source qualification or detector
 effectiveness claim follows from this closeout.
+
+The actionable five-record package is
+[`M5_LIVE_AUTHORIZATION_PACKAGE.md`](M5_LIVE_AUTHORIZATION_PACKAGE.md).

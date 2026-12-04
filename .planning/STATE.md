@@ -679,3 +679,13 @@ action-specific approval record was not present. M5-L1 live capture is
 DNAT timing are `NOT_EVALUATED`; prior M5-L5 controller-death recovery remains
 `INCONCLUSIVE`. Rootless M5 remains `PASS_SCOPED_ROOTLESS_ENGINEERING`; M6 was
 not started.
+
+## M5 live authorization package (2026-12-04)
+
+Five separate pre-creation records were prepared for the current commit in
+`docs/capstone/m5/authorization/` and indexed by
+`docs/capstone/m5/M5_LIVE_AUTHORIZATION_PACKAGE.md`. Read-only facts are
+populated; namespace/action identities, owner tokens, worker/watchdog runtime
+identities, reviewer approval, and expiry are explicitly pending. No
+privileged mutation is authorized until the relevant record is completed,
+reviewed and sealed after resource creation.
