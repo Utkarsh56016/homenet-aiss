@@ -69,7 +69,7 @@ class Commands:
         }
         if "get" in command:
             assert command == [driver.IP, "-j", "-4", "route", "get", "10.250.42.10", "from", "10.250.42.20"]
-            return json.dumps([{"dev": "ha-r0", "dst": "10.250.42.10"}])
+            return json.dumps([{"dev": "ha-r0", "dst": "10.250.42.10", "gateway": "10.250.42.17"}])
         assert command[0] == driver.IP
         return json.dumps(self.topology[mapping[tuple(command[1:])]])
 

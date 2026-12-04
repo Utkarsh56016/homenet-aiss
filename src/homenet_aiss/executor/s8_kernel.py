@@ -96,7 +96,8 @@ class Kernel:
                 raise ActionError("unexpected receiver gateway route")
         peer = json.loads(self._invoke([IP, "-j", "-4", "route", "get", SOURCE, "from", DESTINATION]))
         if (len(peer) != 1 or peer[0].get("dev") != INTERFACE
-                or peer[0].get("dst") != SOURCE or "gateway" in peer[0]):
+                or peer[0].get("dst") != SOURCE
+                or peer[0].get("gateway") != "10.250.42.17"):
             raise ActionError("unexpected route to approved sender")
         return topology
 
