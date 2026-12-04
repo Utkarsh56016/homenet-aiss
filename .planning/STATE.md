@@ -335,3 +335,10 @@ Five repetitions of 500 synthetic metadata packets measured 15,860.14 pps
 without telemetry and 15,663.14 pps with telemetry; this is overhead evidence
 only, not live capacity or detector validation. API health latency was 4.249758
 ms p50, 4.801719 ms p95 and 5.581190 ms p99 over 500 loopback requests.
+
+
+## Active continuation milestone control (2026-12-04)
+
+**Canonical remaining engineering plan:** `docs/capstone/HOMENET_AISS_REMAINING_VISION_ROADMAP.md` (M0–M6). Current gate: **M0 observability/evidence cleanup pending latest Codex completion report**; M1 operational detector effectiveness + supervised autonomous defence, M2 deception, M3 adaptation (RQ3 protocol still DEFERRED), M4 closed loop, M5 evaluation, M6 dashboard and laptop IoT demo. See roadmap for exact exit criteria. This does not supersede frozen scientific gates.
+
+**Current delivery target:** Linux laptop only; no Jetson deployment. Previously implemented isolated network-control drivers and observability are **not** equivalent to integrated autonomous defence or honeypot/adaptation functionality. Keep default execution non-enforcing. Verify branch and latest evidence before updating milestone status.
