@@ -198,7 +198,12 @@ class PostCreationIdentitySeal:
                     ip = ipaddress.ip_interface(address).ip
                 except ValueError as exc:
                     raise AuthorizationError("malformed observed address") from exc
-                if not any(ip in network for network in approved_networks):
+                # Every namespace has a namespace-local loopback address once
+                # the reviewed topology brings ``lo`` up.  Permit only the
+                # canonical 127.0.0.1/8 identity in addition to the approved
+                # private lab segments; no other loopback or public address
+                # can satisfy this seal.
+                if not any(ip in network for network in approved_networks) and str(ip) != "127.0.0.1":
                     raise AuthorizationError("observed address is outside approved private ranges")
         if any(not isinstance(items, tuple) for items in self.routes.values()):
             raise AuthorizationError("routes must be immutable tuples")
