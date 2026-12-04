@@ -426,5 +426,24 @@ readable by the ordinary account and unprivileged nftables inventory returned
 exist. The candidate topology plan remains unexecuted. The current loopback
 deception provider cannot receive traffic arriving on `ha-r0`; M2 requires a
 namespace-local listener or a separately approved DNAT topology. The package is
-`PREPARED_NOT_APPROVED` with a proposed expiry and must be signed with an
+`STAGE_A_PREPARED_NOT_APPROVED` with a proposed expiry and must be signed with an
 external host identity before any privileged action.
+
+## Stage-A package refresh (2026-12-04)
+
+The Stage-A-only disposable namespace and passive ICMP package was refreshed
+against reviewed source baseline
+`b8c875705a7a1f4a0f2f611673494972b54d7347`. The package is
+`STAGE_A_PREPARED_NOT_APPROVED`; its proposed expiry is
+`2026-12-04T04:25:59Z`. It adds an exact fixed-argv topology procedure,
+post-creation identity seal, 30-second bounded capture, independent watchdog
+requirements, owned cleanup and host-state comparison in
+`docs/capstone/M1_M2_STAGE_A_PASSIVE_PROCEDURE.md`.
+
+The ordinary-account `/proc/self/ns/net` inode remains recorded only as a
+process observation; `/proc/1/ns/net` and the host nftables baseline remain
+unresolved without explicit approval for narrowly scoped privileged read-only
+commands. No privileged command, namespace/interface/routing/firewall change,
+capture socket or traffic generator was executed. Stage-B enforcement and
+Stage-C deception/redirect remain out of scope, and the historical M1/M2 gate
+statuses and evidence are unchanged.

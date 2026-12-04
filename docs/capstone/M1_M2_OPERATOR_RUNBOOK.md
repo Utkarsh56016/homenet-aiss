@@ -6,7 +6,10 @@ with the actual current commit, namespace inodes, interfaces, TTL and host
 baseline. Do not use this document as a blanket sudo approval.
 
 The detailed approval record is [`M1_M2_STAGE_B_AUTHORIZATION_TEMPLATE.md`](M1_M2_STAGE_B_AUTHORIZATION_TEMPLATE.md)
-and is intentionally marked `PREPARED_NOT_APPROVED`.
+and is intentionally marked `STAGE_A_PREPARED_NOT_APPROVED`.
+The Stage-A-only procedure is [`M1_M2_STAGE_A_PASSIVE_PROCEDURE.md`](M1_M2_STAGE_A_PASSIVE_PROCEDURE.md);
+it remains `STAGE_A_PREPARED_NOT_APPROVED` until the operator signs the exact
+resource, host-identity, watchdog, evidence and expiry fields.
 
 ## Rootless rehearsal
 
@@ -28,18 +31,25 @@ redirect targets.
 
 ## Preconditions for a future isolated run
 
-1. Seal the exact Git commit, Python executable, capture/provider libraries,
+1. For Stage A, complete the privileged **read-only** host identity and
+   nftables baseline gate in the Stage-A procedure; this is not a blanket sudo
+   grant and must be separately approved.
+2. Seal the exact Git commit, Python executable, capture/provider libraries,
    model manifest and evidence directory.
-2. Record host namespace inode, disposable deception namespace inode, veth and
+3. Record host namespace inode, disposable namespace inodes, veth and
    interface identities, private addresses, routes and empty rulesets.
-3. Prove the namespace differs from the host and has no route to protected
+4. Prove the namespace differs from the host and has no route to protected
    laptop resources or the public Internet.
-4. Set bounded CPU, memory, session, payload, disk and duration limits.
-5. Arm an independent watchdog and record its identity, expiry and emergency
-   rollback before any listener or redirect starts.
-6. Run benign connectivity checks before/during/after, then remove only owned
+5. Set bounded CPU, memory, session, payload, disk and duration limits.
+6. Arm an independent watchdog and record its identity, expiry and emergency
+   rollback before capture starts.
+7. Run benign connectivity checks before/during/after, then remove only owned
    resources and verify absence. Stop on any uncertain ownership, topology,
    watchdog, journal or cleanup result.
+
+Stage A creates no deception listener and does not select `redirect` versus
+`dnat`. The loopback-only provider cannot receive packets arriving on `ha-r0`;
+any M2 listener/NAT topology requires its own authorization package.
 
 ## REDIRECT review boundary
 

@@ -1,8 +1,16 @@
 # M1 + M2 Stage-B read-only preflight — 2026-12-04
 
 **Commit inspected:** `705485f1d9ee89aef7fe53640201d864a40dd83c`
-**Status:** `PREPARED_NOT_APPROVED`; no privileged operation or live traffic
+**Status:** `STAGE_A_PREPARED_NOT_APPROVED`; no privileged operation or live traffic
 was executed.
+
+This historical preflight remains immutable as an observation record. The
+Stage-A package refresh is reviewed against baseline commit
+`b8c875705a7a1f4a0f2f611673494972b54d7347`; it does not retroactively change
+the observations or authorize execution. The refreshed package is
+[`M1_M2_STAGE_B_AUTHORIZATION_TEMPLATE.md`](M1_M2_STAGE_B_AUTHORIZATION_TEMPLATE.md)
+and the exact Stage-A procedure is
+[`M1_M2_STAGE_A_PASSIVE_PROCEDURE.md`](M1_M2_STAGE_A_PASSIVE_PROCEDURE.md).
 
 ## Host observations
 
