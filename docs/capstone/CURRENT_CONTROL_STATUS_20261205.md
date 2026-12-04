@@ -3,7 +3,8 @@
 **Checkpoint:** 2026-12-05  
 **Canonical integration:** PR [#18](https://github.com/Utkarsh56016/homenet-aiss/pull/18) and PR [#23](https://github.com/Utkarsh56016/homenet-aiss/pull/23) merged. `main` is at `905657a69059aff585d85bb278e755f738d25139` after the M6 merge. Always fetch current branch heads before working.  
 **Active implementation:** M6 dashboard is merged into `main`; no dashboard feature branch is required for normal operation. New work should start from a fresh branch based on current `main`.
-**Research authority:** frozen contracts/results in `research/`, not this documentation checkpoint.
+**Research authority:** frozen contracts/results in `research/`, not this documentation checkpoint.  
+**Repository audit:** [REPOSITORY_AUDIT_20261205.md](REPOSITORY_AUDIT_20261205.md) records the full GitHub inventory and documentation drift.
 
 ## Current milestone status
 
@@ -70,9 +71,13 @@ preserved.
 
 Previous M1–M5 focused tests: **110 passed**. Their earlier full-suite baseline: **548 passed, 33 governed frozen-artifact/workload failures**. The integration checkout with external trusted resource root recorded **562 passed, 41 failed, 1 skipped** (different environment/inputs; see [alignment record](GITHUB_ALIGNMENT_AND_PRE_M6_BASELINE_20261205.md)); do not present this as all green. M6 workspace readiness reported **80 passed** for the non-launcher API/frontend/demo subset; three additional launcher tests require a trusted artifact within the checkout. These are historical verified/reported checkpoint results, not new test execution by this documentation PR.
 
-## Host privilege cleanup
+## Host privilege state
 
-[M1–M5 closure](M1_M5_FINAL_ENGINEERING_CLOSURE_20261205.md) documents that the temporary unrestricted `/etc/sudoers.d/homenet-aiss` rule was removed after privileged tests and `sudo -n -k true` required a password. Its detailed local evidence is outside Git under `/home/mishaz/HN-AISS-M5-SUDO-CLEANUP-20261205/`. This resolves the *then-pending* cleanup checkpoint; it is not proof of the host's privilege state at every future date. Do not re-enable unrestricted sudo.
+[M1–M5 closure](M1_M5_FINAL_ENGINEERING_CLOSURE_20261205.md) preserves historical evidence that the temporary unrestricted `/etc/sudoers.d/homenet-aiss` rule was removed and `sudo -n -k true` required a password at that cleanup checkpoint. The M6 final acceptance could not inspect current `/etc/sudoers.d` contents without privilege and records `HOST_SUDO_CURRENT_STATE=UNVERIFIED`. These statements are time-scoped, not contradictory: historical cleanup was verified, current host state was not re-inspected. Do not re-enable unrestricted sudo.
+
+## GitHub repository hygiene
+
+The audit observed eight open pull requests, three open issues (including completed-scope Issue #16), and 26 remote branches. No historical PR or branch was bulk-merged or deleted. The GitHub branch metadata reported `main` as unprotected with no required status checks; local tests in acceptance reports are not GitHub Actions checks. See [repository audit](REPOSITORY_AUDIT_20261205.md) for the exact inventory and recommendations.
 
 ## Authority and next gate
 
