@@ -16,7 +16,7 @@ The operator must fill and sign every value below before resource creation.
 
 | Field | Required value |
 |---|---|
-| Git commit | `705485f1d9ee89aef7fe53640201d864a40dd83c` |
+| Git commit | `8417dc14b3ec1dbdb7df53603f093d744a71a36a` |
 | Host identity | Self namespace inode observed as `4026531833`; `/proc/1/ns/net` returned `Permission denied`; externally established initial-host inode remains `UNKNOWN` and must be supplied after approval |
 | Namespaces | `hn-aiss-source`, `hn-aiss-gateway`, `hn-aiss-receiver` only |
 | Veths | `ha-s0`, `ha-gs`, `ha-gr`, `ha-r0` only |
