@@ -1,8 +1,9 @@
 # M1/M2 architecture and isolation boundary
 
-This Shot 1 increment implements rootless engineering boundaries only. It
-does not authorize a production worker, kernel action, public honeypot, or
-protected-network redirect.
+The normal service path remains rootless and non-enforcing. A separately
+gated disposable-lab path now supports a receiver-namespace listener and an
+owner-scoped DNAT action; it does not authorize a production worker, public
+honeypot, or protected-network redirect.
 
 ```mermaid
 flowchart LR
@@ -16,7 +17,7 @@ flowchart LR
   I[Loopback SSH/Telnet/HTTP provider] --> E[Append-only hashed evidence]
   E --> A[Read-only deception API]
   Q -. event correlation only .-> I
-  R[Typed REDIRECT proposal] -. dry-run only .-> G
+  R[Typed DNAT proposal] -. separately authorized .-> G
 ```
 
 ## Trust boundaries
@@ -26,20 +27,22 @@ flowchart LR
 - The S8 worker remains a separate supervised boundary. It requires a fresh,
   action-specific namespace identity, interface scope, TTL, watchdog and
   rollback authorization. This prompt does not supply that authorization.
-- The rootless deception provider binds to `127.0.0.1` only. It sends a fixed
-  SSH/Telnet banner or HTTP response, records bounded payload digests, and
-  never executes commands.
+- The rootless deception provider binds to `127.0.0.1` only. The
+  `NamespaceDeceptionProvider` is a separately authorized lab process that
+  verifies its receiver namespace inode before binding `10.250.42.20` on
+  allowlisted ports; neither provider executes commands.
 - Deception evidence uses `UNKNOWN` ground truth unless an independent
   operator-controlled label is supplied. Interaction is not automatically an
   attack finding and is never fed into trusted-benign training.
-- `RedirectProposal` rejects host-like interfaces, protected destinations,
-  unbounded TTLs, namespace mismatches and missing authorization. The default
-  gateway is `DRY_RUN` with `NO_NETWORK_EFFECT`.
+- `RedirectProposal` rejects host-like interfaces, unapproved destinations or
+  ports, unbounded TTLs, namespace mismatches and missing authorization. The
+  default gateway is `DRY_RUN` with `NO_NETWORK_EFFECT`; `LAB_EXECUTE` is
+  limited to the gateway `ha-gs` DNAT transport and requires an independent
+  watchdog.
 
 ## Residual threat model
 
-The loopback provider is not a network namespace and is not a substitute for
-an isolated honeypot qualification. A future M2 lab run must prove namespace
-inode ownership, no route to protected resources, resource limits, host
-state preservation, restart/cleanup, and redirect rollback before any real
-listener or REDIRECT claim is made.
+The loopback provider remains a rehearsal and is not an isolated honeypot.
+The bounded Stage-C run proved the namespace-local listener and DNAT action
+layer only; it did not establish malicious ground truth, detector
+effectiveness, public exposure, or autonomous response.

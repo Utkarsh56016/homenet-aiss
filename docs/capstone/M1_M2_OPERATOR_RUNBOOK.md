@@ -87,11 +87,20 @@ objects, and the canonical host digest matched before, after and post-cleanup.
 This qualifies the action layer only; no detector-triggered action or
 controller-crash recovery claim follows.
 
-## Stage-C stop condition
+## Recorded Stage-C result (2026-12-04)
 
-Do not execute or claim M2 qualification from this runbook. The current
-provider binds only `127.0.0.1`, while the current redirect executor is
-explicitly dry-run. A future Stage-C package must first review a
-namespace-local listener and an owner-scoped DNAT/REDIRECT transport, then
-bind actual namespace identities, listener addresses, return path, TTL,
-watchdog and host baseline in a new evidence directory.
+The owner-authorized bounded Stage-C run is sealed at
+`/home/mishaz/HN-AISS-M2-STAGE-C-20261204-puzzl7cv` with manifest SHA-256
+`7cebe9ce7b3e55cea8610414ecc4c4296726a524a0017ea271be599de12d3236`.
+It bound a receiver-namespace provider to `10.250.42.20`, verified direct and
+translated SSH/Telnet/HTTP traffic, manually rolled back three owned DNAT
+tables, stopped the provider before a second action's deadline, and verified
+watchdog object absence. Host state and namespace cleanup were restored.
+The selected mechanism was DNAT in gateway `prerouting`; REDIRECT remains
+unimplemented for this topology. See
+[`M2_STAGE_C_CORRELATION_20261204.md`](M2_STAGE_C_CORRELATION_20261204.md).
+
+The result qualifies only the bounded namespace/deception action layer. Keep
+the provider loopback-only by default, preserve `UNKNOWN` ground truth, and
+do not connect detector scores or the production worker without a separate
+authorization and held-out effectiveness gate.

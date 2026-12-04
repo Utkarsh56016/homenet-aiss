@@ -492,3 +492,20 @@ redirect executor is the explicit dry-run path, so no real listener, NAT,
 traffic effect or rollback was executed. The complete gate record is
 `docs/capstone/M1_M2_FINAL_STAGE_BC_QUALIFICATION_20261204.md`. B6-B2 remains
 NO-GO and no M3/M4 work is entered.
+
+## M2 Stage-C bounded qualification (2026-12-04)
+
+The repaired namespace-local provider and owner-scoped DNAT backend were
+qualified at implementation commit
+`2756eb1302948b4527fd021100a3c748ddae3c15`. Evidence is sealed at
+`/home/mishaz/HN-AISS-M2-STAGE-C-20261204-puzzl7cv`; manifest SHA-256 is
+`7cebe9ce7b3e55cea8610414ecc4c4296726a524a0017ea271be599de12d3236`.
+Direct and translated SSH/Telnet/HTTP traffic succeeded; manual rollback,
+provider-stop failure handling, independent expiry and exact object absence
+were observed. Seven interaction records were integrity-verified with
+`UNKNOWN` ground truth. Host digest before/after matched and all namespaces
+were removed.
+
+Status: `M2_PASS_SCOPED_NAMESPACE_DECEPTION_DNAT`. REDIRECT remains
+unimplemented for this cross-namespace topology; detector-triggered action,
+detector effectiveness, public exposure, and M3/M4 remain gated.

@@ -81,10 +81,18 @@ manifest verified. This is `M1_ACTION_LAYER_PASS`, not detector-triggered
 containment: no score was forced, the detector correlation is
 `NOT_OBSERVED`, and the production worker was inactive.
 
-The final M2 gate is `BLOCKED`. No listener, NAT rule, redirect, TCP
-interaction, or protected-network isolation experiment was run because the
-current provider is loopback-only and the only redirect executor is the
-explicit dry-run implementation. The combined decision is therefore
-`M1_ACTION_LAYER_PASS / M1_EFFECTIVENESS_NOT_VALIDATED / M2_BLOCKED`.
+The final M2 gate is now `PASS_SCOPED` for the namespace/deception action
+layer. The repaired provider bound `10.250.42.20` inside the receiver
+namespace, three owner-scoped DNAT actions translated 22/23/80 to
+2222/2323/8080, seven interactions were sealed with UNKNOWN ground truth,
+manual rollback restored refusal, and independent expiry verified object
+absence. The combined decision is therefore
+`M1_ACTION_LAYER_PASS / M1_EFFECTIVENESS_NOT_VALIDATED / M2_PASS_SCOPED`.
 The complete record and artifact hashes are in
 [`M1_M2_FINAL_STAGE_BC_QUALIFICATION_20261204.md`](M1_M2_FINAL_STAGE_BC_QUALIFICATION_20261204.md).
+
+After the M2 implementation, the focused M1/M2/action suite passed **111
+tests with 1 warning**. The full repository suite completed with **516 passed,
+33 failed and 32,084 warnings in 209.58s**. The 33 failures remain the known
+missing or integrity-invalid frozen research/workload artifacts; no governed
+artifact was regenerated and no test was weakened.

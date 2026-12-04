@@ -2,12 +2,12 @@
 
 Date: 2026-12-04
 Branch: `feat/issue16-operational-complete`
-Reviewed commit: `887a70472c8ad8d6355b9a6789a36009db4871a8`
+Reviewed implementation commit: `2756eb1302948b4527fd021100a3c748ddae3c15`
 
 This record closes the action-layer portion of the owner-authorized M1
-Stage-B experiment and records the independent M2 Stage-C stop decision. It
-does not alter the frozen B6-B2 result, detector thresholds, or any previous
-evidence directory.
+Stage-B experiment and the bounded M2 Stage-C qualification. It does not alter
+the frozen B6-B2 result, detector thresholds, or any previous evidence
+directory.
 
 ## M1 Stage-B — PASS, action layer only
 
@@ -41,26 +41,33 @@ detector-triggered containment: `detector-correlation.json` is
 Controller-crash recovery was not claimed; the run qualifies independent
 watchdog expiry and exact rollback only.
 
-## M2 Stage-C — BLOCKED / NOT AUTHORIZED
+## M2 Stage-C — PASS, bounded namespace/deception action layer
 
-No Stage-C namespace, listener, NAT rule, or redirect was executed. The
-current implementation has two hard blockers:
+Fresh evidence is sealed at
+`/home/mishaz/HN-AISS-M2-STAGE-C-20261204-puzzl7cv` with manifest SHA-256
+`7cebe9ce7b3e55cea8610414ecc4c4296726a524a0017ea271be599de12d3236`.
+The authorization binds commit `2756eb1302948b4527fd021100a3c748ddae3c15`,
+host inode `4026531833`, gateway inode `4026533147`, the three namespaces and
+four veths, private routes only, receiver `10.250.42.20`, listener ports
+2222/2323/8080, original ports 22/23/80, a five-second action TTL and the
+independent `nat_watchdog` process. The operator instruction is the approval
+source; no signature or unobserved identity is invented.
 
-1. `LoopbackDeceptionProvider` rejects every non-loopback bind and therefore
-   cannot receive traffic arriving on `ha-r0` at `10.250.42.20`.
-2. `RedirectGateway` exposes only `SimulatedRedirectExecutor`; `LAB_EXECUTE`
-   deliberately raises `RedirectAuthorizationError` and performs no network
-   operation.
+DNAT was selected rather than REDIRECT because the services run in the
+receiver namespace while packets enter the gateway on `ha-gs`. Three separate
+owner-scoped prerouting tables translated source `10.250.42.10` traffic to
+`10.250.42.20:{2222,2323,8080}`. All three direct listener probes and all
+three translated probes returned the expected SSH/Telnet/HTTP banners.
+Manual rollback made all original ports refuse connections. A second action
+survived provider shutdown until its watchdog deadline; the target then
+refused connections and the watchdog receipt was `OBJECT_ABSENCE_VERIFIED`.
+The provider sealed seven `OBSERVED_INTERACTION` records with
+`ground_truth=UNKNOWN` and an integrity-verified evidence manifest. Host
+before/after digest was identical and all namespaces were absent after cleanup.
 
-Consequently there is no truthful M2 action-specific post-creation identity
-seal, TCP interaction evidence, REDIRECT/DNAT traffic effect, return-path
-proof, or rollback receipt to report. The rootless provider tests remain
-`TESTED_ROOTLESS`; they are not an isolated honeypot qualification. A future
-M2 increment must add and independently review a namespace-local listener and
-an owner-scoped NAT executor before a fresh Stage-C authorization can be
-created. `redirect` must only be used for a service local to the NAT
-namespace; a separate deception namespace requires explicit DNAT and a
-reviewed return path.
+This is a bounded namespace/deception and DNAT action-layer qualification. It
+does not claim malicious ground truth, detector effectiveness, detector-
+triggered action, production enforcement, or public-network exposure.
 
 ## Gate decisions
 
@@ -72,11 +79,15 @@ reviewed return path.
 | M1 controller-crash recovery | NOT_VALIDATED |
 | M1 genuine detector → policy → kernel action | NOT_VALIDATED |
 | M1 detector effectiveness | NOT_VALIDATED |
-| M2 rootless provider/evidence | TESTED_ROOTLESS |
-| M2 isolated listener | BLOCKED |
-| M2 real REDIRECT/DNAT and traffic effect | NOT AUTHORIZED / BLOCKED |
-| M2 rollback/recovery | BLOCKED |
+| M2 rootless provider/evidence | PASS |
+| M2 isolated listener | PASS_SCOPED |
+| M2 real DNAT traffic effect | PASS_SCOPED |
+| M2 rollback/recovery | PASS_SCOPED |
 | Production worker / host enforcement | NOT AUTHORIZED |
 | Canonical B6-B2 115-feature path | NO-GO (unchanged) |
+
+The focused rootless/action regression passed **111 tests with 1 warning**.
+The full repository suite passed **516 tests and retained 33 frozen
+artifact/workload failures**; no governed artifact or test was altered.
 
 No M3/M4 work is entered by this record.
