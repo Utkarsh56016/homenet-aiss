@@ -38,10 +38,10 @@ starts the S8 worker and never invokes privileged commands.
 | S8 fake action seam | PASS | Reviewed S8 rootless tests and adapter test |
 | tc RATE_LIMIT transport | PASS (rootless) | `tests/test_tc_lab.py` |
 | Real nftables BLOCK apply | PASS (bounded disposable lab) | Issue #16 Stage-B evidence `S8-STAGE-B-20261204-ISSUE16-003`; receiver-only owner `cccc…`; 3/3 before, 0/3 during, 3/3 after |
-| Real tc RATE_LIMIT apply | NOT RUN | Separate action-specific approval and independent expiry evidence still required |
-| Independent watchdog | PASS (implementation), NOT LIVE-QUALIFIED | `s8_worker.py`; no worker started |
+| Real tc RATE_LIMIT apply | PASS (bounded disposable lab) | `/tmp/homenet-aiss-stageb-tc-copYGL`; 16 kbit/s ingress police, 85 kernel drops, restored after expiry |
+| Independent watchdog | PASS for tc lease, BLOCK not independently crash-tested | Separate watchdog survived controller SIGKILL and verified tc object absence |
 | Stage-B BLOCK traffic-effect qualification | PASS (scoped) | `/tmp/homenet-aiss-stageb-N9bHfv`; kernel/read-back, journal, rollback and host-state comparison sealed |
-| Stage-B RATE_LIMIT traffic-effect qualification | BLOCKED | No privileged run performed; preserve separate owner/evidence boundary |
+| Stage-B RATE_LIMIT traffic-effect qualification | PASS (scoped) | Fresh owner/TTL approval, actual ingress read-back, bounded workload and cleanup evidence |
 | API/dashboard telemetry | PASS (read-only) | `/v1/operational/health`, `/events`, `/actions` |
 | Production enforcement | NOT AUTHORIZED | Worker remains inactive |
 | Canonical B6-B2 inference | NO-GO | Frozen compatibility decision preserved |
@@ -92,10 +92,12 @@ cases with separate owners and evidence directories.
 
 - One live Stage-B BLOCK action was executed only in the approved disposable
   source→gateway→receiver namespaces. No host firewall or physical interface
-  was changed. RATE_LIMIT was not executed.
+  was changed. RATE_LIMIT was qualified separately with a fresh owner and
+  evidence directory.
 - The live BLOCK check used the supervised worker's controller tick and the
   kernel timed-set layer. A crash-surviving watchdog was not independently
-  exercised in this qualification, so watchdog acceptance remains pending.
+  exercised for BLOCK in this qualification. The tc lease watchdog was
+  independently exercised after controller SIGKILL.
 - The S8 kernel driver and worker are separately supervised and are not called
   by FastAPI or the operational detector.
 - No legitimate suspicious workload dataset is currently sealed for detector

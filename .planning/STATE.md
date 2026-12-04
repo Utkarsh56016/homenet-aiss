@@ -222,7 +222,28 @@ passing. No Stage-B kernel action was executed: the required fresh approval
 must bind exact namespace/interface identities, owner, TTL, timeout evidence,
 watchdog, rollback and host snapshots.
 
-Status: `ISSUE16_STAGE_B_BLOCK_PASS_RATE_LIMIT_PENDING`.
+Status: `ISSUE16_STAGE_B_BLOCK_RATE_LIMIT_PASS_DETECTOR_VALIDATION_PENDING`.
+
+## Final laptop operational acceptance increment (2026-12-04)
+
+Added `tc_worker.py`, a durable independently runnable lease/watchdog worker
+for the namespace-local RATE_LIMIT transport. Rootless lifecycle, duplicate,
+foreign-owner, partial-apply and startup-race tests pass.
+
+Fresh disposable qualification at commit `c933c5272fcbdbb9850f63dd9c73bf31908e08a7`
+used a new action owner and 12-second TTL. The receiver ingress police rule
+changed a 100-packet ICMP workload from 100/100 delivered to 15/100, with tc
+read-back reporting 85 drops and 122800 bytes. The intent-writing controller
+was SIGKILLed after `ACTIVE`; the separate watchdog removed the owned
+filter/qdisc, restored 100/100 delivery, and persisted
+`OBJECT_ABSENCE_VERIFIED`. Evidence:
+`/tmp/homenet-aiss-stageb-tc-copYGL` (SHA256SUMS digest
+`3212169ce3c61529132806303a7cfcda5d4c261db0fa10814d54d6310f89d0b6`).
+
+Detector effectiveness remains `NOT_VALIDATED`: the available artifact is
+trained from the controlled Stage-A baseline and explicitly marks
+`NOT_N_BAIOT_REPRODUCTION`; no independently sealed held-out operational data
+is available. Genuine detector-triggered containment remains unvalidated.
 
 ## Issue #16 Stage-B BLOCK qualification (2026-12-04)
 
