@@ -284,3 +284,26 @@ interval is explicitly `INCONCLUSIVE`; the prior static BLOCK evidence at
 `/tmp/homenet-aiss-stageb-N9bHfv` remains the authoritative 0/3 traffic-effect
 qualification. This does not qualify detector-triggered containment or enable
 the production worker.
+
+## P0 software integration and stabilization (2026-12-04)
+
+The operational backend now has a real supervised process lifecycle in
+`src/homenet_aiss/operator_runtime.py` and
+`src/homenet_aiss/operational_v1/service.py`. `homenet-aiss` owns and verifies
+PID/start-time/command identity, performs bounded stop/restart/recovery, removes
+only stale self-owned metadata, and fails closed on startup errors. Modes are
+explicitly `offline`, `operational-replay`, `passive-live`, and
+`authorized-lab`; operational startup requires a verified model artifact and
+passive/live capture additionally requires an exact R3 authorization bundle.
+
+`operational_v1/provisioning.py` verifies artifact digest, schema, feature
+names, preprocessing/model readiness and threshold provenance before load; it
+never fits a model during startup. The operational API now reports versioned
+runtime, capture, model, provenance, counter, policy, authorization, watchdog,
+rollback and failure fields, with unsupported kernel drops represented as
+`UNKNOWN`.
+
+Rootless P0 lifecycle/model/API tests pass. All enforcement remains
+`SIMULATED_OFFLINE` and `NOT_AUTHORIZED`; the operational detector remains
+`NOT_VALIDATED` for effectiveness and the canonical B6-B2 gate remains
+NO-GO. See `docs/capstone/FINAL_P0_OPERATIONAL_ACCEPTANCE.md`.

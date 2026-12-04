@@ -8,13 +8,22 @@ inactive.
 ## Rootless replay rehearsal
 
 From a clean checkout, create an isolated environment and install the pinned
-lockfile. The rehearsal uses `PacketMetadata` fixtures and never opens a raw
-socket:
+operational dependencies. The operational service is Torch-free; install the
+separate `research` extra only when running the historical frozen IF/AE demo
+and its tests. The rehearsal uses `PacketMetadata` fixtures and never opens a
+raw socket:
 
 ```bash
 python -m venv .venv
-.venv/bin/python -m pip install --require-hashes -r requirements.lock
+.venv/bin/python -m pip install -e '.[dev]'
 PYTHONPATH=src .venv/bin/python -m pytest -q tests/test_operational_v1.py
+```
+
+Historical offline research/demo checks require the separately provisioned
+trusted environment:
+
+```bash
+.venv/bin/python -m pip install -e '.[dev,research]'
 ```
 
 The operational feature schema is
@@ -53,7 +62,8 @@ may pass `metadata_callback=operational_runtime.submit` to the existing
 format and accepted capture behavior remain unchanged. This callback path is
 not a live qualification or authorization to open a raw socket.
 
-The bounded runtime lifecycle is available through the Torch-free entrypoint:
+The bounded fixture/rehearsal command remains available through the Torch-free
+entrypoint:
 
 ```bash
 homenet-aiss-operational preflight --db runtime_data/operator/operational.sqlite3
@@ -64,6 +74,42 @@ homenet-aiss-operational actions --db runtime_data/operator/operational.sqlite3
 homenet-aiss-operational logs --db runtime_data/operator/operational.sqlite3
 homenet-aiss-operational shutdown --db runtime_data/operator/operational.sqlite3
 ```
+
+## Supervised operator lifecycle
+
+The `homenet-aiss` entrypoint now owns a real child process. It never silently
+fits a model, reuses a historical N-BaIoT artifact, or starts S8:
+
+```bash
+export HOMENET_AISS_OPERATIONAL_MODEL=/absolute/path/operational-model.joblib
+export HOMENET_AISS_RUNTIME_DIR="$PWD/runtime_data/operator"
+export HOMENET_AISS_OPERATIONAL_DB="$PWD/runtime_data/operator/operational.sqlite3"
+
+homenet-aiss model verify --model "$HOMENET_AISS_OPERATIONAL_MODEL" \
+  --manifest /absolute/path/operational-model-manifest.json
+homenet-aiss start --mode operational-replay
+homenet-aiss status
+homenet-aiss health
+homenet-aiss restart
+homenet-aiss logs
+homenet-aiss stop
+```
+
+`passive-live` requires `--interface`, the verified model, and a complete
+two-stage R3 authorization bundle. `authorized-lab` additionally requires an
+action-specific bundle; both modes keep action execution simulated until a
+separate executor authorization is supplied:
+
+```bash
+homenet-aiss start --mode passive-live --interface ha-r0 \
+  --filter 'ip and icmp and src host 10.250.42.10 and dst host 10.250.42.20' \
+  --duration 30 --authorization /absolute/path/r3-bundle.json
+```
+
+The command fails closed on a missing model, missing authorization, wrong
+interface, stale owner, startup failure, or incomplete post-creation identity
+seal. It does not invoke `sudo` itself and does not create permanent host
+services or firewall state.
 
 For the read-only FastAPI console use
 `homenet-aiss-operational-api`; it binds loopback only and reports

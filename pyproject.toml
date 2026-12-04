@@ -15,7 +15,6 @@ dependencies = [
     "numpy>=1.26.0",
     "scipy>=1.12.0",
     "scikit-learn>=1.4.0",
-    "torch>=2.2.0",
     "pandas>=2.2.0",
     "joblib>=1.3.0",
     "fastapi>=0.110.0",
@@ -29,6 +28,13 @@ dependencies = [
 dev = [
     "pytest>=8.0.0",
     "httpx>=0.27.0",
+]
+
+# The operational LIVE_OPERATIONAL_V1 service is Torch-free.  Historical
+# frozen IF/AE demonstrations and research tests require the separately
+# provisioned, trusted Torch environment.
+research = [
+    "torch>=2.2.0",
 ]
 
 browser = [

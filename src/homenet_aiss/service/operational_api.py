@@ -8,6 +8,7 @@ cannot load, score, or mutate frozen IF/AE artifacts.
 from __future__ import annotations
 
 from pathlib import Path
+import json
 from typing import Any
 
 from fastapi import FastAPI, Query
@@ -25,6 +26,14 @@ def create_operational_app(runtime_dir: Path | str = "runtime_data") -> FastAPI:
         description="Rootless operational observation telemetry; enforcement is unavailable.",
     )
     static_dir = Path(__file__).resolve().parent / "static"
+
+    def runtime_state() -> dict[str, Any]:
+        path = root / "service-state.json"
+        try:
+            value = json.loads(path.read_text(encoding="utf-8"))
+            return value if isinstance(value, dict) else {}
+        except (OSError, ValueError):
+            return {}
     if static_dir.is_dir():
         from fastapi.staticfiles import StaticFiles
 
@@ -47,18 +56,49 @@ def create_operational_app(runtime_dir: Path | str = "runtime_data") -> FastAPI:
 
     @app.get("/v1/operational/health")
     def operational_health() -> dict[str, Any]:
+        state = runtime_state()
+        runtime = state.get("runtime") if isinstance(state.get("runtime"), dict) else {}
+        capture = state.get("capture") if isinstance(state.get("capture"), dict) else {}
         return {
+            "schema": "HOMENET_AISS_OPERATIONAL_HEALTH_V1",
             **store.health(),
             "inference_mode": "LIVE_OPERATIONAL_V1",
-            "collector_state": "NOT_RUNNING",
-            "extractor_state": "READY_FOR_CALLBACKS",
-            "model_status": "OPERATOR_ARTIFACT_REQUIRED",
-            "qualification_status": "ENGINEERING_ONLY",
-            "action_mode": "SIMULATED_OFFLINE",
+            "runtime_state": state.get("state", "STOPPED"),
+            "collector_state": state.get("capture_state", "NOT_RUNNING"),
+            "extractor_state": "READY_FOR_CALLBACKS" if state.get("state") in {"RUNNING", "STOPPING"} else "NOT_RUNNING",
+            "model_status": state.get("model_status", "OPERATOR_ARTIFACT_REQUIRED"),
+            "model_schema": state.get("model_schema"),
+            "model_version": state.get("model_version"),
+            "feature_schema": state.get("feature_schema"),
+            "artifact_sha256": state.get("artifact_sha256"),
+            "source_provenance": state.get("source_provenance", "UNKNOWN"),
+            "capture_interface": state.get("capture_interface"),
+            "capture_filter": state.get("capture_filter"),
+            "packet_counts": {
+                "submitted": runtime.get("submitted_packets", capture.get("observed_packet_count")),
+                "processed": runtime.get("processed_packets", capture.get("observed_packet_count")),
+                "application_drops": runtime.get("dropped_packets", capture.get("ingestion_queue_drop_count")),
+                "kernel_drops": "UNKNOWN",
+            },
+            "active_feature_windows": "UNKNOWN",
+            "detector": {"score": None, "threshold": None},
+            "policy": {"risk": None, "proposed_action": None},
+            "authorization_state": "NOT_AUTHORIZED",
+            "applied_kernel_action_state": "NOT_AUTHORIZED",
+            "action_ttl_seconds": None,
+            "watchdog_status": "NOT_AUTHORIZED",
+            "rollback_state": "NOT_APPLICABLE",
+            "failure_reason": state.get("error"),
+            "qualification_status": state.get("qualification_status", "ENGINEERING_ONLY"),
+            "action_mode": state.get("action_mode", "SIMULATED_OFFLINE"),
             "enforcement_status": "NOT_AUTHORIZED",
             "action_executor": "SIMULATED_ACTION_GATEWAY",
-            "watchdog_status": "NOT_AUTHORIZED",
         }
+
+    @app.get("/v1/operational/status")
+    def operational_status() -> dict[str, Any]:
+        return {"schema": "HOMENET_AISS_OPERATIONAL_STATUS_V1", **runtime_state(),
+                "enforcement_status": "NOT_AUTHORIZED"}
 
     @app.get("/v1/operational/events")
     def operational_events(limit: int = Query(50, ge=1, le=500), offset: int = Query(0, ge=0)) -> dict[str, Any]:
