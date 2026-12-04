@@ -319,10 +319,12 @@ unsupported kernel counters (`UNKNOWN`); they do not claim capture
 completeness or detector effectiveness.
 
 The scoped rootless verification command passed 172 tests. One launcher safety
-test also passes; three launcher tests remain blocked because the optional historical Torch dependency is absent in
-the minimal release environment; they are reported as environment blockers,
-not skipped. No privileged experiment was run in this increment. Detector
-effectiveness and genuine detector-triggered containment remain
+test also passes. The dependency-aware full-suite rerun in an isolated
+CPU-only Torch environment completed with 475 passed and 41 failed; 36 failures
+are missing or integrity-invalid frozen research artifacts/workloads and 5 are
+the historical scikit-learn 1.9.0 versus installed 1.9.1 pin. The exact
+classification is in `docs/capstone/final-report/FULL_SUITE_RESULTS.md`.
+No privileged experiment was run in this increment. Detector effectiveness and genuine detector-triggered containment remain
 `NOT_VALIDATED`; the production worker is inactive and `NOT_AUTHORIZED`;
 canonical B6-B2 remains `NO-GO`.
 

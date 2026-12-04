@@ -13,8 +13,11 @@
 - Deployment is Linux x86_64 laptop-only. Jetson and physical IoT/hotspot
   validation are deferred.
 - Namespace enforcement is restricted to the reviewed disposable topology.
-- Historical Torch/model-dependent tests need the separate trusted research
-  environment.
+- Historical research tests require sealed model/workload artifacts that are
+  not present in this checkout. An isolated CPU-only Torch environment ran the
+  full suite (475 passed, 41 failed); the failures are classified in
+  `FULL_SUITE_RESULTS.md`, including the panel's scikit-learn 1.9.0 pin versus
+  the installed 1.9.1.
 - No permanent service, host firewall change, Wi-Fi/VPN/DNS change or default
   route mutation is part of the P0 service.
 

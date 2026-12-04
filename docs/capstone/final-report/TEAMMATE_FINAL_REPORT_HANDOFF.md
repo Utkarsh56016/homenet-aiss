@@ -52,6 +52,10 @@ Use [LIMITATIONS.md](LIMITATIONS.md) verbatim as the minimum limitation list.
 In particular, do not convert model loading into an effectiveness claim, and
 do not convert a scoped disposable action into production containment.
 
+The complete dependency-aware full-suite classification is in
+[FULL_SUITE_RESULTS.md](FULL_SUITE_RESULTS.md). It records the isolated
+CPU-only Torch rerun separately from the 172-test operational gate.
+
 ## Reproducibility
 
 Use the exact branch commit reported in the acceptance report, the sealed model
