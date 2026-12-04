@@ -74,5 +74,9 @@ effectiveness claim follows from this closeout.
 The actionable five-record package is
 [`M5_LIVE_AUTHORIZATION_PACKAGE.md`](M5_LIVE_AUTHORIZATION_PACKAGE.md).
 
+The four-record independent-review packet is
+[`M5_L2_L5_INDEPENDENT_REVIEW_PACKET.md`](M5_L2_L5_INDEPENDENT_REVIEW_PACKET.md);
+no action-group approval is recorded there.
+
 The exact L1 execution record, run identifiers and external manifests are in
 [`M5_LIVE_EXECUTION_RECORD_20261204.md`](M5_LIVE_EXECUTION_RECORD_20261204.md).

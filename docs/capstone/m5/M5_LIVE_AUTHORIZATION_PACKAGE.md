@@ -68,3 +68,8 @@ approval for the passive L1 execution only; its actual identities, watchdog
 receipts and manifests are recorded in
 [`M5_LIVE_EXECUTION_RECORD_20261204.md`](M5_LIVE_EXECUTION_RECORD_20261204.md).
 No action-layer mutation was performed under that instruction.
+
+The current-HEAD independent-review packet for L2-L5 is
+[`M5_L2_L5_INDEPENDENT_REVIEW_PACKET.md`](M5_L2_L5_INDEPENDENT_REVIEW_PACKET.md).
+It records the exact hashes and the required regeneration because these
+pre-creation records still bind `a473beb...`, while the branch tip is newer.
