@@ -6,7 +6,7 @@ with the actual current commit, namespace inodes, interfaces, TTL and host
 baseline. Do not use this document as a blanket sudo approval.
 
 The detailed approval record is [`M1_M2_STAGE_B_AUTHORIZATION_TEMPLATE.md`](M1_M2_STAGE_B_AUTHORIZATION_TEMPLATE.md)
-and is intentionally marked `DRAFT_NOT_AUTHORIZED`.
+and is intentionally marked `PREPARED_NOT_APPROVED`.
 
 ## Rootless rehearsal
 

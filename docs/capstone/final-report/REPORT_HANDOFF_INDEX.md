@@ -12,6 +12,7 @@
 8. [M1/M2 integration report](../M1_M2_INTEGRATION_REPORT.md)
 9. [M1/M2 gap-closure matrix](../M1_M2_GAP_CLOSURE_MATRIX.md)
 10. [M1/M2 Stage-B authorization template](../M1_M2_STAGE_B_AUTHORIZATION_TEMPLATE.md)
+11. [M1/M2 read-only Stage-B preflight](../M1_M2_STAGE_B_READ_ONLY_PREFLIGHT.md)
 
 ## Implementation and contracts
 

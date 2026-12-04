@@ -416,3 +416,15 @@ M1 remains `ROOTLESS_ENGINEERING_DELIVERED`, effectiveness
 `NOT_VALIDATED`, and genuine containment `NOT_AUTHORIZED`/`BLOCKED`. M2
 remains `ROOTLESS_PROVIDER_DELIVERED`, isolated qualification `BLOCKED`, and
 real REDIRECT `NOT_AUTHORIZED`. Do not begin M3/M4 from this result.
+
+## Stage-B read-only preflight (2026-12-04)
+
+At commit `705485f1d9ee89aef7fe53640201d864a40dd83c`, read-only host preflight
+observed process namespace inode `4026531833`, but `/proc/1/ns/net` was not
+readable by the ordinary account and unprivileged nftables inventory returned
+`Operation not permitted`. No disposable namespaces or approved `ha-*` veths
+exist. The candidate topology plan remains unexecuted. The current loopback
+deception provider cannot receive traffic arriving on `ha-r0`; M2 requires a
+namespace-local listener or a separately approved DNAT topology. The package is
+`PREPARED_NOT_APPROVED` with a proposed expiry and must be signed with an
+external host identity before any privileged action.

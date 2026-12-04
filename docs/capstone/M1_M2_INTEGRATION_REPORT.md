@@ -57,6 +57,10 @@ behavior.
 
 The exact approval and post-creation identity requirements are recorded in
 [`M1_M2_STAGE_B_AUTHORIZATION_TEMPLATE.md`](M1_M2_STAGE_B_AUTHORIZATION_TEMPLATE.md).
+The latest read-only host result is recorded in
+[`M1_M2_STAGE_B_READ_ONLY_PREFLIGHT.md`](M1_M2_STAGE_B_READ_ONLY_PREFLIGHT.md):
+PID 1 namespace identity and unprivileged host nftables inventory remain
+unavailable, and no approved disposable namespace currently exists.
 
 ## Explicit non-claims
 
