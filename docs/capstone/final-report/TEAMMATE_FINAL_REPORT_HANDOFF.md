@@ -1,5 +1,33 @@
 # HomeNet-AiSS final report handoff
 
+## Latest integrated status — 5 December 2026
+
+The canonical repository is now `main` at merge commit
+`905657a69059aff585d85bb278e755f738d25139`. PR #23 merged the M6 final
+dashboard release.
+
+**M0–M5:** scoped engineering closure remains as recorded in
+[M1_M5_FINAL_ENGINEERING_CLOSURE_20261205.md](../M1_M5_FINAL_ENGINEERING_CLOSURE_20261205.md).
+M5-L3 RATE_LIMIT remains inconclusive; detector effectiveness and genuine
+detector-triggered containment remain NOT_VALIDATED; B6-B2 is NO-GO; RQ3 is
+DEFERRED/NO-GO; production enforcement is NOT_AUTHORIZED.
+
+**M6:** `PASS_WITH_DOCUMENTED_LIMITATIONS` as a read-only/rootless engineering
+release. The final report is
+[M6_FINAL_RELEASE_ACCEPTANCE_20261205.md](../m6/M6_FINAL_RELEASE_ACCEPTANCE_20261205.md).
+The focused M6/runtime selection reports 131 passed. The full-suite total is
+UNRECONCILED: the acceptance says 618 collected / 580 passed / 38 failed /
+1 skipped, while the PR/control snapshot says 579 / 38 / 1. The exact raw
+pytest log must be checked before final publication.
+
+Use [REPOSITORY_AUDIT_20261205.md](../REPOSITORY_AUDIT_20261205.md) for the
+current GitHub inventory, architecture summary, control drift and next actions.
+The older sections below preserve dated M0–M5 report material and must not be
+mistaken for the latest full-project test snapshot.
+
+---
+
+
 For the complete M5 numerical tables, live-ingestion figures, authorization
 audit and report-ready prose, start with
 [`HOMENET_AISS_COMPLETE_ENGINEERING_AND_RESULTS_HANDOFF.md`](HOMENET_AISS_COMPLETE_ENGINEERING_AND_RESULTS_HANDOFF.md).
