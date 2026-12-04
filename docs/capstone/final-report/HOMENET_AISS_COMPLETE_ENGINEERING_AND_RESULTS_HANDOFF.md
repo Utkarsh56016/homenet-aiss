@@ -247,3 +247,6 @@ acceptance records.
 The only remaining mandatory action for M5-L2–L5 is genuine independent review
 of regenerated current-commit records. No reviewer identity, signature or
 approval is fabricated here.
+
+The formal governance resolution is
+[`../m5/M5_GOVERNANCE_DECISION_20261205.md`](../m5/M5_GOVERNANCE_DECISION_20261205.md).

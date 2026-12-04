@@ -737,3 +737,6 @@ Current M5 decision: `PARTIAL` — rootless engineering PASS_SCOPED and L1
 `PASS_SCOPED_INGESTION; RESOURCE_PARTIAL`; L2–L5 blocked pending genuine
 independent review; detector effectiveness and autonomous containment remain
 `NOT_VALIDATED`; M6 is not started.
+The dated governance resolution is
+`docs/capstone/m5/M5_GOVERNANCE_DECISION_20261205.md`; owner authorization does
+not replace the mandatory independent reviewer under the current S8 contract.

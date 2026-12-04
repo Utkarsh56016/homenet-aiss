@@ -33,6 +33,7 @@
 - `figures/F12_observability_overhead.png` and `.pdf`
 - `../m5/derived/live_l1_latency.svg` and `live_l1_integrity.svg`
 - `../m5/derived/live_l1_summary.csv`
+- `../m5/M5_GOVERNANCE_DECISION_20261205.md`
 - `manifests/HN-AISS-BENCH-20261204-002-*`
 - `manifests/HN-AISS-full-suite-sklearn190-final-20261204.txt`
 - Durable raw archive: `evidence/final-observability/` (ignored raw files,

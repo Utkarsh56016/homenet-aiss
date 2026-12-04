@@ -66,6 +66,11 @@ the index after checking the exact scope, TTL, watchdog readiness, ownership
 read-back, rollback commands and host-state comparator. The records listed
 above remain preserved reference material; they are not current authorization.
 
+The dated governance resolution is
+[`M5_GOVERNANCE_DECISION_20261205.md`](M5_GOVERNANCE_DECISION_20261205.md):
+the owner’s authorization does not replace the mandatory independent reviewer
+under the current S8 security contract.
+
 ## Reviewer checklist
 
 - [ ] Current-HEAD records regenerated and SHA-256 sealed.
