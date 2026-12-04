@@ -18,7 +18,7 @@ progress:
 
 # Project State: HomeNet-AiSS
 
-> **CURRENT STATUS ENTRYPOINT (2026-12-04):** [Control Repository Index](../docs/capstone/CONTROL_REPO_INDEX.md) and [Remaining Vision Roadmap](../docs/capstone/HOMENET_AISS_REMAINING_VISION_ROADMAP.md). **M0 remains IN PROGRESS** until the ongoing Codex cleanup evidence is reviewed. The historical GSD YAML and older B6-B1 / Jetson sections below are retained as snapshots and are not the current development task. Next batches: **M1+M2 → M3+M4 → M5+M6**, each with separate acceptance gates.
+> **CURRENT STATUS ENTRYPOINT (2026-12-04):** [Control Repository Index](../docs/capstone/CONTROL_REPO_INDEX.md) and [Remaining Vision Roadmap](../docs/capstone/HOMENET_AISS_REMAINING_VISION_ROADMAP.md). **M0 is complete; M1 + M2 rootless engineering is delivered, while isolated qualification/effectiveness remain blocked or not validated.** The historical GSD YAML and older B6-B1 / Jetson sections below are retained as snapshots and are not the current development task. Next batches: **M3+M4 → M5+M6**, each with separate acceptance gates.
 
 ## Current offline engineering acceptance (2026-11-29)
 
@@ -364,7 +364,7 @@ artifact CSV for exact paths and expected hashes.
 
 ## Active continuation milestone control (2026-12-04)
 
-**Canonical remaining engineering plan:** `docs/capstone/HOMENET_AISS_REMAINING_VISION_ROADMAP.md` (M0–M6). Current gate: **M0 observability/evidence cleanup pending latest Codex completion report**; M1 operational detector effectiveness + supervised autonomous defence, M2 deception, M3 adaptation (RQ3 protocol still DEFERRED), M4 closed loop, M5 evaluation, M6 dashboard and laptop IoT demo. See roadmap for exact exit criteria. This does not supersede frozen scientific gates.
+**Canonical remaining engineering plan:** `docs/capstone/HOMENET_AISS_REMAINING_VISION_ROADMAP.md` (M0–M6). Current gate: **M0 complete; M1/M2 rootless engineering delivered, with isolated qualification/effectiveness still blocked or not validated**; M3 adaptation (RQ3 protocol still DEFERRED), M4 closed loop, M5 evaluation, M6 dashboard and laptop IoT demo remain ahead. See roadmap for exact exit criteria. This does not supersede frozen scientific gates.
 
 **Current delivery target:** Linux laptop only; no Jetson deployment. Previously implemented isolated network-control drivers and observability are **not** equivalent to integrated autonomous defence or honeypot/adaptation functionality. Keep default execution non-enforcing. Verify branch and latest evidence before updating milestone status.
 
@@ -373,4 +373,29 @@ artifact CSV for exact paths and expected hashes.
 
 The binding execution order is **M0 closeout → Codex Shot 1 (M1 + M2) → Codex Shot 2 (M3 + M4) → final Codex shot (M5 + M6)**. This updates *engineering work batching*, not scientific RQs or research gates. Follow `docs/capstone/HOMENET_AISS_REMAINING_VISION_ROADMAP.md#binding-codex-execution-workflow-approved-2026-12-04` for objectives, scoped authorization, internal sequence and independent milestone exit criteria.
 
-Every shot uses **Inspect → GSD Discuss → Plan → Execute → focused unit/contract tests → integration tests → separately authorized isolated live qualification → Verify → evidence freeze → Ship**. M1 and M2 must each be graded independently even when implemented in one prompt; same for M3/M4 and M5/M6. RQ3 remains deferred without protocol approval, and unvalidated detector decisions cannot activate uncontrolled enforcement. The pending M0 Codex cleanup report controls when Shot 1 can begin; do not prematurely change M0 status to PASS.
+Every shot uses **Inspect → GSD Discuss → Plan → Execute → focused unit/contract tests → integration tests → separately authorized isolated live qualification → Verify → evidence freeze → Ship**. M1 and M2 must each be graded independently even when implemented in one prompt; same for M3/M4 and M5/M6. RQ3 remains deferred without protocol approval, and unvalidated detector decisions cannot activate uncontrolled enforcement. Shot 1 may ship rootless engineering while preserving its independent blocked/not-validated qualification gates.
+
+## Codex Shot 1 M1 + M2 rootless increment (2026-12-04)
+
+M0 evidence/report cleanup is complete at `e1ed1818603ab01fc36849750542eb4168e7e44a`.
+Shot 1 added a fail-closed operational evaluation workflow, preserving the
+18-feature model boundary and requiring disjoint train/validation/held-out
+sessions. Missing or fixture-only evidence returns
+`DETECTOR_EFFECTIVENESS_NOT_VALIDATED`; no threshold or frozen research result
+was changed.
+
+M1 result: `ROOTLESS_ENGINEERING_DELIVERED`, `TESTED_ROOTLESS`, but detector
+effectiveness and genuine detector-triggered containment remain
+`NOT_VALIDATED`; production execution is `NOT_AUTHORIZED`.
+
+M2 result: `ROOTLESS_PROVIDER_DELIVERED`, `TESTED_ROOTLESS`. The loopback-only
+SSH/Telnet/HTTP provider records bounded interaction digests in append-only
+hashed JSONL evidence. Typed REDIRECT proposals default to `DRY_RUN` and
+`NO_NETWORK_EFFECT`; isolated namespace qualification and real redirect remain
+`BLOCKED`/`NOT_AUTHORIZED` pending a fresh action-specific authorization.
+
+The combined rootless integration preserves separate detector/action and
+deception evidence identities. No sudo, namespace mutation, live capture,
+firewall operation, public honeypot exposure or protected-network redirect was
+performed. See `docs/capstone/M1_AUTONOMOUS_DEFENCE_ACCEPTANCE.md`,
+`M2_DECEPTION_ACCEPTANCE.md` and `M1_M2_INTEGRATION_REPORT.md`.

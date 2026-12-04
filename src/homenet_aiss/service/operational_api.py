@@ -16,11 +16,21 @@ from fastapi.responses import FileResponse, HTMLResponse
 
 from homenet_aiss.operational_v1.contracts import source_provenance_for_label
 from homenet_aiss.operational_v1.store import OperationalEventStore
+from homenet_aiss.deception.contracts import IsolationContract
+from homenet_aiss.deception.evidence import DeceptionEvidenceStore
+from homenet_aiss.deception.provider import LoopbackDeceptionProvider
 
 
 def create_operational_app(runtime_dir: Path | str = "runtime_data") -> FastAPI:
     root = Path(runtime_dir).resolve()
     store = OperationalEventStore(root / "operational_events.sqlite3")
+    deception_evidence = DeceptionEvidenceStore(root / "deception")
+    # Construction is read-only and does not open sockets. Starting any
+    # provider or redirect executor requires a separate operator authorization.
+    deception_provider = LoopbackDeceptionProvider(
+        isolation=IsolationContract(namespace="rootless-fixture", namespace_inode=2, host_namespace_inode=1),
+        evidence=deception_evidence,
+    )
     app = FastAPI(
         title="HomeNet-AiSS LIVE_OPERATIONAL_V1 Runtime",
         version="LIVE_OPERATIONAL_V1",
@@ -153,6 +163,27 @@ def create_operational_app(runtime_dir: Path | str = "runtime_data") -> FastAPI:
             "offset": offset,
             "execution_mode": "SIMULATED_OFFLINE",
             "enforcement_status": "NOT_AUTHORIZED",
+        }
+
+    @app.get("/v1/deception/health")
+    def deception_health() -> dict[str, Any]:
+        return {**deception_provider.health(), "execution_status": "NOT_AUTHORIZED", "network_effect": "NONE"}
+
+    @app.get("/v1/deception/sessions")
+    def deception_sessions() -> dict[str, Any]:
+        items = deception_provider.sessions()
+        return {"items": items, "total_count": len(items), "execution_status": "NOT_AUTHORIZED"}
+
+    @app.get("/v1/deception/evidence")
+    def deception_evidence_events(limit: int = Query(100, ge=1, le=500), offset: int = Query(0, ge=0)) -> dict[str, Any]:
+        items, total = deception_evidence.list(limit=limit, offset=offset)
+        return {
+            "items": items,
+            "total_count": total,
+            "limit": limit,
+            "offset": offset,
+            "integrity": deception_evidence.health().get("integrity", "UNKNOWN"),
+            "execution_status": "NOT_AUTHORIZED",
         }
 
     # The existing console polls these read-only compatibility routes.  They

@@ -12,6 +12,9 @@ explicit path; the API never creates a second database or starts a worker.
 | `GET /v1/operational/status` | `HOMENET_AISS_OPERATIONAL_STATUS_V1` | Atomic `service-state.json` view plus enforcement boundary |
 | `GET /v1/operational/events` | paginated event list | Persisted operational events only; response labels are derived from stored items (`LIVE_PACKET_OBSERVATION`, `OFFLINE_REPLAY`, `MIXED`, or `UNKNOWN`) |
 | `GET /v1/operational/actions` | paginated action list | Read-only simulated/action lifecycle history; never submits an action |
+| `GET /v1/deception/health` | `HOMENET_AISS_DECEPTION_HEALTH_V1` | Loopback provider status; stopped and `NOT_AUTHORIZED` by default |
+| `GET /v1/deception/sessions` | paginated session list | Interaction identity and unknown/ambiguous ground truth; no automatic attack label |
+| `GET /v1/deception/evidence` | paginated interaction list | Append-only hashed evidence and integrity state |
 
 All unsupported kernel counters are the string `UNKNOWN`; unavailable persisted
 metrics are `UNAVAILABLE`. Stored replay events use `source_label` and
@@ -19,6 +22,10 @@ metrics are `UNAVAILABLE`. Stored replay events use `source_label` and
 `LIVE_PACKET_OBSERVATION` and `ACTUAL_LIVE` only after the explicit capture
 authorization and backend start barrier. `enforcement_status` remains
 `NOT_AUTHORIZED` for this release.
+
+The M1/M2 deception and REDIRECT extension is specified separately in
+[`../M1_M2_API_CONTRACT.md`](../M1_M2_API_CONTRACT.md). Its provider is
+stopped by default and all REDIRECT execution remains authorization-gated.
 
 ## Example: idle runtime
 

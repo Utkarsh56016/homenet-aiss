@@ -9,4 +9,7 @@
 | Detector catches attacks | Operational IF artifact | No independent held-out data | NOT_VALIDATED | Do not claim detection effectiveness. |
 | Autonomous containment works | Policy/action path | No valid detector-triggered action | NOT_VALIDATED | Do not claim autonomous response. |
 | Production firewall protection exists | S8 worker | Worker inactive and unauthorized | NOT_AUTHORIZED | State enforcement is unavailable by default. |
+| Operational detector effectiveness | `operational_v1/evaluation_workflow.py` | No independently sealed operational benign/held-out dataset | NOT_VALIDATED | The workflow fails closed and records the missing-evidence gate. |
+| Deception interaction evidence | `deception/` provider and evidence store | Rootless loopback tests only | TESTED_ROOTLESS | Describe hashed interaction evidence, not an isolated honeypot qualification. |
+| Real REDIRECT | `RedirectProposal` / `RedirectGateway` | No action-specific authorization or namespace qualification | NOT_AUTHORIZED | Report dry-run proposal semantics only. |
 

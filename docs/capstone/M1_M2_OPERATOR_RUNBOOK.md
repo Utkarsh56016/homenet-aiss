@@ -1,0 +1,43 @@
+# M1/M2 operator review and future qualification runbook
+
+This is a review package, not permission to execute. The commands below are
+templates and must be copied into a new action-specific authorization record
+with the actual current commit, namespace inodes, interfaces, TTL and host
+baseline. Do not use this document as a blanket sudo approval.
+
+## Rootless rehearsal
+
+```bash
+PYTHONPATH="$PWD/src" python -m pytest -q \
+  tests/test_deception.py tests/test_operational_evaluation_workflow.py \
+  tests/test_m1_m2_integration.py tests/test_operational_v1_api.py \
+  tests/test_operational_actions.py --disable-warnings
+```
+
+The loopback provider is expected to bind only `127.0.0.1`, emit bounded
+responses, write hashed JSONL evidence and stop cleanly. It must not be
+started as a public service.
+
+## Preconditions for a future isolated run
+
+1. Seal the exact Git commit, Python executable, capture/provider libraries,
+   model manifest and evidence directory.
+2. Record host namespace inode, disposable deception namespace inode, veth and
+   interface identities, private addresses, routes and empty rulesets.
+3. Prove the namespace differs from the host and has no route to protected
+   laptop resources or the public Internet.
+4. Set bounded CPU, memory, session, payload, disk and duration limits.
+5. Arm an independent watchdog and record its identity, expiry and emergency
+   rollback before any listener or redirect starts.
+6. Run benign connectivity checks before/during/after, then remove only owned
+   resources and verify absence. Stop on any uncertain ownership, topology,
+   watchdog, journal or cleanup result.
+
+## REDIRECT review boundary
+
+The only approved engineering target is a typed proposal with an explicit
+deception namespace and non-protected destination. `LAB_EXECUTE` additionally
+requires `allow_redirect=true` in the sealed isolation contract and an exact
+authorization reference. A future real implementation must use a separate
+namespace-local executor and prove route/DNS/host-firewall preservation. No
+redirect command is supplied or executed by Shot 1.

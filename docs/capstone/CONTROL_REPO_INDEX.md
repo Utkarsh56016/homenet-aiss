@@ -2,7 +2,7 @@
 
 **Effective:** 2026-12-04  
 **Active delivery:** Linux x86_64 laptop only; original autonomous defence + deception + governed adaptation vision remains in scope  
-**Current development gate:** **M0 IN PROGRESS** — awaiting Codex's evidence-preservation / final-cleanup report. **Do not auto-promote to PASS.**  
+**Current development gate:** **M1 + M2 rootless engineering delivered; isolated qualification remains blocked/not authorized.**
 **Source branch:** `feat/issue16-operational-complete`; always verify live HEAD before new work.
 
 ## What to read first (in order)
@@ -17,16 +17,17 @@
 | 6. Operator safety | [ISSUE16_STAGE_B_RUNBOOK.md](ISSUE16_STAGE_B_RUNBOOK.md), [FINAL_LAPTOP_OPERATIONAL_ACCEPTANCE.md](FINAL_LAPTOP_OPERATIONAL_ACCEPTANCE.md), `research/gates/s8-stage-b-action-approval-template.json` | Explicit namespace-only approvals, TTL, rollback, traffic-effect and host-state evidence |
 | 7. Report handoff | [final-report/TEAMMATE_FINAL_REPORT_HANDOFF.md](final-report/TEAMMATE_FINAL_REPORT_HANDOFF.md) | Report inputs, benchmark plots, missing evidence and wording constraints |
 
-**Control audit:** [CONTROL_AUDIT_20261204.md](CONTROL_AUDIT_20261204.md) records reviewed surfaces, conflicts, corrections and remaining M0 evidence gates. It is a documentation audit, not a new test run.
+**Control audit:** [CONTROL_AUDIT_20261204.md](CONTROL_AUDIT_20261204.md) records reviewed surfaces, conflicts and corrections. It is a documentation audit, not a new test run.
 
 ## Current verified engineering boundary (not a completion declaration)
 
 - Bounded live source observed and scoped isolated-lab nftables BLOCK and tc RATE_LIMIT were individually qualified. The independent BLOCK controller-death containment interval remains **INCONCLUSIVE**.
 - A separately versioned 18-feature Isolation Forest runtime, policy *proposals*, supervised operator lifecycle, model artifact integrity checks, SQLite and versioned read-only API/metrics exist and have rootless test evidence.
 - The normal operational service remains **SIMULATED_OFFLINE / NOT_AUTHORIZED** for kernel execution; this is deliberate. No genuine detector-triggered containment/effectiveness evaluation is accepted.
-- **Deception/honeypot, REDIRECT, attack-evidence correlation and adaptation are not integrated or scientifically qualified** as the original vision requires.
+- M1 now has a fail-closed evaluation workflow and rootless proposal correlation, but effectiveness and autonomous containment remain `NOT_VALIDATED`.
+- M2 now has a loopback-only replaceable deception provider, hashed interaction evidence and dry-run REDIRECT contracts; namespace isolation and real REDIRECT remain `BLOCKED`/`NOT_AUTHORIZED`.
 - Historical canonical 115-feature B6-B2 remains **NO-GO**; separate 18-feature operational baseline is **not** N-BaIoT-equivalent.
-- Latest referenced observations prior to ongoing M0 cleanup: 172 scoped rootless PASS; isolated Torch full suite 475 PASS / 41 FAIL (36 research-artifact/integrity inputs and five historical scikit-learn profile mismatches); synthetic telemetry benchmark 15,860.14 vs 15,663.14 packets/s for matched test configuration. Check newest reports rather than assume these counts are final.
+- Latest rootless evidence: 175 scoped operational/action tests pass; final compatible full suite is 486 PASS / 33 frozen-artifact failures; synthetic telemetry benchmark 15,860.14 vs 15,663.14 packets/s for the matched configuration.
 
 ## Approved implementation batches
 
@@ -40,8 +41,8 @@ M1 detector must use an independently sealed benign/held-out evaluation and froz
 
 ## Next-session / Codex startup checklist
 
-1. Read this index, active roadmap and newest STATE continuation, then verify branch, SHA, `git status`, local dirty manuscripts and open/pending Codex changes. **Never force-reset or overwrite ongoing M0 work.**
-2. Verify M0 report, hashes and durability of raw evidence (especially files previously under `/tmp`). If incomplete, complete **only M0**.
+1. Read this index, active roadmap and newest STATE continuation, then verify branch, SHA, `git status`, local dirty manuscripts and open/pending Codex changes. **Never force-reset or overwrite ongoing milestone work.**
+2. Verify the M0 report, hashes and durability of raw evidence (especially files previously under `/tmp`) before relying on it for later milestones.
 3. Confirm accepted research gates and RQ3 status, then inspect implementation and design a scoped M1+M2 batch without silently enabling production firewall or claiming model accuracy.
 4. Every new privileged action needs **fresh, action-specific operator authorization** and exact namespace/interface/command/TTL/watchdog/rollback/host baseline. Rootless tests are not kernel action qualification.
 5. Record each experiment's ID + commit + config + dataset/workload/hash + seed + environment + raw outputs; preserve failures, publish figures from measured data only.
@@ -52,4 +53,4 @@ M1 detector must use an independently sealed benign/held-out evaluation and froz
 
 No Jetson deployment; no uncontrolled host LAN/Internet mutation; no ARP spoofing as preferred scientific capture; no fake alert results; no calling DROP VLAN isolation; no claiming IF/AE agreement calibrated confidence; no treating vendor-risk guesses as exact CVE/CVSS; no mixing malicious honeypot data into trusted-benign normality training. Prior RQ1 H1 NOT_SUPPORTED, RQ2 H2 SUPPORTED and RQ4 frozen results remain unchanged. RQ3 remains deferred.
 
-**This index summarizes current control decisions; it is not an operator authorization, a grant of research approval, or a claim that M0 has passed.**
+**This index summarizes current control decisions; it is not an operator authorization, a grant of research approval, or a claim that the full vision has passed.**

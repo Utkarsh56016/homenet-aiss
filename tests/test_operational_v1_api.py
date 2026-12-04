@@ -45,3 +45,15 @@ def test_operational_api_reports_replay_provenance_without_live_label(tmp_path):
     assert payload["source_label"] == "OFFLINE_REPLAY"
     assert payload["source_provenance"] == "OFFLINE_REPLAY"
     assert payload["items"][0]["source_label"] == "OFFLINE_REPLAY"
+
+
+def test_operational_api_exposes_stopped_deception_boundary(tmp_path):
+    client = TestClient(create_operational_app(tmp_path))
+    health = client.get("/v1/deception/health").json()
+    assert health["state"] == "STOPPED"
+    assert health["execution_status"] == "NOT_AUTHORIZED"
+    assert health["network_effect"] == "NONE"
+    assert client.get("/v1/deception/sessions").json()["total_count"] == 0
+    evidence = client.get("/v1/deception/evidence").json()
+    assert evidence["integrity"] == "VERIFIED"
+    assert evidence["total_count"] == 0
