@@ -18,6 +18,7 @@
 | Nonadaptive closed loop | `operational_v1/closed_loop.py`, `operational_api.py` | `M3_M4_ROOTLESS_EVIDENCE_20261204.json`, M4 acceptance record | ROOTLESS PASS / LIVE ACTION NOT_VALIDATED | Packet→score→policy→simulated gateway→SQLite/lifecycle/deception correlation is tested; enforcement remains unavailable. |
 | M0–M4 active backend integration | `operational_v1/runtime.py`, M3/M4 seams and cross-component harness | `docs/capstone/M0_M4_END_TO_END_FINAL_ACCEPTANCE.md`, 87-test focused gate, SHA-verified full-suite log | PARTIAL / ACTIVE BACKEND PASS | Backend seams and recovery are verified in declared rootless scope; 33 governed historical inputs and live/scientific gates remain blocked. |
 | Restart-safe action idempotency | `operational_v1/closed_loop.py` ledger receipt recovery | `M0_M4_END_TO_END_FINAL_ACCEPTANCE.md`, restart-idempotency regression | PASS, rootless | A sealed action receipt is returned after controller restart; no duplicate executor submission is claimed beyond the injected/rootless boundary. |
+| Final live closed-loop qualification | `M0_M4_LIVE_CLOSED_LOOP_QUALIFICATION.md` and live experiment matrix | Read-only preflight plus preserved Stage-A/B/C evidence | BLOCKED | The operational-to-supervised-S8 bridge and fresh action-specific authorization are absent; do not claim detector-triggered containment. |
 
 ## Final M1 Stage-B / M2 Stage-C qualification (2026-12-04)
 

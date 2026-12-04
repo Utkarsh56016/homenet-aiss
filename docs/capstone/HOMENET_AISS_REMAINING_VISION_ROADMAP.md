@@ -21,6 +21,10 @@ HomeNet-AiSS is **not complete** merely because an operational anomaly monitor, 
 - M0 cleanup: 175 scoped tests passed, and the final M0–M4 committed-tree rerun collected 569 tests with 536 passing / 33 failures tied to missing governed frozen artifacts/workloads. Historical 475/41 and 36/5 classifications remain preserved; the raw archive is under ignored `evidence/final-observability/` with a tracked SHA-256 inventory. One root-owned Stage-A JSON remains unreadable.
 - M1/M2 gap-closure repair adds bounded provider lifecycle, tamper-detecting evidence sealing and explicit redirect destination/interface scope. M1 action-layer BLOCK/RATE_LIMIT and M2 namespace-local deception/DNAT are now qualified in the disposable namespace with watchdog rollback; independent detector effectiveness and controller-crash recovery remain unvalidated. M2 REDIRECT (as distinct from DNAT), public exposure and detector coupling remain unavailable.
 - Final M0–M4 hardening adds durable action-receipt recovery across controller restarts, preventing duplicate submission of a previously sealed action ID; the focused integration gate remains green at 87 tests.
+- Final live closed-loop review confirms the remaining gap is the authorized
+  bridge from operational proposals to the independent S8 worker. Live
+  detector-triggered containment is therefore `BLOCKED`, while prior scoped
+  Stage-A/B/C evidence remains unchanged; M5/M6 are not started.
 - Engineering model effectiveness: **NOT_VALIDATED**. Genuine detector-triggered containment: **NOT_VALIDATED**. Default enforcement: `SIMULATED_OFFLINE`, `NOT_AUTHORIZED`, worker inactive.
 - Frozen canonical 115-feature B6-B2: **NO-GO**; never silently reconnect it to the independent 18-feature operational model.
 - Research RQ1: H1 NOT_SUPPORTED; RQ2: H2 SUPPORTED; RQ4 findings closed; RQ3 adaptation DEFERRED and requires separate protocol approval.

@@ -36,6 +36,9 @@
   governed frozen-artifact/workload tests remained unavailable. See
   `M0_M4_FINAL_BACKEND_INTEGRATION_ACCEPTANCE.md`; this does not change the
   scoped live/action or scientific gates above.
+- The final live-loop review confirms no operational-to-S8 worker bridge is
+  enabled; detector-triggered kernel execution remains `BLOCKED` pending a
+  separately reviewed bridge and fresh action-specific authorization.
 
 ## Approved implementation batches
 

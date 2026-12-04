@@ -587,3 +587,15 @@ The hardening rerun after durable receipt recovery passed 87 focused tests and
 the exact full tree collected 570 tests with 537 passed, 33 governed failures
 and 32,084 warnings. Its raw log is
 `evidence/final-observability/test-logs/HN-AISS-M0-M4-final-hardening-20261204.txt`.
+
+## Final live closed-loop qualification review (2026-12-04)
+
+Read-only preflight confirmed passwordless sudo, no disposable namespaces and
+unchanged host-only link/route/nftables digests. Source inspection established
+that `ClosedLoopController` remains executor-injectable, but the operational
+default is simulated and the only S8 adapter is fake-only; `s8_worker` requires
+an independent root-owned approval/journal/watchdog boundary. No fresh
+detector-triggered action-specific authorization or safe bridge exists in this
+branch, so live closed-loop qualification is `BLOCKED`, not PASS. Prior
+Stage-A/B/C evidence and the 1/3 controller-death observation remain separate
+scoped/inconclusive records. M5/M6 were not started.
