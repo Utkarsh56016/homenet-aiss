@@ -187,6 +187,20 @@ def test_topology_mismatch_blocks_worker_start(kernel, tmp_path):
         assert not any(stdin for _, stdin in commands.calls)
 
 
+def test_reviewed_receiver_gateway_route_is_accepted(kernel):
+    active, commands = kernel
+    commands.topology = {
+        **TOPOLOGY,
+        "routes": [{
+            "dst": "10.250.42.8/29",
+            "gateway": "10.250.42.17",
+            "dev": "ha-r0",
+            "flags": [],
+        }],
+    }
+    assert active.inventory()["routes"] == commands.topology["routes"]
+
+
 def test_recovery_failure_remains_visible_and_retries(kernel, tmp_path):
     active, commands = kernel
     path = tmp_path/"journal"

@@ -82,8 +82,18 @@ class Kernel:
         if set(addresses) != {("lo", "127.0.0.1", 8), (INTERFACE, DESTINATION, 29)}:
             raise ActionError("unexpected receiver IPv4 addresses")
         for route in topology["routes"] + topology["ipv6_routes"]:
-            if route.get("dst") in (None, "default") or "gateway" in route or "nexthops" in route:
-                raise ActionError("unexpected default or gateway route")
+            if route.get("dst") in (None, "default") or "nexthops" in route:
+                raise ActionError("unexpected default or multipath route")
+            # The reviewed disposable source→gateway→receiver topology needs
+            # exactly one receiver route back to the source segment.  Permit
+            # that route only; never generalize this to arbitrary gateways.
+            if "gateway" in route and route != {
+                "dst": "10.250.42.8/29",
+                "gateway": "10.250.42.17",
+                "dev": INTERFACE,
+                "flags": [],
+            }:
+                raise ActionError("unexpected receiver gateway route")
         peer = json.loads(self._invoke([IP, "-j", "-4", "route", "get", SOURCE, "from", DESTINATION]))
         if (len(peer) != 1 or peer[0].get("dev") != INTERFACE
                 or peer[0].get("dst") != SOURCE or "gateway" in peer[0]):
