@@ -1,5 +1,7 @@
 # HomeNet-AiSS: Capstone Completion & Engineering Plan
 
+> **HISTORICAL B4–B12 PLAN:** Do not execute these older phases or their Jetson dependencies as the current tasks. Active laptop-only implementation milestones, including deception, are in [Control Repository Index](../docs/capstone/CONTROL_REPO_INDEX.md) and [Remaining Vision Roadmap](../docs/capstone/HOMENET_AISS_REMAINING_VISION_ROADMAP.md). **M0 is IN PROGRESS** and is not closed by this documentation change. Frozen B6-B2 remains NO-GO.
+
 This document governs the remaining engineering phases required to deliver the final live-device capstone demonstration and prepare the final academic report.
 
 ## Phased Implementation Roadmap
