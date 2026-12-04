@@ -80,3 +80,8 @@ no action-group approval is recorded there.
 
 The exact L1 execution record, run identifiers and external manifests are in
 [`M5_LIVE_EXECUTION_RECORD_20261204.md`](M5_LIVE_EXECUTION_RECORD_20261204.md).
+
+The report-ready consolidated handoff is
+[`../final-report/HOMENET_AISS_COMPLETE_ENGINEERING_AND_RESULTS_HANDOFF.md`](../final-report/HOMENET_AISS_COMPLETE_ENGINEERING_AND_RESULTS_HANDOFF.md).
+The independent-review requirement is mandatory: it is enforced by the S8
+bridge contract and authorization fields, not an optional workflow convention.

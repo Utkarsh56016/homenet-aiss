@@ -2,17 +2,18 @@
 
 ## Read first
 
-1. [TEAMMATE_FINAL_REPORT_HANDOFF.md](TEAMMATE_FINAL_REPORT_HANDOFF.md)
-2. [EXECUTIVE_SUMMARY.md](EXECUTIVE_SUMMARY.md)
-3. [ACCEPTANCE_MATRIX.md](ACCEPTANCE_MATRIX.md)
-4. [FULL_SUITE_RESULTS.md](FULL_SUITE_RESULTS.md)
-5. [FROZEN_ARTIFACT_INVENTORY.md](FROZEN_ARTIFACT_INVENTORY.md)
-6. [M1 acceptance](../M1_AUTONOMOUS_DEFENCE_ACCEPTANCE.md)
-7. [M2 acceptance](../M2_DECEPTION_ACCEPTANCE.md)
-8. [M1/M2 integration report](../M1_M2_INTEGRATION_REPORT.md)
-9. [M1/M2 gap-closure matrix](../M1_M2_GAP_CLOSURE_MATRIX.md)
-10. [M1/M2 Stage-B authorization template](../M1_M2_STAGE_B_AUTHORIZATION_TEMPLATE.md)
-11. [M1/M2 read-only Stage-B preflight](../M1_M2_STAGE_B_READ_ONLY_PREFLIGHT.md)
+1. [HOMENET_AISS_COMPLETE_ENGINEERING_AND_RESULTS_HANDOFF.md](HOMENET_AISS_COMPLETE_ENGINEERING_AND_RESULTS_HANDOFF.md) — M5-complete engineering/results handoff
+2. [TEAMMATE_FINAL_REPORT_HANDOFF.md](TEAMMATE_FINAL_REPORT_HANDOFF.md)
+3. [EXECUTIVE_SUMMARY.md](EXECUTIVE_SUMMARY.md)
+4. [ACCEPTANCE_MATRIX.md](ACCEPTANCE_MATRIX.md)
+5. [FULL_SUITE_RESULTS.md](FULL_SUITE_RESULTS.md)
+6. [FROZEN_ARTIFACT_INVENTORY.md](FROZEN_ARTIFACT_INVENTORY.md)
+7. [M1 acceptance](../M1_AUTONOMOUS_DEFENCE_ACCEPTANCE.md)
+8. [M2 acceptance](../M2_DECEPTION_ACCEPTANCE.md)
+9. [M1/M2 integration report](../M1_M2_INTEGRATION_REPORT.md)
+10. [M1/M2 gap-closure matrix](../M1_M2_GAP_CLOSURE_MATRIX.md)
+11. [M1/M2 Stage-B authorization template](../M1_M2_STAGE_B_AUTHORIZATION_TEMPLATE.md)
+12. [M1/M2 read-only Stage-B preflight](../M1_M2_STAGE_B_READ_ONLY_PREFLIGHT.md)
 
 ## Implementation and contracts
 
@@ -30,6 +31,8 @@
 - `tables/observability_overhead.csv`
 - `tables/frozen_artifact_inventory.csv`
 - `figures/F12_observability_overhead.png` and `.pdf`
+- `../m5/derived/live_l1_latency.svg` and `live_l1_integrity.svg`
+- `../m5/derived/live_l1_summary.csv`
 - `manifests/HN-AISS-BENCH-20261204-002-*`
 - `manifests/HN-AISS-full-suite-sklearn190-final-20261204.txt`
 - Durable raw archive: `evidence/final-observability/` (ignored raw files,

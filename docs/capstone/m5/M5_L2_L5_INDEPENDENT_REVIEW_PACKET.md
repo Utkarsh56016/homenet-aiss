@@ -4,8 +4,9 @@
 
 `BLOCKED_PENDING_GENUINE_INDEPENDENT_REVIEW`
 
-Prepared from branch `feat/issue16-operational-complete` at current HEAD
-`5308825c812933b099e0f9ee6b33a8c016f49371`. No privileged L2, L3, L4 or L5
+Prepared from branch `feat/issue16-operational-complete` at the documentation
+tip inspected for this handoff, `7aded2b`. The final handoff commit is not an
+execution approval and must be rebound before a future run. No privileged L2, L3, L4 or L5
 operation was executed in this increment.
 
 The four existing records are preserved exactly as authored. They bind the
@@ -41,6 +42,29 @@ and ID, post-creation namespace/interface seals, worker and watchdog identity,
 absolute expiry, rollback commands, and stop conditions. Approval must be
 recorded by the genuine designated reviewer; operator authorization alone does
 not satisfy this gate.
+
+## Why this review is mandatory
+
+This is a contract gate, not a workflow preference. The S8 bridge template
+requires an independent reviewer field and a signed action-specific record;
+`S8_WORKER_BRIDGE_CONTRACT.md` requires a fresh approval containing the exact
+namespace identities, action scope, expiry, watchdog and rollback evidence;
+the Stage-B runbook requires separate approvals for BLOCK and RATE_LIMIT; and
+the M5 records encode `PENDING_INDEPENDENT_REVIEWER` with `approved: false`.
+The implementation therefore rejects an unreviewed or stale record even when
+the operating-system account has passwordless sudo. The reviewer must be a
+genuine separate person or the project's established independent review
+mechanism, not the operator or this chat.
+
+## Consolidated approval request
+
+Before any privileged mutation, regenerate all four JSON records against the
+final reviewed source commit, assign fresh evidence directories and absolute
+expiry values, fill actual post-creation identities, and obtain both operator
+and independent-reviewer approval. The reviewer should sign each record and
+the index after checking the exact scope, TTL, watchdog readiness, ownership
+read-back, rollback commands and host-state comparator. The records listed
+above remain preserved reference material; they are not current authorization.
 
 ## Reviewer checklist
 

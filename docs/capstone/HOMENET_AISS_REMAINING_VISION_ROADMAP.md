@@ -26,9 +26,11 @@ HomeNet-AiSS is **not complete** merely because an operational anomaly monitor, 
   detector-triggered containment is therefore `BLOCKED`, while prior scoped
   Stage-A/B/C evidence remains unchanged; M5/M6 are not started.
 - Engineering model effectiveness: **NOT_VALIDATED**. Genuine detector-triggered containment: **NOT_VALIDATED**. Default enforcement: `SIMULATED_OFFLINE`, `NOT_AUTHORIZED`, worker inactive.
-- M5 rootless systems measurements are **PASS_SCOPED** under
-  `docs/capstone/m5/M5_FINAL_ACCEPTANCE.md`; live namespace/action timing and
-  detector effectiveness remain separately gated. M6 is not started.
+- M5 rootless systems measurements are **PASS_SCOPED** and the bounded L1 live
+  ingestion slice is **PASS_SCOPED_INGESTION; RESOURCE_PARTIAL** under
+  `docs/capstone/m5/M5_FINAL_ACCEPTANCE.md` and
+  `docs/capstone/m5/M5_LIVE_EXECUTION_RECORD_20261204.md`; L2–L5 action timing,
+  detector effectiveness and M6 remain separately gated. M6 is not started.
 - Frozen canonical 115-feature B6-B2: **NO-GO**; never silently reconnect it to the independent 18-feature operational model.
 - Research RQ1: H1 NOT_SUPPORTED; RQ2: H2 SUPPORTED; RQ4 findings closed; RQ3 adaptation DEFERRED and requires separate protocol approval.
 
@@ -41,7 +43,7 @@ HomeNet-AiSS is **not complete** merely because an operational anomaly monitor, 
 | **M2** | Isolated deception and honeypots | M1 safety interfaces; separate deception threat/isolation contract | IoT-like SSH/Telnet and HTTP profiles if approved; isolated services, audit of interactions, session/event correlation; independently approved NAT with before/after evidence, no protected-network reachability | **BOUNDED NAMESPACE DECEPTION + DNAT QUALIFIED; DETECTOR/PUBLIC EXPOSURE NOT_AUTHORIZED; REDIRECT NOT_IMPLEMENTED** |
 | **M3** | Governed deception-assisted adaptation | M2 evidence; explicit reopening and approval of deferred RQ3 protocol | Confirmed-adversarial provenance, separate adaptation mechanism, immutable candidate and baseline, frozen held-out variants, before/after effect and benign FP impact; rollback of harmful updates | **ENGINEERING BARRIER PASS; RQ3 DEFERRED / NO-GO** |
 | **M4** | Integrated closed-loop and failure testing | M1–M3 engineering where approved | Controlled full chain: detection→decision→defence/deception→evidence→governed update→re-evaluation, restart/failure/action conflicts, isolation and rollback; unsupported branches labeled separately | **ROOTLESS NONADAPTIVE PASS; PRIVILEGED CONTAINMENT NOT_VALIDATED** |
-| **M5** | Reproducible research/systems evaluation and reporting | Relevant experiments approved and implemented | IDs, commits, configs, seeds, artifact/data hashes, raw output, held-out evaluation, baselines and ablations, CPU/RAM/throughput/latency/drop/recovery metrics, statistics, figure scripts and claim-to-evidence ledger | **NOT STARTED for remaining vision** |
+| **M5** | Reproducible research/systems evaluation and reporting | Relevant experiments approved and implemented | IDs, commits, configs, seeds, artifact/data hashes, raw output, held-out evaluation, baselines and ablations, CPU/RAM/throughput/latency/drop/recovery metrics, statistics, figure scripts and claim-to-evidence ledger | **PARTIAL: ROOTLESS PASS_SCOPED + L1 INGESTION PASS_SCOPED; L2–L5 BLOCKED** |
 | **M6** | Dashboard and laptop physical demo | Stable truth-preserving operational APIs; tested functionality | Real status for capture/model/actions/watchdog/honeypot/adaptation, clear LIVE/REPLAY/SIMULATED/UNKNOWN badges; verified laptop + M5StickC Plus2/hotspot topology and repeatable demo; no fabricated alerts | **NOT STARTED** |
 
 Milestones can deliver a **partial or negative result**; do not declare PASS where gates remain BLOCKED/NOT_VALIDATED. Dashboard design may proceed with stable APIs, but cannot substitute for M1–M5 implementation and validation. The active **batched Codex execution order** is specified below; all individual milestone acceptance gates remain independent.

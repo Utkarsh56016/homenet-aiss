@@ -1,5 +1,9 @@
 # HomeNet-AiSS final report handoff
 
+For the complete M5 numerical tables, live-ingestion figures, authorization
+audit and report-ready prose, start with
+[`HOMENET_AISS_COMPLETE_ENGINEERING_AND_RESULTS_HANDOFF.md`](HOMENET_AISS_COMPLETE_ENGINEERING_AND_RESULTS_HANDOFF.md).
+
 ## Executive overview
 
 Start with [EXECUTIVE_SUMMARY.md](EXECUTIVE_SUMMARY.md). The defensible result

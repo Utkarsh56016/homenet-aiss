@@ -25,6 +25,10 @@ M5 is accepted only for the supported rootless engineering scope. This record
 does not authorize M6, production enforcement, model promotion, threshold
 tuning, RQ3 adaptation, or a claim of autonomous detector-triggered response.
 
+The report-ready consolidated handoff is
+[`../final-report/HOMENET_AISS_COMPLETE_ENGINEERING_AND_RESULTS_HANDOFF.md`](../final-report/HOMENET_AISS_COMPLETE_ENGINEERING_AND_RESULTS_HANDOFF.md).
+It includes the separately sealed M5-L1 live-ingestion tables and figures.
+
 ## Live systems closeout
 
 The required read-only preflight passed at

@@ -74,3 +74,16 @@ paths and failed attempts are in
 L2 BLOCK, L3 RATE_LIMIT, L4 DNAT and L5 crash recovery were not executed:
 their independent-review gates remain incomplete. Prior Stage-A/B/C and S8
 results remain separate references and are not pooled with these L1 samples.
+
+## L1 report-ready table
+
+| Experiment | Offered interval | Repetitions | Detector p50 mean (ms) | End-to-end p50 mean (ms) | Delivered/persisted | App drops | Kernel drops | Decision |
+|---|---:|---:|---:|---:|---:|---:|---:|---|
+| `HN-AISS-M5-L1-20261204-a473beb` low | 200 ms | 5 | 13.363 | 26.047 | 25/25 | 0 | 0 | PASS_SCOPED_INGESTION |
+| `HN-AISS-M5-L1-20261204-a473beb` medium | 50 ms | 5 | 13.650 | 26.510 | 25/25 | 0 | 0 | PASS_SCOPED_INGESTION |
+| `HN-AISS-M5-L1-20261204-a473beb` high | 10 ms | 5 | 13.820 | 26.334 | 25/25 | 0 | 0 | PASS_SCOPED_INGESTION |
+
+The L1 evidence is independently sealed at the three level directories and the
+aggregate directory listed in `M5_RAW_EVIDENCE_INDEX.md`. RSS and file-descriptor
+telemetry are explicitly UNKNOWN; therefore the aggregate decision remains
+`PASS_SCOPED_INGESTION; RESOURCE_PARTIAL`.

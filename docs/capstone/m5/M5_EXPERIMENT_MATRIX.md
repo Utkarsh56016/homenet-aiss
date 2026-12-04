@@ -19,3 +19,9 @@ or action-layer evidence into one performance claim.
 
 The live-group authorization blocker and read-only preflight are recorded in
 [`M5_LIVE_CLOSEOUT.md`](M5_LIVE_CLOSEOUT.md).
+
+The report-ready L1 summary and figures are
+`derived/live_l1_summary.csv`, `derived/live_l1_latency.svg` and
+`derived/live_l1_integrity.svg`. L2–L5 remain blocked because the repository
+contracts require a genuine independent reviewer; operator sudo access does
+not satisfy that gate.

@@ -9,6 +9,7 @@
 | Historical benchmark | `HN-AISS-BENCH-20261204-002` | Preserved, not pooled |
 | Stage-A source | `HN-AISS-R3-STAGE-A-20261204-tBZ5bY` | Prior bounded passive source qualification |
 | S8 bridge | `HN-AISS-S8-ACTION-20261204-ecc16223` | Prior separately authorized action-layer qualification |
+| M5-L1 live source | `HN-AISS-M5-L1-20261204-a473beb` | 15 bounded passive sessions; aggregate manifest `590258a843eb6101c72838ceb0d5a68353829d5545b4af09521121c66df8afcf`; resource telemetry partial |
 | Frozen research | RQ1/RQ2/RQ4 records and B6-B2 NO-GO | Not reopened or retuned |
 
 M5 numerical claims are derived only from `samples.jsonl` by

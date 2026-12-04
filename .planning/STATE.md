@@ -713,3 +713,27 @@ recovery remain `BLOCKED_PENDING_INDEPENDENT_REVIEW`; no action-layer mutation
 was executed in this increment. Detector effectiveness, autonomous
 containment and M6 remain unvalidated/not started. See
 `docs/capstone/m5/M5_LIVE_EXECUTION_RECORD_20261204.md`.
+
+## Final M5 report handoff (2026-12-05)
+
+The final M5 handoff is
+`docs/capstone/final-report/HOMENET_AISS_COMPLETE_ENGINEERING_AND_RESULTS_HANDOFF.md`.
+It consolidates the verified rootless M5-001 measurements and the sealed
+M5-L1 live-ingestion slice without pooling them with prior action-layer or
+scientific evidence. New tracked derived files are
+`docs/capstone/m5/derived/live_l1_summary.csv`,
+`live_l1_latency.svg` and `live_l1_integrity.svg`; all values are sourced from
+the aggregate L1 summary and retain experiment/commit scope.
+
+The authorization audit confirms that independent review is mandatory for
+M5-L2 through M5-L5: the S8 bridge contract, Stage-B runbook and authorization
+records require a genuine named reviewer, fresh exact-commit records, TTL,
+watchdog, ownership and rollback verification. Passwordless sudo or operator
+instructions do not replace that contract. The consolidated request remains in
+`docs/capstone/m5/M5_L2_L5_INDEPENDENT_REVIEW_PACKET.md`; no reviewer approval
+was fabricated and no L2–L5 privileged mutation was run.
+
+Current M5 decision: `PARTIAL` — rootless engineering PASS_SCOPED and L1
+`PASS_SCOPED_INGESTION; RESOURCE_PARTIAL`; L2–L5 blocked pending genuine
+independent review; detector effectiveness and autonomous containment remain
+`NOT_VALIDATED`; M6 is not started.
