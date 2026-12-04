@@ -2,12 +2,11 @@
 
 ## Scope and decision
 
-This closeout is bound to the reviewed execution source
-`a473beb26d8a82cbd850567562125c3baff4bbc9`. The operator's one-shot M5
-authorization permitted the disposable passive L1 slice, which was executed
-with a fresh watchdog and immutable evidence. The action groups remain gated by
-their independent-review contracts. The result is **PARTIAL**: L1 ingestion is
-scoped-pass with a resource-telemetry limitation; L2-L5 are not evaluated.
+This closeout retains the L1 result bound to
+`a473beb26d8a82cbd850567562125c3baff4bbc9` and adds the independently approved
+2026-12-05 L2–L5 execution record. The result is **PARTIAL**: L1 ingestion is
+scoped-pass with a resource-telemetry limitation; L2, L4 and L5 passed bounded
+action-layer criteria, while L3 is inconclusive.
 
 Preflight evidence is outside Git at
 `/home/mishaz/HN-AISS-M5-LIVE-PREFLIGHT-20261204-c55e8bfb/` with manifest
@@ -31,10 +30,10 @@ The sealed M5-001 raw run remains unchanged and verifies at
 | Group | Decision | Evidence and limitation |
 |---|---|---|
 | M5-L1 live capture/ingestion | **PASS_SCOPED_INGESTION; RESOURCE_PARTIAL** | 15/15 bounded sessions passed with 5/5 packets and exact cleanup; RSS/FD telemetry was not collected. See `M5_LIVE_EXECUTION_RECORD_20261204.md`. |
-| M5-L2 BLOCK timing | **BLOCKED_PENDING_INDEPENDENT_REVIEW** | No fresh action-specific reviewer approval; prior S8 action evidence is separate. |
-| M5-L3 RATE_LIMIT | **BLOCKED_PENDING_INDEPENDENT_REVIEW** | No fresh action-specific reviewer approval; prior Stage-B tc evidence is separate. |
-| M5-L4 DNAT/deception timing | **BLOCKED_PENDING_INDEPENDENT_REVIEW** | No fresh action-specific reviewer approval; prior M2 evidence is separate. |
-| M5-L5 controller-crash recovery | **BLOCKED_PENDING_INDEPENDENT_REVIEW** | No fresh crash-case reviewer approval; prior interval remains inconclusive. |
+| M5-L2 BLOCK timing | **PASS_ACTION_LAYER** | Fresh approved run; see `M5_LIVE_EXECUTION_RECORD_20261205.md`. |
+| M5-L3 RATE_LIMIT | **INCONCLUSIVE_KERNEL_COUNTERS** | Fresh filter was `not_in_hw` with zero counters and no measured traffic effect. |
+| M5-L4 DNAT/deception timing | **PASS_ACTION_LAYER_AND_DECEPTION** | Fresh approved run; ground truth remains UNKNOWN. |
+| M5-L5 controller-crash recovery | **PASS_CONTROLLER_CRASH_RECOVERY** | Fresh approved controller SIGKILL/expiry run; detector trigger not observed. |
 
 ## Prior evidence retained as non-pooled references
 
@@ -51,14 +50,10 @@ their original evidence directories and are not combined with M5-001.
 
 ## Authorization package required before execution
 
-The operator must complete a new record bound to the current commit and fresh
-evidence directory. It must contain the actual boot ID and host namespace
-inode above, exact disposable namespace/veth scope, action-specific owner and
-TTL, executable/model hashes, worker and watchdog identities, host baseline
-digest, rollback commands, expiry, and explicit operator/reviewer approval.
-Post-creation seals must record actual namespace inodes, interface ifindexes
-and MACs, routes, capture filter, socket/library capability, and evidence
-manifest before any action request.
+The immutable records and the GitHub independent approval are preserved. Each
+2026-12-05 run completed a separate runtime seal containing the actual boot ID,
+namespace inode, owner/action identity, TTL, worker/watchdog identity, host
+baseline, rollback and evidence manifest before the action request.
 
 The permitted live commands are the reviewed `ip netns` topology plan,
 receiver `ha-r0` capture with the ICMP-only filter
@@ -76,7 +71,7 @@ The actionable five-record package is
 
 The four-record independent-review packet is
 [`M5_L2_L5_INDEPENDENT_REVIEW_PACKET.md`](M5_L2_L5_INDEPENDENT_REVIEW_PACKET.md);
-no action-group approval is recorded there.
+approval comment `7422370577` is recorded there.
 
 The exact L1 execution record, run identifiers and external manifests are in
 [`M5_LIVE_EXECUTION_RECORD_20261204.md`](M5_LIVE_EXECUTION_RECORD_20261204.md).

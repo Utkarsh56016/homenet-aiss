@@ -1,8 +1,9 @@
 # M5 live authorization package
 
 This package is prepared for commit
-`452652be0198ebd0e68eff3ba0c4a1929906d8df`. It is **not yet approved** and
-does not authorize privileged mutation. Each live group has an independent
+`452652be0198ebd0e68eff3ba0c4a1929906d8df`. L2–L5 approval was validated from
+GitHub comment `7422370577` by `JaspreetSingh33`; the immutable records remain
+unchanged and runtime seals are external. Each live group has an independent
 record:
 
 - [`M5-L1-passive-capture.json`](authorization/M5-L1-passive-capture.json)
@@ -54,17 +55,14 @@ production worker and public targets are outside every record.
 
 ## Approval boundary
 
-Before any `ip netns`, `ip link`, capture socket, nftables, tc, DNAT, listener,
-or worker command, an operator and independent reviewer must replace every
-`PENDING_*` value, add a fresh absolute expiry, and set `approved: true` in the
-relevant record. The post-creation seal must then be completed and verified
-before the action begins. General sudo availability or the chat instruction
-alone is not substituted for those fields. If any record is not explicitly
-approved, the run stops and no privileged mutation is attempted.
+Before any new run, an operator and independent reviewer must validate the
+immutable record hash and complete the separate runtime seal with actual
+post-creation identities, fresh expiry, watchdog readiness and host baseline.
+The 2026-12-05 runs completed that seal; their exact evidence is in
+`M5_LIVE_EXECUTION_RECORD_20261205.md`. General sudo availability or chat
+instructions are not substitutes for this contract.
 
-The prior package records and evidence remain preserved and are still not a
-blanket approval for L2-L5. The refreshed records in this commit are new,
-unapproved pre-creation packages. The M5 one-shot operator instruction was used as the direct bounded
+The prior package records and evidence remain preserved. The M5 one-shot operator instruction was used as the direct bounded
 approval for the passive L1 execution only; its actual identities, watchdog
 receipts and manifests are recorded in
 [`M5_LIVE_EXECUTION_RECORD_20261204.md`](M5_LIVE_EXECUTION_RECORD_20261204.md).
@@ -72,6 +70,5 @@ No action-layer mutation was performed under that instruction.
 
 The current-HEAD independent-review packet for L2-L5 is
 [`M5_L2_L5_INDEPENDENT_REVIEW_PACKET.md`](M5_L2_L5_INDEPENDENT_REVIEW_PACKET.md).
-It records the exact hashes and the required independent review; the refreshed
-pre-creation records now bind this commit and remain unapproved until a genuine
-reviewer signs them.
+It records the exact hashes and the required independent review; no record bytes
+were rewritten after that approval.

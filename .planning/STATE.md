@@ -741,9 +741,14 @@ The dated governance resolution is
 `docs/capstone/m5/M5_GOVERNANCE_DECISION_20261205.md`; owner authorization does
 not replace the mandatory independent reviewer under the current S8 contract.
 
-On 2026-12-05 the four unapproved M5-L2–L5 pre-creation records were refreshed
-against commit `452652be0198ebd0e68eff3ba0c4a1929906d8df` with new evidence
-roots and a sealed `authorization/SHA256SUMS`. This is preparation only:
-`approved` remains false and no namespace, nftables, tc, DNAT, listener, worker,
-or bridge mutation is authorized until a genuine independent reviewer signs
-each action-specific record and post-creation identity seals are completed.
+On 2026-12-05 the genuine independent approval in GitHub comment `7422370577`
+by `JaspreetSingh33` was validated against the four immutable record hashes.
+Fresh bounded runs were then executed with separate runtime seals and external
+manifests. L2 BLOCK passed, L4 DNAT/deception passed, L5 controller-crash
+recovery passed, and L3 RATE_LIMIT is inconclusive because the approved tc
+flower/police filter was `not_in_hw` with zero counters and no traffic effect.
+Results and evidence locations are recorded in
+`docs/capstone/m5/M5_LIVE_EXECUTION_RECORD_20261205.md`. The original hashed
+records were not edited. Detector-triggered containment remains
+`NOT_VALIDATED`, production enforcement remains `NOT_AUTHORIZED`, and M6 was
+not started.

@@ -85,11 +85,14 @@ incomplete attempts remain preserved and are not pooled.
 
 ### Action-layer and scientific boundaries
 
-Prior Stage-B/C/S8 records qualify bounded action-layer behavior in their own
-sealed experiments. They are not M5-L2–L5 repetitions and are not relabelled
-as autonomous containment. No fresh M5-L2 BLOCK, M5-L3 RATE_LIMIT, M5-L4
-DNAT/deception or M5-L5 controller-crash run was executed in this increment:
-each remains `BLOCKED_PENDING_INDEPENDENT_REVIEW`.
+Prior Stage-B/C/S8 records remain separately labelled. Fresh M5-L2–L5 runs
+were executed only after the independent approval recorded in
+`../m5/M5_L2_L5_INDEPENDENT_REVIEW_PACKET.md`; raw evidence and manifests are
+indexed in `../m5/M5_LIVE_EXECUTION_RECORD_20261205.md`. L2 BLOCK, L4
+DNAT/deception and L5 controller-crash recovery passed as action-layer
+measurements. L3 RATE_LIMIT is inconclusive because the approved kernel filter
+was `not_in_hw` with zero counters. None was triggered by a genuine detector
+anomaly.
 
 ## E. Numerical results
 
@@ -232,10 +235,10 @@ acceptance records.
 |---|---|
 | Rootless M5 systems benchmark | `PASS_SCOPED_ROOTLESS_ENGINEERING` |
 | M5-L1 passive live ingestion | `PASS_SCOPED_INGESTION; RESOURCE_PARTIAL` |
-| M5-L2 BLOCK | `BLOCKED_PENDING_INDEPENDENT_REVIEW` |
-| M5-L3 RATE_LIMIT | `BLOCKED_PENDING_INDEPENDENT_REVIEW` |
-| M5-L4 DNAT/deception | `BLOCKED_PENDING_INDEPENDENT_REVIEW` |
-| M5-L5 controller crash | `BLOCKED_PENDING_INDEPENDENT_REVIEW` |
+| M5-L2 BLOCK | `PASS_ACTION_LAYER` |
+| M5-L3 RATE_LIMIT | `INCONCLUSIVE_KERNEL_COUNTERS` |
+| M5-L4 DNAT/deception | `PASS_ACTION_LAYER_AND_DECEPTION` |
+| M5-L5 controller crash | `PASS_CONTROLLER_CRASH_RECOVERY` |
 | Evidence manifests | `PASS` for sealed listed directories |
 | Statistical analysis | `PASS_SCOPED` with normal-approximation intervals; no significance claims |
 | Reproducibility | `PASS_SCOPED` |
@@ -244,9 +247,10 @@ acceptance records.
 | Autonomous/production enforcement | `NOT_AUTHORIZED` |
 | M6 | Not started |
 
-The only remaining mandatory action for M5-L2–L5 is genuine independent review
-of regenerated current-commit records. No reviewer identity, signature or
-approval is fabricated here.
+The independent review is recorded in GitHub comment `7422370577` and its
+exact record hashes are preserved in the review packet. L3 remains the sole
+inconclusive action-layer measurement; no reviewer identity, signature or
+approval was fabricated.
 
 The formal governance resolution is
 [`../m5/M5_GOVERNANCE_DECISION_20261205.md`](../m5/M5_GOVERNANCE_DECISION_20261205.md).

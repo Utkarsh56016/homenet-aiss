@@ -2,16 +2,18 @@
 
 ## Review status
 
-`BLOCKED_PENDING_GENUINE_INDEPENDENT_REVIEW`
+`APPROVED_FOR_BOUNDED_EXECUTION — REVIEW COMMENT 7422370577`
 
 Prepared from branch `feat/issue16-operational-complete` at reviewed source
-`452652be0198ebd0e68eff3ba0c4a1929906d8df`. The records below are fresh,
-unapproved pre-creation packages and are not an execution approval. No
-privileged L2, L3, L4 or L5 operation was executed in this increment.
+`452652be0198ebd0e68eff3ba0c4a1929906d8df`. The records below are immutable
+pre-creation packages; the validated GitHub approval and post-creation runtime
+seals authorize the bounded runs documented in the 2026-12-05 execution record.
 
-The prior records and evidence are preserved exactly as authored. The refreshed
-records bind the current reviewed source and use new evidence roots; their
-approval fields remain `approved: false` and `PENDING_INDEPENDENT_REVIEWER`.
+The four records remain immutable hashed pre-creation packages. Approval was
+validated from GitHub comment `7422370577`, authored by `JaspreetSingh33` at
+`2026-12-04T19:46:42Z`, and explicitly covers L2–L5, the exact hashes below,
+TTL, watchdog, namespace scope, rollback and host preservation. Runtime seals
+are recorded separately in `M5_LIVE_EXECUTION_RECORD_20261205.md`.
 
 ## Records presented for review
 
@@ -22,9 +24,9 @@ approval fields remain `approved: false` and `PENDING_INDEPENDENT_REVIEWER`.
 | M5-L4 | [`M5-L4-dnat-deception.json`](authorization/M5-L4-dnat-deception.json) | `7e61e2d6a81fcda8f051ac5cfd9e27ab28bcb584d1caee28a99f5119b585bb0b` | Gateway-local owner-scoped DNAT to receiver `10.250.42.20`, ports 22/23/80 | 30 s | `/home/mishaz/HN-AISS-M5-L4-20261205-452652b` |
 | M5-L5 | [`M5-L5-controller-crash.json`](authorization/M5-L5-controller-crash.json) | `065b0943ada47e73fed17a9a1c7988f2796f1184d1b0643705777f8941042a87` | Namespace-local ICMP BLOCK followed by controller `SIGKILL` after active read-back | 10 s | `/home/mishaz/HN-AISS-M5-L5-20261205-452652b` |
 
-The refreshed authorization-record index is sealed in
-`docs/capstone/m5/authorization/SHA256SUMS` after this commit; it is still an
-unapproved package and is not evidence of execution.
+The authorization-record index remains sealed in
+`docs/capstone/m5/authorization/SHA256SUMS`; runtime evidence is external and
+listed in `M5_LIVE_EXECUTION_RECORD_20261205.md`.
 
 ## Common safety contract
 
@@ -56,13 +58,11 @@ mechanism, not the operator or this chat.
 
 ## Consolidated approval request
 
-Before any privileged mutation, regenerate all four JSON records against the
-final reviewed source commit, assign fresh evidence directories and absolute
-expiry values, fill actual post-creation identities, and obtain both operator
-and independent-reviewer approval. The reviewer should sign each record and
-the index after checking the exact scope, TTL, watchdog readiness, ownership
-read-back, rollback commands and host-state comparator. The records listed
-above remain preserved reference material; they are not current authorization.
+The pre-creation records were validated against the approved executable source,
+and the GitHub comment is the recorded independent approval. Actual inodes,
+interfaces, owners, worker/watchdog identities and expiries are sealed in the
+external runtime records. The immutable records listed above remain preserved
+reference material; they were not rewritten after approval.
 
 The dated governance resolution is
 [`M5_GOVERNANCE_DECISION_20261205.md`](M5_GOVERNANCE_DECISION_20261205.md):
@@ -71,25 +71,24 @@ under the current S8 security contract.
 
 ## Reviewer checklist
 
-- [ ] Current-HEAD records regenerated and SHA-256 sealed.
-- [ ] Independent reviewer identity and approval timestamp recorded.
-- [ ] Operator approval and expiry recorded.
-- [ ] Fresh evidence directory per group assigned.
-- [ ] Watchdog armed and durable readiness observed before mutation.
-- [ ] Namespace/interface ownership and receiver ruleset baseline sealed.
-- [ ] Exact action object ownership and rollback read-back defined.
-- [ ] Host before/after snapshots and semantic comparator defined.
-- [ ] Resource limits and bounded traffic procedure reviewed.
-- [ ] Failure-stop conditions accepted.
+- [x] Reviewed source and exact record hashes validated from comment 7422370577.
+- [x] Independent reviewer identity and approval timestamp recorded.
+- [x] Operator/runtime expiry and action owners sealed externally.
+- [x] Fresh evidence directory per group assigned.
+- [x] Worker/watchdog readiness and namespace/interface seals recorded.
+- [x] Exact action object ownership and rollback read-back verified.
+- [x] Host before/after snapshots and semantic comparator verified.
+- [x] Resource limits and bounded traffic procedure exercised.
+- [x] Failure-stop conditions enforced; L3 stopped at unsupported effect.
 
-Until every applicable box is genuinely satisfied, the decisions remain:
+The resulting decisions are:
 
 | Group | Decision |
 |---|---|
-| M5-L2 | `BLOCKED_PENDING_INDEPENDENT_REVIEW` |
-| M5-L3 | `BLOCKED_PENDING_INDEPENDENT_REVIEW` |
-| M5-L4 | `BLOCKED_PENDING_INDEPENDENT_REVIEW` |
-| M5-L5 | `BLOCKED_PENDING_INDEPENDENT_REVIEW` |
+| M5-L2 | `PASS_ACTION_LAYER` |
+| M5-L3 | `INCONCLUSIVE_KERNEL_COUNTERS` |
+| M5-L4 | `PASS_ACTION_LAYER_AND_DECEPTION` |
+| M5-L5 | `PASS_CONTROLLER_CRASH_RECOVERY` |
 
-No M5-L2 through M5-L5 results, PASS claims, timing samples or action receipts
-may be generated from the prior L1 evidence or historical S8/M1/M2 runs.
+The raw results and manifests are external immutable evidence; they are not
+derived from prior L1 or historical S8/M1/M2 runs.
