@@ -26,6 +26,9 @@ HomeNet-AiSS is **not complete** merely because an operational anomaly monitor, 
   detector-triggered containment is therefore `BLOCKED`, while prior scoped
   Stage-A/B/C evidence remains unchanged; M5/M6 are not started.
 - Engineering model effectiveness: **NOT_VALIDATED**. Genuine detector-triggered containment: **NOT_VALIDATED**. Default enforcement: `SIMULATED_OFFLINE`, `NOT_AUTHORIZED`, worker inactive.
+- M5 rootless systems measurements are **PASS_SCOPED** under
+  `docs/capstone/m5/M5_FINAL_ACCEPTANCE.md`; live namespace/action timing and
+  detector effectiveness remain separately gated. M6 is not started.
 - Frozen canonical 115-feature B6-B2: **NO-GO**; never silently reconnect it to the independent 18-feature operational model.
 - Research RQ1: H1 NOT_SUPPORTED; RQ2: H2 SUPPORTED; RQ4 findings closed; RQ3 adaptation DEFERRED and requires separate protocol approval.
 

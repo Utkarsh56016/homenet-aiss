@@ -377,5 +377,13 @@ a2684f4df9c3d79fd32978bc196ee2f8a263fdced4f4f0a9a0a454cce2d5abdc  evidence/final
 17c8f131d0c2babf0a0aff93ee87987ac2c2a9b0d8700a748fd95399001306d3  evidence/final-observability/test-logs/HN-AISS-M0-M4-final-hardening-20261204.txt
 de74b54218336a6909486efce430f7b2824dba5b6904bbc238d5aae32455f4d1  evidence/final-observability/test-logs/HN-AISS-S8-bridge-full-suite-20261204.txt
 a8126221b0928a96ad2d3bf3cd60dddb8a11f743e1ada000a00eb0df571a6c85  evidence/final-observability/test-logs/HN-AISS-S8-bridge-final-20261204.txt
+bc1ead64366d9b4c407705cc1f4c3f7286c9392d639826cf844799ef4781d972  evidence/final-observability/m5/HN-AISS-M5-20261204-001/command.txt
+c3d1860c872164561af8fec6c17df74a6b7d7260cf39729f9966a5ad8acf526d  evidence/final-observability/m5/HN-AISS-M5-20261204-001/environment.json
+3301f5e2c8a3ac5a19346e71c315c1a1eeba47852df67829684d1fa4951bb6f7  evidence/final-observability/m5/HN-AISS-M5-20261204-001/samples.csv
+5682b6bbf97296b6bc948921db10db0585099861cc8ad0b5da3b8b8a4b4e74bb  evidence/final-observability/m5/HN-AISS-M5-20261204-001/samples.jsonl
+3b086694a53025ff30035d835a5300fbb2ac82ad91b4541c965297bb2060e097  evidence/final-observability/m5/HN-AISS-M5-20261204-001/scope.txt
+e6656ea030cee6015b5c3c61d9387aa814b9a11488669ab3438a38c934032016  evidence/final-observability/m5/HN-AISS-M5-20261204-001/stdout.txt
+9c8a2419376dbcabce3c832e79837d7701b13c0729a816175dae08a3ec699afa  evidence/final-observability/m5/HN-AISS-M5-20261204-001/summary.json
+fdfa43a914245f19df3b3bc4274748c3e1a957e6098074b68c4635fd626eeb01  evidence/final-observability/test-logs/HN-AISS-M5-full-suite-20261204.txt
 705b928cc8c9034dd1d78a8b57bd24d017163c2ab15b0fd119e2f7d0523ecc98  evidence/final-observability/stage-b/M1-M2-PREFLIGHT-20261204/host-preflight-summary.json
 # UNREADABLE source preserved at /home/mishaz/HN-AISS-R3-STAGE-A-20261204-tBZ5bY/R3-STAGE-A-20261204-tBZ5bY.json; root-owned 0400; hash unavailable without operator read authority

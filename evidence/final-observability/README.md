@@ -26,6 +26,11 @@ Sources copied without modification:
 - `stage-b/ISSUE16-TC-001-copYGL` from `/tmp/homenet-aiss-stageb-tc-copYGL`
 - `test-logs/HN-AISS-S8-bridge-final-20261204.txt` from the exact final
   checkout regression (`578 collected, 545 passed, 33 governed failures`)
+- `m5/HN-AISS-M5-20261204-001` from the current rootless M5 measurement run
+  (75 raw rows, five repetitions, three load levels; manifest SHA-256
+  `53947268f369340112fa8cb6438001393774d2e0d696bd5f6a0b6da95c6287de`)
+- `test-logs/HN-AISS-M5-full-suite-20261204.txt` from the exact post-M5
+  checkout full suite (`581 collected, 548 passed, 33 governed failures`)
 
 The Stage-A source directory is root-owned and one file,
 `R3-STAGE-A-20261204-tBZ5bY.json`, is not readable by the ordinary user. It

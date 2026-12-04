@@ -641,3 +641,24 @@ after state was equal. Immutable evidence is at
 Status: `S8_ACTION_LAYER_QUALIFIED_SCOPED; DETECTOR_TRIGGERED_CONTAINMENT_NOT_VALIDATED`.
 Production enforcement remains inactive and unauthorized; canonical B6-B2 and
 RQ3 decisions are unchanged; M5/M6 were not started.
+
+## M5 reproducible systems measurements (2026-12-04)
+
+Run `HN-AISS-M5-20261204-001` executed the versioned rootless M5 runner at
+commit `17f09f3d9bf1481fba8ea1b5698db5cf1345b450` using five repetitions at
+100, 500 and 1,000 synthetic `PacketMetadata` observations. The operational
+18-feature artifact was loaded read-only with its sealed digest. The run
+measured ingestion/extraction, IF cold/warm latency, policy/simulated receipt
+and SQLite persistence, API TestClient latency, loopback-only deception, and
+ledger restart recovery. Raw evidence is outside Git at
+`/home/mishaz/HN-AISS-M5-20261204-001`; its manifest is
+`53947268f369340112fa8cb6438001393774d2e0d696bd5f6a0b6da95c6287de`.
+
+Decision: `M5_PASS_SCOPED_ROOTLESS_ENGINEERING`. Live namespace ingestion,
+fresh S8/tc/DNAT timing, and independent detector effectiveness were not
+evaluated in this rootless run; prior live/action evidence remains separate.
+M6 and the teammate handoff were not started. See
+`docs/capstone/m5/M5_FINAL_ACCEPTANCE.md` and the M5 experiment matrix.
+The exact post-M5 full suite collected 581 tests: 548 passed and the same 33
+governed failures; its raw log is
+`evidence/final-observability/test-logs/HN-AISS-M5-full-suite-20261204.txt`.
