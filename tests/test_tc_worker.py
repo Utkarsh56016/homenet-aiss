@@ -66,9 +66,10 @@ def test_worker_waits_for_controller_intent_before_exiting(tmp_path):
         def pause(_):
             nonlocal submitted
             if not submitted:
-                submit(db, request(), wall=100.0, boot=100.0)
+                import time
+                submit(db, request(), wall=time.time(), boot=time.monotonic())
                 submitted = True
 
         serve(db, backend, pause=pause, intent_wait_seconds=1.0)
-        assert row(db)["state"] == "ACTIVE"
+        assert row(db)["state"] == "OBJECT_ABSENCE_VERIFIED"
 
