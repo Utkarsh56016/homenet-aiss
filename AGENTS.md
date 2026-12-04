@@ -48,3 +48,10 @@ If the repository state and research methodology documents diverge, stop and sur
 **Current:** M0 evidence/observability cleanup **IN PROGRESS**, pending Codex's final report. **Next Codex batching:** M1+M2 (autonomous defence + isolated deception), M3+M4 (research-gated adaptation + closed loop), M5+M6 (research evaluation + dashboard/laptop IoT demo). Each milestone has an independent gate. In every batch: Inspect → Discuss → Plan → Execute → Unit/contract tests → Integration tests → separately approved isolated live qualification → Verify → evidence freeze → Ship. Existing GSD workflow still applies when invoked; do not silently claim any research hypothesis passed.
 
 Key nonnegotiables: preserved RQ1/RQ2/RQ4 outcomes and B6-B2 NO-GO; RQ3 adaptation remains deferred until a separately approved research protocol; operational model effectiveness and detector-triggered containment remain NOT_VALIDATED. Fail closed, no uncontrolled network mutation, and do not treat broad task instructions as Stage-B action-specific approval. Default network enforcement stays NOT_AUTHORIZED. No Jetson/JetPack/ARM64 deployment. Do not overwrite dirty manuscript or immutable experiment evidence.
+
+## Temporary host sudo privilege — final-removal reminder
+
+The operator reported enabling unrestricted `NOPASSWD: ALL` for local Linux user `mishaz` temporarily during HomeNet-AiSS qualification. Treat this as **unverified host state**, not a permanent desired configuration or experiment authorization. Continue to enforce exact action-scoped privileged safety gates.
+
+**MANDATORY at final M6/project completion and final GSD Ship:** explicitly remind the operator to remove the temporary unrestricted NOPASSWD rule, validate with `visudo -c`, invalidate cached sudo credentials (`sudo -k`), and confirm unrestricted passwordless root access is disabled. Prefer removal immediately after the last privileged experiment. Do not alter unrelated sudo policies or commit credentials/full sudoers contents. Keep `HOST_UNRESTRICTED_NOPASSWD_REMOVAL=PENDING_OPERATOR_VERIFICATION` until verified on the operator's machine. See `docs/capstone/CONTROL_REPO_INDEX.md`.
+
