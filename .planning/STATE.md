@@ -567,3 +567,23 @@ containment, canonical B6-B2 inference, RQ3 adaptation, and production S8
 remain NOT_VALIDATED/NO-GO/NOT_AUTHORIZED. M5/M6 were not started. See
 `docs/capstone/M0_M4_FINAL_BACKEND_INTEGRATION_ACCEPTANCE.md`, the test matrix,
 failure log and performance report.
+
+## Final M0–M4 end-to-end hardening continuation (2026-12-04)
+
+The lifecycle ledger now reconstructs sealed action receipts after controller
+restart. `ClosedLoopController.dispatch()` consults that durable receipt before
+calling an executor, preventing duplicate kernel submission for a reused action
+ID. The restart-idempotency regression passes with the focused suite.
+
+Final closeout documents are `M0_M4_END_TO_END_FINAL_ACCEPTANCE.md`,
+`M0_M4_LIVE_INTEGRATION_EVIDENCE.md`, `M0_M4_FINAL_REGRESSION_MATRIX.md` and
+`M0_M4_DEFECT_REPAIR_LOG.md`. The active result remains
+`PARTIAL_ACTIVE_BACKEND_PASS`: all supported rootless backend behavior passes,
+while genuine detector-triggered containment, controller-death recovery,
+historical frozen inputs, RQ3 adaptation and production enforcement remain
+separate blocked/not-validated gates. M5/M6 were not started.
+
+The hardening rerun after durable receipt recovery passed 87 focused tests and
+the exact full tree collected 570 tests with 537 passed, 33 governed failures
+and 32,084 warnings. Its raw log is
+`evidence/final-observability/test-logs/HN-AISS-M0-M4-final-hardening-20261204.txt`.

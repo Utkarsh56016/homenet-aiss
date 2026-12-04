@@ -15,7 +15,8 @@ Sources copied without modification:
   `/tmp/HN-AISS-full-suite-sklearn190-20261204.txt`, plus the final cleanup
   rerun `/tmp/HN-AISS-full-suite-sklearn190-cleanup-20261204.txt` and the
   exact committed-code rerun `/tmp/HN-AISS-full-suite-sklearn190-final-20261204.txt`,
-  and the M0–M4 acceptance rerun `/tmp/hnaiss-m0-m4-full-suite.txt`
+  and the M0–M4 acceptance reruns `/tmp/hnaiss-m0-m4-full-suite.txt` and
+  `/tmp/hnaiss-m0-m4-final-hardening-suite.txt`
 - `stage-a/HN-AISS-R3-STAGE-A-20261204-tBZ5bY` from
   `/home/mishaz/HN-AISS-R3-STAGE-A-20261204-tBZ5bY`
 - `stage-b/ISSUE16-BLOCK-003-N9bHfv` from `/tmp/homenet-aiss-stageb-N9bHfv`

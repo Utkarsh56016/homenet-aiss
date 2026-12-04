@@ -71,6 +71,17 @@ def test_duplicate_monitor_action_is_idempotent(tmp_path):
     assert len([x for x in controller.ledger.list() if x["stage"] == "ACTION_IDEMPOTENT"]) == 1
 
 
+def test_duplicate_action_after_controller_restart_is_idempotent(tmp_path):
+    controller, _ = _controller(tmp_path)
+    request = _request(action_id="m4-restart-idempotent")
+    first = controller.dispatch(request)
+    restarted, _ = _controller(tmp_path)
+    second = restarted.dispatch(request)
+    assert second == first
+    assert len([x for x in restarted.ledger.list() if x["stage"] == "ACTION_RECEIPT"]) == 1
+    assert len([x for x in restarted.ledger.list() if x["stage"] == "ACTION_IDEMPOTENT"]) == 1
+
+
 def test_authorization_failure_is_recorded_and_does_not_apply(tmp_path):
     controller, _ = _controller(tmp_path)
     with pytest.raises(ActionBoundaryError):

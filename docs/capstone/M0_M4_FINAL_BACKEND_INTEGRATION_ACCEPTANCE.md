@@ -42,3 +42,8 @@ The repository-wide suite is not green: 33 tests remain blocked by unavailable o
 ## Safety conclusion
 
 No host-wide firewall, route, Wi-Fi, WARP, VPN, DNS, Docker, namespace or physical-interface state was changed in this increment. The read-only host preflight used `sudo -n` only to inspect the nftables baseline. The temporary unrestricted NOPASSWD rule remains `HOST_UNRESTRICTED_NOPASSWD_REMOVAL = PENDING_OPERATOR_VERIFICATION` and must be removed by the operator during final project closeout.
+
+This report is superseded for the latest count by
+`M0_M4_END_TO_END_FINAL_ACCEPTANCE.md`: durable receipt recovery was added and
+the subsequent focused/full rerun passed 87/537 tests with the same 33 governed
+historical failures.

@@ -95,6 +95,33 @@ class LifecycleLedger:
             value = self._events.get(event_id)
             return dict(value) if value else None
 
+    def action_receipt(self, action_id: str) -> ActionReceipt | None:
+        """Recover a previously sealed receipt for restart-safe idempotency."""
+        if not action_id:
+            return None
+        with self._lock:
+            for event in reversed(tuple(self._events.values())):
+                if event.get("stage") != "ACTION_RECEIPT":
+                    continue
+                payload = event.get("payload")
+                if not isinstance(payload, dict) or payload.get("action_id") != action_id:
+                    continue
+                try:
+                    return ActionReceipt(
+                        action_id=str(payload["action_id"]),
+                        status=str(payload["status"]),
+                        effect=str(payload["effect"]),
+                        execution_mode=str(payload["execution_mode"]),
+                        final_state=str(payload["final_state"]),
+                        expires_at_utc=payload.get("expires_at_utc"),
+                        history=tuple(str(item) for item in payload.get("history", ())),
+                        owner=payload.get("owner"),
+                        error=payload.get("error"),
+                    )
+                except (KeyError, TypeError, ValueError):
+                    raise ClosedLoopError("sealed action receipt is malformed") from None
+        return None
+
 
 class ClosedLoopController:
     """Compose packet observation, scoring, policy, action and evidence seams."""
@@ -171,6 +198,10 @@ class ClosedLoopController:
     def dispatch(self, request: ActionRequest) -> ActionReceipt:
         correlation = self._correlation or request.event_id
         prior = self._action_receipts.get(request.action_id)
+        if prior is None:
+            prior = self.ledger.action_receipt(request.action_id)
+            if prior is not None:
+                self._action_receipts[request.action_id] = prior
         if prior is not None:
             self._record(correlation, "ACTION_IDEMPOTENT", {"action_id": request.action_id, **prior.as_dict()})
             return prior

@@ -83,3 +83,14 @@ are final author metadata, durable copies of the raw benchmark/evidence
 directories, any approved browser screenshots, and an independent held-out
 operational evaluation if the team wants to make detector-performance claims.
 
+## Final M0–M4 backend closeout
+
+The final engineering commit is the current closeout commit on
+`feat/issue16-operational-complete`. The focused M0–M4 gate passed 87 tests,
+including bounded runtime shutdown, worker recovery, cross-component API/
+SQLite/ledger/deception integration, and restart-safe action idempotency. The
+exact full tree collected 570 tests and completed with 537 passed and 33
+governed frozen-input failures; the raw log and SHA-256 entry are in
+`evidence/final-observability/`. This is an active-backend engineering result,
+not detector-effectiveness or autonomous-containment validation.
+
