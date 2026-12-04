@@ -1,6 +1,6 @@
 # Roadmap: HomeNet-AiSS
 
-## Overview
+> **CURRENT ENGINEERING CONTINUATION (2026-12-04):** See [HomeNet-AiSS Remaining Vision Roadmap](../docs/capstone/HOMENET_AISS_REMAINING_VISION_ROADMAP.md) for active M0–M6 milestones: observability/evidence, detector + autonomous defence, isolated deception, gated adaptation, closed-loop integration, evaluation, dashboard + laptop IoT demo. **Jetson deployment is cancelled for the current deliverable.** This historical GSD research roadmap remains preserved, including frozen findings and RQ3's deferred gate. Do not treat historical Jetson targets below as current delivery requirements.\n\n## Overview
 
 HomeNet-AiSS moves from a hard research lock to traceable foundations, validated observation, a frozen offline policy comparison, controlled network actuation, separately gated deception/adaptation, and final Jetson evidence. An engineering increment can ship only after its acceptance criteria pass; that status never implies a research gate passed, a hypothesis was supported, or a capstone claim was validated.
 
