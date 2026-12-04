@@ -17,7 +17,7 @@ from homenet_aiss.ingestion.r3_watchdog import (
     WatchdogScope,
     IpNamespaceBackend,
 )
-from homenet_aiss.ingestion.r3_watchdog import _canonical_nft_ruleset
+from homenet_aiss.ingestion.r3_watchdog import _canonical_host_addresses, _canonical_host_links, _canonical_nft_ruleset
 
 
 HOST = 4026531833
@@ -200,3 +200,14 @@ def test_nft_baseline_rejects_structural_or_configuration_changes():
     before = {"nftables": [{"rule": {"handle": 7, "expr": [{"counter": {"packets": 1, "bytes": 64}}, {"accept": None}]}}]}
     changed = {"nftables": [{"rule": {"handle": 7, "expr": [{"counter": {"packets": 99, "bytes": 4096}}, {"drop": None}]}}]}
     assert _canonical_nft_ruleset(json.dumps(before)) != _canonical_nft_ruleset(json.dumps(changed))
+
+
+def test_host_baseline_ignores_link_timers_and_dhcp_lifetimes_only():
+    links_before = [{"ifname": "virbr0", "linkinfo": {"info_data": {"gc_timer": 10.0, "hello_timer": 2.0, "mtu": 1500}}, "mtu": 1500}]
+    links_after = [{"ifname": "virbr0", "linkinfo": {"info_data": {"gc_timer": 99.0, "hello_timer": 1.0, "mtu": 1500}}, "mtu": 1500}]
+    assert _canonical_host_links(json.dumps(links_before)) == _canonical_host_links(json.dumps(links_after))
+    addresses_before = [{"ifname": "wlan0", "addr_info": [{"local": "192.0.2.1", "valid_life_time": 100, "preferred_life_time": 90}]}]
+    addresses_after = [{"ifname": "wlan0", "addr_info": [{"local": "192.0.2.1", "valid_life_time": 20, "preferred_life_time": 10}]}]
+    assert _canonical_host_addresses(json.dumps(addresses_before)) == _canonical_host_addresses(json.dumps(addresses_after))
+    changed = [{"ifname": "virbr0", "linkinfo": {"info_data": {"gc_timer": 99.0, "mtu": 1400}}, "mtu": 1500}]
+    assert _canonical_host_links(json.dumps(links_before)) != _canonical_host_links(json.dumps(changed))

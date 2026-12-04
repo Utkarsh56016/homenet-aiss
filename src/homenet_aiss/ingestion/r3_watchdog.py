@@ -66,6 +66,55 @@ def _canonical_nft_ruleset(raw: str) -> str:
     return json.dumps(scrub(payload), sort_keys=True, separators=(",", ":"))
 
 
+def _canonical_host_links(raw: str) -> str:
+    """Canonicalize ``ip -j -d link`` while excluding runtime-only telemetry."""
+    try:
+        payload = json.loads(raw)
+    except json.JSONDecodeError as exc:
+        raise WatchdogError("malformed host link JSON") from exc
+    if not isinstance(payload, list):
+        raise WatchdogError("unexpected host link JSON")
+    dynamic = {
+        "gc_timer",
+        "hello_timer",
+        "tcn_timer",
+        "topology_change_timer",
+        "topology_change_detected",
+        "fdb_n_learned",
+    }
+
+    def scrub(value: Any, key: str | None = None) -> Any:
+        if key in dynamic:
+            return None
+        if isinstance(value, list):
+            return [scrub(item) for item in value]
+        if isinstance(value, dict):
+            return {k: scrub(item, k) for k, item in value.items() if k not in dynamic}
+        return value
+
+    return json.dumps(scrub(payload), sort_keys=True, separators=(",", ":"))
+
+
+def _canonical_host_addresses(raw: str) -> str:
+    """Canonicalize IPv4 addresses while excluding DHCP lifetime telemetry."""
+    try:
+        payload = json.loads(raw)
+    except json.JSONDecodeError as exc:
+        raise WatchdogError("malformed host address JSON") from exc
+    if not isinstance(payload, list):
+        raise WatchdogError("unexpected host address JSON")
+    dynamic = {"valid_life_time", "preferred_life_time"}
+
+    def scrub(value: Any) -> Any:
+        if isinstance(value, list):
+            return [scrub(item) for item in value]
+        if isinstance(value, dict):
+            return {k: scrub(item) for k, item in value.items() if k not in dynamic}
+        return value
+
+    return json.dumps(scrub(payload), sort_keys=True, separators=(",", ":"))
+
+
 def _write_atomic(path: Path, payload: Mapping[str, Any]) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     fd, temp_name = tempfile.mkstemp(prefix=f".{path.name}.", dir=path.parent)
@@ -478,8 +527,8 @@ class IpNamespaceBackend:
             if not isinstance(link, dict) or link.get("ifname") not in {"ha-s0", "ha-gs", "ha-gr", "ha-r0"}
         ]
         parts = [
-            json.dumps(filtered_links, sort_keys=True, separators=(",", ":")),
-            self._run((self.ip_path, "-j", "-4", "addr", "show")),
+            _canonical_host_links(json.dumps(filtered_links)),
+            _canonical_host_addresses(self._run((self.ip_path, "-j", "-4", "addr", "show"))),
             self._run((self.ip_path, "-j", "-4", "route", "show", "table", "all")),
             _canonical_nft_ruleset(self._run((self.nft_path, "-j", "-a", "-y", "list", "ruleset"))),
         ]

@@ -33,9 +33,14 @@ exact IPv4 address and route-table outputs and a canonical nftables JSON
 snapshot separated by newline.  In the nftables portion only mutable rule
 counter `packets`/`bytes` values are omitted; the counter object and every
 table, chain, handle, expression, policy and other configuration field remain
-covered. Any other link/address/route/ruleset difference is a restoration
-failure. This prevents normal host-service counter telemetry from invalidating
-the preflight while retaining fail-closed detection of configuration changes.
+covered. In the link/address portions only known runtime telemetry is omitted:
+bridge timer/FDB fields (`gc_timer`, `hello_timer`, `tcn_timer`,
+`topology_change_timer`, `topology_change_detected`, `fdb_n_learned`) and DHCP
+lease lifetimes (`valid_life_time`, `preferred_life_time`). Interface identity,
+flags, addresses, routes and every other configuration field remain covered.
+Any other difference is a restoration failure. This prevents normal
+host-service telemetry from invalidating the preflight while retaining
+fail-closed detection of configuration changes.
 
 The ordinary-account check is not evidence that the process namespace is the
 initial host namespace. The privileged PID-1 check and ordinary self check must
