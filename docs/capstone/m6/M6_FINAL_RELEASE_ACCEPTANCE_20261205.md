@@ -3,6 +3,7 @@
 **Date:** 2026-12-05
 **Branch:** `feat/m6-dashboard`
 **Integration baseline:** merge commit `e736205c5634cfbae638c09e4c1e0179403e0f83` (normal merge of `origin/main` `81170c328340ca918af02fecc43c8c9d68a254b2`)
+**Final audit commit:** `c3589b3dee506c03af8163d07d90b3924aef6a68`
 **Scope:** rootless dashboard/runtime engineering only
 
 This acceptance closes the M6 dashboard increment. It does not qualify live
