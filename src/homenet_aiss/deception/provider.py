@@ -5,6 +5,7 @@ from __future__ import annotations
 from datetime import datetime, timezone
 import hashlib
 import http.server
+import os
 import socketserver
 import threading
 import uuid
@@ -43,9 +44,9 @@ class LoopbackDeceptionProvider:
 
     def __init__(self, *, isolation: IsolationContract, evidence: DeceptionEvidenceStore,
                  ports: dict[str, int] | None = None, max_sessions: int = 64,
-                 max_payload_bytes: int = 4096) -> None:
+                 max_payload_bytes: int = 4096, _allow_non_loopback: bool = False) -> None:
         isolation.validate()
-        if isolation.management_bind != "127.0.0.1":
+        if isolation.management_bind != "127.0.0.1" and not _allow_non_loopback:
             raise ValueError("loopback provider requires management_bind=127.0.0.1")
         self.isolation = isolation
         self.evidence = evidence
@@ -187,3 +188,48 @@ class LoopbackDeceptionProvider:
     def sessions(self) -> list[dict[str, Any]]:
         with self._lock:
             return [{**session.__dict__, "state": session.state.value, "ground_truth": session.ground_truth.value} for session in self._sessions.values()]
+
+
+class NamespaceDeceptionProvider(LoopbackDeceptionProvider):
+    """Bounded deception listeners running inside one sealed lab namespace.
+
+    The process must itself run in the approved namespace.  Non-loopback
+    binding is accepted only with an explicit private listener CIDR and port
+    allowlist in ``IsolationContract``; the normal provider remains loopback
+    only.
+    """
+
+    provider_name = "namespace-deception-v1"
+
+    def __init__(self, *, isolation: IsolationContract, evidence: DeceptionEvidenceStore,
+                 ports: dict[str, int], max_sessions: int = 64,
+                 max_payload_bytes: int = 4096) -> None:
+        if not isolation.allow_namespace_bind:
+            raise ValueError("namespace listener requires explicit namespace-bind authorization")
+        if isolation.management_bind == "127.0.0.1":
+            raise ValueError("namespace provider requires an approved private listener address")
+        if not isolation.approved_listener_ports:
+            raise ValueError("namespace listener port allowlist is required")
+        if set(ports) != {"ssh", "telnet", "http"} or any(
+            type(value) is not int or value not in isolation.approved_listener_ports
+            for value in ports.values()
+        ):
+            raise ValueError("namespace listener ports are not allowlisted")
+        super().__init__(isolation=isolation, evidence=evidence, ports=ports,
+                         max_sessions=max_sessions, max_payload_bytes=max_payload_bytes,
+                         _allow_non_loopback=True)
+        self._verify_namespace_identity()
+
+    def _verify_namespace_identity(self) -> None:
+        try:
+            process_inode = os.stat("/proc/self/ns/net").st_ino
+        except OSError as exc:
+            raise ValueError("process network namespace identity is unavailable") from exc
+        if process_inode != self.isolation.namespace_inode:
+            raise ValueError("process is not running in the sealed deception namespace")
+        if process_inode == self.isolation.host_namespace_inode:
+            raise ValueError("deception provider would bind in the host namespace")
+
+    def start(self) -> dict[str, Any]:
+        self._verify_namespace_identity()
+        return super().start()

@@ -16,8 +16,15 @@ from homenet_aiss.deception.contracts import (
     RedirectReceipt,
 )
 from homenet_aiss.deception.evidence import DeceptionEvidenceStore
-from homenet_aiss.deception.provider import DeceptionProvider, LoopbackDeceptionProvider
-from homenet_aiss.deception.redirect import RedirectGateway, RedirectExecutor, SimulatedRedirectExecutor
+from homenet_aiss.deception.provider import DeceptionProvider, LoopbackDeceptionProvider, NamespaceDeceptionProvider
+from homenet_aiss.deception.redirect import (
+    NatAuthorization,
+    NamespaceNftNatBackend,
+    NamespaceNftNatExecutor,
+    RedirectGateway,
+    RedirectExecutor,
+    SimulatedRedirectExecutor,
+)
 
 __all__ = [
     "DECEPTION_SCHEMA",
@@ -29,6 +36,10 @@ __all__ = [
     "DeceptionSessionState",
     "IsolationContract",
     "LoopbackDeceptionProvider",
+    "NamespaceDeceptionProvider",
+    "NatAuthorization",
+    "NamespaceNftNatBackend",
+    "NamespaceNftNatExecutor",
     "RedirectExecutor",
     "RedirectGateway",
     "RedirectProposal",

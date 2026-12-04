@@ -66,6 +66,9 @@ class IsolationContract:
     approved_redirect_cidrs: tuple[str, ...] = ()
     redirect_interfaces: tuple[str, ...] = ("ha-r0",)
     allow_redirect: bool = False
+    allow_namespace_bind: bool = False
+    approved_listener_cidrs: tuple[str, ...] = ()
+    approved_listener_ports: tuple[int, ...] = ()
 
     def validate(self) -> None:
         if not _IDENTITY.fullmatch(self.namespace) or self.namespace.lower() in {"host", "root", "default"}:
@@ -78,7 +81,14 @@ class IsolationContract:
             raise DeceptionContractError("deception namespace must differ from host namespace")
         bind = _ipv4(self.management_bind, "management_bind")
         if not bind.is_loopback:
-            raise DeceptionContractError("management_bind must be loopback")
+            if not self.allow_namespace_bind:
+                raise DeceptionContractError("management_bind must be loopback")
+            if not bind.is_private:
+                raise DeceptionContractError("namespace listener must use a private IPv4 address")
+            if not self.approved_listener_cidrs:
+                raise DeceptionContractError("namespace listener CIDR allowlist is required")
+            if not any(bind in ipaddress.ip_network(cidr, strict=False) for cidr in self.approved_listener_cidrs):
+                raise DeceptionContractError("namespace listener is outside the approved CIDR")
         if not self.evidence_directory or self.evidence_directory.startswith("/"):
             raise DeceptionContractError("evidence directory must be relative to the sealed runtime root")
         if not self.protected_cidrs:
@@ -96,10 +106,20 @@ class IsolationContract:
             network = ipaddress.ip_network(cidr, strict=False)
             if network.prefixlen == 0:
                 raise DeceptionContractError("approved redirect scope cannot be a default route")
+        for cidr in self.approved_listener_cidrs:
+            network = ipaddress.ip_network(cidr, strict=False)
+            if network.prefixlen == 0:
+                raise DeceptionContractError("approved listener scope cannot be a default route")
+        if any(type(port) is not int or not 1 <= port <= 65535 for port in self.approved_listener_ports):
+            raise DeceptionContractError("approved listener ports must be bounded TCP ports")
 
     def as_dict(self) -> dict[str, Any]:
         self.validate()
-        return asdict(self) | {"protected_cidrs": list(self.protected_cidrs)}
+        payload = asdict(self)
+        for field in ("protected_cidrs", "approved_redirect_cidrs", "redirect_interfaces",
+                      "approved_listener_cidrs", "approved_listener_ports"):
+            payload[field] = list(payload[field])
+        return payload
 
 
 @dataclass(frozen=True)
@@ -169,6 +189,10 @@ class RedirectProposal:
     ttl_seconds: int = 30
     authorization_reference: str | None = None
     execution_mode: str = "DRY_RUN"
+    original_port: int = 22
+    redirect_port: int = 2222
+    transport: str = "tcp"
+    nat_mode: str = "DNAT"
 
     def validate(self, isolation: IsolationContract) -> None:
         isolation.validate()
@@ -179,6 +203,14 @@ class RedirectProposal:
             raise DeceptionContractError("redirect namespace does not match sealed isolation")
         if self.interface not in isolation.redirect_interfaces:
             raise DeceptionContractError("redirect interface is not allowlisted")
+        if type(self.original_port) is not int or not 1 <= self.original_port <= 65535:
+            raise DeceptionContractError("original destination port is invalid")
+        if type(self.redirect_port) is not int or not 1 <= self.redirect_port <= 65535:
+            raise DeceptionContractError("redirect destination port is invalid")
+        if self.transport != "tcp":
+            raise DeceptionContractError("only TCP redirection is allowlisted")
+        if self.nat_mode != "DNAT":
+            raise DeceptionContractError("only namespace-scoped DNAT is implemented")
         original = _ipv4(self.original_destination, "original_destination")
         redirect = _ipv4(self.redirect_destination, "redirect_destination")
         if redirect.is_loopback or redirect.is_unspecified or redirect.is_multicast:
@@ -191,8 +223,8 @@ class RedirectProposal:
             raise DeceptionContractError("redirect destination is inside a protected network")
         if not approved:
             raise DeceptionContractError("redirect destination is outside the approved deception scope")
-        if original == redirect:
-            raise DeceptionContractError("redirect destination must differ from original destination")
+        if original == redirect and self.original_port == self.redirect_port:
+            raise DeceptionContractError("redirect destination and port must differ")
         if type(self.ttl_seconds) is not int or not 1 <= self.ttl_seconds <= MAX_TTL_SECONDS:
             raise DeceptionContractError("redirect TTL is outside the approved bound")
         if self.execution_mode not in {"DRY_RUN", "LAB_EXECUTE"}:
@@ -217,6 +249,10 @@ class RedirectReceipt:
     expires_at_utc: str | None = None
     correlation_event_id: str | None = None
     error: str | None = None
+    owner: str | None = None
+    rule_table: str | None = None
+    watchdog_status: str | None = None
+    receipt_path: str | None = None
 
     def as_dict(self) -> dict[str, Any]:
         return asdict(self)
