@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 from pathlib import Path
+import json
+import sqlite3
 import pytest
 from fastapi.testclient import TestClient
 
@@ -161,6 +163,57 @@ def test_policy_simulation_durable_idempotent_and_separate(api_client):
     assert page['total_count'] == 1 and page['items'][0] == record
     assert api_client.get('/v1/events').json()['total_count'] == 0
     assert api_client.get('/v1/stages').json()['total_count'] == 0
+
+
+def test_operational_event_api_derives_source_provenance_and_never_upgrades_replay(tmp_path):
+    db_p = tmp_path / "console_test_events.sqlite3"
+    config = ApplicationConfig(runtime_dir=tmp_path, db_path=db_p, server_host="127.0.0.1", server_port=8000)
+    service = DecisionService(config=config, event_store=SQLiteEventStore(db_path=db_p))
+    client = TestClient(create_app(service=service))
+    operational_db = tmp_path / "operational_events.sqlite3"
+    record = {
+        "event_id": "HN-AISS-OPS-REPLAY-CONSOLE-001",
+        "created_at_utc": "2026-12-05T00:00:00+00:00",
+        "source_label": "OFFLINE_REPLAY",
+        "source_provenance": "ACTUAL_LIVE",  # stale/tampered value must be ignored
+        "action_mode": "SIMULATED_OFFLINE",
+        "enforcement_status": "NOT_AUTHORIZED",
+    }
+    with sqlite3.connect(operational_db) as conn:
+        conn.execute("INSERT INTO operational_events(event_id, created_at_utc, source_label, record_json) VALUES (?,?,?,?)",
+                     (record["event_id"], record["created_at_utc"], record["source_label"], json.dumps(record)))
+    response = client.get("/v1/operational/events")
+    assert response.status_code == 200
+    payload = response.json()
+    assert payload["source_label"] == "OFFLINE_REPLAY"
+    assert payload["source_provenance"] == "OFFLINE_REPLAY"
+    assert payload["items"][0]["source_provenance"] == "OFFLINE_REPLAY"
+    detail = client.get(f"/v1/operational/events/{record['event_id']}")
+    assert detail.status_code == 200
+    assert detail.json()["source_provenance"] == "OFFLINE_REPLAY"
+
+
+def test_operational_event_api_marks_unrecognized_source_unknown(tmp_path):
+    db_p = tmp_path / "console_test_events.sqlite3"
+    config = ApplicationConfig(runtime_dir=tmp_path, db_path=db_p, server_host="127.0.0.1", server_port=8000)
+    service = DecisionService(config=config, event_store=SQLiteEventStore(db_path=db_p))
+    client = TestClient(create_app(service=service))
+    operational_db = tmp_path / "operational_events.sqlite3"
+    record = {
+        "event_id": "HN-AISS-OPS-UNKNOWN-CONSOLE-001",
+        "created_at_utc": "2026-12-05T00:00:01+00:00",
+        "source_label": "UNRECOGNIZED_SOURCE",
+        "source_provenance": "ACTUAL_LIVE",
+        "action_mode": "SIMULATED_OFFLINE",
+        "enforcement_status": "NOT_AUTHORIZED",
+    }
+    with sqlite3.connect(operational_db) as conn:
+        conn.execute("INSERT INTO operational_events(event_id, created_at_utc, source_label, record_json) VALUES (?,?,?,?)",
+                     (record["event_id"], record["created_at_utc"], record["source_label"], json.dumps(record)))
+    payload = client.get("/v1/operational/events").json()
+    assert payload["source_label"] == "UNRECOGNIZED_SOURCE"
+    assert payload["source_provenance"] == "UNKNOWN"
+    assert payload["items"][0]["source_provenance"] == "UNKNOWN"
 
 
 def test_invalid_request_creates_sanitized_failure(api_client):

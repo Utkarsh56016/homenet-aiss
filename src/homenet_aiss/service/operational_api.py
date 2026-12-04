@@ -135,26 +135,43 @@ def create_operational_app(runtime_dir: Path | str = "runtime_data") -> FastAPI:
                 "enforcement_status": "NOT_AUTHORIZED"}
 
     @app.get("/v1/operational/events")
-    def operational_events(limit: int = Query(50, ge=1, le=500), offset: int = Query(0, ge=0)) -> dict[str, Any]:
-        raw_items, total = store.list(limit=limit, offset=offset)
+    def operational_events(limit: int = Query(50, ge=1, le=500), offset: int = Query(0, ge=0),
+                            source_label: str | None = Query(None),
+                            source_provenance: str | None = Query(None)) -> dict[str, Any]:
+        raw_items, _ = store.list(limit=500, offset=0)
         # Derive provenance from the validated source label.  Never trust a
         # persisted free-form provenance field to turn replay into live data.
         items = []
         for raw_item in raw_items:
             item = dict(raw_item)
             item["source_provenance"] = source_provenance_for_label(item.get("source_label", "UNKNOWN"))
+            if source_label and item.get("source_label") != source_label:
+                continue
+            if source_provenance and item.get("source_provenance") != source_provenance:
+                continue
             items.append(item)
         labels = sorted({item.get("source_label", "UNKNOWN") for item in items})
         provenance = sorted({item.get("source_provenance", "UNKNOWN") for item in items})
+        page = items[offset : offset + limit]
         return {
-            "items": items,
-            "total_count": total,
+            "items": page,
+            "total_count": len(items),
             "limit": limit,
             "offset": offset,
             "source_label": labels[0] if len(labels) == 1 else ("MIXED" if labels else "UNKNOWN"),
             "source_provenance": provenance[0] if len(provenance) == 1 else ("MIXED" if provenance else "UNKNOWN"),
             "enforcement_status": "NOT_AUTHORIZED",
         }
+
+    @app.get("/v1/operational/events/{event_id}")
+    def operational_event(event_id: str) -> dict[str, Any]:
+        item = store.get(event_id)
+        if item is None:
+            from fastapi import HTTPException
+            raise HTTPException(status_code=404, detail="Operational event not found")
+        result = dict(item)
+        result["source_provenance"] = source_provenance_for_label(result.get("source_label", "UNKNOWN"))
+        return result
 
     @app.get("/v1/operational/actions")
     def operational_actions(limit: int = Query(100, ge=1, le=500), offset: int = Query(0, ge=0)) -> dict[str, Any]:

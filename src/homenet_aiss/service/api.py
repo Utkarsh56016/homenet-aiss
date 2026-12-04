@@ -28,6 +28,7 @@ from homenet_aiss.service.schemas import (
     RuntimeCapabilities,
 )
 from homenet_aiss.operational_v1.store import OperationalEventStore
+from homenet_aiss.operational_v1.contracts import source_provenance_for_label
 
 logger = logging.getLogger(__name__)
 
@@ -185,6 +186,28 @@ def create_app(service: DecisionService | None = None) -> FastAPI:
             return result
         return result
 
+    @app.get("/v1/deception/health", tags=["Deception"])
+    def deception_health():
+        """Expose the offline app's stopped, non-enforcing deception boundary."""
+        return {
+            "state": "STOPPED",
+            "execution_status": "NOT_AUTHORIZED",
+            "network_effect": "NONE",
+            "provider": "LOOPBACK_ONLY",
+        }
+
+    @app.get("/v1/deception/evidence", tags=["Deception"])
+    def deception_evidence(limit: int = Query(100, ge=1, le=500), offset: int = Query(0, ge=0)):
+        """Return no deception records without starting a provider or listener."""
+        return {
+            "items": [],
+            "total_count": 0,
+            "limit": limit,
+            "offset": offset,
+            "integrity": "UNKNOWN",
+            "execution_status": "NOT_AUTHORIZED",
+        }
+
     # --- API Routes ---
 
     @app.get(
@@ -245,12 +268,39 @@ def create_app(service: DecisionService | None = None) -> FastAPI:
 
     @app.get("/v1/operational/events", tags=["Operational V1"])
     def list_operational_events(
-        limit: int = Query(50, ge=1, le=500), offset: int = Query(0, ge=0)
+        limit: int = Query(50, ge=1, le=500), offset: int = Query(0, ge=0),
+        source_label: str | None = Query(None), source_provenance: str | None = Query(None),
     ) -> dict[str, Any]:
         """Read-only LIVE_OPERATIONAL_V1 history; never invokes capture or enforcement."""
-        items, total = operational_store.list(limit=limit, offset=offset)
-        return {"items": items, "total_count": total, "limit": limit, "offset": offset,
-                "source_label": "LIVE_PACKET_OBSERVATION", "enforcement_status": "NOT_AUTHORIZED"}
+        items, total = operational_store.list(limit=500, offset=0)
+        normalized: list[dict[str, Any]] = []
+        for raw in items:
+            item = dict(raw)
+            label = item.get("source_label", "UNKNOWN")
+            provenance = source_provenance_for_label(label)
+            item["source_provenance"] = provenance
+            if source_label and label != source_label:
+                continue
+            if source_provenance and provenance != source_provenance:
+                continue
+            normalized.append(item)
+        page = normalized[offset : offset + limit]
+        labels = sorted({item.get("source_label", "UNKNOWN") for item in normalized})
+        provenances = sorted({item.get("source_provenance", "UNKNOWN") for item in normalized})
+        return {"items": page, "total_count": len(normalized), "limit": limit, "offset": offset,
+                "source_label": labels[0] if len(labels) == 1 else ("MIXED" if labels else "UNKNOWN"),
+                "source_provenance": provenances[0] if len(provenances) == 1 else ("MIXED" if provenances else "UNKNOWN"),
+                "enforcement_status": "NOT_AUTHORIZED"}
+
+    @app.get("/v1/operational/events/{event_id}", tags=["Operational V1"])
+    def get_operational_event(event_id: str) -> dict[str, Any]:
+        """Return one operational record with provenance derived from its source label."""
+        item = operational_store.get(event_id)
+        if item is None:
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Operational event not found")
+        item = dict(item)
+        item["source_provenance"] = source_provenance_for_label(item.get("source_label", "UNKNOWN"))
+        return item
 
     @app.get("/v1/operational/health", tags=["Operational V1"])
     def operational_health() -> dict[str, Any]:
