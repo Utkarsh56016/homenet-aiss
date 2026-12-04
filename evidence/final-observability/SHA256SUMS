@@ -372,4 +372,5 @@ c109a9a396c189ae40ba2cbe63750ee435cdeb8655693c00160cf192cd060794  evidence/final
 886604818bbdee5648a3b91b091819e80501413c8b6c80c3f575f03458ec58d6  evidence/final-observability/test-logs/HN-AISS-full-suite-sklearn190-final-20261204.txt
 8d4942e7a97bc57b9cb8029e0bb6fc6df12c392b2378f36a5fabd2c4d4faeaab  evidence/final-observability/test-logs/HN-AISS-full-suite-torch-20261204.txt
 39bf13bb704e7a1667464beb72e773539f5bc6a3f9aa933c9ab9ba8165ff5dc3  evidence/final-observability/test-logs/HN-AISS-shot1-full-suite-sklearn190-20261204.txt
+e407165b48a65706d432fd5ade639220cc0a34cc33ecb875088fa324cbc3b216  evidence/final-observability/test-logs/HN-AISS-M1-M2-gap-closure-full-sklearn190-20261204.txt
 # UNREADABLE source preserved at /home/mishaz/HN-AISS-R3-STAGE-A-20261204-tBZ5bY/R3-STAGE-A-20261204-tBZ5bY.json; root-owned 0400; hash unavailable without operator read authority

@@ -1,6 +1,7 @@
 # M2 deception acceptance — Shot 1
 
-Date: 2026-12-04. Branch: `feat/issue16-operational-complete`.
+Date: 2026-12-04. Branch: `feat/issue16-operational-complete`. Current
+review commit: `864c1486e0e01b53523738859e3dc2c640c8f294`.
 
 ## Independent gate
 
@@ -22,3 +23,11 @@ Honeypot interactions are evidence, not automatic malicious labels, and are
 not used for trusted-benign detector retraining. The loopback provider is a
 rootless engineering rehearsal and must not be described as an isolated
 honeypot qualification.
+
+## Gap-closure update
+
+Provider startup cleanup, bounded session/payload configuration, stop deadline
+reporting, evidence tamper detection and explicit approved redirect CIDRs are
+now covered by rootless tests. Namespace isolation, protected-network egress
+proof, real REDIRECT traffic effect and rollback remain blocked pending the
+signed Stage-B package in [`M1_M2_STAGE_B_AUTHORIZATION_TEMPLATE.md`](M1_M2_STAGE_B_AUTHORIZATION_TEMPLATE.md).

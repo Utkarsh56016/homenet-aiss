@@ -77,7 +77,16 @@ class DeceptionEvidenceStore:
     def health(self) -> dict[str, Any]:
         with self._lock:
             try:
-                for item in self._records.values():
+                on_disk: dict[str, dict[str, Any]] = {}
+                if self.events_path.exists():
+                    for line in self.events_path.read_text(encoding="utf-8").splitlines():
+                        if not line.strip():
+                            continue
+                        item = json.loads(line)
+                        on_disk[str(item["interaction_id"])] = item
+                if on_disk != self._records:
+                    return {"status": "UNHEALTHY", "integrity": "FAILED", "event_count": len(self._records)}
+                for item in on_disk.values():
                     digest = item.get("event_digest_sha256")
                     body = {k: v for k, v in item.items() if k != "event_digest_sha256"}
                     if digest != hashlib.sha256(self._canonical(body).encode()).hexdigest():
@@ -90,6 +99,9 @@ class DeceptionEvidenceStore:
         if not experiment_id or not git_commit:
             raise ValueError("experiment_id and git_commit are required to seal evidence")
         with self._lock:
+            integrity = self.health().get("integrity", "UNKNOWN")
+            if integrity != "VERIFIED":
+                raise DeceptionEvidenceError("cannot seal evidence with failed or unknown integrity")
             data = self.events_path.read_bytes() if self.events_path.exists() else b""
             manifest = {
                 "schema": DECEPTION_SCHEMA,
@@ -99,7 +111,7 @@ class DeceptionEvidenceStore:
                 "event_count": len(self._records),
                 "interactions_sha256": hashlib.sha256(data).hexdigest(),
                 "isolation": isolation,
-                "integrity": self.health()["integrity"],
+                "integrity": integrity,
             }
             temp = self.manifest_path.with_suffix(".tmp")
             import os

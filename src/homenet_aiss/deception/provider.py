@@ -54,6 +54,10 @@ class LoopbackDeceptionProvider:
             raise ValueError("ports must contain bounded ssh, telnet and http integers")
         self.max_sessions = max_sessions
         self.max_payload_bytes = max_payload_bytes
+        if type(max_sessions) is not int or not 1 <= max_sessions <= 1024:
+            raise ValueError("max_sessions must be between 1 and 1024")
+        if type(max_payload_bytes) is not int or not 1 <= max_payload_bytes <= 1_048_576:
+            raise ValueError("max_payload_bytes must be between 1 and 1048576")
         self._servers: dict[str, socketserver.TCPServer] = {}
         self._threads: list[threading.Thread] = []
         self._sessions: dict[str, DeceptionSession] = {}
@@ -130,10 +134,19 @@ class LoopbackDeceptionProvider:
                 self._state = DeceptionSessionState.RUNNING
                 return self.health()
             except Exception:
-                self._state = DeceptionSessionState.FAILED
-                for server in self._servers.values():
+                servers = list(self._servers.values())
+                threads = list(self._threads)
+                for server in servers:
+                    try:
+                        server.shutdown()
+                    except Exception:
+                        pass
                     server.server_close()
+                for thread in threads:
+                    thread.join(timeout=1.0)
                 self._servers.clear()
+                self._threads.clear()
+                self._state = DeceptionSessionState.FAILED
                 raise
 
     def stop(self, timeout: float = 5.0) -> dict[str, Any]:
@@ -151,7 +164,9 @@ class LoopbackDeceptionProvider:
         with self._lock:
             self._servers.clear()
             self._threads.clear()
-            self._state = DeceptionSessionState.STOPPED
+            self._state = DeceptionSessionState.STOPPED if not any(thread.is_alive() for thread in threads) else DeceptionSessionState.FAILED
+            if self._state == DeceptionSessionState.FAILED:
+                raise TimeoutError("deception provider did not stop before deadline")
             return self.health()
 
     def health(self) -> dict[str, Any]:

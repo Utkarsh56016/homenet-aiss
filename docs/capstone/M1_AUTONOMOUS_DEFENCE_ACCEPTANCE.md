@@ -1,6 +1,7 @@
 # M1 autonomous-defence acceptance — Shot 1
 
-Date: 2026-12-04. Branch: `feat/issue16-operational-complete`.
+Date: 2026-12-04. Branch: `feat/issue16-operational-complete`. Current
+review commit: `864c1486e0e01b53523738859e3dc2c640c8f294`.
 
 ## Independent gate
 
@@ -16,6 +17,14 @@ Date: 2026-12-04. Branch: `feat/issue16-operational-complete`.
 | Kernel BLOCK/RATE_LIMIT from genuine detector output | `NOT_VALIDATED` | No fresh action-specific authorization; prior action-layer evidence is not detector-triggered evidence |
 | Autonomous containment effectiveness | `NOT_VALIDATED` | No independent sealed operational held-out dataset |
 | Production worker | `NOT_AUTHORIZED` | Remains inactive and outside FastAPI/detector process |
+
+## Gap-closure update
+
+The rootless review added explicit destination/interface scope to the REDIRECT
+contract and fail-closed detection of tampered interaction logs before sealing.
+These changes improve safety but do not create an independent held-out
+operational dataset or authorize detector-triggered kernel execution. The full
+matrix is in [`M1_M2_GAP_CLOSURE_MATRIX.md`](M1_M2_GAP_CLOSURE_MATRIX.md).
 
 The evaluation workflow trains only on the declared benign train split, selects
 the threshold from benign validation, and scores disjoint held-out sessions.

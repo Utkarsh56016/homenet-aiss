@@ -14,9 +14,10 @@ truthful status/evidence views.
 
 ## REDIRECT contract
 
-`RedirectProposal` requires an exact deception namespace, non-host interface,
-non-protected redirect destination, bounded TTL and an authorization reference
-for `LAB_EXECUTE`. `RedirectGateway` defaults to `DRY_RUN` and
+`RedirectProposal` requires an exact deception namespace, an allowlisted
+interface, a destination inside an explicit `approved_redirect_cidrs` scope,
+bounded TTL and an authorization reference for `LAB_EXECUTE`.
+`RedirectGateway` defaults to `DRY_RUN` and
 `NO_NETWORK_EFFECT`. No route, DNS, Wi-Fi, host firewall or default route is
 changed by this API.
 

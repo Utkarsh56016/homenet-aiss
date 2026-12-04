@@ -3,7 +3,7 @@
 ## Result
 
 **Combined engineering gate: `TESTED_ROOTLESS`; live qualification:
-`NOT_AUTHORIZED` / `NOT_VALIDATED`.**
+`BLOCKED` / `NOT_AUTHORIZED` / `NOT_VALIDATED`.**
 
 The rootless integration test exercises:
 
@@ -40,6 +40,23 @@ with SHA-256
 The 33 failures are unchanged frozen-artifact/workload blockers from the
 baseline-compatible run; no tests were weakened and no frozen artifacts were
 regenerated.
+
+After the gap-closure hardening, the full compatible suite completed with
+**497 passed, 33 failed and 8 warnings in 192.36s**. The new log is preserved
+at `evidence/final-observability/test-logs/HN-AISS-M1-M2-gap-closure-full-sklearn190-20261204.txt`
+with SHA-256
+`e407165b48a65706d432fd5ade639220cc0a34cc33ecb875088fa324cbc3b216`.
+The additional passing test is the tamper-detection regression; the 33 failures
+remain governed frozen-artifact/workload inputs.
+
+The gap-closure regression subset after contract hardening passed **11 tests
+with 1 warning**. The complete applicable rootless M1/M2/action subset passed
+**102 tests with 1 warning** before the final 185-test gate. The additional
+tests cover evidence tampering, explicit redirect scope and provider lifecycle
+behavior.
+
+The exact approval and post-creation identity requirements are recorded in
+[`M1_M2_STAGE_B_AUTHORIZATION_TEMPLATE.md`](M1_M2_STAGE_B_AUTHORIZATION_TEMPLATE.md).
 
 ## Explicit non-claims
 

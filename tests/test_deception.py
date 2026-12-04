@@ -26,6 +26,7 @@ def _isolation(*, allow_redirect: bool = False) -> IsolationContract:
         namespace="hn-aiss-deception",
         namespace_inode=222,
         host_namespace_inode=111,
+        approved_redirect_cidrs=("192.0.2.0/24",),
         allow_redirect=allow_redirect,
     )
 
@@ -64,6 +65,16 @@ def test_evidence_is_append_only_idempotent_and_sealable(tmp_path):
     assert restarted.list()[1] == 1
 
 
+def test_evidence_seal_fails_closed_after_tampering(tmp_path):
+    store = DeceptionEvidenceStore(tmp_path / "evidence")
+    store.append(_interaction())
+    path = tmp_path / "evidence" / "interactions.jsonl"
+    path.write_text(path.read_text().replace('"source_identity":"127.0.0.1"', '"source_identity":"192.0.2.9"'), encoding="utf-8")
+    assert store.health()["integrity"] == "FAILED"
+    with pytest.raises(DeceptionEvidenceError, match="cannot seal"):
+        store.seal(experiment_id="M2-TAMPER-001", git_commit="a" * 40, isolation=_isolation().as_dict())
+
+
 def test_loopback_provider_starts_bounds_and_stops_without_privilege(tmp_path):
     evidence = DeceptionEvidenceStore(tmp_path / "evidence")
     provider = LoopbackDeceptionProvider(isolation=_isolation(), evidence=evidence)
@@ -98,6 +109,9 @@ def test_redirect_defaults_to_dry_run_and_is_idempotent():
     assert gateway.submit(proposal) == first
     with pytest.raises(DeceptionContractError, match="protected network"):
         RedirectProposal(**{**proposal.__dict__, "redirect_destination": "10.0.0.9"}).validate(isolation)
+
+    with pytest.raises(DeceptionContractError, match="approved deception scope"):
+        RedirectProposal(**{**proposal.__dict__, "redirect_destination": "198.51.100.20"}).validate(isolation)
 
 
 def test_redirect_lab_execute_requires_explicit_authorization():

@@ -63,6 +63,8 @@ class IsolationContract:
     management_bind: str = "127.0.0.1"
     evidence_directory: str = "deception-evidence"
     protected_cidrs: tuple[str, ...] = ("10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16")
+    approved_redirect_cidrs: tuple[str, ...] = ()
+    redirect_interfaces: tuple[str, ...] = ("ha-r0",)
     allow_redirect: bool = False
 
     def validate(self) -> None:
@@ -85,6 +87,15 @@ class IsolationContract:
             network = ipaddress.ip_network(cidr, strict=False)
             if network.prefixlen == 0:
                 raise DeceptionContractError("a default route boundary is not permitted")
+        if not self.redirect_interfaces or any(
+            not _IDENTITY.fullmatch(value) or value.lower().startswith("host")
+            for value in self.redirect_interfaces
+        ):
+            raise DeceptionContractError("redirect interface allowlist is invalid")
+        for cidr in self.approved_redirect_cidrs:
+            network = ipaddress.ip_network(cidr, strict=False)
+            if network.prefixlen == 0:
+                raise DeceptionContractError("approved redirect scope cannot be a default route")
 
     def as_dict(self) -> dict[str, Any]:
         self.validate()
@@ -166,15 +177,20 @@ class RedirectProposal:
                 raise DeceptionContractError(f"{field_name} is invalid")
         if self.namespace != isolation.namespace:
             raise DeceptionContractError("redirect namespace does not match sealed isolation")
-        if not self.interface or self.interface.startswith("host"):
+        if self.interface not in isolation.redirect_interfaces:
             raise DeceptionContractError("redirect interface is not allowlisted")
         original = _ipv4(self.original_destination, "original_destination")
         redirect = _ipv4(self.redirect_destination, "redirect_destination")
         if redirect.is_loopback or redirect.is_unspecified or redirect.is_multicast:
             raise DeceptionContractError("redirect destination is not a routable deception endpoint")
-        for cidr in isolation.protected_cidrs:
-            if redirect in ipaddress.ip_network(cidr, strict=False):
-                raise DeceptionContractError("redirect destination is inside a protected network")
+        approved = any(redirect in ipaddress.ip_network(cidr, strict=False)
+                       for cidr in isolation.approved_redirect_cidrs)
+        protected = any(redirect in ipaddress.ip_network(cidr, strict=False)
+                        for cidr in isolation.protected_cidrs)
+        if protected and not approved:
+            raise DeceptionContractError("redirect destination is inside a protected network")
+        if not approved:
+            raise DeceptionContractError("redirect destination is outside the approved deception scope")
         if original == redirect:
             raise DeceptionContractError("redirect destination must differ from original destination")
         if type(self.ttl_seconds) is not int or not 1 <= self.ttl_seconds <= MAX_TTL_SECONDS:

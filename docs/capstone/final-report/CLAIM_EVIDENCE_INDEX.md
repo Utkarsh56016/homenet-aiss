@@ -12,4 +12,5 @@
 | Operational detector effectiveness | `operational_v1/evaluation_workflow.py` | No independently sealed operational benign/held-out dataset | NOT_VALIDATED | The workflow fails closed and records the missing-evidence gate. |
 | Deception interaction evidence | `deception/` provider and evidence store | Rootless loopback tests only | TESTED_ROOTLESS | Describe hashed interaction evidence, not an isolated honeypot qualification. |
 | Real REDIRECT | `RedirectProposal` / `RedirectGateway` | No action-specific authorization or namespace qualification | NOT_AUTHORIZED | Report dry-run proposal semantics only. |
+| M1/M2 final gap closure | `M1_M2_GAP_CLOSURE_MATRIX.md` and rootless tests | No fresh Stage-B identity seal or live effect evidence | TESTED_ROOTLESS | Report safety/provenance hardening separately from qualification. |
 

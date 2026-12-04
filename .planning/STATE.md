@@ -399,3 +399,20 @@ deception evidence identities. No sudo, namespace mutation, live capture,
 firewall operation, public honeypot exposure or protected-network redirect was
 performed. See `docs/capstone/M1_AUTONOMOUS_DEFENCE_ACCEPTANCE.md`,
 `M2_DECEPTION_ACCEPTANCE.md` and `M1_M2_INTEGRATION_REPORT.md`.
+
+## M1 + M2 final gap-closure review (2026-12-04)
+
+The rootless repair tightened deception lifecycle cleanup, bounded provider
+configuration, external evidence-tamper detection and explicit approved
+redirect CIDR/interface scope. Focused contract tests passed 11 tests; the
+complete applicable M1/M2/action subset passed 102 tests. These are safety and
+provenance improvements only. No independent held-out operational dataset,
+detector-triggered kernel action, isolated honeypot, real REDIRECT or fresh
+Stage-B authorization exists. The acceptance matrix is recorded in
+`docs/capstone/M1_M2_GAP_CLOSURE_MATRIX.md`, and the draft approval package is
+`docs/capstone/M1_M2_STAGE_B_AUTHORIZATION_TEMPLATE.md`.
+
+M1 remains `ROOTLESS_ENGINEERING_DELIVERED`, effectiveness
+`NOT_VALIDATED`, and genuine containment `NOT_AUTHORIZED`/`BLOCKED`. M2
+remains `ROOTLESS_PROVIDER_DELIVERED`, isolated qualification `BLOCKED`, and
+real REDIRECT `NOT_AUTHORIZED`. Do not begin M3/M4 from this result.

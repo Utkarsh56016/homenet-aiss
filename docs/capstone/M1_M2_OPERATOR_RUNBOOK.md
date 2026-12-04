@@ -5,6 +5,9 @@ templates and must be copied into a new action-specific authorization record
 with the actual current commit, namespace inodes, interfaces, TTL and host
 baseline. Do not use this document as a blanket sudo approval.
 
+The detailed approval record is [`M1_M2_STAGE_B_AUTHORIZATION_TEMPLATE.md`](M1_M2_STAGE_B_AUTHORIZATION_TEMPLATE.md)
+and is intentionally marked `DRAFT_NOT_AUTHORIZED`.
+
 ## Rootless rehearsal
 
 ```bash
@@ -17,6 +20,11 @@ PYTHONPATH="$PWD/src" python -m pytest -q \
 The loopback provider is expected to bind only `127.0.0.1`, emit bounded
 responses, write hashed JSONL evidence and stop cleanly. It must not be
 started as a public service.
+
+The rootless regression also checks that external evidence tampering is
+detected and cannot be sealed, and that redirect destinations must belong to
+an explicit approved deception CIDR. An empty approved CIDR list rejects all
+redirect targets.
 
 ## Preconditions for a future isolated run
 
@@ -41,3 +49,19 @@ requires `allow_redirect=true` in the sealed isolation contract and an exact
 authorization reference. A future real implementation must use a separate
 namespace-local executor and prove route/DNS/host-firewall preservation. No
 redirect command is supplied or executed by Shot 1.
+
+The implementation must not guess between nftables `redirect` and `dnat`.
+The upstream [nftables manual](https://netfilter.org/projects/nftables/manpage.html)
+states that both are valid only in NAT chains; `redirect` rewrites a
+destination to the local host while `dnat` changes the destination address.
+The exact choice depends on the approved namespace topology, listener address
+and return path, which are not authorized in this rootless increment.
+
+## Stage-B stop and recovery
+
+If any identity, ownership, watchdog, journal, route, filter, timeout or
+cleanup check is uncertain, stop the experiment. Do not issue a broad host
+firewall flush or delete an unqualified table. Use only the exact owned-object
+rollback recorded in the signed authorization, then verify object absence,
+three-of-three connectivity recovery and host-state equality. Preserve the
+failed attempt and mark the qualification `INCONCLUSIVE` or `BLOCKED`.
