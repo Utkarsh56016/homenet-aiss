@@ -1,8 +1,16 @@
 # Final report handoff index
 
+## Current release checkpoint — 2026-12-05
+
+- Canonical `main`: `905657a69059aff585d85bb278e755f738d25139` (M6 PR #23 merged).
+- M0–M5: scoped engineering closure; M5-L3 remains inconclusive.
+- M6: `PASS_WITH_DOCUMENTED_LIMITATIONS`, read-only/rootless dashboard release.
+- Full M6 suite count: UNRECONCILED pending raw pytest log (618 collected vs result categories reported as 619 in one acceptance record).
+- Start with [repository audit](../REPOSITORY_AUDIT_20261205.md), [M6 final acceptance](../m6/M6_FINAL_RELEASE_ACCEPTANCE_20261205.md), and [current teammate handoff](TEAMMATE_FINAL_REPORT_HANDOFF.md).
+
 ## Read first
 
-1. [HOMENET_AISS_COMPLETE_ENGINEERING_AND_RESULTS_HANDOFF.md](HOMENET_AISS_COMPLETE_ENGINEERING_AND_RESULTS_HANDOFF.md) — M5-complete engineering/results handoff
+1. [HOMENET_AISS_COMPLETE_ENGINEERING_AND_RESULTS_HANDOFF.md](HOMENET_AISS_COMPLETE_ENGINEERING_AND_RESULTS_HANDOFF.md) — M5 engineering/results handoff; use the current M6 release checkpoint above for final project status
 2. [TEAMMATE_FINAL_REPORT_HANDOFF.md](TEAMMATE_FINAL_REPORT_HANDOFF.md)
 3. [EXECUTIVE_SUMMARY.md](EXECUTIVE_SUMMARY.md)
 4. [ACCEPTANCE_MATRIX.md](ACCEPTANCE_MATRIX.md)

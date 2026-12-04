@@ -1,6 +1,8 @@
 # M6 Dashboard Implementation Acceptance
 
-Status: `ENGINEERING_READY_FOR_DASHBOARD_HANDOFF`
+Status: `MERGED_ACCEPTED_WITH_DOCUMENTED_LIMITATIONS` (final release accepted by PR #23; see `M6_FINAL_RELEASE_ACCEPTANCE_20261205.md`)
+> **Release note — 2026-12-05:** This implementation report is retained as the incremental M6 delivery record. The final M6 audit was merged to `main` by PR #23 at `905657a69059aff585d85bb278e755f738d25139`. The controlling final decision is in [M6_FINAL_RELEASE_ACCEPTANCE_20261205.md](M6_FINAL_RELEASE_ACCEPTANCE_20261205.md). M6 is accepted only as rootless/read-only dashboard engineering; live capture, detector effectiveness and autonomous enforcement remain outside this acceptance.
+
 
 Implementation baseline: `e736205c5634cfbae638c09e4c1e0179403e0f83` (normal
 merge of current `origin/main`); final audit amendments are recorded in

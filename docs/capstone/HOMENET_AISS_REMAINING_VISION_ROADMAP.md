@@ -1,11 +1,23 @@
 # HomeNet-AiSS — Remaining Vision and Milestone Control
 
-> **Current checkpoint, 2026-12-05:** The milestone statuses and M6-not-started statements below describe the earlier execution plan. See [Current Control Status](CURRENT_CONTROL_STATUS_20261205.md): M0–M5 engineering scoped-closed, M5 L3 inconclusive, M6 audit complete and owner-approved dashboard implementation on a separate branch in progress but not accepted. Research findings and safety gates are unchanged.
+> **Current checkpoint, 2026-12-05:** M0–M5 engineering is scoped-closed with M5-L3 RATE_LIMIT inconclusive. M6 dashboard engineering is complete and merged to `main` by PR #23 at `905657a69059aff585d85bb278e755f738d25139`, with `PASS_WITH_DOCUMENTED_LIMITATIONS` (rootless/read-only scope). The next project work is final report evidence reconciliation and controlled panel-demo preparation—not another dashboard implementation sprint. Scientific gates remain unchanged: RQ1 H1 NOT_SUPPORTED; RQ2 H2 SUPPORTED within the governed offline evaluation; RQ3 DEFERRED/NO-GO; RQ4 descriptive x86_64 results; B6-B2 NO-GO; detector effectiveness and genuine detector-triggered containment NOT_VALIDATED; production enforcement NOT_AUTHORIZED. The exact M6 full-suite count is unresolved (618 collected versus reported category totals summing to 619); see [Repository Audit](REPOSITORY_AUDIT_20261205.md).
 
-**Decision date:** 2026-12-04  
-**Status:** ACTIVE ENGINEERING CONTINUATION ROADMAP (not a research-gate approval)  
+**Decision date:** 2026-12-05  
+**Status:** engineering milestones M0–M6 shipped within their scoped acceptance boundaries; research and operational qualification gates remain open where explicitly stated  
 **Target:** Linux x86_64 laptop demonstration; no Jetson/JetPack/ARM64 deployment  
-**Read with:** `.planning/STATE.md`, `.planning/ROADMAP.md`, research methodology/gates, `docs/capstone/final-report/ACCEPTANCE_MATRIX.md` and `LIMITATIONS.md`.
+**Read with:** [Current Control Status](CURRENT_CONTROL_STATUS_20261205.md), [Control Repository Index](CONTROL_REPO_INDEX.md), `.planning/STATE.md`, research methodology/gates, [report acceptance matrix](final-report/ACCEPTANCE_MATRIX.md) and [limitations](final-report/LIMITATIONS.md).
+
+## Current milestone status
+
+| ID | Milestone | Current decision | Important boundary |
+|---|---|---|---|
+| M0 | Observability, service reliability and evidence control | **SCOPED ENGINEERING CLOSED** | Historical frozen-artifact/workload test failures remain classified; no artifact regeneration |
+| M1 | Operational detector path and supervised defence boundary | **ENGINEERING/ACTION-LAYER SCOPE ACCEPTED** | Detector effectiveness and genuine detector-triggered containment NOT_VALIDATED |
+| M2 | Deception and namespace DNAT | **SCOPED ACTION-LAYER/DECEPTION ACCEPTED** | No public exposure, detector coupling or deception-ground-truth claim |
+| M3 | Governed adaptation barrier | **ENGINEERING BARRIER PASS; RQ3 DEFERRED/NO-GO** | No approved adaptation experiment or model update |
+| M4 | Nonadaptive closed-loop integration | **ROOTLESS INTEGRATION PASS** | Does not qualify production worker or autonomous containment |
+| M5 | Systems benchmarks and live qualification | **SCOPED: ROOTLESS PASS; L1 PASS/RESOURCE PARTIAL; L2 PASS; L3 INCONCLUSIVE; L4 PASS; L5 PASS** | L3 counters do not establish rate limiting; no detector-effectiveness claim |
+| M6 | Read-only operational dashboard | **PASS_WITH_DOCUMENTED_LIMITATIONS; MERGED TO MAIN** | Rootless/replay-backed dashboard; live capture and production enforcement not qualified |
 
 ## Non-negotiable end state
 
@@ -13,7 +25,7 @@ HomeNet-AiSS is **not complete** merely because an operational anomaly monitor, 
 
 **Source priority:** The research roadmap/gates control scientific methodology, RQs and claims; this file controls the *remaining engineering delivery sequence*. Existing frozen outcomes and immutable experiments are not reopened by engineering milestones.
 
-## Verified/reported engineering baseline (2026-12-04)
+## Historical engineering baseline (2026-12-04; superseded by the current milestone table above)
 
 - Branch `feat/issue16-operational-complete`; observability baseline commit `7cbc5be1fe197d5d8e249e6432f72932369a6f70`; M0 report/evidence cleanup commit `e1ed1818603ab01fc36849750542eb4168e7e44a`. Verify current HEAD and latest Codex evidence before the next phase; this is not a fixed future HEAD.
 - Stage-A bounded live packet capture: previously qualified.
@@ -36,7 +48,7 @@ HomeNet-AiSS is **not complete** merely because an operational anomaly monitor, 
 - Frozen canonical 115-feature B6-B2: **NO-GO**; never silently reconnect it to the independent 18-feature operational model.
 - Research RQ1: H1 NOT_SUPPORTED; RQ2: H2 SUPPORTED; RQ4 findings closed; RQ3 adaptation DEFERRED and requires separate protocol approval.
 
-## Ordered remaining milestones
+## Historical milestone plan and original exit criteria
 
 | ID | Milestone | Entry | Exit evidence / acceptance | Status |
 |---|---|---|---|---|
@@ -48,9 +60,9 @@ HomeNet-AiSS is **not complete** merely because an operational anomaly monitor, 
 | **M5** | Reproducible research/systems evaluation and reporting | Relevant experiments approved and implemented | IDs, commits, configs, seeds, artifact/data hashes, raw output, held-out evaluation, baselines and ablations, CPU/RAM/throughput/latency/drop/recovery metrics, statistics, figure scripts and claim-to-evidence ledger | **PARTIAL: ROOTLESS PASS_SCOPED + L1 INGESTION PASS_SCOPED; L2–L5 BLOCKED** |
 | **M6** | Dashboard and laptop physical demo | Stable truth-preserving operational APIs; tested functionality | Real status for capture/model/actions/watchdog/honeypot/adaptation, clear LIVE/REPLAY/SIMULATED/UNKNOWN badges; verified laptop + M5StickC Plus2/hotspot topology and repeatable demo; no fabricated alerts | **NOT STARTED** |
 
-Milestones can deliver a **partial or negative result**; do not declare PASS where gates remain BLOCKED/NOT_VALIDATED. Dashboard design may proceed with stable APIs, but cannot substitute for M1–M5 implementation and validation. The active **batched Codex execution order** is specified below; all individual milestone acceptance gates remain independent.
+Milestones can deliver a **partial or negative result**; do not declare PASS where gates remain BLOCKED/NOT_VALIDATED. Dashboard engineering is now merged; it does not substitute for unresolved M1/M5 detector-effectiveness or live-source research validation. The active **batched Codex execution order** is specified below; all individual milestone acceptance gates remain independent.
 
-## Binding Codex execution workflow (approved 2026-12-04)
+## Historical Codex implementation workflow (approved 2026-12-04; batches now delivered)
 
 **Delivery batches:** **M0 → [M1 + M2] → [M3 + M4] → [M5 + M6].** One Codex master prompt per paired batch, with an internal sequence and separately recorded results for each milestone. The brackets indicate a **shared engineering workstream**, not scientific approval, unconditional dependency removal, or permission to bypass safety gates.
 

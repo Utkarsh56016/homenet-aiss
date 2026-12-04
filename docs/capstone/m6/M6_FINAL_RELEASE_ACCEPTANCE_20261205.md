@@ -93,3 +93,24 @@ not zero.
 This is a release-ready rootless dashboard/runtime increment for owner review.
 It is not a live-source qualification, scientific detector validation, or
 production enforcement approval.
+
+---
+
+## Repository audit addendum — 2026-12-05
+
+PR #23 merged this M6 final release into `main` at
+`905657a69059aff585d85bb278e755f738d25139`. The engineering decision remains
+`M6_FINAL_ENGINEERING_RELEASE = PASS_WITH_DOCUMENTED_LIMITATIONS`.
+
+**Full-suite arithmetic discrepancy:** this report records 618 collected tests
+and 580 passed / 38 failed / 1 skipped. The outcome categories sum to 619.
+The PR description and an earlier current-control snapshot instead record
+579 passed / 38 failed / 1 skipped, which sums to 618. Neither value is silently
+substituted here. The exact raw pytest output from the final M6 checkout must
+be retrieved and checked before a definitive total is used in the final report.
+Until then, cite the focused M6/runtime result (131 passed, 1 warning) separately
+and label the full-suite count UNRECONCILED.
+
+This audit did not rerun tests or modify frozen artifacts, research findings,
+thresholds, raw evidence or host state. All original acceptance outputs remain
+preserved as recorded.

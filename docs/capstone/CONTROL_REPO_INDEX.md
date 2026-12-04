@@ -1,14 +1,16 @@
 # HomeNet-AiSS — Control Repository Index and Operating Contract
 
-> **Current checkpoint, 2026-12-05:** [Current Control Status](CURRENT_CONTROL_STATUS_20261205.md) supersedes this document's earlier M0-in-progress, M5 pending, feature-branch and sudo-cleanup-pending statements. PR #18 has merged into `main`; M0–M5 is scoped-closed with L3 inconclusive and M6 implementation is underway separately, not accepted. The temporary unrestricted sudo rule was removed according to [M1–M5 closure](M1_M5_FINAL_ENGINEERING_CLOSURE_20261205.md). The detailed 2026-12-04 state below remains historical context.
+> **Current checkpoint, 2026-12-05:** PR #23 merged the M6 final dashboard release into `main` at `905657a69059aff585d85bb278e755f738d25139`. M0–M5 engineering is scoped-closed with M5-L3 RATE_LIMIT inconclusive; M6 is `PASS_WITH_DOCUMENTED_LIMITATIONS` as a rootless, read-only dashboard release. RQ1/RQ2/RQ4 findings remain frozen, RQ3 is deferred/NO-GO, B6-B2 remains NO-GO, detector effectiveness and genuine detector-triggered containment are NOT_VALIDATED, and production enforcement remains NOT_AUTHORIZED. See [Current Control Status](CURRENT_CONTROL_STATUS_20261205.md) and [Repository Audit](REPOSITORY_AUDIT_20261205.md).
 
-**Effective:** 2026-12-04  
-**Active delivery:** Linux x86_64 laptop only; original autonomous defence + deception + governed adaptation vision remains in scope  
-**Current development gate:** **M3 engineering barrier and M4 rootless nonadaptive integration delivered; RQ3 adaptation and privileged detector-triggered containment remain gated.** M0 closeout remains an engineering result with the documented 33 frozen-input failures and local-only verification of ignored raw evidence.
-**Source branch:** `feat/issue16-operational-complete`; always verify live HEAD before new work.
+**Effective:** 2026-12-05  
+**Active delivery:** Linux x86_64 laptop; final report and panel-demo preparation. No Jetson deployment.  
+**Current engineering gate:** M0–M5 scoped closure and M6 merged engineering release; M5-L3 remains inconclusive.  
+**Canonical source branch:** `main`; verify live HEAD before every task.  
+**Historical implementation branch:** `feat/issue16-operational-complete`; do not assume it is the current integration ref.
 
 ## What to read first (in order)
 
+| 0. Latest repository audit | [REPOSITORY_AUDIT_20261205.md](REPOSITORY_AUDIT_20261205.md) | Current GitHub HEAD, architecture inventory, control drift, open PR/issues, test-count discrepancy and local verification actions |
 | Authority | File | What it controls |
 |---|---|---|
 | 1. Scientific | Project research roadmap and approved `research/gates/` research contracts | RQs, hypotheses, datasets, thresholds, experimental validity, publication claims, RQ3 deferral. Frozen findings cannot be changed by engineering convenience |
@@ -22,7 +24,20 @@
 
 **Control audit:** [CONTROL_AUDIT_20261204.md](CONTROL_AUDIT_20261204.md) records reviewed surfaces, conflicts and corrections. It is a documentation audit, not a new test run.
 
-## Current verified engineering boundary (not a completion declaration)
+## Latest M0–M6 engineering status
+
+- M0–M4: scoped backend/runtime engineering acceptance is recorded in their dated acceptance reports.
+- M5 rootless benchmark: `PASS_SCOPED_ROOTLESS_ENGINEERING`; M5-L1 ingestion: `PASS_SCOPED_INGESTION; RESOURCE_PARTIAL`.
+- M5-L2 BLOCK: `PASS_ACTION_LAYER`; M5-L3 RATE_LIMIT: `INCONCLUSIVE_KERNEL_COUNTERS`; M5-L4 DNAT/deception: `PASS_ACTION_LAYER_AND_DECEPTION`; M5-L5 controller crash: `PASS_CONTROLLER_CRASH_RECOVERY`.
+- M6 dashboard: `PASS_WITH_DOCUMENTED_LIMITATIONS`, merged to `main` by PR #23. Seven read-only views, bounded SQLite metric history, provenance-safe event pagination and responsive browser acceptance are documented in the final M6 report.
+- M6 focused/runtime selection: 131 passed. Full-suite count is currently unreconciled: M6 acceptance says 618 collected / 580 passed / 38 failed / 1 skipped, while the PR/control snapshot says 579 / 38 / 1. Do not publish a definitive count until the raw pytest log is checked.
+- Research/operational gates remain separate: RQ3 DEFERRED/NO-GO; B6-B2 NO-GO; detector effectiveness NOT_VALIDATED; genuine detector-triggered containment NOT_VALIDATED; production enforcement NOT_AUTHORIZED.
+
+The detailed GitHub tree, branch/PR inventory and documentation-drift findings are in [REPOSITORY_AUDIT_20261205.md](REPOSITORY_AUDIT_20261205.md).
+
+## Historical M0–M4 engineering boundary snapshot
+
+The following older entries are retained for implementation provenance; later M5/M6 acceptance and current control status supersede their earlier "next milestone" wording.
 
 - Bounded live source observed and scoped isolated-lab nftables BLOCK and tc RATE_LIMIT were individually qualified. The independent BLOCK controller-death containment interval remains **INCONCLUSIVE**.
 - A separately versioned 18-feature Isolation Forest runtime, policy *proposals*, supervised operator lifecycle, model artifact integrity checks, SQLite and versioned read-only API/metrics exist and have rootless test evidence.
@@ -71,13 +86,10 @@ No Jetson deployment; no uncontrolled host LAN/Internet mutation; no ARP spoofin
 
 **This index summarizes current control decisions; it is not an operator authorization, a grant of research approval, or a claim that the full vision has passed.**
 
-## Temporary passwordless sudo — mandatory final closeout
+## Host privilege status
 
-**OPEN SECURITY CLEANUP REQUIREMENT (2026-12-04):** The operator reports enabling `NOPASSWD: ALL` for Linux account `mishaz` temporarily to unblock HomeNet-AiSS privileged lab testing. This is a user-reported host configuration, **not verified by this repository review**, not a security recommendation, and **not authorization to bypass experiment-specific safety/identity/watchdog/rollback gates**.
+The M1–M5 closure preserves evidence that the temporary unrestricted passwordless sudo rule was removed and that noninteractive sudo was denied at that historical cleanup checkpoint. The M6 final acceptance could not inspect current `/etc/sudoers.d` contents without privilege and therefore records `HOST_SUDO_CURRENT_STATE=UNVERIFIED`. Do not state that the host's present sudoers state is verified from the historical cleanup record, and do not re-enable unrestricted passwordless sudo.
 
-**Mandatory reminder at HomeNet-AiSS project completion (M6/final delivery), and preferably immediately after privileged lab testing:** remind the operator to revoke unrestricted passwordless sudo. Codex/final handoff must make this a visible, unresolved security checklist item until **operator-supplied host evidence** verifies removal.
+Any future privileged lab action still requires its exact action-specific scope, owner, namespace/interface identity, TTL, watchdog, rollback and host-baseline evidence. This repository audit did not run privileged operations.
 
-**Required closeout:** identify the exact active rule and its origin via a privileged, reviewed sudoers inspection; remove/comment **only the temporary unrestricted rule**, leaving unrelated sudo policies unchanged; validate sudoers syntax with `visudo -c`; verify `sudo -k` then `sudo -n true` is denied (or otherwise proves unrestricted passwordless root is no longer available); record the sanitized verification result and timestamp. Do not copy sudoers contents, secrets, passwords, or sensitive host configuration into the public repo. If another independently permitted NOPASSWD rule makes `sudo -n true` succeed, document the specific rule/verification limitation rather than falsely marking cleanup passed.
-
-**Gate:** `HOST_UNRESTRICTED_NOPASSWD_REMOVAL` = `PENDING_OPERATOR_VERIFICATION`. Final project-security closeout cannot be marked PASS until this is resolved. This is distinct from, and must not alter, scientific experiment acceptance or historical results.
-
+**Control boundary:** This index is not an operator authorization, a grant of research approval, or a claim that the full autonomous-defence vision has passed.

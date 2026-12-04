@@ -1,20 +1,20 @@
-> **Current milestone checkpoint, 2026-12-05:** The earlier phase and M0-in-progress entries below are historical; the active state is in [Current Control Status](../docs/capstone/CURRENT_CONTROL_STATUS_20261205.md). M0–M5 engineering is scoped-closed with L3 inconclusive, and M6 dashboard work is underway, not yet accepted. No research/privileged gate changed.
+> **Current milestone checkpoint, 2026-12-05:** PR #23 merged M6 into `main` at `905657a69059aff585d85bb278e755f738d25139`. M0–M5 engineering is scoped-closed with M5-L3 inconclusive; M6 is `PASS_WITH_DOCUMENTED_LIMITATIONS` within the rootless/read-only scope. The current project state is in [Current Control Status](../docs/capstone/CURRENT_CONTROL_STATUS_20261205.md) and [Repository Audit](../docs/capstone/REPOSITORY_AUDIT_20261205.md). Research gates are unchanged.
 
-> **ACTIVE EXECUTION AMENDMENT — 2026-11-29 (laptop-only capstone).** The original phase descriptions below are retained as historical planning context. Physical Jetson Nano deployment and benchmarking are no longer active acceptance requirements because the project owner reports faulty hardware. The controlling execution plan is [Laptop-only controlled testbed roadmap](../docs/capstone/LAPTOP_ONLY_CONTROLLED_TESTBED_ROADMAP.md); the decision/rationale is in [Hardware scope change](../docs/capstone/HARDWARE_SCOPE_CHANGE_2026-11-29.md). Existing RQ results remain frozen; this is not a B6-B2 or synthetic OOD approval. The next task is **S1 non-destructive laptop preflight**, not implementation of live model inference. No active network topology has yet been validated.
+> **HISTORICAL SCOPE AMENDMENT — 2026-11-29 (laptop-only capstone).** The original phase descriptions below are retained as historical planning context. Physical Jetson Nano deployment and benchmarking are not active acceptance requirements. The controlling target is the Linux x86_64 laptop; see [Laptop-only controlled testbed roadmap](../docs/capstone/LAPTOP_ONLY_CONTROLLED_TESTBED_ROADMAP.md) and [Hardware scope change](../docs/capstone/HARDWARE_SCOPE_CHANGE_2026-11-29.md). Later M0–M6 delivery and current gates are summarized above and in Current Control Status.
 
 ---
 
 # Roadmap: HomeNet-AiSS
 
-> **CURRENT ENGINEERING CONTINUATION (2026-12-04):** See [HomeNet-AiSS Remaining Vision Roadmap](../docs/capstone/HOMENET_AISS_REMAINING_VISION_ROADMAP.md) for active M0–M6 milestones: observability/evidence, detector + autonomous defence, isolated deception, gated adaptation, closed-loop integration, evaluation, dashboard + laptop IoT demo. **Jetson deployment is cancelled for the current deliverable.** This historical GSD research roadmap remains preserved, including frozen findings and RQ3's deferred gate. Do not treat historical Jetson targets below as current delivery requirements.
+> **CURRENT DELIVERY STATUS (2026-12-05):** M0–M5 scoped engineering closure and M6 dashboard release are complete and merged. Remaining work is report/test-count reconciliation, evidence packaging and panel-demo preparation, while research gates remain unchanged. The detailed engineering matrix is in [Remaining Vision Roadmap](../docs/capstone/HOMENET_AISS_REMAINING_VISION_ROADMAP.md). Historical phase descriptions below are preserved for provenance, not as current implementation tasks.
 
-**CURRENT CODEX WORKFLOW:** M0 closeout → one combined M1+M2 implementation/testing shot → one combined M3+M4 implementation/testing shot → one combined M5+M6 evaluation/dashboard/demo shot. Each milestone has an independent acceptance gate; RQ3 remains research-gated and privileged actions require case-specific operator approval.
+**HISTORICAL CODEX BATCH PLAN:** M0 → [M1+M2] → [M3+M4] → [M5+M6] has been executed. Each milestone retains its own acceptance gate. Any new work must start from current `main`, inspect existing state, and avoid reopening frozen research or privileged gates.
 
-**CURRENT CONTROL INDEX:** [docs/capstone/CONTROL_REPO_INDEX.md](../docs/capstone/CONTROL_REPO_INDEX.md). Historical Phase 0–6 statuses and Jetson wording below are preserved as originally documented, not new assignments. M0 is **IN PROGRESS**.
+**CURRENT CONTROL INDEX:** [docs/capstone/CONTROL_REPO_INDEX.md](../docs/capstone/CONTROL_REPO_INDEX.md). Historical Phase 0–6 statuses and Jetson wording below are preserved as originally documented, not new assignments. M0–M6 engineering is shipped within scoped acceptance; open research and live-operational gates remain explicit.
 
 ## Overview
 
-HomeNet-AiSS moves from a hard research lock to traceable foundations, validated observation, a frozen offline policy comparison, controlled network actuation, separately gated deception/adaptation, and final Jetson evidence. An engineering increment can ship only after its acceptance criteria pass; that status never implies a research gate passed, a hypothesis was supported, or a capstone claim was validated.
+HomeNet-AiSS moves from a hard research lock to traceable foundations, offline policy evaluation, bounded laptop observation, separately authorized action-layer qualification, deception/adaptation barriers, systems evaluation and final reporting. An engineering increment can ship only after its acceptance criteria pass; that status never implies a research gate passed, a hypothesis was supported, or a capstone claim was validated.
 
 ## Phases
 

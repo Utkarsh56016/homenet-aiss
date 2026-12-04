@@ -6,9 +6,9 @@ current_phase: B6B1
 current_phase_name: clean-room-afterimage-core-reference-parity
 status: B6B1_AFTERIMAGE_CORE_REFERENCE_PARITY_ACCEPTED
 stopped_at: Phase B6-B1 Clean-Room AfterImage Core Reference Parity Accepted (B6-B2 Awaiting Human Authorization)
-last_updated: "2026-08-20T18:57:00.000000+00:00"
-last_activity: 2026-08-20
-last_activity_desc: Completed Phase B6-B1 clean-room AfterImage core implementation and independent reference oracle parity validation. 674 primitive comparisons evaluated against the corrected oracle within the predeclared tolerance. Status B6B1_AFTERIMAGE_CORE_REFERENCE_PARITY_ACCEPTED.
+last_updated: "2026-12-05T23:59:00.000000+05:30"
+last_activity: 2026-12-05
+last_activity_desc: Repository control refresh after PR #23 merged M6 into main. Current delivery milestone M6_FINAL_ENGINEERING_RELEASE_MERGED; M0-M5 scoped engineering closure retained; research and live operational gates unchanged. Legacy GSD research phase B6-B1 remains a historical phase snapshot.
 progress:
   total_phases: 12
   completed_phases: 6
@@ -17,6 +17,39 @@ progress:
 ---
 
 # Project State: HomeNet-AiSS
+
+## Current authoritative delivery state — 2026-12-05
+
+**Canonical branch:** `main`  
+**Canonical HEAD:** `905657a69059aff585d85bb278e755f738d25139`  
+**Latest integrated increment:** PR #23 — M6 final dashboard release audit and hardening.  
+**Current delivery milestone:** `M6_FINAL_ENGINEERING_RELEASE_MERGED`.
+
+| Area | Current decision |
+|---|---|
+| M0–M4 | Scoped backend/runtime engineering acceptance preserved in dated records |
+| M5 rootless | `PASS_SCOPED_ROOTLESS_ENGINEERING` |
+| M5-L1 ingestion | `PASS_SCOPED_INGESTION; RESOURCE_PARTIAL` |
+| M5-L2 BLOCK | `PASS_ACTION_LAYER` |
+| M5-L3 RATE_LIMIT | `INCONCLUSIVE_KERNEL_COUNTERS` |
+| M5-L4 DNAT/deception | `PASS_ACTION_LAYER_AND_DECEPTION` |
+| M5-L5 controller crash | `PASS_CONTROLLER_CRASH_RECOVERY` |
+| M6 dashboard | `PASS_WITH_DOCUMENTED_LIMITATIONS`; merged to main; read-only/rootless scope |
+| RQ1 | H1 NOT_SUPPORTED |
+| RQ2 | H2 SUPPORTED within governed offline evaluation |
+| RQ3 | DEFERRED / NO-GO |
+| RQ4 | Descriptive x86_64 operating-envelope findings |
+| B6-B2 | NO-GO |
+| Operational detector effectiveness | NOT_VALIDATED |
+| Genuine detector-triggered containment | NOT_VALIDATED |
+| Production enforcement | NOT_AUTHORIZED |
+
+**Test-count reconciliation:** M6 final acceptance records 618 collected and 580 passed / 38 failed / 1 skipped, which sums to 619. The PR body and earlier control snapshot say 579 / 38 / 1, which sums to 618. The raw pytest log must be inspected before publishing a definitive total. The 131-test M6 focused/runtime selection is reported as passing.
+
+**Next work:** verify the raw M6 test log and update report material; finalize the teammate report handoff; prepare a repeatable, evidence-accurate panel demo. Do not reopen dashboard implementation without a demonstrated defect or approved requirement.
+
+**Legacy GSD note:** The YAML `current_phase: B6B1` and the chronological entries below preserve the older research-phase tracker. They are not the current M0–M6 delivery status or an instruction to restart B6-B2. The active control entrypoints are [CONTROL_REPO_INDEX.md](../docs/capstone/CONTROL_REPO_INDEX.md), [CURRENT_CONTROL_STATUS_20261205.md](../docs/capstone/CURRENT_CONTROL_STATUS_20261205.md), [HOMENET_AISS_REMAINING_VISION_ROADMAP.md](../docs/capstone/HOMENET_AISS_REMAINING_VISION_ROADMAP.md), and [REPOSITORY_AUDIT_20261205.md](../docs/capstone/REPOSITORY_AUDIT_20261205.md).
+
 
 > **V2 REAL HELD-OUT BENIGN TEST NEGATIVE (2026-12-02):** Hash-verified new owned-lab sessions yielded 33 train / 27 validation / 28 held-out benign eligible `LAB_WINDOW_V2` windows. Frozen `knn5_v2` artifact `aaf5b281dd55dcd6908b49ae0885cc06d7c5c5e65d74568802b3dbbc440a7789`, threshold `1.0736794584013813`, flagged **10/28 benign windows (35.7%)**. Uploaded PCAP/feature inspection and independent scoring reconstruction identify confounded rate/payload training coverage (legitimate `[10,0.5,58,1]` absent from train/validation) as likely mechanism. This **blocks automatic ML-triggered containment**; freeze V2 and design independent prospective full-factorial benign coverage with new validation/test, no test-set tuning. [Forensic record](../docs/capstone/inspection/LAB_WINDOW_V2_FIRST_BENIGN_HELDOUT_NEGATIVE_RESULT_2026-12-02.md).
 
