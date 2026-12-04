@@ -9,6 +9,7 @@ from typing import Any
 
 from homenet_aiss.ingestion.packet_types import PacketMetadata
 from homenet_aiss.operational_v1.pipeline import OperationalDecision, OperationalPipeline
+from homenet_aiss.operational_v1.metrics import OperationalMetrics
 
 
 class RuntimeState(str, Enum):
@@ -23,10 +24,12 @@ class RuntimeState(str, Enum):
 class OperationalRuntime:
     """Queue-backed lifecycle wrapper; it never opens sockets or dispatches actions."""
 
-    def __init__(self, pipeline: OperationalPipeline, *, queue_size: int = 1024) -> None:
+    def __init__(self, pipeline: OperationalPipeline, *, queue_size: int = 1024,
+                 metrics: OperationalMetrics | None = None) -> None:
         if queue_size < 1:
             raise ValueError("queue_size must be positive")
         self.pipeline = pipeline
+        self.metrics = metrics or pipeline.metrics
         self.queue_size = queue_size
         self._queue: queue.Queue[PacketMetadata | None] = queue.Queue(maxsize=queue_size)
         self._thread: threading.Thread | None = None
@@ -57,6 +60,7 @@ class OperationalRuntime:
             "enforcement_status": "NOT_AUTHORIZED",
             "action_executor": "SIMULATED_ACTION_GATEWAY",
             "watchdog_status": "NOT_AUTHORIZED",
+            "metrics": self.metrics.snapshot(),
         }
 
     def start(self) -> None:
@@ -81,12 +85,17 @@ class OperationalRuntime:
             if self._state != RuntimeState.RUNNING:
                 raise RuntimeError(f"cannot submit while runtime is {self._state.value}")
             self.submitted_packets += 1
+            self.metrics.increment("submitted_packets")
         try:
             self._queue.put_nowait(packet)
+            depth = self._queue.qsize()
+            self.metrics.gauge("queue_depth", depth)
+            self.metrics.gauge_max("queue_high_water", depth)
             return True
         except queue.Full:
             with self._lock:
                 self.dropped_packets += 1
+                self.metrics.increment("application_queue_drops")
             return False
 
     def stop(self, *, timeout: float = 5.0) -> list[OperationalDecision]:
@@ -125,6 +134,10 @@ class OperationalRuntime:
                         return
                     self._decisions.extend(self.pipeline.ingest(packet))
                     self.processed_packets += 1
+                    self.metrics.increment("processed_packets")
+                    self.metrics.gauge("queue_depth", self._queue.qsize())
+                    if packet.parse_status == "PARSE_ERROR":
+                        self.metrics.increment("parse_errors")
                 finally:
                     self._queue.task_done()
         except BaseException as exc:

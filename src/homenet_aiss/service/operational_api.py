@@ -31,7 +31,14 @@ def create_operational_app(runtime_dir: Path | str = "runtime_data") -> FastAPI:
         path = root / "service-state.json"
         try:
             value = json.loads(path.read_text(encoding="utf-8"))
-            return value if isinstance(value, dict) else {}
+            result = value if isinstance(value, dict) else {}
+            try:
+                metrics = json.loads((root / "metrics.json").read_text(encoding="utf-8"))
+                if isinstance(metrics, dict):
+                    result["metrics"] = metrics
+            except (OSError, ValueError):
+                result.setdefault("metrics", {"status": "UNAVAILABLE"})
+            return result
         except (OSError, ValueError):
             return {}
     if static_dir.is_dir():
@@ -59,6 +66,10 @@ def create_operational_app(runtime_dir: Path | str = "runtime_data") -> FastAPI:
         state = runtime_state()
         runtime = state.get("runtime") if isinstance(state.get("runtime"), dict) else {}
         capture = state.get("capture") if isinstance(state.get("capture"), dict) else {}
+        metrics = state.get("metrics") if isinstance(state.get("metrics"), dict) else {}
+        metric_counters = metrics.get("counters") if isinstance(metrics.get("counters"), dict) else {}
+        metric_gauges = metrics.get("gauges") if isinstance(metrics.get("gauges"), dict) else {}
+        metric_last = metrics.get("last") if isinstance(metrics.get("last"), dict) else {}
         return {
             "schema": "HOMENET_AISS_OPERATIONAL_HEALTH_V1",
             **store.health(),
@@ -75,12 +86,20 @@ def create_operational_app(runtime_dir: Path | str = "runtime_data") -> FastAPI:
             "capture_interface": state.get("capture_interface"),
             "capture_filter": state.get("capture_filter"),
             "packet_counts": {
-                "submitted": runtime.get("submitted_packets", capture.get("observed_packet_count")),
-                "processed": runtime.get("processed_packets", capture.get("observed_packet_count")),
-                "application_drops": runtime.get("dropped_packets", capture.get("ingestion_queue_drop_count")),
-                "kernel_drops": "UNKNOWN",
+                "submitted": metric_counters.get("submitted_packets", runtime.get("submitted_packets", capture.get("observed_packet_count"))),
+                "processed": metric_counters.get("processed_packets", runtime.get("processed_packets", capture.get("observed_packet_count"))),
+                "application_drops": metric_counters.get("application_queue_drops", runtime.get("dropped_packets", capture.get("ingestion_queue_drop_count"))),
+                "parse_errors": metric_counters.get("parse_errors", "UNKNOWN"),
+                "kernel_packets": metric_last.get("kernel_packets", "UNKNOWN"),
+                "kernel_drops": metric_last.get("kernel_drops", "UNKNOWN"),
             },
-            "active_feature_windows": "UNKNOWN",
+            "active_feature_windows": metric_gauges.get("active_feature_windows", "UNKNOWN"),
+            "metrics": metrics or {"status": "UNAVAILABLE"},
+            "queue_depth": metric_gauges.get("queue_depth", runtime.get("queue_depth", "UNKNOWN")),
+            "queue_high_water": metric_gauges.get("queue_high_water", "UNKNOWN"),
+            "last_observed_packet_timestamp_utc": metric_last.get("last_observed_packet_timestamp_utc"),
+            "last_processed_timestamp_utc": metric_last.get("last_processed_timestamp_utc"),
+            "last_successful_processing_timestamp_utc": metric_last.get("last_successful_processing_timestamp_utc"),
             "detector": {"score": None, "threshold": None},
             "policy": {"risk": None, "proposed_action": None},
             "authorization_state": "NOT_AUTHORIZED",

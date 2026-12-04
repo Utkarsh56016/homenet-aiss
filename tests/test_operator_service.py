@@ -108,3 +108,27 @@ def test_operational_api_reports_supervised_runtime_state(tmp_path):
     assert payload["model_status"] == "READY"
     assert payload["source_provenance"] == "REPLAY"
     assert payload["packet_counts"]["processed"] == 4
+
+
+def test_operational_api_reports_persisted_metrics_and_unknown_kernel_values(tmp_path):
+    (tmp_path / "service-state.json").write_text(json.dumps({
+        "state": "RUNNING", "mode": "passive-live", "model_status": "READY",
+        "source_provenance": "ACTUAL_LIVE", "capture_state": "RUNNING",
+        "runtime": {"queue_depth": 2},
+    }), encoding="utf-8")
+    (tmp_path / "metrics.json").write_text(json.dumps({
+        "schema": "HOMENET_AISS_OPERATIONAL_METRICS_V1",
+        "counters": {"submitted_packets": 9, "processed_packets": 8,
+                      "application_queue_drops": 1, "parse_errors": 0},
+        "gauges": {"queue_depth": 2, "queue_high_water": 4},
+        "last": {"kernel_packets": "UNKNOWN", "kernel_drops": "UNKNOWN",
+                 "capture_socket_ready": True},
+    }), encoding="utf-8")
+    payload = TestClient(create_operational_app(tmp_path)).get("/v1/operational/health").json()
+    assert payload["source_provenance"] == "ACTUAL_LIVE"
+    assert payload["packet_counts"] == {
+        "submitted": 9, "processed": 8, "application_drops": 1,
+        "parse_errors": 0, "kernel_packets": "UNKNOWN", "kernel_drops": "UNKNOWN",
+    }
+    assert payload["queue_high_water"] == 4
+    assert payload["metrics"]["last"]["capture_socket_ready"] is True

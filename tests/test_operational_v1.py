@@ -244,3 +244,21 @@ def test_uncertain_window_is_excluded_from_inference():
     assert pipeline.flush() == []
 
 
+def test_operational_metrics_are_bounded_and_traceable(tmp_path):
+    train, validation = _benign_rows()
+    detector = OperationalDetector()
+    detector.fit(train, validation)
+    store = OperationalEventStore(tmp_path / "metrics.sqlite3")
+    pipeline = OperationalPipeline(detector=detector, store=store)
+    pipeline.ingest(_packet(1000.0))
+    pipeline.ingest(_packet(1001.0, n=110))
+    assert len(pipeline.flush()) == 1
+    snapshot = pipeline.metrics.snapshot()
+    assert snapshot["counters"]["submitted_packets"] == 0
+    assert snapshot["counters"]["windows_emitted"] == 1
+    assert snapshot["counters"]["complete_windows"] == 1
+    assert snapshot["counters"]["database_commits"] == 1
+    assert snapshot["last"]["last_successful_processing_timestamp_utc"]
+    assert snapshot["latency"]["detector"]["count"] == 1
+
+

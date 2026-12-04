@@ -276,6 +276,7 @@ class LiveSniffer:
         self._consumer_thread: threading.Thread | None = None
         self._timer: threading.Timer | None = None
         self._sniffer_instance: Any = None
+        self._capture_ready = threading.Event()
 
         self.logger = CaptureLogger(
             output_path=self.output_log_path,
@@ -302,6 +303,14 @@ class LiveSniffer:
         """Return boolean indicator if capture session is actively running."""
         with self._lock:
             return self._running
+
+    @property
+    def capture_ready(self) -> bool:
+        """Whether the capture backend has completed its start barrier."""
+        return self._capture_ready.is_set()
+
+    def wait_capture_ready(self, timeout: float = 2.0) -> bool:
+        return self._capture_ready.wait(timeout)
 
     def _packet_callback(self, pkt: Any) -> None:
         """Producer callback invoked by Scapy AsyncSniffer on packet reception."""
@@ -439,6 +448,7 @@ class LiveSniffer:
                 self._sniffer_instance = self._sniffer_factory(**sniffer_kwargs)
                 if hasattr(self._sniffer_instance, "start"):
                     self._sniffer_instance.start()
+                self._capture_ready.set()
 
             # Start duration timer if bound specified
             if self.duration_seconds and self.duration_seconds > 0:
@@ -491,6 +501,7 @@ class LiveSniffer:
                         if error is None:
                             error = err
                 self._producer_done.set()
+                self._capture_ready.clear()
 
             if self._consumer_thread:
                 self._consumer_thread.join()

@@ -307,3 +307,21 @@ Rootless P0 lifecycle/model/API tests pass. All enforcement remains
 `SIMULATED_OFFLINE` and `NOT_AUTHORIZED`; the operational detector remains
 `NOT_VALIDATED` for effectiveness and the canonical B6-B2 gate remains
 NO-GO. See `docs/capstone/FINAL_P0_OPERATIONAL_ACCEPTANCE.md`.
+
+## Final observability stabilization and handoff (2026-12-04)
+
+Added bounded thread-safe operational metrics, explicit B5 backend-start
+readiness reporting, atomic metrics publication, and versioned read-only
+health/status schemas. The report handoff is under
+`docs/capstone/final-report/`, with a rootless synthetic overhead benchmark
+and generated F12 figure. Metrics distinguish application queue drops and
+unsupported kernel counters (`UNKNOWN`); they do not claim capture
+completeness or detector effectiveness.
+
+The scoped rootless verification command passed 173 tests. Three launcher tests
+remain blocked because the optional historical Torch dependency is absent in
+the minimal release environment; they are reported as environment blockers,
+not skipped. No privileged experiment was run in this increment. Detector
+effectiveness and genuine detector-triggered containment remain
+`NOT_VALIDATED`; the production worker is inactive and `NOT_AUTHORIZED`;
+canonical B6-B2 remains `NO-GO`.

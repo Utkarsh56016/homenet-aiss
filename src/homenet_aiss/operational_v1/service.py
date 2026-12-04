@@ -43,6 +43,7 @@ class RuntimeStateFile:
         self.runtime_dir = runtime_dir.resolve()
         self.runtime_dir.mkdir(parents=True, exist_ok=True)
         self.path = self.runtime_dir / "service-state.json"
+        self.metrics_path = self.runtime_dir / "metrics.json"
         self.log_path = self.runtime_dir / "service.log"
 
     def log(self, message: str) -> None:
@@ -65,6 +66,19 @@ class RuntimeStateFile:
             stream.flush()
             os.fsync(stream.fileno())
         os.replace(tmp, self.path)
+        directory = os.open(self.runtime_dir, os.O_RDONLY | os.O_DIRECTORY)
+        try:
+            os.fsync(directory)
+        finally:
+            os.close(directory)
+
+    def write_metrics(self, metrics: dict[str, object]) -> None:
+        tmp = self.metrics_path.with_name(f".{self.metrics_path.name}.{os.getpid()}.tmp")
+        with tmp.open("w", encoding="utf-8") as stream:
+            stream.write(json.dumps(metrics, sort_keys=True, indent=2) + "\n")
+            stream.flush()
+            os.fsync(stream.fileno())
+        os.replace(tmp, self.metrics_path)
         directory = os.open(self.runtime_dir, os.O_RDONLY | os.O_DIRECTORY)
         try:
             os.fsync(directory)
@@ -179,14 +193,23 @@ class OperationalService:
                     metadata_callback=self.runtime.submit,
                 )
                 self.sniffer.start()
+                if not self.sniffer.wait_capture_ready(timeout=2.0):
+                    raise RuntimeError("capture source readiness barrier did not complete")
                 self.state_file.write(state=RuntimeState.RUNNING.value, mode=cfg.mode,
                                       source_provenance="ACTUAL_LIVE", capture_state="RUNNING",
+                                      capture_session_id=self.sniffer.session_id,
+                                      capture_timestamp_origin="B5_APPLICATION_OBSERVATION_UTC",
+                                      capture_socket_ready=True,
                                       model_status="READY", action_mode="SIMULATED_OFFLINE",
                                       enforcement_status="NOT_AUTHORIZED")
             self.state_file.log("service ready")
+            last_metrics_write = 0.0
             while not self.stop_event.is_set():
                 if self.sniffer is not None and not self.sniffer.is_running:
                     break
+                if self.runtime is not None and time.monotonic() - last_metrics_write >= 1.0:
+                    self.state_file.write_metrics(self.runtime.readiness()["metrics"])
+                    last_metrics_write = time.monotonic()
                 time.sleep(0.2)
             self.state_file.write(state=RuntimeState.STOPPING.value, mode=cfg.mode,
                                   capture_state="STOPPING", model_status="READY",
@@ -196,6 +219,8 @@ class OperationalService:
             if self.runtime is not None:
                 self.runtime.stop()
             readiness = self.runtime.readiness() if self.runtime is not None else {}
+            if self.runtime is not None:
+                self.state_file.write_metrics(readiness["metrics"])
             capture = self.sniffer.session_record.model_dump() if self.sniffer is not None else None
             self.state_file.write(state=RuntimeState.STOPPED.value, mode=cfg.mode,
                                   capture_state="STOPPED", model_status="READY",

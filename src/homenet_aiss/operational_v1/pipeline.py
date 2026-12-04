@@ -14,6 +14,7 @@ from homenet_aiss.operational_v1.contracts import OperationalFeatureVector, Oper
 from homenet_aiss.operational_v1.detector import OperationalDetector
 from homenet_aiss.operational_v1.store import OperationalEventStore
 from homenet_aiss.operational_v1.policy import OPERATIONAL_POLICY_VERSION, OperationalRiskPolicy
+from homenet_aiss.operational_v1.metrics import OperationalMetrics, monotonic
 
 
 @dataclass(frozen=True)
@@ -38,26 +39,46 @@ class OperationalPipeline:
         store: OperationalEventStore | None = None,
         action_gateway: ActionGateway | None = None,
         policy: OperationalRiskPolicy | None = None,
+        metrics: OperationalMetrics | None = None,
     ) -> None:
         self.extractor = extractor or OperationalWindowExtractor()
         self.detector = detector or OperationalDetector()
         self.store = store
         self.action_gateway = action_gateway or ActionGateway(store=store)
         self.policy = policy or OperationalRiskPolicy()
+        self.metrics = metrics or OperationalMetrics()
 
     def ingest(self, packet: PacketMetadata) -> list[OperationalDecision]:
-        return self._evaluate(self.extractor.ingest(packet))
+        received = monotonic()
+        self.metrics.set_last("last_observed_packet_timestamp_utc", packet.timestamp_utc)
+        self.metrics.set_last("capture_session_id", packet.capture_session_id)
+        decisions = self._evaluate(self.extractor.ingest(packet))
+        self.metrics.gauge("active_feature_windows", len(getattr(self.extractor, "_windows", {})))
+        self.metrics.observe("metadata_to_window", monotonic() - received)
+        self.metrics.set_last("last_processed_timestamp_utc", datetime.now(timezone.utc).isoformat())
+        return decisions
 
     def flush(self) -> list[OperationalDecision]:
-        return self._evaluate(self.extractor.flush())
+        started = monotonic()
+        decisions = self._evaluate(self.extractor.flush())
+        self.metrics.gauge("active_feature_windows", len(getattr(self.extractor, "_windows", {})))
+        self.metrics.observe("metadata_to_window", monotonic() - started)
+        return decisions
 
     def _evaluate(self, vectors: list[OperationalFeatureVector]) -> list[OperationalDecision]:
         decisions: list[OperationalDecision] = []
         for vector in vectors:
+            evaluation_started = monotonic()
+            self.metrics.increment("windows_emitted")
+            self.metrics.increment("complete_windows" if vector.complete else "incomplete_windows")
             if not vector.complete:
                 continue
+            detector_started = monotonic()
             score = self.detector.score(vector.features)
+            self.metrics.observe("detector", monotonic() - detector_started)
+            policy_started = monotonic()
             risk = self.policy.evaluate(score=score.score, threshold=score.threshold)
+            self.metrics.observe("policy", monotonic() - policy_started)
             action = risk.action_proposed
             event_id = _stable_id(vector, score.model_version)
             action_id = "HN-AISS-ACTION-" + hashlib.sha256(f"{event_id}|{action}".encode()).hexdigest()[:24]
@@ -71,7 +92,10 @@ class OperationalPipeline:
                 action=requested_action,
                 execution_mode="SIMULATED_OFFLINE",
             )
+            action_started = monotonic()
             receipt = self.action_gateway.submit(action_request)
+            self.metrics.observe("action_dispatch", monotonic() - action_started)
+            self.metrics.increment("action_dispatches")
             now = datetime.now(timezone.utc).isoformat()
             receipt_id = "HN-AISS-OPS-RECEIPT-" + hashlib.sha256(event_id.encode()).hexdigest()[:20]
             record = {
@@ -118,6 +142,11 @@ class OperationalPipeline:
                 },
             }
             if self.store is not None:
+                db_started = monotonic()
                 self.store.append(record)
+                self.metrics.observe("database_commit", monotonic() - db_started)
+                self.metrics.increment("database_commits")
+            self.metrics.set_last("last_successful_processing_timestamp_utc", now)
+            self.metrics.observe("event_end_to_end", monotonic() - evaluation_started)
             decisions.append(OperationalDecision(event_id=event_id, record=record))
         return decisions
