@@ -38,7 +38,11 @@ def cleanup(*, namespace_inode: int, host_inode: int, owner: str, receipt: Path,
             output = _run([NSENTER, f"--net=/proc/self/fd/{fd}", "--", NFT, "-j", "-a", "-y", "list", "ruleset"], fd=fd)
             data = json.loads(output)
             objects = [item for item in data.get("nftables", []) if isinstance(item, dict) and "metainfo" not in item]
-            matching = [item for item in objects if item.get("table", {}).get("name") == table]
+            matching = []
+            for item in objects:
+                body = next(iter(item.values()), {}) if isinstance(item, dict) else {}
+                if isinstance(body, dict) and (body.get("name") == table or body.get("table") == table):
+                    matching.append(item)
             if not matching:
                 status = "OBJECT_ABSENCE_VERIFIED"
             else:
@@ -47,7 +51,12 @@ def cleanup(*, namespace_inode: int, host_inode: int, owner: str, receipt: Path,
                     raise RuntimeError("foreign or ambiguous DNAT ownership")
                 _run([NSENTER, f"--net=/proc/self/fd/{fd}", "--", NFT, "delete", "table", "ip", table], fd=fd)
                 after = json.loads(_run([NSENTER, f"--net=/proc/self/fd/{fd}", "--", NFT, "-j", "-a", "-y", "list", "ruleset"], fd=fd))
-                if any(item.get("table", {}).get("name") == table for item in after.get("nftables", []) if isinstance(item, dict)):
+                remains = []
+                for item in after.get("nftables", []):
+                    body = next(iter(item.values()), {}) if isinstance(item, dict) else {}
+                    if isinstance(body, dict) and (body.get("name") == table or body.get("table") == table):
+                        remains.append(item)
+                if remains:
                     raise RuntimeError("owned DNAT table remains after cleanup")
                 status = "OBJECT_ABSENCE_VERIFIED"
         _write_atomic(receipt, {"schema": "HOMENET_AISS_M2_WATCHDOG_V1", "action_id": action_id, "namespace": NAT_NAMESPACE, "namespace_inode": namespace_inode, "owner": owner, "status": status, "started_at_utc": started, "finished_at_utc": datetime.now(timezone.utc).isoformat()})

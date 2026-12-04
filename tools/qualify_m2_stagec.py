@@ -183,7 +183,7 @@ class Runner:
     def client(self, label: str, port: int, payload: bytes) -> dict:
         code = (
             "import json,socket; s=socket.socket(); s.settimeout(1.5); out={'port':%d}; "
-            "\ntry:\n s.connect(('10.250.42.20',%d)); s.sendall(%r); out['received']=s.recv(256).decode('replace'); out['ok']=True\n"
+            "\ntry:\n s.connect(('10.250.42.20',%d)); s.sendall(%r); out['received']=s.recv(256).decode(errors='replace'); out['ok']=True\n"
             "except Exception as e: out['ok']=False; out['error']=type(e).__name__+':'+str(e)\n"
             "finally: s.close()\nprint(json.dumps(out,sort_keys=True))"
         ) % (port, port, payload)
@@ -301,25 +301,27 @@ def qualify(confirm: str) -> Path:
         runner.write("direct-listener-results.json", direct)
         watchdog = ProcessWatchdog(runner, seal[GATEWAY]["inode"], host_inode)
         authorization_ref = "M2-STAGE-C-" + evidence.name[-8:]
-        proposal_a = RedirectProposal(
-            action_id="m2-dnat-manual", event_id="M2-EVENT-MANUAL", session_id="M2-SESSION-MANUAL",
-            source_identity=SOURCE_ADDRESS, original_destination=TARGET_ADDRESS, redirect_destination=TARGET_ADDRESS,
-            namespace=GATEWAY, interface="ha-gs", original_port=22, redirect_port=2222,
-            execution_mode="LAB_EXECUTE", authorization_reference=authorization_ref,
-        )
-        executor = NamespaceNftNatExecutor(
-            backend=NamespaceNftNatBackend(NatAuthorization(seal[GATEWAY]["inode"], host_inode, time.time() + 180, True)),
-            authorization=NatAuthorization(seal[GATEWAY]["inode"], host_inode, time.time() + 180, True),
-            watchdog=watchdog, receipt_directory=evidence / "receipts",
-        )
-        gateway = RedirectGateway(isolation=gateway_contract, executor=executor)
-        receipt_a = gateway.submit(proposal_a)
-        runner.write("manual-action-receipt.json", receipt_a.as_dict())
-        manual_traffic = {name: runner.client("nat-manual-" + name, port, (name + "-nat\n").encode()) for name, port in {"ssh": 22, "telnet": 23, "http": 80}.items()}
+        manual_receipts, manual_traffic, manual_rollbacks, post_manual = {}, {}, {}, {}
+        for name, (original_port, listener_port) in {"ssh": (22, 2222), "telnet": (23, 2323), "http": (80, 8080)}.items():
+            proposal = RedirectProposal(
+                action_id="m2-dnat-manual-" + name, event_id="M2-EVENT-MANUAL-" + name, session_id="M2-SESSION-MANUAL-" + name,
+                source_identity=SOURCE_ADDRESS, original_destination=TARGET_ADDRESS, redirect_destination=TARGET_ADDRESS,
+                namespace=GATEWAY, interface="ha-gs", original_port=original_port, redirect_port=listener_port,
+                execution_mode="LAB_EXECUTE", authorization_reference=authorization_ref,
+            )
+            auth = NatAuthorization(seal[GATEWAY]["inode"], host_inode, time.time() + 180, True)
+            executor = NamespaceNftNatExecutor(
+                backend=NamespaceNftNatBackend(auth), authorization=auth, watchdog=watchdog,
+                receipt_directory=evidence / "receipts",
+            )
+            gateway = RedirectGateway(isolation=gateway_contract, executor=executor)
+            manual_receipts[name] = gateway.submit(proposal).as_dict()
+            manual_traffic[name] = runner.client("nat-manual-" + name, original_port, (name + "-nat\n").encode())
+            manual_rollbacks[name] = gateway.rollback(proposal).as_dict()
+            post_manual[name] = runner.client("post-rollback-" + name, original_port, b"after\n")
+        runner.write("manual-action-receipts.json", manual_receipts)
         runner.write("manual-nat-results.json", manual_traffic)
-        rollback_a = gateway.rollback(proposal_a)
-        runner.write("manual-rollback-receipt.json", rollback_a.as_dict())
-        post_manual = {name: runner.client("post-rollback-" + name, port, b"after\n") for name, port in {"ssh": 22, "telnet": 23, "http": 80}.items()}
+        runner.write("manual-rollback-receipts.json", manual_rollbacks)
         runner.write("post-rollback-results.json", post_manual)
         proposal_b = RedirectProposal(
             action_id="m2-dnat-expiry", event_id="M2-EVENT-EXPIRY", session_id="M2-SESSION-EXPIRY",
