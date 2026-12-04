@@ -1,5 +1,10 @@
 # Capstone implementation audit
 
+> **Historical baseline notice — 2026-12-05:** This source audit is explicitly based on commit `951ced86f257eabc242fa7c738f1135a078e831c` and local state from 2026-11-29. Its statements about README absence, packaging/source tracking, M6 implementation and unverified components are not the current repository state. Use [REPOSITORY_AUDIT_20261205.md](REPOSITORY_AUDIT_20261205.md), [CURRENT_CONTROL_STATUS_20261205.md](CURRENT_CONTROL_STATUS_20261205.md), and the M6 final acceptance for the current integrated baseline. This document is retained as historical audit evidence; do not rewrite its original observations.
+
+---
+
+
 Audit baseline: commit `951ced86f257eabc242fa7c738f1135a078e831c`, local x86 Linux, 2026-11-29. Existing 16 manuscript edits predate this audit and were left untouched. This is an engineering audit, not new research evidence.
 
 ## Evidence and uncertainty
