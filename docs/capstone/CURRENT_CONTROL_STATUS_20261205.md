@@ -1,8 +1,8 @@
 # HomeNet-AiSS — Current Control Status
 
 **Checkpoint:** 2026-12-05  
-**Canonical integration:** PR [#18](https://github.com/Utkarsh56016/homenet-aiss/pull/18) merged; `main` at `a48c0d14dc0f039fa5f0df595762d0c88ccd0457` at the verified checkpoint. Always fetch current branch heads before working.  
-**Active implementation:** `feat/m6-dashboard`; owner-approved dual-mode dashboard/runtime is rootless engineering accepted with documented limitations in the final M6 audit.
+**Canonical integration:** PR [#18](https://github.com/Utkarsh56016/homenet-aiss/pull/18) and PR [#23](https://github.com/Utkarsh56016/homenet-aiss/pull/23) merged. `main` is at `905657a69059aff585d85bb278e755f738d25139` after the M6 merge. Always fetch current branch heads before working.  
+**Active implementation:** M6 dashboard is merged into `main`; no dashboard feature branch is required for normal operation. New work should start from a fresh branch based on current `main`.
 **Research authority:** frozen contracts/results in `research/`, not this documentation checkpoint.
 
 ## Current milestone status
@@ -24,7 +24,7 @@
 | Genuine detector-triggered containment | NOT_VALIDATED | Same index |
 | Production network enforcement | NOT_AUTHORIZED | [M1–M5 closure](M1_M5_FINAL_ENGINEERING_CLOSURE_20261205.md) |
 | M6 Phase 0 API/frontend audit | COMPLETE | [M6 audit](m6/M6_PRE_DESIGN_FASTAPI_FRONTEND_AUDIT.md) |
-| M6 dashboard implementation | `PASS_WITH_DOCUMENTED_LIMITATIONS`; rootless only | [M6 final acceptance](m6/M6_FINAL_RELEASE_ACCEPTANCE_20261205.md) |
+| M6 dashboard implementation | `PASS_WITH_DOCUMENTED_LIMITATIONS`; merged on `main`, rootless/read-only only | [M6 final acceptance](m6/M6_FINAL_RELEASE_ACCEPTANCE_20261205.md) |
 
 ## M6 approved implementation boundary
 
@@ -38,14 +38,17 @@ scientific qualification.
 
 ## M6 final audit checkpoint (2026-12-05)
 
-The active branch merged current `origin/main` normally at
-`e736205c5634cfbae638c09e4c1e0179403e0f83`. The final audit repaired
-storage-layer event pagination, group-coherent metric retention, trusted
-artifact-root handling in launcher tests, and a mobile document-overflow edge.
-The rootless M6/runtime selection passed 131 tests; the full checkout result is
-579 passed, 38 governed artifact/workload failures and 1 skipped after
-restoring legacy shadow contract markers. Historical 33-failure M0–M5 reports
-remain unchanged and are not relabeled.
+The final M6 audit branch was merged by PR #23 into `main` at
+`905657a69059aff585d85bb278e755f738d25139` (feature head
+`45c76682a22c83d5f00e920666109b91957118c6`). Repairs include storage-layer
+event pagination, group-coherent metric retention, trusted artifact-root
+handling in launcher tests, and mobile overflow correction. The rootless
+M6/runtime selection passed 131 tests. The M6 full-suite records conflict:
+the final acceptance reports 618 collected / 580 passed / 38 failed / 1 skipped
+(which sums to 619), while this earlier control snapshot and the PR body report
+579 / 38 / 1 (which sums to 618). Treat the exact count as UNRECONCILED until
+the raw pytest output is checked. Historical 33-failure M0–M5 reports remain
+unchanged and are not relabeled.
 
 M6 is accepted only as a read-only rootless dashboard/runtime increment.
 `LIVE_CAPTURE_QUALIFICATION=NOT_EXECUTED`, `AUTONOMOUS_ENFORCEMENT=NOT_AUTHORIZED`,
@@ -57,12 +60,11 @@ preserved.
 
 ## Repository/workspace control
 
-- `main`: authoritative integrated baseline from PR #18.
-- `feat/m6-dashboard`: active dashboard development, separate clean worktree at `/home/mishaz/Documents/homenet-aiss-m6` as reported by the owner.
-- `wip/manuscript-wip-20261205`: owner's separate working manuscript checkout; 16 uncommitted LaTeX files preserved.
-- Manuscript backup at `/home/mishaz/HN-AISS-MANUSCRIPT-WIP-BACKUP-20261205-022540`, reported 16/16 SHA-256 checks passed; do not modify or commit these files from the docs/dashboard workflows.
-- Older branches/draft PRs are historical evidence unless a specific unique change is audited; do not bulk-merge or delete them.
-- This control-docs branch is independent from Codex's feature branch. Merge it only after checking that the active M6 branch has not modified the same files.
+- `main`: authoritative integrated baseline at `905657a69059aff585d85bb278e755f738d25139` (PR #23 merged).
+- `feat/m6-dashboard`: historical feature branch at the merged PR head; not the current main ref.
+- `wip/manuscript-wip-20261205`: separate manuscript workspace previously reported with 16 modified LaTeX files; preserve it and its external hash-verified backup. Re-check current local state before any manuscript operation.
+- Older branches and eight open PRs remain for historical/gated work; inspect unique commits before disposition and do not bulk-merge/delete.
+- Issue #16 remains open in GitHub despite later implementation; owner should explicitly close or update it after residual scope review.
 
 ## Testing and evidence boundaries
 
@@ -74,4 +76,4 @@ Previous M1–M5 focused tests: **110 passed**. Their earlier full-suite baselin
 
 ## Authority and next gate
 
-Research methodology and gates control publication claims. Current runtime contracts and tests control engineering descriptions. Scoped isolated action-layer PASS must not be called autonomous operational containment. M6 may ship only after genuine UI/browser/API/test evidence and owner engineering acceptance. Preserve negative findings, unknowns and raw evidence. Historical dated project files may contain earlier `IN PROGRESS` / `NOT STARTED` statements; interpret them as archived checkpoints, not the current authority.
+Research methodology and gates control publication claims. Current runtime contracts and tests control engineering descriptions. Scoped isolated action-layer PASS must not be called autonomous operational containment. M6 is merged and accepted only as a rootless/read-only engineering release. Preserve negative findings, unknowns and raw evidence. The current host sudoers state remains UNVERIFIED in the M6 acceptance; do not infer present host privilege state from historical cleanup evidence. Historical dated project files may contain earlier `IN PROGRESS` / `NOT STARTED` statements; interpret them as archived checkpoints, not the current authority.
