@@ -82,12 +82,14 @@ fits a model, reuses a historical N-BaIoT artifact, or starts S8:
 
 ```bash
 export HOMENET_AISS_OPERATIONAL_MODEL=/absolute/path/operational-model.joblib
+export HOMENET_AISS_OPERATIONAL_MANIFEST=/absolute/path/operational-model-manifest.json
 export HOMENET_AISS_RUNTIME_DIR="$PWD/runtime_data/operator"
-export HOMENET_AISS_OPERATIONAL_DB="$PWD/runtime_data/operator/operational.sqlite3"
+export HOMENET_AISS_OPERATIONAL_DB="$PWD/runtime_data/operator/operational_events.sqlite3"
+export HOMENET_AISS_REPLAY_INPUT=/absolute/path/replay.pcap
 
 homenet-aiss model verify --model "$HOMENET_AISS_OPERATIONAL_MODEL" \
-  --manifest /absolute/path/operational-model-manifest.json
-homenet-aiss start --mode operational-replay
+  --manifest "$HOMENET_AISS_OPERATIONAL_MANIFEST"
+homenet-aiss start --mode operational-replay --replay-input "$HOMENET_AISS_REPLAY_INPUT"
 homenet-aiss status
 homenet-aiss health
 homenet-aiss restart
@@ -112,8 +114,11 @@ seal. It does not invoke `sudo` itself and does not create permanent host
 services or firewall state.
 
 For the read-only FastAPI console use
-`homenet-aiss-operational-api`; it binds loopback only and reports
-`collector_state=NOT_RUNNING` until a separately reviewed runtime is supplied.
+`homenet-aiss-operational-api --host 127.0.0.1 --port 8000 --runtime-dir "$HOMENET_AISS_RUNTIME_DIR" --db "$HOMENET_AISS_OPERATIONAL_DB"`,
+or launch both the supervised replay service and read-only FastAPI together via
+`./scripts/homenet-aiss-operational.sh start`; it binds loopback only and
+reports `collector_state=NOT_RUNNING` until a separately reviewed runtime is
+supplied.
 The exact disposable topology, preflight, watchdog, and authorization template
 are in `docs/capstone/LIVE_OPERATIONAL_V1_R3_PACKAGE.md`.
 

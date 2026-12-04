@@ -136,3 +136,91 @@ def test_operational_api_reports_persisted_metrics_and_unknown_kernel_values(tmp
     }
     assert payload["queue_high_water"] == 4
     assert payload["metrics"]["last"]["capture_socket_ready"] is True
+
+
+def test_operational_replay_feeder_persists_events_history_and_lifecycle(tmp_path):
+    artifact, manifest = _artifact(tmp_path)
+    runtime = tmp_path / "runtime"
+    db = runtime / "operational_events.sqlite3"
+    replay_file = tmp_path / "replay.jsonl"
+    packets = [
+        {
+            "capture_session_id": "REPLAY-REG-001",
+            "timestamp_utc": f"2026-12-05T00:00:0{idx}+00:00",
+            "interface": "PCAP_REPLAY",
+            "src_mac": "02:00:00:00:00:01",
+            "dst_mac": "02:00:00:00:00:02",
+            "src_ip": "10.250.42.10",
+            "dst_ip": "10.250.42.20",
+            "ip_version": 4,
+            "protocol": "ICMP",
+            "packet_length": 98,
+        }
+        for idx in range(4)
+    ]
+    replay_file.write_text("\n".join(json.dumps(item) for item in packets) + "\n", encoding="utf-8")
+    args = [
+        "start", "--mode", "operational-replay",
+        "--runtime-dir", str(runtime),
+        "--db", str(db),
+        "--model", str(artifact),
+        "--manifest", str(manifest),
+        "--replay-input", str(replay_file),
+        "--replay-interval-ms", "10",
+    ]
+    try:
+        assert main(args) == 0
+        deadline = time.monotonic() + 5.0
+        client = TestClient(create_operational_app(runtime))
+        events = {"total_count": 0}
+        while time.monotonic() < deadline:
+            events = client.get("/v1/operational/events").json()
+            if events["total_count"] >= 1:
+                break
+            time.sleep(0.1)
+        assert events["total_count"] >= 1
+        assert events["source_label"] == "OFFLINE_REPLAY"
+        assert events["source_provenance"] == "OFFLINE_REPLAY"
+        item = events["items"][0]
+        assert isinstance(item["detector"]["score"], float)
+        assert isinstance(item["detector"]["threshold"], float)
+        assert item["action_mode"] == "SIMULATED_OFFLINE"
+        assert item["enforcement_status"] == "NOT_AUTHORIZED"
+
+        health = client.get("/v1/operational/health").json()
+        assert health["runtime_state"] == "RUNNING"
+        assert health["source_provenance"] == "OFFLINE_REPLAY"
+        assert health["model_status"] == "READY"
+        assert health["detector"]["score"] == item["detector"]["score"]
+
+        actions = client.get("/v1/operational/actions").json()
+        assert actions["total_count"] >= 1
+        lifecycle = client.get("/v1/operational/lifecycle").json()
+        assert {row["stage"] for row in lifecycle["items"]} >= {
+            "FEATURE_WINDOW_FINALIZED", "MODEL_SCORED", "POLICY_DECIDED", "ACTION_DISPATCHED", "PERSISTED"
+        }
+        time.sleep(1.1)
+        history = client.get("/v1/operational/metrics/history?window_seconds=300").json()
+        assert history["status"] == "ACTIVE"
+        assert history["source_provenance"] == "OFFLINE_REPLAY"
+    finally:
+        assert main(["stop", "--runtime-dir", str(runtime)]) == 0
+    stopped_health = TestClient(create_operational_app(runtime)).get("/v1/operational/health").json()
+    assert stopped_health["runtime_state"] == "STOPPED"
+    assert stopped_health["model_version"] == "LIVE_OPERATIONAL_V1_IF_001"
+    assert stopped_health["source_provenance"] == "OFFLINE_REPLAY"
+
+
+def test_operational_replay_refuses_missing_replay_input(tmp_path, capsys):
+    artifact, manifest = _artifact(tmp_path)
+    runtime = tmp_path / "runtime"
+    assert main([
+        "start", "--mode", "operational-replay",
+        "--runtime-dir", str(runtime),
+        "--db", str(runtime / "operational_events.sqlite3"),
+        "--model", str(artifact),
+        "--manifest", str(manifest),
+        "--replay-input", str(tmp_path / "missing.pcap"),
+    ]) == 1
+    assert not (runtime / "service.owner.json").exists()
+    capsys.readouterr()

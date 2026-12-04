@@ -137,7 +137,7 @@ class MetricHistoryStore:
         window_seconds: int = 300,
         source_provenance: str | None = None,
         metric_names: tuple[str, ...] = (),
-        limit: int = 5000,
+        limit: int = 20_000,
     ) -> list[dict[str, Any]]:
         if not 1 <= window_seconds <= 900:
             raise ValueError("window_seconds must be between 1 and 900")
@@ -155,7 +155,12 @@ class MetricHistoryStore:
             where.append(f"metric_name IN ({placeholders})")
             params.extend(metric_names)
         params.append(limit)
-        query = f"SELECT * FROM metric_samples WHERE {' AND '.join(where)} ORDER BY sample_sequence ASC LIMIT ?"
+        query = (
+            "SELECT * FROM ("
+            f"SELECT * FROM metric_samples WHERE {' AND '.join(where)} "
+            "ORDER BY sample_sequence DESC LIMIT ?"
+            ") ORDER BY sample_sequence ASC"
+        )
         with self._connection() as conn:
             rows = conn.execute(query, params).fetchall()
         return [dict(row) for row in rows]

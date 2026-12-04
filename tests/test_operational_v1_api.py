@@ -57,3 +57,31 @@ def test_operational_api_exposes_stopped_deception_boundary(tmp_path):
     evidence = client.get("/v1/deception/evidence").json()
     assert evidence["integrity"] == "VERIFIED"
     assert evidence["total_count"] == 0
+
+
+def test_operational_app_uses_env_runtime_and_db_paths(tmp_path, monkeypatch):
+    runtime = tmp_path / "ops-runtime"
+    db_path = tmp_path / "custom" / "events.sqlite3"
+    store = OperationalEventStore(db_path)
+    store.append({
+        "event_id": "HN-AISS-OPS-ENV-001",
+        "created_at_utc": "2026-12-05T00:00:00+00:00",
+        "source_label": "OFFLINE_REPLAY",
+        "action_mode": "SIMULATED_OFFLINE",
+        "enforcement_status": "NOT_AUTHORIZED",
+    })
+    monkeypatch.setenv("HOMENET_AISS_RUNTIME_DIR", str(runtime))
+    monkeypatch.setenv("HOMENET_AISS_OPERATIONAL_DB", str(db_path))
+    client = TestClient(create_operational_app())
+    payload = client.get("/v1/operational/events").json()
+    assert payload["total_count"] == 1
+    assert payload["items"][0]["event_id"] == "HN-AISS-OPS-ENV-001"
+    assert payload["source_provenance"] == "OFFLINE_REPLAY"
+
+
+def test_operational_api_cli_refuses_non_loopback_bind():
+    import pytest
+    from homenet_aiss.service.operational_api import main as api_main
+
+    with pytest.raises(SystemExit, match="loopback"):
+        api_main(["--host", "0.0.0.0", "--port", "8099"])

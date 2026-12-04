@@ -22,7 +22,8 @@ def _default_runtime() -> Path:
 
 
 def _default_db() -> Path:
-    return Path(os.environ.get("HOMENET_AISS_OPERATIONAL_DB", "runtime_data/operational_events.sqlite3"))
+    value = os.environ.get("HOMENET_AISS_OPERATIONAL_DB")
+    return Path(value) if value else (_default_runtime() / "operational_events.sqlite3")
 
 
 def _default_model() -> Path | None:
@@ -50,6 +51,8 @@ def build_parser() -> argparse.ArgumentParser:
     start.add_argument("--filter", dest="bpf_filter")
     start.add_argument("--authorization", type=Path)
     start.add_argument("--duration", type=float)
+    start.add_argument("--replay-input", type=Path)
+    start.add_argument("--replay-interval-ms", type=float, default=25.0)
     start.add_argument("--port", type=int, default=int(os.environ.get("HOMENET_AISS_SERVER_PORT", "8000")))
     for name in ("status", "health", "stop", "restart", "recovery"):
         command = commands.add_parser(name, help=f"{name} the owned service")
@@ -101,6 +104,8 @@ def _start(args: argparse.Namespace) -> int:
             mode=args.mode, db=args.db, model=args.model, manifest=args.manifest,
             interface=args.interface, bpf_filter=args.bpf_filter,
             authorization=args.authorization, duration=args.duration, port=args.port,
+            replay_input=getattr(args, "replay_input", None),
+            replay_interval_ms=getattr(args, "replay_interval_ms", None),
         )
     except (OperatorRuntimeError, OSError, ValueError) as exc:
         print(f"start failed: {exc}", file=sys.stderr)
@@ -192,6 +197,8 @@ def main(argv: list[str] | None = None) -> int:
         args.interface, args.bpf_filter = owner.interface, owner.bpf_filter
         args.authorization = Path(owner.authorization) if owner.authorization else None
         args.duration, args.port = owner.duration, owner.port or 8000
+        args.replay_input = Path(owner.replay_input) if owner.replay_input else None
+        args.replay_interval_ms = owner.replay_interval_ms
         return _start(args)
     if args.command == "recovery":
         supervisor = _supervisor(args.runtime_dir)

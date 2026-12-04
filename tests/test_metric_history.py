@@ -80,3 +80,21 @@ def test_operational_history_api_is_read_only_and_source_separated(tmp_path):
     assert payload["retention"]["retention"] == "bounded"
     assert payload["series"]["submitted_packets_per_second"] == []
     assert client.post("/v1/operational/metrics/history").status_code == 405
+
+
+def test_metric_history_list_samples_returns_newest_when_limited(tmp_path):
+    store = MetricHistoryStore(tmp_path / "history.sqlite3", max_rows=500)
+    base = datetime.now(timezone.utc)
+    for index in range(5):
+        store.append_snapshot(
+            _snapshot(index * 10, index * 10),
+            runtime_id=f"R{index}",
+            source_provenance="OFFLINE_REPLAY",
+            session_id="S1",
+            captured_at_utc=(base + timedelta(seconds=index)).isoformat(),
+        )
+    # Each snapshot writes 10 rows here (6 base + 1*4 latency); limit=10 must return the newest snapshot R4.
+    rows = store.list_samples(window_seconds=300, limit=10)
+    assert len(rows) == 10
+    assert {row["runtime_id"] for row in rows} == {"R4"}
+    assert [row["sample_sequence"] for row in rows] == sorted(row["sample_sequence"] for row in rows)

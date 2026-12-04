@@ -7,8 +7,10 @@ cannot load, score, or mutate frozen IF/AE artifacts.
 
 from __future__ import annotations
 
-from pathlib import Path
+import argparse
 import json
+import os
+from pathlib import Path
 from typing import Any
 
 from fastapi import FastAPI, Query
@@ -24,9 +26,23 @@ from homenet_aiss.deception.evidence import DeceptionEvidenceStore
 from homenet_aiss.deception.provider import LoopbackDeceptionProvider
 
 
-def create_operational_app(runtime_dir: Path | str = "runtime_data") -> FastAPI:
-    root = Path(runtime_dir).resolve()
-    store = OperationalEventStore(root / "operational_events.sqlite3")
+def create_operational_app(
+    runtime_dir: Path | str | None = None,
+    db_path: Path | str | None = None,
+) -> FastAPI:
+    resolved_runtime = (
+        runtime_dir
+        if runtime_dir is not None
+        else os.environ.get("HOMENET_AISS_RUNTIME_DIR", "runtime_data/operator")
+    )
+    root = Path(resolved_runtime).resolve()
+    if db_path is not None:
+        resolved_db = Path(db_path).resolve()
+    elif runtime_dir is None and os.environ.get("HOMENET_AISS_OPERATIONAL_DB"):
+        resolved_db = Path(os.environ["HOMENET_AISS_OPERATIONAL_DB"]).resolve()
+    else:
+        resolved_db = root / "operational_events.sqlite3"
+    store = OperationalEventStore(resolved_db)
     metric_history = MetricHistoryStore(root / "metrics_history.sqlite3")
     lifecycle = LifecycleLedger(root / "closed-loop" / "events.jsonl")
     adaptation = AdaptationPipeline(root / "adaptation")
@@ -87,6 +103,23 @@ def create_operational_app(runtime_dir: Path | str = "runtime_data") -> FastAPI:
         metric_counters = metrics.get("counters") if isinstance(metrics.get("counters"), dict) else {}
         metric_gauges = metrics.get("gauges") if isinstance(metrics.get("gauges"), dict) else {}
         metric_last = metrics.get("last") if isinstance(metrics.get("last"), dict) else {}
+        latest_items, _ = store.list(limit=1, offset=0)
+        latest_event = latest_items[0] if latest_items else None
+        latest_detector = (
+            latest_event.get("detector")
+            if isinstance(latest_event, dict) and isinstance(latest_event.get("detector"), dict)
+            else {}
+        )
+        latest_policy = (
+            latest_event.get("policy")
+            if isinstance(latest_event, dict) and isinstance(latest_event.get("policy"), dict)
+            else {}
+        )
+        latest_risk = (
+            latest_policy.get("risk_context")
+            if isinstance(latest_policy.get("risk_context"), dict)
+            else {}
+        )
         return {
             "schema": "HOMENET_AISS_OPERATIONAL_HEALTH_V1",
             **store.health(),
@@ -117,8 +150,16 @@ def create_operational_app(runtime_dir: Path | str = "runtime_data") -> FastAPI:
             "last_observed_packet_timestamp_utc": metric_last.get("last_observed_packet_timestamp_utc"),
             "last_processed_timestamp_utc": metric_last.get("last_processed_timestamp_utc"),
             "last_successful_processing_timestamp_utc": metric_last.get("last_successful_processing_timestamp_utc"),
-            "detector": {"score": None, "threshold": None},
-            "policy": {"risk": None, "proposed_action": None},
+            "detector": {
+                "score": latest_detector.get("score"),
+                "threshold": latest_detector.get("threshold"),
+                "anomaly": latest_detector.get("anomaly"),
+                "model_version": latest_detector.get("model_version"),
+            },
+            "policy": {
+                "risk": latest_risk.get("risk_level"),
+                "proposed_action": latest_policy.get("action_proposed"),
+            },
             "authorization_state": "NOT_AUTHORIZED",
             "applied_kernel_action_state": "NOT_AUTHORIZED",
             "action_ttl_seconds": None,
@@ -292,8 +333,21 @@ def create_operational_app(runtime_dir: Path | str = "runtime_data") -> FastAPI:
 app = create_operational_app()
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
     import uvicorn
 
-    uvicorn.run("homenet_aiss.service.operational_api:app", host="127.0.0.1", port=8000)
+    parser = argparse.ArgumentParser(description="Run the read-only LIVE_OPERATIONAL_V1 FastAPI server.")
+    parser.add_argument("--host", default="127.0.0.1")
+    parser.add_argument("--port", type=int, default=int(os.environ.get("HOMENET_AISS_SERVER_PORT", "8000")))
+    parser.add_argument("--runtime-dir", type=Path, default=None)
+    parser.add_argument("--db", type=Path, default=None)
+    args = parser.parse_args(argv)
+    if args.host not in {"127.0.0.1", "localhost", "::1"}:
+        raise SystemExit("operational API refuses non-loopback binding")
+    operational_app = create_operational_app(runtime_dir=args.runtime_dir, db_path=args.db)
+    uvicorn.run(operational_app, host=args.host, port=args.port)
     return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -111,3 +111,75 @@ source-separated action charts. Native SVG keeps the client lightweight and
 tooltips expose real timestamps/units. Empty, idle, mixed-source and unknown
 states remain explicit. The offline application returns an unavailable history
 rather than inventing samples.
+
+## M6.2 end-to-end backend integration and browser validation
+
+M6.2 integrates the supervised `operational-replay` backend, SQLite event and
+metric stores, read-only operational FastAPI (`service.operational_api`), and
+browser console without mocks or privileged operations.
+
+### Root causes identified and fixed
+
+1. **Runtime/DB path mismatch**: `operator_cli.py` defaulted `runtime_dir` to
+   `runtime_data/operator` and `db` to `runtime_data/operational_events.sqlite3`,
+   while `service.operational_api` hardcoded `runtime_data` and ignored
+   `HOMENET_AISS_RUNTIME_DIR` / `HOMENET_AISS_OPERATIONAL_DB`. Fixed both to
+   default consistently to `<runtime_dir>/operational_events.sqlite3`, added env
+   support and CLI flags (`--host`, `--port`, `--runtime-dir`, `--db`) to
+   `operational_api.main`, and added the safe rootless launcher
+   `scripts/homenet-aiss-operational.sh`.
+2. **Missing replay feeder**: `OperationalService.run()` in
+   `operational-replay` mode did not submit replay packets. Added `--replay-input`
+   (`.pcap`/`.jsonl`) and `--replay-interval-ms` support with fail-closed input
+   validation, bounded queue submission, EOF `OperationalRuntime.flush()`,
+   correlated M4 `LifecycleLedger` stage persistence, consistent
+   `source_provenance="OFFLINE_REPLAY"`, and preserved model provenance across
+   `STOPPING`/`STOPPED` state transitions.
+3. **Cross-process lifecycle sync and history truncation**:
+   `LifecycleLedger.list()` now syncs incremental JSONL appends across processes
+   with SHA-256 verification, and `MetricHistoryStore.list_samples()` uses a
+   newest-first subquery (`ORDER BY sample_sequence DESC LIMIT ?` re-sorted ASC)
+   so long-running or restarted sessions never truncate newer metric samples.
+4. **Operational FastAPI vs frontend integration**: `app.js` now detects
+   `LIVE_OPERATIONAL_V1` mode, skips offline-only `/v1/lab/*` polls (eliminating
+   404s), drives Overview/Recent Activity/Decision Timeline/Event Explorer from
+   `/v1/operational/events` + `/v1/operational/lifecycle` +
+   `/v1/adaptation/status`, fixes fractional SVG Y-axis scaling (`autoRange` for
+   scores and latency), breaks SVG paths at runtime/session/gap boundaries,
+   supports clickable score rows and operational 18-feature detail inspection,
+   and adds `[hidden] { display: none !important; }` and `.activity-row` dark
+   surface styling in `app.css`.
+
+### Supported rootless startup and configuration
+
+- **Runtime directory**: `/home/mishaz/Documents/homenet-aiss-m6/runtime_data/operator`
+- **Operational events DB**: `/home/mishaz/Documents/homenet-aiss-m6/runtime_data/operator/operational_events.sqlite3`
+- **Metrics history DB**: `/home/mishaz/Documents/homenet-aiss-m6/runtime_data/operator/metrics_history.sqlite3`
+- **Lifecycle ledger**: `/home/mishaz/Documents/homenet-aiss-m6/runtime_data/operator/closed-loop/events.jsonl`
+- **Verified model**: `/home/mishaz/HN-AISS-R3-STAGE-A-20261204-tBZ5bY/operational-model.joblib`
+  (SHA-256 `0fb0e241c6b91233400b3dfedab1c7a0acd9461157e0476d57c3fa52a8ce16a7`,
+  `LIVE_OPERATIONAL_V1_IF_MODEL_2026-12-04`, `LIVE_OPERATIONAL_V1_IF_001`,
+  `LIVE_OPERATIONAL_V1_FEATURES_2026-12-04`, threshold `0.1416955166300703`)
+- **Replay input**: `/home/mishaz/HN-AISS-BENIGN-20261201T204725Z-I6Yvid/test.pcap` (90 ICMP packets, 10 five-second windows)
+- **Dashboard URL**: `http://127.0.0.1:8000/` (loopback-only FastAPI `operational_api`)
+- **Ownership**: `scripts/homenet-aiss-operational.sh` verifies `/proc/<pid>/stat` starttime + cmdline for both `operational_v1.service` (`service.owner.json`) and `operational_api` (`api.owner.json`).
+
+```bash
+export HOMENET_AISS_RUNTIME_DIR=/home/mishaz/Documents/homenet-aiss-m6/runtime_data/operator
+export HOMENET_AISS_OPERATIONAL_DB=/home/mishaz/Documents/homenet-aiss-m6/runtime_data/operator/operational_events.sqlite3
+export HOMENET_AISS_OPERATIONAL_MODEL=/home/mishaz/HN-AISS-R3-STAGE-A-20261204-tBZ5bY/operational-model.joblib
+export HOMENET_AISS_OPERATIONAL_MANIFEST=/home/mishaz/HN-AISS-R3-STAGE-A-20261204-tBZ5bY/operational-model-manifest.json
+export HOMENET_AISS_REPLAY_INPUT=/home/mishaz/HN-AISS-BENIGN-20261201T204725Z-I6Yvid/test.pcap
+export HOMENET_AISS_REPLAY_INTERVAL_MS=60
+export HOMENET_AISS_SERVER_PORT=8000
+./scripts/homenet-aiss-operational.sh start
+```
+
+### Verification and screenshots
+
+- Regression suite (`HOMENET_AISS_RESOURCE_ROOT=/home/mishaz/Documents/homenet-aiss PYTHONPATH=src:. .venv/bin/pytest -q ...`): **128 passed**.
+- `node --check src/homenet_aiss/service/static/app.js`: **passed**.
+- Headless Chromium (Playwright) validation against `http://127.0.0.1:8000/` across all 7 views and widths `1440, 1280, 1024, 768, 390`: **0 console errors, 0 page errors, 0 failed API requests, 0 horizontal overflow**. Note: Antigravity's Chrome DevTools `browser` subagent could not attach because `/home/mishaz/.config/google-chrome/DevToolsActivePort` was not enabled on the user's running Chrome session (`chrome://inspect/#remote-debugging`), so real headless Chromium via Playwright was used and screenshots were visually inspected.
+- Saved screenshots: `/home/mishaz/HN-AISS-M6-BROWSER-M62/` (`overview-desktop.png`, `monitoring.png`, `detection.png`, `actions.png`, `deception.png`, `events.png`, `offline.png`, `overview-1280.png`, `overview-1024.png`, `overview-768.png`, `overview-mobile-390.png`, `browser-report.json`).
+- End-to-end correlated trace example: session `PCAP-REPLAY-4f1f899507b6cd09` → window `33ee03d3ef1c410dfab831d8:359231646` → 18-feature digest `6e02412f37ac8f065487c46c73379273834f004c0743250eb3fd3e20ce3b351a` → detector score `0.131081` (`<= 0.141696`) → policy `MONITOR` (`OBSERVED_BASELINE`, `validated_for_action=false`) → simulated receipt `HN-AISS-OPS-RECEIPT-6c63e5a92a2aa252e155` (`SIMULATED_OFFLINE`, `NO_NETWORK_EFFECT`) → SQLite event `HN-AISS-OPS-13c919999a92c1b4916afe79` → `/v1/operational/events` + dashboard Event Explorer & Detection charts.
+- Limitations: `LIVE_CAPTURE_QUALIFICATION = NOT_EXECUTED` and `AUTONOMOUS_ENFORCEMENT = NOT_AUTHORIZED` in this M6.2 rootless demonstration. All 10 windows of the benign `test.pcap` replay scored below the operational threshold (`MONITOR`); anomalous `BLOCK_CONTAIN_PROPOSED` visual rendering on real traffic requires a separately approved workload.
