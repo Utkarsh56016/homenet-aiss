@@ -1,4 +1,6 @@
-# Current system status — 2026-11-29 sprint
+# Historical system status — 2026-11-29 sprint
+
+> **ARCHIVED STATUS SNAPSHOT:** Do not use this as the current system status. See [Control Repository Index](CONTROL_REPO_INDEX.md), [Remaining Vision Roadmap](HOMENET_AISS_REMAINING_VISION_ROADMAP.md) and [final-report/ACCEPTANCE_MATRIX.md](final-report/ACCEPTANCE_MATRIX.md). Stage-A passive capture and scoped BLOCK/RATE_LIMIT have since been qualified; autonomous detector-triggered action and deception remain unfinished. M0 is still IN PROGRESS.
 
 **DRY_RUN_CORE_ACCEPTED** for the tested offline engineering scope: real frozen-model benign replay, six correlated stages, persistent hypothetical policy simulation, simulated action receipt, controlled failure/recovery, browser evidence and panel launcher passed the checks in `TEST_EVIDENCE.md`. This acceptance does not establish research or live-network claims.
 
