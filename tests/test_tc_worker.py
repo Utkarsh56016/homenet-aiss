@@ -6,7 +6,7 @@ import pytest
 
 from homenet_aiss.executor.network_actions import ActionError
 from homenet_aiss.executor.tc_lab import FakeTcBackend
-from homenet_aiss.executor.tc_worker import journal, recover, row, submit, tick
+from homenet_aiss.executor.tc_worker import journal, recover, row, serve, submit, tick
 from homenet_aiss.executor.tc_lab import RateLimitRequest
 
 
@@ -55,4 +55,20 @@ def test_worker_partial_apply_records_failure_and_removes_owned_object(tmp_path)
             tick(db, backend)
         assert backend.objects == {}
         assert row(db)["state"] == "OBJECT_ABSENCE_VERIFIED"
+
+
+def test_worker_waits_for_controller_intent_before_exiting(tmp_path):
+    backend = FakeTcBackend()
+    path = tmp_path / "tc.sqlite3"
+    with journal(path) as db:
+        submitted = False
+
+        def pause(_):
+            nonlocal submitted
+            if not submitted:
+                submit(db, request(), wall=100.0, boot=100.0)
+                submitted = True
+
+        serve(db, backend, pause=pause, intent_wait_seconds=1.0)
+        assert row(db)["state"] == "ACTIVE"
 

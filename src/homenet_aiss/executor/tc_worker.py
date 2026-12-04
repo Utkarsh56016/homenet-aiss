@@ -164,13 +164,20 @@ def serve(
     *,
     pause: Callable[[float], None] = time.sleep,
     stop: Callable[[], bool] | None = None,
+    intent_wait_seconds: float = 30.0,
 ) -> None:
     """Run as a separate supervised process until the lease is terminal."""
     stop = stop or (lambda: False)
+    deadline = time.monotonic() + intent_wait_seconds
     while not stop():
+        if row(db) is None:
+            if time.monotonic() >= deadline:
+                raise ActionError("no rate-limit intent arrived before worker readiness deadline")
+            pause(0.1)
+            continue
         tick(db, backend)
         current = row(db)
-        if current is None or current["state"] in TERMINAL:
+        if current["state"] in TERMINAL:
             return
         pause(0.1)
 
