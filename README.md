@@ -193,7 +193,7 @@ flowchart TB
     subgraph UI["Read-only observation"]
       ST["Runtime state and<br/>bounded metrics"]
       API["Operational FastAPI API"]
-      CON["M6 monitoring console<br/>implementation in progress"]
+      CON["M6 monitoring console<br/>seven read-only views<br/>merged rootless release"]
       DB --> API
       ST --> API
       API --> CON
@@ -504,7 +504,7 @@ homenet-aiss/
 
 Use the repository's GSD and [`AGENTS.md`](AGENTS.md) workflow for substantial changes: **Inspect → Discuss → Plan → Execute → Verify → Ship**. Ship refers to a verified engineering increment, **not** approval of a scientific hypothesis. For publication-grade experiments, every claim must trace to an experiment ID, Git commit, configuration, dataset/artifact hashes, seed, execution environment and immutable raw outputs.
 
-**Contributions:** Focus on scoped, testable changes. Do not edit accepted research results or historical evidence to make a demonstration appear stronger. Develop M6 on its dedicated feature branch/worktree; keep manuscript work separate. Open PRs against `main` with test output, API/source provenance changes and explicit limitations.
+**Contributions:** Focus on scoped, testable changes. Do not edit accepted research results or historical evidence to make a demonstration appear stronger. Start new scoped work from the latest `main`; keep manuscript work separate. Open PRs against `main` with test output, API/source provenance changes and explicit limitations.
 
 ---
 
