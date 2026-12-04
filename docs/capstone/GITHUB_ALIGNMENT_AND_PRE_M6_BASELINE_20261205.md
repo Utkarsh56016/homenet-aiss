@@ -103,6 +103,7 @@ All commands were run in the clean integration worktree with the documented
 | M1–M4 integrated, M3/M4, operational V1/actions/API, M1/M2, deception, nft/tc, R3 | **87 passed**, 606 warnings |
 | S8/B5/R3/action and packet adapter regressions | **146 passed**, 1 warning |
 | M5 benchmark tests | **3 passed**, 1 warning |
+| Combined post-commit operational/S8/B5/R3/M5 regression | **236 passed**, 606 warnings |
 | Offline API/demo subset with external trusted resource root | **77 passed**, 15,737 warnings |
 | M6 API/audit suite, clean artifact-free checkout | **51 passed, 11 failed**; all failures require the intentionally untracked trusted model artifact |
 | Full clean checkout | **530 passed, 61 failed, 1 skipped, 12 errors** (604 collected) |
@@ -112,6 +113,10 @@ The full-suite output is preserved at:
 
 * `/tmp/homenet-aiss-main-alignment-full-suite.txt`
 * `/tmp/homenet-aiss-main-alignment-full-suite-trusted-root.txt`
+
+The tracked M5 authorization package was independently checked after the final
+documentation commit with `cd docs/capstone/m5/authorization && sha256sum -c
+SHA256SUMS`; all seven listed records/documents returned `OK`.
 
 The 41 remaining trusted-root failures are governed artifact/workload or
 environment checks (ARM64 portability fixture, RQ1 resource workloads, RQ2/RQ4
