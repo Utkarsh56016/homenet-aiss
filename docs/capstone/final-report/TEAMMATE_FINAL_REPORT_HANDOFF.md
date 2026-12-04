@@ -56,6 +56,9 @@ The complete dependency-aware full-suite classification is in
 [FULL_SUITE_RESULTS.md](FULL_SUITE_RESULTS.md). It records the isolated
 CPU-only Torch rerun separately from the 172-test operational gate.
 
+Dashboard-facing endpoint schemas and representative provenance states are in
+[API_CONTRACTS.md](API_CONTRACTS.md).
+
 ## Reproducibility
 
 Use the exact branch commit reported in the acceptance report, the sealed model
