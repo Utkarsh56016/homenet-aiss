@@ -1,7 +1,7 @@
 # HomeNet-AiSS — Current Control Status
 
 **Checkpoint:** 2026-12-05  
-**Canonical integration:** PR [#18](https://github.com/Utkarsh56016/homenet-aiss/pull/18) and PR [#23](https://github.com/Utkarsh56016/homenet-aiss/pull/23) merged. `main` is at `905657a69059aff585d85bb278e755f738d25139` after the M6 merge. Always fetch current branch heads before working.  
+**Canonical integration:** PR [#18](https://github.com/Utkarsh56016/homenet-aiss/pull/18) and PR [#23](https://github.com/Utkarsh56016/homenet-aiss/pull/23) merged. M6 was merged by PR #23 at `905657a69059aff585d85bb278e755f738d25139`; repository documentation/control refresh PR #24 is also merged, so current `main` is `c9d4a710420f15b4fbc36b08aee7c9f156713f28`. Always fetch current branch heads before working.  
 **Active implementation:** M6 dashboard is merged into `main`; no dashboard feature branch is required for normal operation. New work should start from a fresh branch based on current `main`.
 **Research authority:** frozen contracts/results in `research/`, not this documentation checkpoint.  
 **Repository audit:** [REPOSITORY_AUDIT_20261205.md](REPOSITORY_AUDIT_20261205.md) records the full GitHub inventory and documentation drift.
@@ -61,7 +61,7 @@ preserved.
 
 ## Repository/workspace control
 
-- `main`: authoritative integrated baseline at `905657a69059aff585d85bb278e755f738d25139` (PR #23 merged).
+- `main`: authoritative integrated baseline at `c9d4a710420f15b4fbc36b08aee7c9f156713f28` (PR #24 merged after M6 PR #23).
 - `feat/m6-dashboard`: historical feature branch at the merged PR head; not the current main ref.
 - `wip/manuscript-wip-20261205`: separate manuscript workspace previously reported with 16 modified LaTeX files; preserve it and its external hash-verified backup. Re-check current local state before any manuscript operation.
 - Older branches and eight open PRs remain for historical/gated work; inspect unique commits before disposition and do not bulk-merge/delete.
