@@ -9,8 +9,28 @@ The project combines two **separate** evaluation surfaces: a reproducible **115-
 
 > **Status — 5 December 2026:** M0–M5 engineering is **`PASS_SCOPED_WITH_L3_INCONCLUSIVE`**. Research RQ1/RQ2/RQ4 findings are frozen; RQ3 is deferred. PR [#18](https://github.com/Utkarsh56016/homenet-aiss/pull/18) integrated the engineering work and M6 API/frontend audit; PR [#19](https://github.com/Utkarsh56016/homenet-aiss/pull/19) aligned control documentation. A lightweight dual-mode M6 dashboard is being developed on `feat/m6-dashboard` and **has not yet passed acceptance**. See [current control status](docs/capstone/CURRENT_CONTROL_STATUS_20261205.md).
 
+## System at a glance
+
+This simplified diagram summarizes the intended flow for presentations and first-time readers. The **offline research** path and **operational laptop** path use different feature schemas and models; the security-response layer is simulated by default, with real lab actions requiring separate authorization.
+
+```mermaid
+flowchart LR
+    A["IoT traffic<br/>or governed replay"] --> B["Capture / ingestion<br/>and feature extraction"]
+    B --> C["Anomaly detection<br/>operational IF or offline IF + AE"]
+    C --> D["Contextual decision<br/>risk and policy"]
+    D --> E["Response / deception<br/>simulated by default"]
+    E --> F["Evidence and monitoring<br/>SQLite, APIs, dashboard"]
+    S["Safety gates<br/>authorization, watchdog, rollback"] -. "gates lab execution" .-> E
+    F --> G["Reproducible evaluation<br/>manifests and research findings"]
+```
+
+**Flow:** Observe → Extract → Detect → Decide → Respond (simulated or separately authorized) → Record → Evaluate.
+
+**Scope:** The offline model consumes frozen **115-feature N-BaIoT vectors**; the independent operational model uses **18-feature windows**. The diagram does **not** claim validated autonomous detector-triggered enforcement, a working adaptation feedback loop, or canonical live 115-feature equivalence. See the [master architecture](#master-system-architecture--functional-blocks-and-evidence-flow) for complete functional blocks, source boundaries and evidence gates.
+
 ## Contents
 
+- [System at a glance](#system-at-a-glance)
 - [What the project does](#what-the-project-does)
 - [Architecture](#architecture)
 - [Master system architecture](#master-system-architecture--functional-blocks-and-evidence-flow)
