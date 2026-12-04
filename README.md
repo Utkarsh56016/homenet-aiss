@@ -1,5 +1,7 @@
 # HomeNet-AiSS
 
+> **Current engineering direction (2026-12-04):** See [Control Repository Index](docs/capstone/CONTROL_REPO_INDEX.md) and [Remaining Vision Roadmap](docs/capstone/HOMENET_AISS_REMAINING_VISION_ROADMAP.md) before new work. M0 observability/evidence cleanup is **IN PROGRESS**, followed by paired Codex shots M1+M2, M3+M4, M5+M6. Final delivery is a **Linux laptop**, not Jetson. The body below documents the **historical frozen offline demonstration**; a separate 18-feature operational laptop runtime has been engineered and tested. It is NOT a validated autonomous defence/honeypot/adaptation release. See [current operational acceptance](docs/capstone/FINAL_P0_OPERATIONAL_ACCEPTANCE.md) and [report limitations](docs/capstone/final-report/LIMITATIONS.md).
+
 HomeNet-AiSS is a research prototype for anomaly detection and contextual IoT response. Its supported demonstration is offline: frozen device-specific Isolation Forest and autoencoder models score N-BaIoT feature vectors, compare detector agreement, and evaluate policies using binary context. Actions are simulated; no live network enforcement is implied.
 
 ## Setup
