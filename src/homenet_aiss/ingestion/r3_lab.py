@@ -49,6 +49,13 @@ class TopologyPlan:
             ("ip", "-n", self.gateway_namespace, "link", "set", self.gateway_source_veth, "up"),
             ("ip", "-n", self.gateway_namespace, "link", "set", self.gateway_receiver_veth, "up"),
             ("ip", "-n", self.receiver_namespace, "link", "set", self.receiver_veth, "up"),
+            # ``ip netns add`` creates loopback with its address assigned but
+            # administratively down.  The reviewed S8 receiver inventory
+            # requires the complete namespace-local topology, including
+            # 127.0.0.1/8, so make that state explicit and auditable.
+            ("ip", "-n", self.source_namespace, "link", "set", "lo", "up"),
+            ("ip", "-n", self.gateway_namespace, "link", "set", "lo", "up"),
+            ("ip", "-n", self.receiver_namespace, "link", "set", "lo", "up"),
             ("ip", "netns", "exec", self.gateway_namespace, "sysctl", "-w", "net.ipv4.ip_forward=1"),
             ("ip", "-n", self.source_namespace, "route", "add", "10.250.42.16/29", "via", "10.250.42.9"),
             ("ip", "-n", self.receiver_namespace, "route", "add", "10.250.42.8/29", "via", "10.250.42.17"),
