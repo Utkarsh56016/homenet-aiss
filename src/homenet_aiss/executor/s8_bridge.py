@@ -422,6 +422,19 @@ class BridgeServer:
             sock = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
             sock.bind(str(self.path))
             os.chmod(self.path, 0o660)
+            # The supervised worker is root while the controller is not.  A
+            # root-owned 0660 socket would pass peer-credential policy but
+            # deny the approved client before it can connect.  Bind the
+            # socket group to the exact approved client UID (the supported
+            # laptop lab uses a matching primary GID); SO_PEERCRED remains
+            # the authoritative authentication check.
+            if os.geteuid() == 0:
+                try:
+                    os.chown(self.path, 0, self.allowed_uid)
+                except OSError as exc:
+                    sock.close()
+                    self.path.unlink(missing_ok=True)
+                    raise ActionBoundaryError("cannot bind bridge socket to approved client group") from exc
             info = self.path.lstat()
             self._socket_identity = (info.st_dev, info.st_ino)
             sock.listen(self.backlog)
