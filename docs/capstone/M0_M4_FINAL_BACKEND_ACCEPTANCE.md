@@ -28,5 +28,9 @@ verified kernel execution.
 - Production enforcement.
 - Live bridge execution and detector-triggered kernel qualification.
 
-The historical full suite remains 537 passed / 33 governed failures in the
-latest hardening run. M5/M6 are not started.
+The preserved hardening run remains 537 passed / 33 governed failures. The
+post-bridge full-tree rerun collected the same governed 33 failures and
+completed with 544 passed and 32,084 warnings; its raw log is
+`evidence/final-observability/test-logs/HN-AISS-S8-bridge-full-suite-20261204.txt`
+and its SHA-256 is recorded in `evidence/final-observability/SHA256SUMS`.
+M5/M6 are not started.

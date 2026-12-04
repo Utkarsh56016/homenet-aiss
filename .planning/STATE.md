@@ -611,3 +611,9 @@ The normal operational gateway remains simulated and the production worker is
 inactive. Rootless bridge/worker-handler tests pass; no live bridge, namespace,
 nftables rule or detector-triggered action was executed. Live M0–M4 remains
 `BLOCKED` pending fresh action-specific approval and kernel qualification.
+
+The exact post-bridge full-tree rerun collected 577 tests: 544 passed and 33
+governed frozen-artifact/workload tests failed, with 32,084 warnings. The raw
+log is `evidence/final-observability/test-logs/HN-AISS-S8-bridge-full-suite-20261204.txt`
+and is SHA-256 listed in the evidence manifest. No historical artifact or
+research assertion was regenerated or weakened.

@@ -103,3 +103,7 @@ seals are still missing. Keep the result `BLOCKED`, not PASS; the existing
 Stage-A/B/C records remain separate scoped evidence. See
 `../S8_WORKER_BRIDGE_CONTRACT.md`.
 
+After the bridge was added, the exact full-tree rerun collected 577 tests and
+completed with 544 passed and the same 33 governed frozen-input failures. The
+raw output is `evidence/final-observability/test-logs/HN-AISS-S8-bridge-full-suite-20261204.txt`.
+
