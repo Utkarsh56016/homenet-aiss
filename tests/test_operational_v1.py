@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from datetime import datetime, timezone, timedelta
+import json
 
 import pytest
 
@@ -214,6 +215,22 @@ def test_fixture_replay_is_idempotent_across_process_restart(tmp_path, capsys):
     assert main(["replay", "--db", str(db)]) == 0
     assert OperationalEventStore(db).list()[1] == 1
     capsys.readouterr()
+
+
+def test_replay_retry_rejects_substantive_event_tampering(tmp_path):
+    train, validation = _benign_rows()
+    detector = OperationalDetector()
+    detector.fit(train, validation)
+    store = OperationalEventStore(tmp_path / "tamper.sqlite3")
+    pipeline = OperationalPipeline(detector=detector, store=store)
+    pipeline.ingest(_packet(1000.0))
+    pipeline.ingest(_packet(1001.0, n=110))
+    record = pipeline.flush()[0].record
+    store.append(record)
+    tampered = json.loads(json.dumps(record))
+    tampered["detector"]["score"] += 1.0
+    with pytest.raises(ValueError, match="different content"):
+        store.append(tampered)
 
 
 def test_uncertain_window_is_excluded_from_inference():
