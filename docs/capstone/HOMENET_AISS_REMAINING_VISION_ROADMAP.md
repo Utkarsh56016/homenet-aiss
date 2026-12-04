@@ -35,7 +35,27 @@ HomeNet-AiSS is **not complete** merely because an operational anomaly monitor, 
 | **M5** | Reproducible research/systems evaluation and reporting | Relevant experiments approved and implemented | IDs, commits, configs, seeds, artifact/data hashes, raw output, held-out evaluation, baselines and ablations, CPU/RAM/throughput/latency/drop/recovery metrics, statistics, figure scripts and claim-to-evidence ledger | **NOT STARTED for remaining vision** |
 | **M6** | Dashboard and laptop physical demo | Stable truth-preserving operational APIs; tested functionality | Real status for capture/model/actions/watchdog/honeypot/adaptation, clear LIVE/REPLAY/SIMULATED/UNKNOWN badges; verified laptop + M5StickC Plus2/hotspot topology and repeatable demo; no fabricated alerts | **NOT STARTED** |
 
-Milestones can deliver a **partial or negative result**; do not declare PASS where gates remain BLOCKED/NOT_VALIDATED. Dashboard design may proceed with stable APIs, but cannot substitute for M1–M5 implementation and validation. The near-term sequence after current Codex output: **close M0 → inspect evidence → scope M1 via GSD Discuss/Plan → Execute/Verify/Ship → repeat for M2–M6**. No broad unreviewed rewrite.
+Milestones can deliver a **partial or negative result**; do not declare PASS where gates remain BLOCKED/NOT_VALIDATED. Dashboard design may proceed with stable APIs, but cannot substitute for M1–M5 implementation and validation. The active **batched Codex execution order** is specified below; all individual milestone acceptance gates remain independent.
+
+## Binding Codex execution workflow (approved 2026-12-04)
+
+**Delivery batches:** **M0 → [M1 + M2] → [M3 + M4] → [M5 + M6].** One Codex master prompt per paired batch, with an internal sequence and separately recorded results for each milestone. The brackets indicate a **shared engineering workstream**, not scientific approval, unconditional dependency removal, or permission to bypass safety gates.
+
+| Codex shot | Scope | Required deliverable and separate gates |
+|---|---|---|
+| **Current — M0 closeout** | Finish ongoing observability, regression, durable raw evidence, API/telemetry and teammate handoff cleanup | M0 PASS only after artifacts and provenance are verified; copy any raw evidence out of volatile /tmp storage |
+| **Shot 1 — M1 + M2** | Detector evaluation and authorization-gated autonomous defence wiring **plus** isolated SSH/Telnet/HTTP deception, interaction logging, session correlation and reviewed REDIRECT | M1: genuine detector evaluation and packet→policy→action→rollback acceptance; M2: independently safe honeypot/redirect and evidence acceptance; combined end-to-end test. If data/approval unavailable, mark relevant gate BLOCKED/NOT_VALIDATED while delivering independent safe engineering |
+| **Shot 2 — M3 + M4** | Provenance-governed deception-assisted adaptation **plus** integration of defence/deception/evidence/re-evaluation and controlled fault tests | M3: only hypothesis/effectiveness evaluation if separate RQ3 research protocol is approved; otherwise gated implementation with NO adaptation claims. M4: end-to-end tests of every authorized/implemented branch, failure/restart/rollback and honest unimplemented-path labels |
+| **Final shot — M5 + M6** | Research/system benchmarks, statistics and teammate report update **plus** dashboard and laptop/M5StickC Plus2 demo | M5: raw evidence, baselines, ablations, plots, traceable findings. M6: truthful operational dashboard, physically grounded capture/control topology and repeatable laptop demo. Independent completion decisions |
+
+**Inside each Codex shot:** Inspect repository + frozen architecture/research context → GSD Discuss → Plan with scoped objectives/interfaces/gates → Execute smallest viable changes → focused unit/contract tests → integration tests → individually authorized isolated live qualification where needed → Verify evidence and safety, including host preservation and failure outcomes → freeze raw evidence/manifests/claim index → Ship reviewed commits and update roadmap + state. Do not stop at another plan unless genuinely blocked; do not overrun safety/research gates.
+
+**Dependency gates still apply within batches:** First implement and test the M1 boundaries before permitting M2 REDIRECT integration; M2 deception provenance must be accepted before M3 consumes its evidence; M3 may only modify experimental adaptation pathways after research approval; M4 should exercise permitted frozen/non-adaptive paths even if M3 is BLOCKED. M5 can benchmark previously qualified components independently of blocked research claims; M6 can display those as BLOCKED/NOT_VALIDATED without faking success.
+
+**Codex authorization:** The user authorizes ordinary source changes, tests, dependency provisioning and safe rootless workloads. Each *new* privileged live action requires a fresh, exact, operator-approved scope with identities, TTL, watchdog, rollback, host baselines and evidence; blanket approval or a prior Stage-B receipt is insufficient.
+
+**Batch handoff contract:** For each paired shot, report separate M-statuses, exact branch/commit, test classifications, experiment identifiers, raw manifests/hashes, supported claims, blocked capabilities, command-tested reproduction, and next batch entry conditions. Commit planning changes and preserve historical results. No Jetson/ARM64 deployment.
+
 
 ## Safety, methodology and scope locks
 
