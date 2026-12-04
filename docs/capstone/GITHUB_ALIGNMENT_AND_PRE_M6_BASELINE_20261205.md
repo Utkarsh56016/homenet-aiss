@@ -56,6 +56,37 @@ experiment evidence, manifest, M5 receipt, or M6 audit output was overwritten.
 | `feat/p3-s9-product-demo`, `feat/r3-2c-qualification`, task C/D/E, autonomous-monitoring and milestone branches | Historical qualification or intermediate milestones; retain and preserve their evidence. |
 | `recovery/live-integration-gated`, `recovery/runtime-integration`, `origin/docs/autonomous-defense-program-20261203` | Recovery/documentation history; inspect independently when needed, do not merge blindly. |
 
+The following compact matrix records the local branch inventory at the final
+inspection. `unique` is the number of commits reachable from the branch but
+not from the then-current `origin/main`; zero means the branch is already
+contained by the remote base, not that its history should be deleted.
+
+| Branch | Merge base (short) | Unique | Decision |
+|---|---:|---:|---|
+| `docs/milestone-b0-live-detector` | `f59b79a1eef3` | 5 | retain historical B0 docs |
+| `feat/autonomous-milestone-b-engineering` | `f59b79a1eef3` | 7 | retain milestone history |
+| `feat/autonomous-monitoring-a` | `f59b79a1eef3` | 4 | retain monitoring history |
+| `feat/b-live0-qualification` | `f59b79a1eef3` | 13 | retain B-LIVE0 evidence |
+| `feat/b-live1-instrumented-source` | `f59b79a1eef3` | 18 | retain B-LIVE1 evidence |
+| `feat/c0-shadow-policy` | `f59b79a1eef3` | 11 | retain shadow-policy history |
+| `feat/final-operational-backend` | `cdbb1d4a6c33` | 25 | superseded by operational branch |
+| `feat/issue16-operational-complete` | `cdbb1d4a6c33` | 129 | integrated source; retain until review |
+| `feat/p3-s9-product-demo` | `f59b79a1eef3` | 2 | retain accepted S9 history |
+| `feat/r3-2c-qualification` | `f59b79a1eef3` | 4 | retain qualification history |
+| `feat/s8-1-nft-backend` | `f59b79a1eef3` | 1 | retain S8 historical PR |
+| `feat/s8-1b-kernel` | `f59b79a1eef3` | 2 | retain S8 historical PR |
+| `feat/task-c-demonstrator`, `feat/task-d-lab-shadow`, `feat/task-e-lab-v2` | contained in main-side history | 0 | retain task lineage; no merge |
+| `fix/b5-capture-lifecycle` | `cdbb1d4a6c33` | 0 | retained through feature ancestry |
+| `fix/s8-lab-executor` | contained in its later branch ancestry | 0 | retained for safety provenance |
+| `recovery/live-integration-gated` | `cdbb1d4a6c33` | 19 | retain recovery history |
+| `recovery/runtime-integration` | `cdbb1d4a6c33` | 3 | retain recovery history |
+| `work/issue11-negatives`, `work/issue11-oracle`, `work/issue11-provenance` | `f59b79a1eef3` | 8 / 10 / 8 | retain independent research worktrees |
+| `integration/pre-m6-main-alignment` | `f59b79a1eef3` | 131* | candidate replacement PR |
+
+\* Includes the alignment-document commit on top of the 130-commit merge
+candidate. Remote-only `origin/docs/autonomous-defense-program-20261203` was
+also inspected and retained as documentation history.
+
 PR #17 (`https://github.com/Utkarsh56016/homenet-aiss/pull/17`) was open,
 draft, and conflicting (`DIRTY`) at inspection because it points directly at
 the divergent feature branch. It remains historical and is not silently
