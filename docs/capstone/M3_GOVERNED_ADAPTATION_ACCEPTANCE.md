@@ -1,7 +1,7 @@
 # M3 governed adaptation acceptance
 
-Date: 2026-12-04  
-Implementation commit: `16a7cbcf854bba052d93a86dac28246a24773bb7`  
+Date: 2026-12-04
+Implementation commit: `36f01ddb0bececd64f7db7801c6052e109a5fcd7`
 Experiment: `HN-AISS-M3-M4-ROOTLESS-20261204`
 
 ## Decision
