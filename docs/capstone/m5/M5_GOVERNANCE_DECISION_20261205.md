@@ -2,7 +2,7 @@
 
 **Decision date:** 2026-12-05  
 **Branch:** `feat/issue16-operational-complete`  
-**Reviewed source:** `c06ee5d1dcdbd0d3659fbeadf41d0f38e5229750`
+**Reviewed source:** `452652be0198ebd0e68eff3ba0c4a1929906d8df`
 
 ## Question
 
@@ -22,6 +22,8 @@ M5-L5 controller-crash experiments?
    separate action approvals and an independently reviewed rollback path.
 4. The four M5 records encode `PENDING_INDEPENDENT_REVIEWER`,
    `approved: false`, pending action ownership and pending post-creation seals.
+   Prior records and evidence remain preserved; the refreshed records in this
+   commit are still unapproved pre-creation packages.
 5. `src/homenet_aiss/executor/s8_bridge.py` and `s8_worker.py` bind requests to
    approval, reviewer, owner, watchdog, worker, expiry, provenance and exact
    scope; no owner-only bypass is implemented.
@@ -39,7 +41,9 @@ The project owner’s instruction authorizes the experiment scope and necessary
 privileges, but it does not replace the separate reviewer required by the
 security contract. No reviewer identity, signature or approval is fabricated.
 The owner-only alternative is therefore **not available** under the current
-governance. M5-L2 through M5-L5 remain
+governance. Introducing a second privileged owner-only path would require its
+own security review and an explicit governance amendment; none exists here.
+The existing S8 path is unchanged. M5-L2 through M5-L5 remain
 `BLOCKED_PENDING_GENUINE_INDEPENDENT_REVIEW`.
 
 ## Exact unblock requirements

@@ -1,7 +1,7 @@
 # M5 live authorization package
 
 This package is prepared for commit
-`a473beb26d8a82cbd850567562125c3baff4bbc9`. It is **not yet approved** and
+`452652be0198ebd0e68eff3ba0c4a1929906d8df`. It is **not yet approved** and
 does not authorize privileged mutation. Each live group has an independent
 record:
 
@@ -62,8 +62,9 @@ before the action begins. General sudo availability or the chat instruction
 alone is not substituted for those fields. If any record is not explicitly
 approved, the run stops and no privileged mutation is attempted.
 
-The package records remain unchanged and are still not a blanket approval for
-L2-L5. The M5 one-shot operator instruction was used as the direct bounded
+The prior package records and evidence remain preserved and are still not a
+blanket approval for L2-L5. The refreshed records in this commit are new,
+unapproved pre-creation packages. The M5 one-shot operator instruction was used as the direct bounded
 approval for the passive L1 execution only; its actual identities, watchdog
 receipts and manifests are recorded in
 [`M5_LIVE_EXECUTION_RECORD_20261204.md`](M5_LIVE_EXECUTION_RECORD_20261204.md).
@@ -71,5 +72,6 @@ No action-layer mutation was performed under that instruction.
 
 The current-HEAD independent-review packet for L2-L5 is
 [`M5_L2_L5_INDEPENDENT_REVIEW_PACKET.md`](M5_L2_L5_INDEPENDENT_REVIEW_PACKET.md).
-It records the exact hashes and the required regeneration because these
-pre-creation records still bind `a473beb...`, while the branch tip is newer.
+It records the exact hashes and the required independent review; the refreshed
+pre-creation records now bind this commit and remain unapproved until a genuine
+reviewer signs them.

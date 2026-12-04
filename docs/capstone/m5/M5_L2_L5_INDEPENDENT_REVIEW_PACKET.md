@@ -4,29 +4,27 @@
 
 `BLOCKED_PENDING_GENUINE_INDEPENDENT_REVIEW`
 
-Prepared from branch `feat/issue16-operational-complete` at the documentation
-tip inspected for this handoff, `7aded2b`. The final handoff commit is not an
-execution approval and must be rebound before a future run. No privileged L2, L3, L4 or L5
-operation was executed in this increment.
+Prepared from branch `feat/issue16-operational-complete` at reviewed source
+`452652be0198ebd0e68eff3ba0c4a1929906d8df`. The records below are fresh,
+unapproved pre-creation packages and are not an execution approval. No
+privileged L2, L3, L4 or L5 operation was executed in this increment.
 
-The four existing records are preserved exactly as authored. They bind the
-reviewed implementation baseline
-`a473beb26d8a82cbd850567562125c3baff4bbc9`, not the current documentation tip,
-and therefore must be regenerated/reviewed against the exact execution commit
-before approval. Their current approval fields are all `approved: false` and
-`PENDING_INDEPENDENT_REVIEWER`.
+The prior records and evidence are preserved exactly as authored. The refreshed
+records bind the current reviewed source and use new evidence roots; their
+approval fields remain `approved: false` and `PENDING_INDEPENDENT_REVIEWER`.
 
 ## Records presented for review
 
 | Group | Record | SHA-256 | Scope | TTL | Evidence root |
 |---|---|---|---|---:|---|
-| M5-L2 | [`M5-L2-block.json`](authorization/M5-L2-block.json) | `f0e453b79a6bc0083e3d59420abfdd22bdafea1268808696b01ba1f0870b8f80` | Authenticated namespace-local ICMP BLOCK, `10.250.42.10 → 10.250.42.20`, `ha-r0` | 10 s | `/home/mishaz/HN-AISS-M5-L2-20261204-a473beb` |
-| M5-L3 | [`M5-L3-rate-limit.json`](authorization/M5-L3-rate-limit.json) | `4b392791ccdb8899e4232bef364de047cc59cf2234187d5544b6426c3648c90b` | Namespace-local tc RATE_LIMIT on `ha-r0`, 16 kbit/s bounded ICMP lab traffic | 30 s | `/home/mishaz/HN-AISS-M5-L3-20261204-a473beb` |
-| M5-L4 | [`M5-L4-dnat-deception.json`](authorization/M5-L4-dnat-deception.json) | `a2eebf6b7a66ecd9d1b70d81c4de26bfb26a438a149089d92d5e5a56060d4d29` | Gateway-local owner-scoped DNAT to receiver `10.250.42.20`, ports 22/23/80 | 30 s | `/home/mishaz/HN-AISS-M5-L4-20261204-a473beb` |
-| M5-L5 | [`M5-L5-controller-crash.json`](authorization/M5-L5-controller-crash.json) | `83a162740c1e209b1c3c4f351fafd45167f3414b15a04371043c9820ae3f035c` | Namespace-local ICMP BLOCK followed by controller `SIGKILL` after active read-back | 10 s | `/home/mishaz/HN-AISS-M5-L5-20261204-a473beb` |
+| M5-L2 | [`M5-L2-block.json`](authorization/M5-L2-block.json) | `1f8d8c3de4f3be7efba3fe9325039bfb7a3afb40f144fdbf568fc8176ed18f6a` | Authenticated namespace-local ICMP BLOCK, `10.250.42.10 → 10.250.42.20`, `ha-r0` | 10 s | `/home/mishaz/HN-AISS-M5-L2-20261205-452652b` |
+| M5-L3 | [`M5-L3-rate-limit.json`](authorization/M5-L3-rate-limit.json) | `7989cece9ffef8ee29d4eb545d15fc027bcd9883023734e376f31ead99db215d` | Namespace-local tc RATE_LIMIT on `ha-r0`, 16 kbit/s bounded ICMP lab traffic | 30 s | `/home/mishaz/HN-AISS-M5-L3-20261205-452652b` |
+| M5-L4 | [`M5-L4-dnat-deception.json`](authorization/M5-L4-dnat-deception.json) | `7e61e2d6a81fcda8f051ac5cfd9e27ab28bcb584d1caee28a99f5119b585bb0b` | Gateway-local owner-scoped DNAT to receiver `10.250.42.20`, ports 22/23/80 | 30 s | `/home/mishaz/HN-AISS-M5-L4-20261205-452652b` |
+| M5-L5 | [`M5-L5-controller-crash.json`](authorization/M5-L5-controller-crash.json) | `065b0943ada47e73fed17a9a1c7988f2796f1184d1b0643705777f8941042a87` | Namespace-local ICMP BLOCK followed by controller `SIGKILL` after active read-back | 10 s | `/home/mishaz/HN-AISS-M5-L5-20261205-452652b` |
 
-The existing authorization-record index manifest is
-`f5be720c06e7fc6fff1bde06cdbabc2bb8bcc9bedbec946b477ddfe56f0606be`.
+The refreshed authorization-record index is sealed in
+`docs/capstone/m5/authorization/SHA256SUMS` after this commit; it is still an
+unapproved package and is not evidence of execution.
 
 ## Common safety contract
 
