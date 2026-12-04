@@ -28,6 +28,7 @@ from homenet_aiss.operational_v1.evaluation_workflow import EvaluationRunConfig,
 from homenet_aiss.operational_v1.pipeline import OperationalPipeline
 from homenet_aiss.operational_v1.runtime import OperationalRuntime, RuntimeState
 from homenet_aiss.operational_v1.store import OperationalEventStore
+from homenet_aiss.operational_v1.closed_loop import ClosedLoopController, ClosedLoopError, LifecycleLedger
 
 __all__ = [
     "FEATURE_NAMES",
@@ -53,6 +54,9 @@ __all__ = [
     "OperationalRuntime",
     "RuntimeState",
     "OperationalWindowExtractor",
+    "ClosedLoopController",
+    "ClosedLoopError",
+    "LifecycleLedger",
     "SimulatedActionExecutor",
     "evaluate_detector",
     "run_operational_evaluation",

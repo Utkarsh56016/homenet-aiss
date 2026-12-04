@@ -16,6 +16,8 @@ from fastapi.responses import FileResponse, HTMLResponse
 
 from homenet_aiss.operational_v1.contracts import source_provenance_for_label
 from homenet_aiss.operational_v1.store import OperationalEventStore
+from homenet_aiss.operational_v1.closed_loop import LifecycleLedger
+from homenet_aiss.adaptation.pipeline import AdaptationPipeline
 from homenet_aiss.deception.contracts import IsolationContract
 from homenet_aiss.deception.evidence import DeceptionEvidenceStore
 from homenet_aiss.deception.provider import LoopbackDeceptionProvider
@@ -24,6 +26,8 @@ from homenet_aiss.deception.provider import LoopbackDeceptionProvider
 def create_operational_app(runtime_dir: Path | str = "runtime_data") -> FastAPI:
     root = Path(runtime_dir).resolve()
     store = OperationalEventStore(root / "operational_events.sqlite3")
+    lifecycle = LifecycleLedger(root / "closed-loop" / "events.jsonl")
+    adaptation = AdaptationPipeline(root / "adaptation")
     deception_evidence = DeceptionEvidenceStore(root / "deception")
     # Construction is read-only and does not open sockets. Starting any
     # provider or redirect executor requires a separate operator authorization.
@@ -164,6 +168,21 @@ def create_operational_app(runtime_dir: Path | str = "runtime_data") -> FastAPI:
             "execution_mode": "SIMULATED_OFFLINE",
             "enforcement_status": "NOT_AUTHORIZED",
         }
+
+    @app.get("/v1/operational/lifecycle")
+    def operational_lifecycle(limit: int = Query(200, ge=1, le=1000)) -> dict[str, Any]:
+        """Read-only M4 lifecycle evidence; this endpoint never dispatches actions."""
+        return {
+            "schema": "HOMENET_AISS_M4_CLOSED_LOOP_V1_2026-12-04",
+            "items": lifecycle.list(limit=limit),
+            "execution_mode": "SIMULATED_OFFLINE",
+            "enforcement_status": "NOT_AUTHORIZED",
+        }
+
+    @app.get("/v1/adaptation/status")
+    def adaptation_status() -> dict[str, Any]:
+        """Expose the deferred adaptation gate without exposing mutation APIs."""
+        return adaptation.status()
 
     @app.get("/v1/deception/health")
     def deception_health() -> dict[str, Any]:

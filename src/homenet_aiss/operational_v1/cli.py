@@ -16,6 +16,8 @@ from homenet_aiss.operational_v1.contracts import FEATURE_NAMES, OPERATIONAL_REP
 from homenet_aiss.operational_v1.detector import OperationalDetector
 from homenet_aiss.operational_v1.pipeline import OperationalPipeline
 from homenet_aiss.operational_v1.store import OperationalEventStore
+from homenet_aiss.operational_v1.closed_loop import LifecycleLedger
+from homenet_aiss.adaptation.pipeline import AdaptationPipeline
 
 
 def _fixture_packet(index: int) -> PacketMetadata:
@@ -37,8 +39,9 @@ def _fixture_packet(index: int) -> PacketMetadata:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Run the rootless LIVE_OPERATIONAL_V1 lifecycle")
-    parser.add_argument("command", nargs="?", choices=("preflight", "start", "replay", "health", "events", "actions", "logs", "shutdown"), default="replay")
+    parser.add_argument("command", nargs="?", choices=("preflight", "start", "replay", "health", "events", "actions", "lifecycle", "adaptation-status", "logs", "shutdown"), default="replay")
     parser.add_argument("--db", type=Path, default=Path("runtime_data/operational_events.sqlite3"))
+    parser.add_argument("--runtime-dir", type=Path, default=Path("runtime_data"))
     args = parser.parse_args(argv)
     store = OperationalEventStore(args.db)
     if args.command == "preflight":
@@ -56,6 +59,14 @@ def main(argv: list[str] | None = None) -> int:
         print(json.dumps({"items": items, "total_count": total,
                           "execution_mode": "SIMULATED_OFFLINE",
                           "enforcement_status": "NOT_AUTHORIZED"}, sort_keys=True))
+        return 0
+    if args.command == "lifecycle":
+        ledger = LifecycleLedger(args.runtime_dir / "closed-loop" / "events.jsonl")
+        print(json.dumps({"items": ledger.list(), "execution_mode": "SIMULATED_OFFLINE",
+                          "enforcement_status": "NOT_AUTHORIZED"}, sort_keys=True))
+        return 0
+    if args.command == "adaptation-status":
+        print(json.dumps(AdaptationPipeline(args.runtime_dir / "adaptation").status(), sort_keys=True))
         return 0
     if args.command == "logs":
         print(json.dumps({"db": str(args.db), "log_source": "SQLite operational event store", "evidence": "NO_RAW_CAPTURE"}, sort_keys=True))
