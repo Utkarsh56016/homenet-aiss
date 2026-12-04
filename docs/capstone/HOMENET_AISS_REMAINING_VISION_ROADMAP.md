@@ -13,12 +13,12 @@ HomeNet-AiSS is **not complete** merely because an operational anomaly monitor, 
 
 ## Verified/reported engineering baseline (2026-12-04)
 
-- Branch `feat/issue16-operational-complete`; observability baseline commit `7cbc5be1fe197d5d8e249e6432f72932369a6f70`. Verify current HEAD and latest Codex evidence before the next phase; this is not a fixed future HEAD.
+- Branch `feat/issue16-operational-complete`; observability baseline commit `7cbc5be1fe197d5d8e249e6432f72932369a6f70`; M0 report/evidence cleanup commit `e1ed1818603ab01fc36849750542eb4168e7e44a`. Verify current HEAD and latest Codex evidence before the next phase; this is not a fixed future HEAD.
 - Stage-A bounded live packet capture: previously qualified.
 - Separate `LIVE_OPERATIONAL_V1` bounded 18-feature Isolation Forest, policy proposals, safe supervised laptop service, artifact verification, SQLite, versioned read-only APIs, telemetry and capture-readiness barrier: engineering implemented/tested.
 - Namespace-only nftables BLOCK: previously measured 3/3 → 0/3 → 3/3; tc RATE_LIMIT: 100/100 → 15/100 → 100/100. Both are **scoped isolated action-layer tests**, not evidence of detector-triggered defence.
 - tc controller-death recovery qualified. BLOCK watchdog cleanup/object absence qualified, but controller-death containment interval was **INCONCLUSIVE** (1/3 replies).
-- Observability rootless 175 passing; compatible Torch/scikit-learn full run 486 passing / 33 failing (remaining frozen artifact/workload inputs). The original 475/41 and 36/5 classification remains preserved in the report package.
+- M0 cleanup: 175 focused passing; compatible scikit-learn 1.9.0 + CPU Torch full run 486 passing / 33 failures tied to missing governed frozen artifacts/workloads. Historical 475/41 and 36/5 classifications remain preserved; 82 governed files were inventoried (3 verified, 79 unavailable). The raw archive is under ignored `evidence/final-observability/` with 373 prior checksums plus the Shot 1 log recorded in the tracked manifest; local verification was reported, while GitHub cannot independently inspect ignored raw bytes. One root-owned Stage-A JSON remains unreadable.
 - Engineering model effectiveness: **NOT_VALIDATED**. Genuine detector-triggered containment: **NOT_VALIDATED**. Default enforcement: `SIMULATED_OFFLINE`, `NOT_AUTHORIZED`, worker inactive.
 - Frozen canonical 115-feature B6-B2: **NO-GO**; never silently reconnect it to the independent 18-feature operational model.
 - Research RQ1: H1 NOT_SUPPORTED; RQ2: H2 SUPPORTED; RQ4 findings closed; RQ3 adaptation DEFERRED and requires separate protocol approval.
@@ -27,7 +27,7 @@ HomeNet-AiSS is **not complete** merely because an operational anomaly monitor, 
 
 | ID | Milestone | Entry | Exit evidence / acceptance | Status |
 |---|---|---|---|---|
-| **M0** | Observability stabilization and durable report evidence | Existing operational baseline | API/data provenance consistent; trustworthy capture readiness; regressions classified; benchmark raw evidence durable and hashed; teammate handoff accurate | **COMPLETE** — evidence/report cleanup shipped at `e1ed181` |
+| **M0** | Observability stabilization and durable report evidence | Existing operational baseline | API/data provenance consistent; trustworthy capture readiness; regressions classified; benchmark raw evidence durable and hashed; teammate handoff accurate | **ENGINEERING CLOSEOUT ACCEPTED WITH LIMITATIONS** — shipped at `e1ed181`; 175 scoped PASS; compatible full suite 486 PASS / 33 frozen-input FAIL; ignored raw archive locally verified, one root-owned Stage-A JSON unreadable |
 | **M1** | Trusted-benign detector evaluation and supervised autonomous defence integration | M0 closed; isolate owned lab; approved action contract | Sealed train/validation/held-out sessions, false-positive/attack-variant metrics where data permits; frozen model/threshold; genuine packet→score→policy→authorization→kernel effect→rollback→receipt trace. Unvalidated scores may **propose**, never trigger uncontrolled blocking | **ROOTLESS ENGINEERING DELIVERED; EFFECTIVENESS BLOCKED / CONTAINMENT NOT_VALIDATED** |
 | **M2** | Isolated deception and honeypots | M1 safety interfaces; separate deception threat/isolation contract | IoT-like SSH/Telnet and HTTP profiles if approved; isolated services, audit of interactions, session/event correlation; independently approved REDIRECT with before/after evidence, no protected-network reachability | **ROOTLESS PROVIDER DELIVERED; ISOLATED QUALIFICATION BLOCKED / REDIRECT NOT_AUTHORIZED** |
 | **M3** | Governed deception-assisted adaptation | M2 evidence; explicit reopening and approval of deferred RQ3 protocol | Confirmed-adversarial provenance, separate adaptation mechanism, immutable candidate and baseline, frozen held-out variants, before/after effect and benign FP impact; rollback of harmful updates | **GATED — RQ3 DEFERRED** |
@@ -43,7 +43,7 @@ Milestones can deliver a **partial or negative result**; do not declare PASS whe
 
 | Codex shot | Scope | Required deliverable and separate gates |
 |---|---|---|
-| **Completed — M0 closeout** | Finish observability, regression, durable raw evidence, API/telemetry and teammate handoff cleanup | Evidence/report package and provenance cleanup shipped at `e1ed181` |
+| **Completed — M0 closeout** | Finish observability, regression, durable raw evidence, API/telemetry and teammate handoff cleanup | **Engineering closeout accepted subject to explicit archive/suite limitations**; shipped at `e1ed181`; preserve ignored raw archive, unreadable Stage-A file and 33 frozen-input blockers |
 | **Shot 1 — M1 + M2** | Detector evaluation and authorization-gated autonomous defence wiring **plus** isolated SSH/Telnet/HTTP deception, interaction logging, session correlation and reviewed REDIRECT | M1: genuine detector evaluation and packet→policy→action→rollback acceptance; M2: independently safe honeypot/redirect and evidence acceptance; combined end-to-end test. If data/approval unavailable, mark relevant gate BLOCKED/NOT_VALIDATED while delivering independent safe engineering |
 | **Shot 2 — M3 + M4** | Provenance-governed deception-assisted adaptation **plus** integration of defence/deception/evidence/re-evaluation and controlled fault tests | M3: only hypothesis/effectiveness evaluation if separate RQ3 research protocol is approved; otherwise gated implementation with NO adaptation claims. M4: end-to-end tests of every authorized/implemented branch, failure/restart/rollback and honest unimplemented-path labels |
 | **Final shot — M5 + M6** | Research/system benchmarks, statistics and teammate report update **plus** dashboard and laptop/M5StickC Plus2 demo | M5: raw evidence, baselines, ablations, plots, traceable findings. M6: truthful operational dashboard, physically grounded capture/control topology and repeatable laptop demo. Independent completion decisions |
@@ -56,6 +56,14 @@ Milestones can deliver a **partial or negative result**; do not declare PASS whe
 
 **Batch handoff contract:** For each paired shot, report separate M-statuses, exact branch/commit, test classifications, experiment identifiers, raw manifests/hashes, supported claims, blocked capabilities, command-tested reproduction, and next batch entry conditions. Commit planning changes and preserve historical results. No Jetson/ARM64 deployment.
 
+
+## M0 engineering closeout decision (2026-12-04)
+
+**Decision:** M0 `ENGINEERING_CLOSEOUT_ACCEPTED_WITH_LIMITATIONS`; move engineering planning focus to the combined **M1 + M2** batch. This accepts the documented rootless backend observability/provenance closeout; it does **not** approve detector effectiveness, genuine autonomous defence, production actions, RQ3 adaptation, historical artifacts, or physical testbed deployment.
+
+Evidence: `docs/capstone/final-report/REPORT_HANDOFF_INDEX.md`, `FULL_SUITE_RESULTS.md`, `FROZEN_ARTIFACT_INVENTORY.md`, `ACCEPTANCE_MATRIX.md` and `evidence/final-observability/README.md` + tracked `SHA256SUMS`. User/Codex reported 373 matching local hashes; GitHub review verified only the tracked index, not ignored raw bytes. One root-owned Stage-A JSON remains inaccessible to the ordinary account. All 33 remaining full-suite failures depend on missing governed historical files; **do not relabel the full suite PASS**. Keep the archive durable beyond its current laptop location and record any future verification changes without overwriting prior evidence.
+
+Before M1/M2 execution, inspect current head and clean/dirty state and independently validate local accessible evidence. Design M1 and M2 gates separately; no blanket root authorization.
 
 ## Safety, methodology and scope locks
 

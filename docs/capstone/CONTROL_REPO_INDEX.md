@@ -2,7 +2,7 @@
 
 **Effective:** 2026-12-04  
 **Active delivery:** Linux x86_64 laptop only; original autonomous defence + deception + governed adaptation vision remains in scope  
-**Current development gate:** **M1 + M2 rootless engineering delivered; isolated qualification remains blocked/not authorized.**
+**Current development gate:** **M1 + M2 rootless engineering delivered; isolated qualification remains blocked/not authorized.** M0 closeout remains an engineering result with the documented 33 frozen-input failures and local-only verification of ignored raw evidence.
 **Source branch:** `feat/issue16-operational-complete`; always verify live HEAD before new work.
 
 ## What to read first (in order)
