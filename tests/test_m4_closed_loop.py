@@ -67,7 +67,8 @@ def test_duplicate_monitor_action_is_idempotent(tmp_path):
     second = controller.dispatch(_request())
     assert first == second
     assert first.effect == "NO_NETWORK_EFFECT"
-    assert len([x for x in controller.ledger.list() if x["stage"] == "ACTION_RECEIPT"]) == 2
+    assert len([x for x in controller.ledger.list() if x["stage"] == "ACTION_RECEIPT"]) == 1
+    assert len([x for x in controller.ledger.list() if x["stage"] == "ACTION_IDEMPOTENT"]) == 1
 
 
 def test_authorization_failure_is_recorded_and_does_not_apply(tmp_path):

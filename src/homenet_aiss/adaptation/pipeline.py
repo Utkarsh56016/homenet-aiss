@@ -193,9 +193,14 @@ class AdaptationPipeline:
             candidate = self._candidates.get(candidate_id)
             if candidate is None:
                 raise AdaptationGateError("candidate does not exist")
+            authorization.validate(now_epoch=self.clock(), require_promotion=True)
+            if candidate.status == CandidateStatus.ACTIVE:
+                return candidate
             if candidate.status != CandidateStatus.CANDIDATE:
                 raise AdaptationGateError("only an unpromoted candidate may be promoted")
-            authorization.validate(now_epoch=self.clock(), require_promotion=True)
+            artifact = Path(candidate.artifact_path)
+            if not artifact.is_file() or hashlib.sha256(artifact.read_bytes()).hexdigest() != candidate.candidate_artifact_sha256:
+                raise AdaptationGateError("candidate artifact is missing or tampered")
             candidate.guard.validate()
             if self._active and self._active != candidate_id:
                 previous = self._candidates[self._active]

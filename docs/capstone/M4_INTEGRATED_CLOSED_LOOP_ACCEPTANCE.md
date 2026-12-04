@@ -18,7 +18,7 @@ B5 PacketMetadata
   → typed ActionGateway
   → SIMULATED_OFFLINE receipt
   → SQLite operational event
-  → hash-chained lifecycle ledger
+  → digest-sealed lifecycle ledger
   → optional sealed deception correlation
 ```
 

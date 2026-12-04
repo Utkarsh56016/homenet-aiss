@@ -108,6 +108,7 @@ class ClosedLoopController:
         self._correlation: str | None = None
         self._session_id: str | None = None
         self._sequence = 0
+        self._action_receipts: dict[str, ActionReceipt] = {}
 
     def _correlation_for(self, packet: PacketMetadata) -> str:
         if self._correlation is None or self._session_id != packet.capture_session_id:
@@ -144,6 +145,7 @@ class ClosedLoopController:
                 "action_mode": "SIMULATED_OFFLINE",
                 "enforcement_status": "NOT_AUTHORIZED",
             })
+            self._record_decision_stages(correlation, decisions)
             return decisions
         except Exception as exc:
             self._record(correlation, "FAILED", {"error": f"{type(exc).__name__}: {exc}"})
@@ -160,6 +162,7 @@ class ClosedLoopController:
                 "action_mode": "SIMULATED_OFFLINE",
                 "enforcement_status": "NOT_AUTHORIZED",
             })
+            self._record_decision_stages(correlation, decisions)
             return decisions
         except Exception as exc:
             self._record(correlation, "FAILED", {"error": f"{type(exc).__name__}: {exc}"})
@@ -167,6 +170,10 @@ class ClosedLoopController:
 
     def dispatch(self, request: ActionRequest) -> ActionReceipt:
         correlation = self._correlation or request.event_id
+        prior = self._action_receipts.get(request.action_id)
+        if prior is not None:
+            self._record(correlation, "ACTION_IDEMPOTENT", {"action_id": request.action_id, **prior.as_dict()})
+            return prior
         self._record(correlation, "ACTION_REQUESTED", {"action_id": request.action_id, "action": request.action,
                                                          "execution_mode": request.execution_mode})
         try:
@@ -175,7 +182,39 @@ class ClosedLoopController:
             self._record(correlation, "ACTION_FAILED", {"action_id": request.action_id, "error": str(exc)})
             raise
         self._record(correlation, "ACTION_RECEIPT", {"action_id": request.action_id, **receipt.as_dict()})
+        self._action_receipts[request.action_id] = receipt
         return receipt
+
+    def _record_decision_stages(self, correlation: str, decisions: list[OperationalDecision]) -> None:
+        for decision in decisions:
+            record = decision.record
+            self._record(correlation, "FEATURE_WINDOW_FINALIZED", {
+                "event_id": decision.event_id,
+                "window_id": record.get("feature_vector", {}).get("window_id"),
+                "feature_digest_sha256": record.get("feature_digest_sha256"),
+                "source_label": record.get("source_label"),
+            })
+            self._record(correlation, "MODEL_SCORED", {
+                "event_id": decision.event_id,
+                "model_version": record.get("detector", {}).get("model_version"),
+                "score": record.get("detector", {}).get("score"),
+                "anomaly": record.get("detector", {}).get("anomaly"),
+            })
+            self._record(correlation, "POLICY_DECIDED", {
+                "event_id": decision.event_id,
+                "action_proposed": record.get("policy", {}).get("action_proposed"),
+                "action_mode": record.get("action_mode"),
+            })
+            self._record(correlation, "ACTION_DISPATCHED", {
+                "event_id": decision.event_id,
+                "action_id": record.get("action_id"),
+                "status": record.get("action_receipt", {}).get("status"),
+                "execution_mode": record.get("action_mode"),
+            })
+            self._record(correlation, "PERSISTED", {
+                "event_id": decision.event_id,
+                "store": "OperationalEventStore" if self.pipeline.store is not None else "NONE",
+            })
 
     def rollback(self, request: ActionRequest, *, expired: bool = False) -> ActionReceipt:
         correlation = self._correlation or request.event_id
