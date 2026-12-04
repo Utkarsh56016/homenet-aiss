@@ -1,8 +1,6 @@
 # M6 API Contract Matrix
 
-Audited baseline: merge commit `e736205c5634cfbae638c09e4c1e0179403e0f83`
-plus the final audit amendments recorded in
-`M6_FINAL_RELEASE_ACCEPTANCE_20261205.md`.
+Audited baseline: M6 final release merged to `main` at `905657a69059aff585d85bb278e755f738d25139` (PR #23). The route inventory below reflects the final audit amendments recorded in `M6_FINAL_RELEASE_ACCEPTANCE_20261205.md`.
 The source of truth for route shape is the paired OpenAPI snapshots in this
 directory; this matrix adds mode, persistence and dashboard interpretation.
 
@@ -56,13 +54,13 @@ The operational app has no mutation route, authentication middleware, or
 successful enforcement response. It is intended for a local controlled runtime
 and remains `NOT_AUTHORIZED` for kernel action.
 
-## Remaining future additions (not implemented)
+## Remaining API gaps after M6 release
 
-| Need | Proposed route | Required contract property |
+| Need | Current state | Remaining contract work |
 |---|---|---|
-| Search/filter | Cursor-based `/v1/operational/events` | Time, device, source, action, status, correlation; bounded maximum page. |
-| Failures | `GET /v1/operational/failures` | Severity, stage, correlation, safe error text and pagination. |
-| Evidence index | `GET /v1/operational/evidence` | Hash/path references only; no unrestricted filesystem access. |
+| Operational event search/filter | Implemented: bounded `limit`/`offset`, full-dataset count, `source_label` and `source_provenance` filters, deterministic ordering | Time range, device, action, status and correlation filters are not listed as implemented in the final contract; add only against a concrete operator/report requirement. Cursor pagination is not the current contract. |
+| Operational failure explorer | Not implemented as a dedicated operational route | A future `GET /v1/operational/failures` would need severity, stage, correlation, sanitized error text and bounded pagination. |
+| General evidence index | Not implemented as a general operational evidence route; deception evidence has its own `/v1/deception/evidence` route | Any future index should expose bounded hash/path references, never unrestricted filesystem access. |
 
-These additions require owner architecture approval and tests before source
-implementation.
+These are future enhancements, not M6 release blockers. The operational app
+remains read-only and `NOT_AUTHORIZED` for kernel action.
