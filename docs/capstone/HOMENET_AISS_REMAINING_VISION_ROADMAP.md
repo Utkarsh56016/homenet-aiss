@@ -84,3 +84,12 @@ Before M1/M2 execution, inspect current head and clean/dirty state and independe
 3. Never treat the old GSD August Phase 0–6 roadmap as newer than this dated implementation-continuation decision. Do **not** silently modify the old scientific research contract.
 4. When finishing a milestone, update this table, `.planning/STATE.md` and the claim/evidence matrix with actual acceptance, keeping blocked gates visible. Commit changes for future chats.
 5. If current source, previous acceptance, and scientific gates conflict: stop and reconcile explicitly, not by making a test green.
+
+## Final host-security cleanup gate — temporary NOPASSWD rule
+
+**OPEN (operator-reported, not independently verified):** On 2026-12-04 the operator enabled unrestricted `NOPASSWD: ALL` for local account `mishaz` to allow HomeNet-AiSS testing. This applies to all processes under that account, not solely Codex. It must **not** be treated as permission to bypass action-specific topology, ownership, TTL, watchdog, rollback, or host-preservation gates.
+
+**Mandatory final reminder:** At M6/final project completion and final GSD Ship/handoff, explicitly prompt the operator to **remove the temporary unrestricted passwordless sudo rule**; recommend reverting sooner when privileged experiments finish. Verify the exact originating sudoers rule, remove only that temporary rule, run `visudo -c`, invalidate sudo credentials with `sudo -k`, and confirm unrestricted noninteractive sudo no longer works (evaluate other permitted rules before interpreting `sudo -n true`). Preserve only sanitized verification evidence, without copying sensitive sudoers or credentials into Git.
+
+**Final security gate:** `HOST_UNRESTRICTED_NOPASSWD_REMOVAL = PENDING_OPERATOR_VERIFICATION` until host-side evidence is provided. Never mark this PASS from a documentation edit alone. It is a host hardening closeout obligation, not an M1/M2 research-result claim.
+
