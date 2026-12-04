@@ -8,6 +8,10 @@
 - After completing any `gsd-*` command (or any deliverable it triggers: feature, bug fix, tests, docs, etc.), ALWAYS: (1) offer the user the next step by prompting via `ask_user`; repeat this feedback loop until the user explicitly indicates they are done.
 <!-- /GSD Configuration -->
 
+## Current checkpoint (supersedes historical status statements below)
+
+**2026-12-05:** See [Current Control Status](docs/capstone/CURRENT_CONTROL_STATUS_20261205.md). PR #18 merged; M0–M5 scoped closed with L3 inconclusive; M6 audit complete, owner-approved dual-mode dashboard implementation in progress on `feat/m6-dashboard`, not accepted. The manuscript WIP is preserved separately on `wip/manuscript-wip-20261205`; never modify its 16 dirty LaTeX files from M6. The temporary unrestricted passwordless sudo rule was **reported removed and verified** in [M1–M5 closure](docs/capstone/M1_M5_FINAL_ENGINEERING_CLOSURE_20261205.md); do not reinstate it. The old M0-in-progress and pending sudo reminder sections below are archived chronology, not the current gate. Scientific and privileged-action gates remain independently binding.
+
 ## Persistent Repository Sync Rule
 
 GitHub remote `origin` is the canonical shared repository for HomeNet-AiSS.

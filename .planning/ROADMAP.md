@@ -1,3 +1,5 @@
+> **Current milestone checkpoint, 2026-12-05:** The earlier phase and M0-in-progress entries below are historical; the active state is in [Current Control Status](../docs/capstone/CURRENT_CONTROL_STATUS_20261205.md). M0–M5 engineering is scoped-closed with L3 inconclusive, and M6 dashboard work is underway, not yet accepted. No research/privileged gate changed.
+
 > **ACTIVE EXECUTION AMENDMENT — 2026-11-29 (laptop-only capstone).** The original phase descriptions below are retained as historical planning context. Physical Jetson Nano deployment and benchmarking are no longer active acceptance requirements because the project owner reports faulty hardware. The controlling execution plan is [Laptop-only controlled testbed roadmap](../docs/capstone/LAPTOP_ONLY_CONTROLLED_TESTBED_ROADMAP.md); the decision/rationale is in [Hardware scope change](../docs/capstone/HARDWARE_SCOPE_CHANGE_2026-11-29.md). Existing RQ results remain frozen; this is not a B6-B2 or synthetic OOD approval. The next task is **S1 non-destructive laptop preflight**, not implementation of live model inference. No active network topology has yet been validated.
 
 ---
