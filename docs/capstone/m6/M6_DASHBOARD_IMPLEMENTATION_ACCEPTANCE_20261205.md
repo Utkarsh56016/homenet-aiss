@@ -197,10 +197,9 @@ identity. The launcher test keeps the caller's explicit trusted artifact root;
 no ignored research artifact is copied into the checkout.
 
 Focused M6/runtime verification passed **131 tests** with one warning. The
-full checkout rerun collected 618 tests: **577 passed, 40 failed, 1 skipped**;
-after restoring the two legacy shadow contract markers, the final expected
-classification is **579 passed, 38 governed artifact/workload failures, 1
-skipped**. The exact classification and limitations are in
+full checkout rerun on the pushed implementation collected 618 tests:
+**580 passed, 38 governed artifact/workload failures, 1 skipped**. The exact
+classification and limitations are in
 [`M6_FINAL_RELEASE_ACCEPTANCE_20261205.md`](M6_FINAL_RELEASE_ACCEPTANCE_20261205.md).
 
 Fresh Playwright checks against the loopback operational service covered all

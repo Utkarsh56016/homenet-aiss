@@ -20,7 +20,7 @@ frozen artifacts and research findings were not modified.
 | Metric-history integrity | **PASS** | 20,000-row bound, newest-first bounded retrieval, complete snapshot-group eviction, legacy migration, source filtering and restart coverage; `tests/test_metric_history.py`. |
 | Provenance isolation | **PASS** | Provenance is re-derived from validated `source_label`; replay metadata cannot be promoted to live and unknown labels remain `UNKNOWN`. |
 | Runtime lifecycle safety | **PASS** | PID start-time/cmdline ownership, stale-owner recovery, port conflict refusal, model gate, loopback-only API, restart/stop rehearsal; launcher tests 4/4. |
-| Regression compatibility | **PARTIAL** | M6-focused selection: 131 passed, 1 warning. Full checkout: 579 passed, 38 failed, 1 skipped after preserving legacy shadow contract markers; failures are governed artifact/workload absence or unrelated frozen research environment dependencies. |
+| Regression compatibility | **PARTIAL** | M6-focused selection: 131 passed, 1 warning. Full checkout: 580 passed, 38 failed, 1 skipped after preserving legacy shadow contract markers and trusted artifact-root handling; failures are governed artifact/workload absence or unrelated frozen research environment dependencies. |
 | Browser acceptance | **PASS** | Fresh Playwright audit against loopback operational service: seven views, 1440/1280/1024/768/390 widths, no console/page/API errors and no horizontal overflow. Durable screenshots and machine-readable report are at `/home/mishaz/HN-AISS-M6-FINAL-BROWSER-20261205/`; prior sealed M6.2 browser evidence remains at `/home/mishaz/HN-AISS-M6-BROWSER-M62/`. |
 | Host security status reconciliation | **PARTIAL** | Historical sudo cleanup evidence is preserved; current `/etc/sudoers.d` contents are unreadable without privilege and `sudo -n -k true` was denied. Current unrestricted-rule state therefore remains `HOST_SUDO_CURRENT_STATE=UNVERIFIED`. No sudo or privileged networking was used. |
 | `LIVE_CAPTURE_QUALIFICATION` | **NOT_EXECUTED** | No privileged capture, namespace mutation or live packet acquisition in M6. |
@@ -54,16 +54,16 @@ HOMENET_AISS_RESOURCE_ROOT=/home/mishaz/Documents/homenet-aiss \
 PYTHONPATH=src:. /home/mishaz/Documents/homenet-aiss/.venv/bin/pytest -q --disable-warnings
 ```
 
-It collected 618 tests and reported **577 passed, 40 failed, 1 skipped** before
-the shadow-marker repair. The 40 failures were classified as follows:
+It collected 618 tests and reported **580 passed, 38 failed, 1 skipped** on the
+final pushed commit. The 38 failures were classified as follows:
 
 | Dependency class | Files | Failures | Disposition |
 |---|---|---:|---|
 | Missing/invalid governed Track-A, RQ1 workload, portability or frozen model files | `test_arm64_portability.py`, `test_final_evaluation_runner.py`, `test_resource_benchmark.py`, `test_rq2_detector_adapter.py`, `test_rq2_end_to_end_verification.py`, `test_rq2_row_evaluator.py`, `test_rq2_runner_dev_mode.py`, `test_rq4_primary_runner.py` | 38 | Preserved as failures; artifacts were not regenerated, copied into Git, or replaced. |
-| Legacy offline shadow contract markers absent from the new console HTML | `test_lab_live_shadow.py`, `test_lab_v2.py` | 2 | Repaired with noninteractive compatibility markers; both now pass. |
+| Legacy offline shadow contract markers absent from the new console HTML | `test_lab_live_shadow.py`, `test_lab_v2.py` | 0 remaining (2 repaired) | Repaired with noninteractive compatibility markers; both now pass. |
 
-The post-repair full-suite count is therefore **579 passed, 38 failed, 1
-skipped**. These failures do not change B6-B2 (`NO-GO`), RQ3 (`DEFERRED`),
+The final full-suite count is **580 passed, 38 failed, 1 skipped**. These
+failures do not change B6-B2 (`NO-GO`), RQ3 (`DEFERRED`),
 operational detector effectiveness (`NOT_VALIDATED`) or production enforcement
 (`NOT_AUTHORIZED`). The historical 33-governed-failure classification in the
 M0–M5 reports remains preserved as a dated result; this checkout's 38-file
