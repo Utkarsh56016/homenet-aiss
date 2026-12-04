@@ -424,7 +424,11 @@ class IpNamespaceBackend:
         self.host_state_digest = host_state_digest
 
     def _run(self, argv: tuple[str, ...]) -> str:
-        if not argv or argv[0] != self.ip_path:
+        # The backend uses only the two operator-pinned read/cleanup tools:
+        # ``ip`` for namespace/topology operations and ``nft`` for the
+        # read-only host baseline.  No other executable may cross this
+        # boundary, and callers cannot substitute an arbitrary command path.
+        if not argv or argv[0] not in {self.ip_path, self.nft_path}:
             raise WatchdogError("backend attempted an unapproved executable")
         result = subprocess.run(argv, check=True, capture_output=True, text=True, timeout=3)
         return result.stdout

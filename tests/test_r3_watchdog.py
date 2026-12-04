@@ -5,6 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 import json
 from pathlib import Path
+from unittest import mock
 import time
 
 import pytest
@@ -14,6 +15,7 @@ from homenet_aiss.ingestion.r3_watchdog import (
     TopologySnapshot,
     WatchdogError,
     WatchdogScope,
+    IpNamespaceBackend,
 )
 
 
@@ -167,3 +169,21 @@ def test_spawned_watchdog_process_expires_and_writes_receipt(tmp_path):
 def test_scope_rejects_invalid_identity():
     with pytest.raises(WatchdogError):
         WatchdogScope(HOST, NAMES, IFACES, "not-a-digest", "owner").validate()
+
+
+def test_fixed_backend_allows_only_pinned_ip_and_nft(monkeypatch):
+    backend = IpNamespaceBackend(
+        ip_path="/usr/bin/ip", nft_path="/usr/bin/nft", host_namespace_inode=HOST, host_state_digest=BASELINE
+    )
+    calls = []
+
+    def fake_run(argv, **kwargs):
+        calls.append(argv)
+        return mock.Mock(stdout="ok\n")
+
+    monkeypatch.setattr("homenet_aiss.ingestion.r3_watchdog.subprocess.run", fake_run)
+    assert backend._run(("/usr/bin/ip", "netns", "list")) == "ok\n"
+    assert backend._run(("/usr/bin/nft", "-j", "list", "ruleset")) == "ok\n"
+    with pytest.raises(WatchdogError, match="unapproved executable"):
+        backend._run(("/bin/sh", "-c", "echo unsafe"))
+    assert len(calls) == 2
