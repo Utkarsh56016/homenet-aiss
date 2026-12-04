@@ -4,6 +4,8 @@
 
 **CURRENT CODEX WORKFLOW:** M0 closeout → one combined M1+M2 implementation/testing shot → one combined M3+M4 implementation/testing shot → one combined M5+M6 evaluation/dashboard/demo shot. Each milestone has an independent acceptance gate; RQ3 remains research-gated and privileged actions require case-specific operator approval.
 
+**CURRENT CONTROL INDEX:** [docs/capstone/CONTROL_REPO_INDEX.md](../docs/capstone/CONTROL_REPO_INDEX.md). Historical Phase 0–6 statuses and Jetson wording below are preserved as originally documented, not new assignments. M0 is **IN PROGRESS**.
+
 ## Overview
 
 HomeNet-AiSS moves from a hard research lock to traceable foundations, validated observation, a frozen offline policy comparison, controlled network actuation, separately gated deception/adaptation, and final Jetson evidence. An engineering increment can ship only after its acceptance criteria pass; that status never implies a research gate passed, a hypothesis was supported, or a capstone claim was validated.
