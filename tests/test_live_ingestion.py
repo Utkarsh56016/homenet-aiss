@@ -386,6 +386,21 @@ class MockAsyncSniffer:
         self.is_running = False
 
 
+def test_capture_ready_barrier_tracks_backend_start_and_stop(tmp_path):
+    sniffer = LiveSniffer(
+        interface="lo",
+        output_log_path=tmp_path / "ready.jsonl",
+        sniffer_factory=MockAsyncSniffer,
+    )
+    assert not sniffer.capture_ready
+    assert not sniffer.wait_capture_ready(timeout=0.01)
+    sniffer.start()
+    assert sniffer.capture_ready
+    assert sniffer.wait_capture_ready(timeout=0.01)
+    sniffer.stop()
+    assert not sniffer.capture_ready
+
+
 def test_overlapping_stop_waits_for_queue_and_finalization(tmp_path, monkeypatch):
     """A second stop must not return while the first is draining a packet."""
     entered = threading.Event()

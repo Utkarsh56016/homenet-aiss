@@ -4,7 +4,7 @@ from __future__ import annotations
 import uuid
 from datetime import datetime, timezone
 
-from homenet_aiss.demo.artifact_resolver import GOVERNED_DEVICES
+from homenet_aiss.demo.constants import GOVERNED_DEVICES
 
 ACTIONS = frozenset({"MONITOR", "RATE_LIMIT", "BLOCK_CONTAIN"})
 

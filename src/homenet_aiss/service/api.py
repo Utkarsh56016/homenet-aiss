@@ -7,6 +7,7 @@ import uuid
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, List, Optional
+from typing import TYPE_CHECKING
 
 from fastapi import FastAPI, HTTPException, Query, Request, status
 from fastapi.exceptions import RequestValidationError
@@ -14,10 +15,9 @@ from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
 from homenet_aiss.data.schema_verifier import SchemaVerifier
-from homenet_aiss.demo.artifact_resolver import GOVERNED_DEVICES
+from homenet_aiss.demo.constants import GOVERNED_DEVICES
 from homenet_aiss.demo.fixture_loader import DemoFixtureLoader
 from homenet_aiss.service.config import ApplicationConfig
-from homenet_aiss.service.decision_service import DecisionService
 from homenet_aiss.service.schemas import (
     PolicySimulationRequest,
     DecisionRequest,
@@ -27,14 +27,24 @@ from homenet_aiss.service.schemas import (
     HealthResponse,
     RuntimeCapabilities,
 )
+from homenet_aiss.operational_v1.store import OperationalEventStore
 
 logger = logging.getLogger(__name__)
+
+if TYPE_CHECKING:  # pragma: no cover
+    from homenet_aiss.service.decision_service import DecisionService
 
 
 def create_app(service: DecisionService | None = None) -> FastAPI:
     """Factory creating configured FastAPI application instance."""
+    if service is None:
+        from homenet_aiss.service.decision_service import DecisionService
+
     app_service = service or DecisionService()
     fixture_loader = DemoFixtureLoader()
+    # Operational V1 has a separate store and schema.  It is read-only from
+    # this API; no capture worker or enforcement worker is started here.
+    operational_store = OperationalEventStore(app_service.config.runtime_dir / "operational_events.sqlite3")
 
     app = FastAPI(
         title="HomeNet-AiSS Offline Capstone Demonstration API & Web Console",
@@ -233,6 +243,35 @@ def create_app(service: DecisionService | None = None) -> FastAPI:
         items, total = app_service.event_store.list_failures(correlation_id, limit, offset)
         return {"items": items, "total_count": total, "limit": limit, "offset": offset}
 
+    @app.get("/v1/operational/events", tags=["Operational V1"])
+    def list_operational_events(
+        limit: int = Query(50, ge=1, le=500), offset: int = Query(0, ge=0)
+    ) -> dict[str, Any]:
+        """Read-only LIVE_OPERATIONAL_V1 history; never invokes capture or enforcement."""
+        items, total = operational_store.list(limit=limit, offset=offset)
+        return {"items": items, "total_count": total, "limit": limit, "offset": offset,
+                "source_label": "LIVE_PACKET_OBSERVATION", "enforcement_status": "NOT_AUTHORIZED"}
+
+    @app.get("/v1/operational/health", tags=["Operational V1"])
+    def operational_health() -> dict[str, Any]:
+        """Return operational-store health and explicit qualification boundaries."""
+        return {**operational_store.health(), "inference_mode": "LIVE_OPERATIONAL_V1",
+                "collector_state": "NOT_RUNNING", "extractor_state": "READY_FOR_CALLBACKS",
+                "model_status": "OPERATOR_ARTIFACT_REQUIRED",
+                "qualification_status": "ENGINEERING_ONLY", "action_mode": "SIMULATED_OFFLINE",
+                "enforcement_status": "NOT_AUTHORIZED",
+                "action_executor": "SIMULATED_ACTION_GATEWAY",
+                "watchdog_status": "NOT_AUTHORIZED"}
+
+    @app.get("/v1/operational/actions", tags=["Operational V1"])
+    def list_operational_actions(
+        limit: int = Query(100, ge=1, le=500), offset: int = Query(0, ge=0)
+    ) -> dict[str, Any]:
+        """Expose action lifecycle records without submitting network actions."""
+        items, total = operational_store.list_action_events(limit=limit, offset=offset)
+        return {"items": items, "total_count": total, "limit": limit, "offset": offset,
+                "execution_mode": "SIMULATED_OFFLINE", "enforcement_status": "NOT_AUTHORIZED"}
+
     @app.get("/v1/stages", tags=["Events"])
     def list_stages(correlation_id: str | None = None, stage: str | None = None,
                     limit: int = Query(100, ge=1, le=500), offset: int = Query(0, ge=0)):
@@ -378,4 +417,15 @@ def create_app(service: DecisionService | None = None) -> FastAPI:
     return app
 
 
-app = create_app()
+try:
+    app = create_app()
+except ModuleNotFoundError as exc:
+    # A clean operational installation may intentionally omit Torch.  Keep the
+    # legacy offline API strict when explicitly constructed, but make the
+    # module-level ASGI target honest and usable for operational telemetry.
+    if exc.name != "torch":
+        raise
+    from homenet_aiss.service.operational_api import create_operational_app
+
+    logger.warning("Torch unavailable; module-level API target is operational-only")
+    app = create_operational_app()

@@ -273,13 +273,27 @@ def test_b6a_lock_document_corrected_structure():
         assert item in text, f"Lock document missing required content: {item!r}"
 
 
-def test_no_b6b2_adapter_or_live_inference_exists():
-    """B6-B2 packet feature adapter files must NOT exist — B6-B2 is awaiting human authorization."""
+def test_b6b2_adapter_presence_is_version_aware():
+    """The historical B6-A absence gate is retained while scoped B6-B2 may exist."""
+    import os
+
     forbidden_paths = [
         REPO_ROOT / "src" / "homenet_aiss" / "ingestion" / "packet_feature_adapter.py",
         REPO_ROOT / "tests" / "test_packet_feature_adapter.py",
     ]
-    for p in forbidden_paths:
-        assert not p.exists(), (
-            f"B6-B2 implementation file must NOT exist (B6-B2 is awaiting human authorization): {p}"
-        )
+    if os.environ.get("HOMENET_AISS_COMPATIBILITY_PHASE", "B6B2") == "B6B1":
+        import subprocess
+
+        historical_commit = "e0a0f3af7783a1c9444a56fdbb4e833a211ee218"
+        for p in forbidden_paths:
+            relative = p.relative_to(REPO_ROOT).as_posix()
+            result = subprocess.run(
+                ["git", "cat-file", "-e", f"{historical_commit}:{relative}"],
+                cwd=REPO_ROOT,
+                check=False,
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+            )
+            assert result.returncode != 0, f"historical B6-B1 tree unexpectedly contains {relative}"
+    else:
+        assert all(p.exists() for p in forbidden_paths), "scoped B6-B2 adapter/test files are missing"

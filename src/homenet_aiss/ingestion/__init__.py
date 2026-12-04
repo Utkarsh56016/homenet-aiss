@@ -19,6 +19,27 @@ from homenet_aiss.ingestion.sniffer import (
     generate_session_id,
     list_available_interfaces,
 )
+from homenet_aiss.ingestion.r3_qualification import (
+    QualificationBridge,
+    QualificationSession,
+    QualificationSourceConfig,
+    QualificationState,
+)
+from homenet_aiss.ingestion.r3_authorization import (
+    AuthorizationBundle,
+    AuthorizationError,
+    PostCreationIdentitySeal,
+    PreCreationApproval,
+)
+from homenet_aiss.ingestion.r3_lab import DisposableTopologyController, TopologyPlan
+from homenet_aiss.ingestion.r3_watchdog import (
+    IpNamespaceBackend,
+    StageAWatchdog,
+    TopologySnapshot,
+    WatchdogError,
+    WatchdogReceipt,
+    WatchdogScope,
+)
 
 __all__ = [
     "CaptureEvent",
@@ -34,4 +55,20 @@ __all__ = [
     "get_utc_timestamp_iso",
     "list_available_interfaces",
     "normalize_mac",
+    "QualificationBridge",
+    "QualificationSession",
+    "QualificationSourceConfig",
+    "QualificationState",
+    "AuthorizationBundle",
+    "AuthorizationError",
+    "PostCreationIdentitySeal",
+    "PreCreationApproval",
+    "DisposableTopologyController",
+    "TopologyPlan",
+    "IpNamespaceBackend",
+    "StageAWatchdog",
+    "TopologySnapshot",
+    "WatchdogError",
+    "WatchdogReceipt",
+    "WatchdogScope",
 ]
