@@ -208,6 +208,22 @@ def create_app(service: DecisionService | None = None) -> FastAPI:
             "execution_status": "NOT_AUTHORIZED",
         }
 
+    @app.get("/v1/operational/metrics/history", tags=["Operational V1"])
+    def operational_metric_history(
+        window_seconds: int = Query(300, ge=1, le=900),
+        source_provenance: str | None = Query(None),
+    ) -> dict[str, Any]:
+        """Offline mode has no operational sampler and never invents history."""
+        return {
+            "schema": "HOMENET_AISS_METRIC_HISTORY_V1",
+            "status": "UNAVAILABLE",
+            "window_seconds": window_seconds,
+            "source_provenance": source_provenance or "UNKNOWN",
+            "items": [],
+            "series": {},
+            "retention": {"status": "UNAVAILABLE", "retention": "bounded", "max_rows": 0},
+        }
+
     # --- API Routes ---
 
     @app.get(
@@ -305,7 +321,7 @@ def create_app(service: DecisionService | None = None) -> FastAPI:
     @app.get("/v1/operational/health", tags=["Operational V1"])
     def operational_health() -> dict[str, Any]:
         """Return operational-store health and explicit qualification boundaries."""
-        return {**operational_store.health(), "inference_mode": "LIVE_OPERATIONAL_V1",
+        return {**operational_store.health(), "inference_mode": "OFFLINE_DEMO",
                 "collector_state": "NOT_RUNNING", "extractor_state": "READY_FOR_CALLBACKS",
                 "model_status": "OPERATOR_ARTIFACT_REQUIRED",
                 "qualification_status": "ENGINEERING_ONLY", "action_mode": "SIMULATED_OFFLINE",

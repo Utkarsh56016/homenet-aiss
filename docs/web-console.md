@@ -71,6 +71,22 @@ Open a web browser and navigate to:
 http://127.0.0.1:8000/
 ```
 
+### M6.1 monitoring charts
+
+The operational runtime samples its in-process counters from the supervised
+service loop into a bounded SQLite history (`metrics_history.sqlite3`). The
+read-only `GET /v1/operational/metrics/history` route accepts a 60, 300 or
+900-second window and optional source provenance. Packet rates are derived from
+timestamped counter deltas; runtime, session, source changes and counter
+rollovers create an explicit gap. Queue depth and high-water are gauges.
+Kernel drops remain `UNKNOWN` when the capture backend does not report them.
+
+The Network monitoring view exposes throughput, queue/loss and measured latency
+charts. Detection and policy exposes score/threshold history only when all
+records share one source provenance, plus categorical risk and action counts.
+Stopped, empty, stale and unsupported histories are shown as such; no values are
+backfilled. Offline demo mode intentionally returns an empty metric history.
+
 ---
 
 ## 4. Key UI Components & Interactions

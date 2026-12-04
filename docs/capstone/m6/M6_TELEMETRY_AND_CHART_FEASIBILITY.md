@@ -1,20 +1,20 @@
 # M6 Telemetry and Chart Feasibility
 
-Audited commit: `ad530c6740ade1350afc887ea84ecf3822396c4a`.
+Audited commit: `f8a782bb8d1888148f2bd7addba3b7c28ef78ff9` plus the M6.1 metric-history implementation.
 
 ## Available fields
 
 | Field/group | Source | Type/units | Semantics and persistence | Chart feasibility |
 |---|---|---|---|---|
-| `submitted_packets`, `processed_packets` | `OperationalMetrics` | cumulative integer | Process-local; snapshot to `metrics.json` | Current-session counters only. |
-| `application_queue_drops`, `parse_errors` | `OperationalMetrics` | cumulative integer | Process-local; persisted snapshots | Current-session counters; must not be confused with kernel drops. |
+| `submitted_packets`, `processed_packets` | `OperationalMetrics` + `MetricHistoryStore` | cumulative integer | Sampled once per supervised service-loop interval; bounded SQLite history | Packet-rate series derived from valid elapsed intervals only. |
+| `application_queue_drops`, `parse_errors` | `OperationalMetrics` + `MetricHistoryStore` | cumulative integer | Application counters are sampled; kernel counters remain separate | Loss summary and bounded history; never confused with kernel drops. |
 | `windows_emitted`, `complete_windows`, `incomplete_windows` | `OperationalMetrics` | cumulative integer | Process-local; snapshot | Current-session window summary. |
 | `database_commits`, `action_dispatches` | `OperationalMetrics` | cumulative integer | Process-local; snapshot | Current-session summary. |
-| `queue_depth`, `queue_high_water` | `OperationalMetrics` | gauge integer | Instantaneous/high-water; high-water monotonic per process | Gauge card; high-water does not form a time series. |
+| `queue_depth`, `queue_high_water` | `OperationalMetrics` + `MetricHistoryStore` | gauge integer | Timestamped bounded samples; high-water remains a gauge/high-water mark | Queue-depth line; high-water comparison line. |
 | `kernel_packets`, `kernel_drops` | capture/metrics | integer or `UNKNOWN` | Unsupported counters intentionally remain `UNKNOWN` | Do not chart as zero; display state. |
 | `last_*_timestamp_utc` | metrics/runtime | ISO-8601 UTC | Last observed/processed/successful event | Freshness/staleness indicator. |
 | `capture_session_id`, `capture_timestamp_origin` | B5/runtime | string | Session identity and timestamp declaration | Provenance badge, not numeric chart. |
-| latency series | `OperationalMetrics` | bounded ms summary (min/p50/p95/p99/max) | Up to 4096 monotonic-duration samples; snapshot | Summary bars/box-like card; no historical timeline. |
+| latency series | `OperationalMetrics` + `MetricHistoryStore` | bounded ms summary (min/p50/p95/p99/max) | Current-run percentile summaries sampled into bounded history | p50/p95/p99 line when timestamped samples exist; otherwise explicit empty state. |
 | CPU user/system, peak RSS | `resource.getrusage` | seconds/bytes | Process cumulative CPU and peak RSS at snapshot | Current run resource card; not host-wide utilization. |
 | model/version/schema/artifact digest | runtime state | strings | Verified artifact identity | Provenance panel. |
 | policy/action/authorization | event/state | enums/nullable | Action proposal and explicit not-authorized boundary | State timeline if retained as events. |
@@ -22,21 +22,23 @@ Audited commit: `ad530c6740ade1350afc887ea84ecf3822396c4a`.
 
 ## Missing or insufficient for dashboard charts
 
-The current system does not retain a historical time-series database. It lacks
-per-device throughput, score/threshold history, action latency history,
-watchdog history, API request history, and time-range queries. A dashboard can
-truthfully chart only current snapshots or values derived from event timestamps
-already persisted. It cannot reconstruct a continuous chart after restart or
-rotation.
+The M6.1 increment adds a bounded `MetricHistoryStore` SQLite table and the
+read-only `/v1/operational/metrics/history` route. It retains sampler rows with
+sample identity, UTC capture time, runtime/session, source provenance, metric,
+value or unknown reason, units, counter/gauge semantics, validity and sequence.
+The default retention bound is 20,000 rows and the UI supports 60/300/900-second
+windows. Counter rates reset at runtime/session/source boundaries and on rollover.
+Per-device throughput, watchdog history, API request history and host-wide
+utilization remain unsupported.
 
-## Proposed bounded chart contract
+## Implemented bounded chart contract
 
-If the owner selects charts, retain a bounded append-only metric sample file or
-SQLite table with: `sample_id`, `captured_at_utc`, monotonic sequence,
-`runtime_id`, source provenance, metric name, numeric value, unit, and explicit
-unknown reason. Rotate by age and byte count; retain manifests and never
-coerce unsupported values to zero. Expose a read-only cursor endpoint. This is
-an M6 implementation decision, not part of this audit.
+The service-loop sampler writes a bounded SQLite table with: `sample_id`,
+`captured_at_utc`, `sample_sequence`, `runtime_id`, `session_id`, source
+provenance, metric name, numeric value, unit, counter/gauge semantics,
+`validity`, freshness and explicit unknown reason. The chart endpoint is
+read-only and never starts capture or inference. Unsupported kernel values are
+stored as `UNKNOWN`, not zero.
 
 ## Source/provenance rules
 

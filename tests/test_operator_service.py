@@ -6,12 +6,14 @@ import json
 from pathlib import Path
 import subprocess
 import sys
+import time
 
 import pytest
 
 from homenet_aiss.operational_v1.contracts import FEATURE_NAMES
 from homenet_aiss.operational_v1.detector import OperationalDetector
 from homenet_aiss.operational_v1.provisioning import ModelProvisioningError, verify_and_load_model
+from homenet_aiss.operational_v1.metric_history import MetricHistoryStore
 from homenet_aiss.operator_cli import main
 from homenet_aiss.service.operational_api import create_operational_app
 from fastapi.testclient import TestClient
@@ -48,6 +50,8 @@ def test_operator_lifecycle_is_real_and_restartable(tmp_path, capsys):
             "--db", str(db), "--model", str(artifact), "--manifest", str(manifest)]
     try:
         assert main(args) == 0
+        time.sleep(1.2)
+        assert MetricHistoryStore(runtime / "metrics_history.sqlite3").health()["sample_count"] > 0
         assert main(["status", "--runtime-dir", str(runtime)]) == 0
         assert main(["health", "--runtime-dir", str(runtime), "--db", str(db)]) == 0
         assert main(["restart", "--runtime-dir", str(runtime)]) == 0

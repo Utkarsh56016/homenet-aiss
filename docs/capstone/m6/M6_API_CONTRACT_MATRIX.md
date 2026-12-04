@@ -17,6 +17,7 @@ directory; this matrix adds mode, persistence and dashboard interpretation.
 | GET | `/v1/operational/events` | limit/offset/source_label/source_provenance | separate operational store; provenance is re-derived from the validated source label | no | `LIVE_PACKET_OBSERVATION`, `OFFLINE_REPLAY`, or `UNKNOWN` per record |
 | GET | `/v1/operational/events/{event_id}` | event ID | separate operational store; provenance is re-derived | no | source-labelled event detail |
 | GET | `/v1/operational/health` | none | operational store health + static boundary | no | `SIMULATED_OFFLINE` |
+| GET | `/v1/operational/metrics/history` | window_seconds/source_provenance | empty `UNAVAILABLE` history; offline mode never invents telemetry | no | explicit idle/unsupported state |
 | GET | `/v1/operational/actions` | limit/offset | operational action rows | no | `SIMULATED_OFFLINE` |
 | GET | `/v1/stages` | correlation/stage/limit/offset | six offline stage records | no | `OFFLINE_DEMO` |
 | GET | `/v1/devices` | none | nine governed device constants | no | `OFFLINE_DEMO` |
@@ -35,6 +36,7 @@ documentation routes.
 |---|---|---|---|---|---|
 | GET | `/health` | none | SQLite/service health | no | liveness only |
 | GET | `/v1/operational/health` | none | state/metrics + SQLite | no | primary telemetry summary |
+| GET | `/v1/operational/metrics/history` | window_seconds/source_provenance | bounded metric samples and safely derived counter rates | no | packet, queue and latency charts |
 | GET | `/v1/operational/status` | none | atomic service state | no | lifecycle/status detail |
 | GET | `/v1/operational/events` | limit/offset/source_label/source_provenance | validated operational rows; server-side provenance derivation and bounded filtering | no | event history + derived provenance |
 | GET | `/v1/operational/events/{event_id}` | event ID | validated operational row; server-side provenance derivation | no | event detail + provenance |
@@ -53,12 +55,11 @@ The operational app has no mutation route, authentication middleware, or
 successful enforcement response. It is intended for a local controlled runtime
 and remains `NOT_AUTHORIZED` for kernel action.
 
-## Proposed future additions (not implemented)
+## Remaining future additions (not implemented)
 
 | Need | Proposed route | Required contract property |
 |---|---|---|
 | Search/filter | Cursor-based `/v1/operational/events` | Time, device, source, action, status, correlation; bounded maximum page. |
-| Metrics history | `GET /v1/operational/metrics` | Explicit units, intervals, `UNKNOWN`, retention and restart boundaries. |
 | Failures | `GET /v1/operational/failures` | Severity, stage, correlation, safe error text and pagination. |
 | Evidence index | `GET /v1/operational/evidence` | Hash/path references only; no unrestricted filesystem access. |
 

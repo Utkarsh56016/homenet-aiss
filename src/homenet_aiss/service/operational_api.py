@@ -16,6 +16,7 @@ from fastapi.responses import FileResponse, HTMLResponse
 
 from homenet_aiss.operational_v1.contracts import source_provenance_for_label
 from homenet_aiss.operational_v1.store import OperationalEventStore
+from homenet_aiss.operational_v1.metric_history import MetricHistoryStore, derive_counter_rates
 from homenet_aiss.operational_v1.closed_loop import LifecycleLedger
 from homenet_aiss.adaptation.pipeline import AdaptationPipeline
 from homenet_aiss.deception.contracts import IsolationContract
@@ -26,6 +27,7 @@ from homenet_aiss.deception.provider import LoopbackDeceptionProvider
 def create_operational_app(runtime_dir: Path | str = "runtime_data") -> FastAPI:
     root = Path(runtime_dir).resolve()
     store = OperationalEventStore(root / "operational_events.sqlite3")
+    metric_history = MetricHistoryStore(root / "metrics_history.sqlite3")
     lifecycle = LifecycleLedger(root / "closed-loop" / "events.jsonl")
     adaptation = AdaptationPipeline(root / "adaptation")
     deception_evidence = DeceptionEvidenceStore(root / "deception")
@@ -161,6 +163,42 @@ def create_operational_app(runtime_dir: Path | str = "runtime_data") -> FastAPI:
             "source_label": labels[0] if len(labels) == 1 else ("MIXED" if labels else "UNKNOWN"),
             "source_provenance": provenance[0] if len(provenance) == 1 else ("MIXED" if provenance else "UNKNOWN"),
             "enforcement_status": "NOT_AUTHORIZED",
+        }
+
+    @app.get("/v1/operational/metrics/history")
+    def operational_metric_history(
+        window_seconds: int = Query(300, ge=1, le=900),
+        source_provenance: str | None = Query(None),
+    ) -> dict[str, Any]:
+        """Read bounded metric samples and safely derived counter rates."""
+        samples = metric_history.list_samples(window_seconds=window_seconds, source_provenance=source_provenance)
+        series: dict[str, list[dict[str, Any]]] = {}
+        for counter in ("submitted_packets", "processed_packets", "application_queue_drops"):
+            series[f"{counter}_per_second"] = derive_counter_rates(samples, counter)
+        for row in samples:
+            name = row.get("metric_name")
+            if not isinstance(name, str) or name in {"submitted_packets", "processed_packets", "application_queue_drops"}:
+                continue
+            if row.get("validity") != "VALID":
+                continue
+            series.setdefault(name, []).append({
+                "captured_at_utc": row.get("captured_at_utc"),
+                "value": row.get("numeric_value"),
+                "unit": row.get("unit"),
+                "validity": row.get("validity"),
+                "source_provenance": row.get("source_provenance", "UNKNOWN"),
+                "runtime_id": row.get("runtime_id"),
+                "session_id": row.get("session_id"),
+            })
+        provenance = sorted({row.get("source_provenance", "UNKNOWN") for row in samples})
+        return {
+            "schema": "HOMENET_AISS_METRIC_HISTORY_V1",
+            "status": "ACTIVE" if samples else "EMPTY",
+            "window_seconds": window_seconds,
+            "source_provenance": provenance[0] if len(provenance) == 1 else ("MIXED" if provenance else "UNKNOWN"),
+            "items": samples,
+            "series": series,
+            "retention": metric_history.health(),
         }
 
     @app.get("/v1/operational/events/{event_id}")

@@ -95,3 +95,19 @@ Those remain gated by the existing research and operational contracts.
 
 The implementation is ready for the next dashboard review and for a separately
 authorized live-source workstream; it is not an authorization to begin that work.
+
+## M6.1 chart increment
+
+The supervised operational service now samples counters and gauges once per
+service-loop interval into a bounded SQLite `MetricHistoryStore` (20,000 rows by
+default). `GET /v1/operational/metrics/history` returns source/session-bound
+samples and derives submitted/processed/application-drop rates only across
+valid elapsed intervals. Counter rollover, restart and source changes are
+represented as gaps. Kernel drops, when unsupported, remain `UNKNOWN`.
+
+The dashboard adds packet throughput, queue depth/high-water, loss summaries,
+latency percentile, operational score/threshold, categorical risk and
+source-separated action charts. Native SVG keeps the client lightweight and
+tooltips expose real timestamps/units. Empty, idle, mixed-source and unknown
+states remain explicit. The offline application returns an unavailable history
+rather than inventing samples.

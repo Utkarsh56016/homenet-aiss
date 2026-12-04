@@ -17,6 +17,7 @@ import signal
 import sys
 import threading
 import time
+import uuid
 
 from homenet_aiss.ingestion.r3_authorization import (
     AuthorizationBundle,
@@ -30,6 +31,7 @@ from homenet_aiss.operational_v1.contracts import OPERATIONAL_REPLAY_SOURCE_LABE
 from homenet_aiss.operational_v1.provisioning import ModelProvisioningError, verify_and_load_model
 from homenet_aiss.operational_v1.runtime import OperationalRuntime, RuntimeState
 from homenet_aiss.operational_v1.store import OperationalEventStore
+from homenet_aiss.operational_v1.metric_history import MetricHistoryStore
 
 
 SERVICE_SCHEMA = "HOMENET_AISS_OPERATIONAL_SERVICE_V1"
@@ -131,6 +133,19 @@ class OperationalService:
         self.stop_event = threading.Event()
         self.sniffer: LiveSniffer | None = None
         self.runtime: OperationalRuntime | None = None
+        self.runtime_id = f"runtime-{uuid.uuid4().hex}"
+        self.metric_history = MetricHistoryStore(config.runtime_dir / "metrics_history.sqlite3")
+
+    def _sample_metrics(self, *, mode: str, session_id: str | None = None) -> None:
+        if self.runtime is None:
+            return
+        source = "OFFLINE_REPLAY" if mode == "operational-replay" else "ACTUAL_LIVE"
+        self.metric_history.append_snapshot(
+            self.runtime.readiness()["metrics"],
+            runtime_id=self.runtime_id,
+            source_provenance=source,
+            session_id=session_id,
+        )
 
     def _signal(self, signum: int, _frame: object) -> None:
         self.state_file.log(f"shutdown requested signal={signum}")
@@ -141,6 +156,8 @@ class OperationalService:
         self.state_file.write(
             state=RuntimeState.STARTING.value,
             mode=cfg.mode,
+            runtime_id=self.runtime_id,
+            source_label="OFFLINE_REPLAY" if cfg.mode == "operational-replay" else "LIVE_PACKET_OBSERVATION",
             source_provenance="REPLAY" if cfg.mode == "operational-replay" else "ACTUAL_LIVE",
             capture_state="NOT_STARTED",
             model_status="LOADING",
@@ -175,6 +192,8 @@ class OperationalService:
             self.state_file.write(
                 state=RuntimeState.RUNNING.value,
                 mode=cfg.mode,
+                runtime_id=self.runtime_id,
+                source_label="OFFLINE_REPLAY" if cfg.mode == "operational-replay" else "LIVE_PACKET_OBSERVATION",
                 source_provenance="REPLAY" if cfg.mode == "operational-replay" else "ACTUAL_LIVE",
                 capture_state=capture_state,
                 model_status="READY",
@@ -201,6 +220,7 @@ class OperationalService:
                 if not self.sniffer.wait_capture_ready(timeout=2.0):
                     raise RuntimeError("capture source readiness barrier did not complete")
                 self.state_file.write(state=RuntimeState.RUNNING.value, mode=cfg.mode,
+                                      runtime_id=self.runtime_id, source_label="LIVE_PACKET_OBSERVATION",
                                       source_provenance="ACTUAL_LIVE", capture_state="RUNNING",
                                       capture_session_id=self.sniffer.session_id,
                                       capture_timestamp_origin="B5_APPLICATION_OBSERVATION_UTC",
@@ -213,7 +233,9 @@ class OperationalService:
                 if self.sniffer is not None and not self.sniffer.is_running:
                     break
                 if self.runtime is not None and time.monotonic() - last_metrics_write >= 1.0:
-                    self.state_file.write_metrics(self.runtime.readiness()["metrics"])
+                    readiness = self.runtime.readiness()
+                    self.state_file.write_metrics(readiness["metrics"])
+                    self._sample_metrics(mode=cfg.mode, session_id=self.sniffer.session_id if self.sniffer else None)
                     last_metrics_write = time.monotonic()
                 time.sleep(0.2)
             self.state_file.write(state=RuntimeState.STOPPING.value, mode=cfg.mode,
@@ -226,8 +248,11 @@ class OperationalService:
             readiness = self.runtime.readiness() if self.runtime is not None else {}
             if self.runtime is not None:
                 self.state_file.write_metrics(readiness["metrics"])
+                self._sample_metrics(mode=cfg.mode, session_id=self.sniffer.session_id if self.sniffer else None)
             capture = self.sniffer.session_record.model_dump() if self.sniffer is not None else None
             self.state_file.write(state=RuntimeState.STOPPED.value, mode=cfg.mode,
+                                  runtime_id=self.runtime_id,
+                                  source_label="OFFLINE_REPLAY" if cfg.mode == "operational-replay" else "LIVE_PACKET_OBSERVATION",
                                   capture_state="STOPPED", model_status="READY",
                                   runtime=readiness, capture=capture,
                                   action_mode="SIMULATED_OFFLINE", enforcement_status="NOT_AUTHORIZED")
