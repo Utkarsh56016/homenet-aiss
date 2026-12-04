@@ -48,6 +48,8 @@ The prior S8 action journal contains one non-pooled timing trace: 207.883 ms
 `QUEUED→INSTALLING`, 15.207 ms `INSTALLING→ACTIVE`, and 7,913.937 ms
 `ACTIVE→OBJECT_ABSENCE_VERIFIED`. Because this is one historical action and not
 an M5 repetition set, no confidence interval or capacity statistic is reported
-for it. Fresh M5-L2/L3/L4/L5 measurements remain pending genuine independent
-review. Their action-group records are not pooled with L1 or with prior
-Stage-B/C/S8 evidence.
+for it. Fresh M5-L2/L3/L4/L5 measurements are recorded separately in
+`M5_LIVE_EXECUTION_RECORD_20261205.md` and are not pooled with L1 or prior
+Stage-B/C/S8 evidence. L2, L4 and L5 have single bounded action-layer runs, so
+no confidence interval is reported. L3 is an inconclusive single run: 100/100
+ICMP replies, zero tc counters and `not_in_hw` read-back.
