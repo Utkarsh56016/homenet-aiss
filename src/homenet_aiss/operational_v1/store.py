@@ -106,15 +106,50 @@ class OperationalEventStore:
         return json.loads(row["record_json"]) if row is not None else None
 
     def list(self, *, limit: int = 100, offset: int = 0) -> tuple[list[dict[str, Any]], int]:
+        items, total, _ = self.list_filtered(limit=limit, offset=offset)
+        return items, total
+
+    def list_filtered(
+        self,
+        *,
+        limit: int = 100,
+        offset: int = 0,
+        source_label: str | None = None,
+        source_provenance: str | None = None,
+    ) -> tuple[list[dict[str, Any]], int, tuple[str, ...]]:
+        """Filter and page in SQLite over the complete retained event set."""
         if not 1 <= limit <= 500 or offset < 0:
             raise ValueError("invalid operational event pagination")
+        where: list[str] = []
+        params: list[Any] = []
+        if source_label:
+            where.append("source_label = ?")
+            params.append(source_label)
+        if source_provenance:
+            if source_provenance == "ACTUAL_LIVE":
+                where.append("source_label = ?")
+                params.append("LIVE_PACKET_OBSERVATION")
+            elif source_provenance == "OFFLINE_REPLAY":
+                where.append("source_label = ?")
+                params.append("OFFLINE_REPLAY")
+            elif source_provenance == "UNKNOWN":
+                where.append("source_label NOT IN (?, ?)")
+                params.extend(("LIVE_PACKET_OBSERVATION", "OFFLINE_REPLAY"))
+            else:
+                raise ValueError("source_provenance is invalid")
+        predicate = f" WHERE {' AND '.join(where)}" if where else ""
         with self._connection() as conn:
-            total = int(conn.execute("SELECT COUNT(*) FROM operational_events").fetchone()[0])
-            rows = conn.execute(
-                "SELECT record_json FROM operational_events ORDER BY created_at_utc DESC, event_id DESC LIMIT ? OFFSET ?",
-                (limit, offset),
+            total = int(conn.execute(f"SELECT COUNT(*) FROM operational_events{predicate}", params).fetchone()[0])
+            label_rows = conn.execute(
+                f"SELECT DISTINCT source_label FROM operational_events{predicate} ORDER BY source_label",
+                params,
             ).fetchall()
-        return [json.loads(row["record_json"]) for row in rows], total
+            page_params = [*params, limit, offset]
+            rows = conn.execute(
+                f"SELECT record_json FROM operational_events{predicate} ORDER BY created_at_utc DESC, event_id DESC LIMIT ? OFFSET ?",
+                page_params,
+            ).fetchall()
+        return [json.loads(row["record_json"]) for row in rows], total, tuple(row["source_label"] for row in label_rows)
 
     def health(self) -> dict[str, Any]:
         try:

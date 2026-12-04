@@ -19,12 +19,17 @@ def _port() -> int:
 
 def _env(tmp_path: Path, port: int) -> dict[str, str]:
     env = os.environ.copy()
+    # Governed Track-A artifacts are intentionally external to a source
+    # checkout.  Preserve an operator-supplied trusted resource root instead
+    # of binding the launcher tests to a developer's filesystem or to the
+    # checkout's absent ignored artifacts.
+    resource_root = env.get("HOMENET_AISS_RESOURCE_ROOT", str(ROOT))
     env.update({
         # Use the interpreter running pytest; never encode a developer's path.
         "HOMENET_AISS_PYTHON": os.environ.get("HOMENET_AISS_PYTHON", sys.executable),
         "HOMENET_AISS_DEMO_DIR": str(tmp_path / "runtime"),
         "HOMENET_AISS_SERVER_PORT": str(port),
-        "HOMENET_AISS_RESOURCE_ROOT": str(ROOT),
+        "HOMENET_AISS_RESOURCE_ROOT": resource_root,
     })
     return env
 

@@ -1,6 +1,7 @@
 # M6 Telemetry and Chart Feasibility
 
-Audited commit: `f8a782bb8d1888148f2bd7addba3b7c28ef78ff9` plus the M6.1 metric-history implementation.
+Audited baseline: merge commit `e736205c5634cfbae638c09e4c1e0179403e0f83`
+plus the M6 final-audit metric-history amendments.
 
 ## Available fields
 
@@ -25,7 +26,9 @@ Audited commit: `f8a782bb8d1888148f2bd7addba3b7c28ef78ff9` plus the M6.1 metric-
 The M6.1 increment adds a bounded `MetricHistoryStore` SQLite table and the
 read-only `/v1/operational/metrics/history` route. It retains sampler rows with
 sample identity, UTC capture time, runtime/session, source provenance, metric,
-value or unknown reason, units, counter/gauge semantics, validity and sequence.
+value or unknown reason, units, counter/gauge semantics, validity, sequence and
+snapshot identity. Retention deletes complete snapshot groups only; legacy
+tables are migrated with a per-row snapshot identity.
 The default retention bound is 20,000 rows and the UI supports 60/300/900-second
 windows. Counter rates reset at runtime/session/source boundaries and on rollover.
 Per-device throughput, watchdog history, API request history and host-wide
@@ -36,7 +39,7 @@ utilization remain unsupported.
 The service-loop sampler writes a bounded SQLite table with: `sample_id`,
 `captured_at_utc`, `sample_sequence`, `runtime_id`, `session_id`, source
 provenance, metric name, numeric value, unit, counter/gauge semantics,
-`validity`, freshness and explicit unknown reason. The chart endpoint is
+`validity`, freshness, `snapshot_id` and explicit unknown reason. The chart endpoint is
 read-only and never starts capture or inference. Unsupported kernel values are
 stored as `UNKNOWN`, not zero.
 

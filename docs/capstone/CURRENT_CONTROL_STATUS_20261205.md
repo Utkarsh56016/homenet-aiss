@@ -2,7 +2,7 @@
 
 **Checkpoint:** 2026-12-05  
 **Canonical integration:** PR [#18](https://github.com/Utkarsh56016/homenet-aiss/pull/18) merged; `main` at `a48c0d14dc0f039fa5f0df595762d0c88ccd0457` at the verified checkpoint. Always fetch current branch heads before working.  
-**Active implementation:** `feat/m6-dashboard`, launched from that merge; owner-approved dual-mode design under development and **not yet accepted**.  
+**Active implementation:** `feat/m6-dashboard`; owner-approved dual-mode dashboard/runtime is rootless engineering accepted with documented limitations in the final M6 audit.
 **Research authority:** frozen contracts/results in `research/`, not this documentation checkpoint.
 
 ## Current milestone status
@@ -24,13 +24,36 @@
 | Genuine detector-triggered containment | NOT_VALIDATED | Same index |
 | Production network enforcement | NOT_AUTHORIZED | [M1–M5 closure](M1_M5_FINAL_ENGINEERING_CLOSURE_20261205.md) |
 | M6 Phase 0 API/frontend audit | COMPLETE | [M6 audit](m6/M6_PRE_DESIGN_FASTAPI_FRONTEND_AUDIT.md) |
-| M6 dashboard implementation | OWNER APPROVED; IN PROGRESS; NOT ACCEPTED | [M6 design decisions](m6/M6_OWNER_DESIGN_DECISIONS.md) and implementation branch |
+| M6 dashboard implementation | `PASS_WITH_DOCUMENTED_LIMITATIONS`; rootless only | [M6 final acceptance](m6/M6_FINAL_RELEASE_ACCEPTANCE_20261205.md) |
 
 ## M6 approved implementation boundary
 
 The owner selected **Option A: lightweight explicit dual-mode console** using FastAPI with plain HTML/CSS/JavaScript. Maintain separate offline 115-feature demo and operational 18-feature runtime APIs, a read-only dashboard, accurate provenance and states, server-backed filtering/pagination, bounded time-stamped telemetry only where genuinely collected, and functional charts and logs. The owner requested the installed `unslop` Codex skill for visual design. No framework migration, production enforcement or scientific scope change was authorized.
 
-The M6 audit found two separate FastAPI apps, historical chart/telemetry gaps and a provenance bug in offline `/v1/operational/events`. Implementation and proof of fixes belong to M6; this documentation PR does not claim them fixed.
+The Phase 0 audit found two separate FastAPI apps, historical chart/telemetry
+gaps and a provenance bug in offline `/v1/operational/events`. The final M6
+audit records the implemented rootless repairs and their limitations below;
+this status file remains an engineering control document, not a live or
+scientific qualification.
+
+## M6 final audit checkpoint (2026-12-05)
+
+The active branch merged current `origin/main` normally at
+`e736205c5634cfbae638c09e4c1e0179403e0f83`. The final audit repaired
+storage-layer event pagination, group-coherent metric retention, trusted
+artifact-root handling in launcher tests, and a mobile document-overflow edge.
+The rootless M6/runtime selection passed 131 tests; the full checkout result is
+579 passed, 38 governed artifact/workload failures and 1 skipped after
+restoring legacy shadow contract markers. Historical 33-failure M0–M5 reports
+remain unchanged and are not relabeled.
+
+M6 is accepted only as a read-only rootless dashboard/runtime increment.
+`LIVE_CAPTURE_QUALIFICATION=NOT_EXECUTED`, `AUTONOMOUS_ENFORCEMENT=NOT_AUTHORIZED`,
+`B6-B2=NO-GO`, `RQ3=DEFERRED/NO-GO`, and operational detector effectiveness
+remain `NOT_VALIDATED`. Current host sudoers contents could not be inspected
+without privilege; a noninteractive sudo check was denied, so
+`HOST_SUDO_CURRENT_STATE=UNVERIFIED` while the historical cleanup evidence is
+preserved.
 
 ## Repository/workspace control
 

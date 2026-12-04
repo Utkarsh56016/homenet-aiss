@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from datetime import datetime, timedelta, timezone
+import sqlite3
 import threading
 
 from fastapi.testclient import TestClient
@@ -68,6 +69,31 @@ def test_metric_history_retention_is_bounded_and_concurrent_reads_are_safe(tmp_p
     assert store.health()["sample_count"] <= 24
 
 
+def test_metric_history_evicts_complete_snapshot_groups(tmp_path):
+    store = MetricHistoryStore(tmp_path / "groups.sqlite3", max_rows=10)
+    base = datetime.now(timezone.utc)
+    for index in range(4):
+        store.append_snapshot(_snapshot(index, index), runtime_id="R1", source_provenance="ACTUAL_LIVE", session_id="S1", captured_at_utc=(base + timedelta(seconds=index)).isoformat())
+    rows = store.list_samples(window_seconds=900)
+    groups = {}
+    for row in rows:
+        groups.setdefault(row["snapshot_id"], 0)
+        groups[row["snapshot_id"]] += 1
+    assert rows
+    assert len(set(groups.values())) == 1
+    assert max(groups.values()) <= 10
+
+
+def test_metric_history_enforces_twenty_thousand_row_bound(tmp_path):
+    store = MetricHistoryStore(tmp_path / "long-run.sqlite3", max_rows=20_000)
+    for index in range(2_501):
+        store.append_snapshot(_snapshot(index, index), runtime_id="R-LONG", source_provenance="OFFLINE_REPLAY", session_id="S1")
+    health = store.health()
+    assert health["sample_count"] <= 20_000
+    rows = store.list_samples(window_seconds=900)
+    assert rows == sorted(rows, key=lambda row: row["sample_sequence"])
+
+
 def test_operational_history_api_is_read_only_and_source_separated(tmp_path):
     store = MetricHistoryStore(tmp_path / "metrics_history.sqlite3")
     now = datetime.now(timezone.utc).isoformat()
@@ -98,3 +124,30 @@ def test_metric_history_list_samples_returns_newest_when_limited(tmp_path):
     assert len(rows) == 10
     assert {row["runtime_id"] for row in rows} == {"R4"}
     assert [row["sample_sequence"] for row in rows] == sorted(row["sample_sequence"] for row in rows)
+
+
+def test_metric_history_migrates_legacy_rows_and_filters_after_restart(tmp_path):
+    path = tmp_path / "legacy.sqlite3"
+    captured = datetime.now(timezone.utc).isoformat()
+    with sqlite3.connect(path) as conn:
+        conn.execute("""CREATE TABLE metric_samples (
+            sample_id TEXT PRIMARY KEY, captured_at_utc TEXT NOT NULL,
+            runtime_id TEXT NOT NULL, session_id TEXT,
+            source_provenance TEXT NOT NULL, metric_name TEXT NOT NULL,
+            numeric_value REAL, unavailable_reason TEXT, unit TEXT NOT NULL,
+            semantics TEXT NOT NULL, validity TEXT NOT NULL,
+            freshness TEXT NOT NULL, sample_sequence INTEGER NOT NULL
+        )""")
+        conn.execute(
+            "INSERT INTO metric_samples VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)",
+            ("legacy-1", captured, "R-OLD", "S-OLD", "OFFLINE_REPLAY",
+             "submitted_packets", 2.0, None, "packets", "counter", "VALID", "FRESH", 1),
+        )
+        conn.commit()
+    store = MetricHistoryStore(path, max_rows=100)
+    migrated = store.list_samples(window_seconds=900, source_provenance="OFFLINE_REPLAY")
+    assert migrated and migrated[0]["snapshot_id"] == "legacy-1"
+    store.append_snapshot(_snapshot(3, 3), runtime_id="R-NEW", source_provenance="ACTUAL_LIVE", session_id="S-NEW")
+    restarted = MetricHistoryStore(path, max_rows=100)
+    assert restarted.health()["sample_count"] == 11
+    assert restarted.list_samples(window_seconds=900, source_provenance="ACTUAL_LIVE")

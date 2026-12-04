@@ -113,6 +113,39 @@ interface, stale owner, startup failure, or incomplete post-creation identity
 seal. It does not invoke `sudo` itself and does not create permanent host
 services or firewall state.
 
+### M6 rootless replay console
+
+For a reproducible source checkout, the supported dashboard launch is the
+loopback-only wrapper below. The model, manifest and PCAP are explicit trusted
+operator inputs; they are not regenerated or copied into Git. Use a separate
+runtime directory for each rehearsal when preserving evidence.
+
+```bash
+export HOMENET_AISS_PYTHON=/absolute/path/to/.venv/bin/python
+export HOMENET_AISS_RESOURCE_ROOT=/absolute/path/to/trusted/research-resource-root
+export HOMENET_AISS_RUNTIME_DIR="$PWD/runtime_data/operator"
+export HOMENET_AISS_OPERATIONAL_DB="$HOMENET_AISS_RUNTIME_DIR/operational_events.sqlite3"
+export HOMENET_AISS_OPERATIONAL_MODEL=/absolute/path/operational-model.joblib
+export HOMENET_AISS_OPERATIONAL_MANIFEST=/absolute/path/operational-model-manifest.json
+export HOMENET_AISS_REPLAY_INPUT=/absolute/path/replay.pcap
+export HOMENET_AISS_SERVER_PORT=8000
+
+./scripts/homenet-aiss-operational.sh verify-model
+./scripts/homenet-aiss-operational.sh start
+./scripts/homenet-aiss-operational.sh health
+./scripts/homenet-aiss-operational.sh status
+./scripts/homenet-aiss-operational.sh restart
+./scripts/homenet-aiss-operational.sh stop
+```
+
+The wrapper records PID start time and command identity, refuses a port owned
+by another process, refuses missing/unverified model inputs, and cleans only
+its own metadata/processes. `GET /v1/operational/events` applies bounded
+SQLite filtering and pagination over the complete retained dataset; metric
+history is bounded to 20,000 rows and evicts complete snapshots. The console
+is read-only, action receipts remain `SIMULATED_OFFLINE`, and enforcement stays
+`NOT_AUTHORIZED`.
+
 For the read-only FastAPI console use
 `homenet-aiss-operational-api --host 127.0.0.1 --port 8000 --runtime-dir "$HOMENET_AISS_RUNTIME_DIR" --db "$HOMENET_AISS_OPERATIONAL_DB"`,
 or launch both the supervised replay service and read-only FastAPI together via

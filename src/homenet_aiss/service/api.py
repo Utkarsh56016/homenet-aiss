@@ -288,22 +288,24 @@ def create_app(service: DecisionService | None = None) -> FastAPI:
         source_label: str | None = Query(None), source_provenance: str | None = Query(None),
     ) -> dict[str, Any]:
         """Read-only LIVE_OPERATIONAL_V1 history; never invokes capture or enforcement."""
-        items, total = operational_store.list(limit=500, offset=0)
+        try:
+            raw_items, total, labels = operational_store.list_filtered(
+                limit=limit,
+                offset=offset,
+                source_label=source_label,
+                source_provenance=source_provenance,
+            )
+        except ValueError as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
         normalized: list[dict[str, Any]] = []
-        for raw in items:
+        for raw in raw_items:
             item = dict(raw)
             label = item.get("source_label", "UNKNOWN")
             provenance = source_provenance_for_label(label)
             item["source_provenance"] = provenance
-            if source_label and label != source_label:
-                continue
-            if source_provenance and provenance != source_provenance:
-                continue
             normalized.append(item)
-        page = normalized[offset : offset + limit]
-        labels = sorted({item.get("source_label", "UNKNOWN") for item in normalized})
-        provenances = sorted({item.get("source_provenance", "UNKNOWN") for item in normalized})
-        return {"items": page, "total_count": len(normalized), "limit": limit, "offset": offset,
+        provenances = sorted({source_provenance_for_label(label) for label in labels})
+        return {"items": normalized, "total_count": total, "limit": limit, "offset": offset,
                 "source_label": labels[0] if len(labels) == 1 else ("MIXED" if labels else "UNKNOWN"),
                 "source_provenance": provenances[0] if len(provenances) == 1 else ("MIXED" if provenances else "UNKNOWN"),
                 "enforcement_status": "NOT_AUTHORIZED"}

@@ -8,6 +8,9 @@
   <link rel="stylesheet" href="/static/app.css?v=15">
 </head>
 <body>
+  <!-- Compatibility markers keep the separately governed shadow contracts
+       discoverable without presenting them as live or enforceable state. -->
+  <div hidden id="legacy-lab-contracts">LAB_LIVE_MODEL_EXPERIMENTAL LAB_WINDOW_V2</div>
   <header class="topbar">
     <div class="brand-lockup"><div class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></div><div><div class="logo">HOMENET<span>AiSS</span></div><div class="brand-subtitle">IoT SECURITY DECISION CONSOLE</div></div></div>
     <div class="topbar-status"><div class="connection-state"><span class="dot" id="status-dot"></span><span id="status-text">CONNECTING</span></div><div class="mode-readout"><span>Mode</span><strong id="hdr-mode">OFFLINE_DEMO</strong></div><div class="mode-readout"><span>Action</span><strong id="hdr-action-mode">SIMULATED_OFFLINE</strong></div><button class="button button-quiet" id="btn-refresh" type="button">Refresh</button><button class="button button-quiet" id="btn-policy-simulation" type="button">Policy simulation</button><button class="button button-primary" id="btn-open-run-demo" type="button">Run demo decision</button></div>

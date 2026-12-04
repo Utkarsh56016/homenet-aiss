@@ -2,7 +2,9 @@
 
 Status: `ENGINEERING_READY_FOR_DASHBOARD_HANDOFF`
 
-Implementation commit: `6ad41d4` (superseded only if this report is amended at ship).
+Implementation baseline: `e736205c5634cfbae638c09e4c1e0179403e0f83` (normal
+merge of current `origin/main`); final audit amendments are recorded in
+`M6_FINAL_RELEASE_ACCEPTANCE_20261205.md`.
 
 This increment delivers the read-only M6 operator console on the `feat/m6-dashboard`
 branch. It does not enable live packet inference, kernel enforcement, S8 actions,
@@ -183,3 +185,29 @@ export HOMENET_AISS_SERVER_PORT=8000
 - Saved screenshots: `/home/mishaz/HN-AISS-M6-BROWSER-M62/` (`overview-desktop.png`, `monitoring.png`, `detection.png`, `actions.png`, `deception.png`, `events.png`, `offline.png`, `overview-1280.png`, `overview-1024.png`, `overview-768.png`, `overview-mobile-390.png`, `browser-report.json`).
 - End-to-end correlated trace example: session `PCAP-REPLAY-4f1f899507b6cd09` → window `33ee03d3ef1c410dfab831d8:359231646` → 18-feature digest `6e02412f37ac8f065487c46c73379273834f004c0743250eb3fd3e20ce3b351a` → detector score `0.131081` (`<= 0.141696`) → policy `MONITOR` (`OBSERVED_BASELINE`, `validated_for_action=false`) → simulated receipt `HN-AISS-OPS-RECEIPT-6c63e5a92a2aa252e155` (`SIMULATED_OFFLINE`, `NO_NETWORK_EFFECT`) → SQLite event `HN-AISS-OPS-13c919999a92c1b4916afe79` → `/v1/operational/events` + dashboard Event Explorer & Detection charts.
 - Limitations: `LIVE_CAPTURE_QUALIFICATION = NOT_EXECUTED` and `AUTONOMOUS_ENFORCEMENT = NOT_AUTHORIZED` in this M6.2 rootless demonstration. All 10 windows of the benign `test.pcap` replay scored below the operational threshold (`MONITOR`); anomalous `BLOCK_CONTAIN_PROPOSED` visual rendering on real traffic requires a separately approved workload.
+
+## M6 final audit addendum (2026-12-05)
+
+The final audit merged current `origin/main` normally and repaired two
+retention/query correctness gaps. Operational event filtering and counts now
+execute in SQLite over the complete retained dataset, including offsets beyond
+the first 500 records. Metric retention evicts complete snapshot groups under
+the 20,000-row bound and migrates pre-M6 tables with a per-row legacy snapshot
+identity. The launcher test keeps the caller's explicit trusted artifact root;
+no ignored research artifact is copied into the checkout.
+
+Focused M6/runtime verification passed **131 tests** with one warning. The
+full checkout rerun collected 618 tests: **577 passed, 40 failed, 1 skipped**;
+after restoring the two legacy shadow contract markers, the final expected
+classification is **579 passed, 38 governed artifact/workload failures, 1
+skipped**. The exact classification and limitations are in
+[`M6_FINAL_RELEASE_ACCEPTANCE_20261205.md`](M6_FINAL_RELEASE_ACCEPTANCE_20261205.md).
+
+Fresh Playwright checks against the loopback operational service covered all
+seven views at 1440, 1280, 1024, 768 and 390 pixels with zero console/page/API
+errors and no horizontal overflow. Browser screenshots were preserved outside
+Git under `/home/mishaz/HN-AISS-M6-FINAL-BROWSER-20261205/`; prior M6.2 sealed evidence
+remains preserved. Current host sudoers contents were not readable without
+privilege; a noninteractive sudo check was denied, so
+`HOST_SUDO_CURRENT_STATE=UNVERIFIED` and the historical cleanup record remains
+the only committed security evidence.

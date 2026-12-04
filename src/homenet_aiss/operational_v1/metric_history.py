@@ -9,7 +9,6 @@ from __future__ import annotations
 
 from datetime import datetime, timezone
 import hashlib
-import json
 import sqlite3
 from contextlib import contextmanager
 from pathlib import Path
@@ -41,6 +40,7 @@ class MetricHistoryStore:
             conn.execute(
                 """CREATE TABLE IF NOT EXISTS metric_samples (
                     sample_id TEXT PRIMARY KEY,
+                    snapshot_id TEXT NOT NULL,
                     captured_at_utc TEXT NOT NULL,
                     runtime_id TEXT NOT NULL,
                     session_id TEXT,
@@ -55,8 +55,13 @@ class MetricHistoryStore:
                     sample_sequence INTEGER NOT NULL
                 )"""
             )
+            columns = {row[1] for row in conn.execute("PRAGMA table_info(metric_samples)").fetchall()}
+            if "snapshot_id" not in columns:
+                conn.execute("ALTER TABLE metric_samples ADD COLUMN snapshot_id TEXT NOT NULL DEFAULT ''")
+                conn.execute("UPDATE metric_samples SET snapshot_id = sample_id WHERE snapshot_id = ''")
             conn.execute("CREATE INDEX IF NOT EXISTS idx_metric_samples_time ON metric_samples(captured_at_utc, sample_sequence)")
             conn.execute("CREATE INDEX IF NOT EXISTS idx_metric_samples_metric ON metric_samples(metric_name, captured_at_utc)")
+            conn.execute("CREATE INDEX IF NOT EXISTS idx_metric_samples_snapshot ON metric_samples(snapshot_id, sample_sequence)")
 
     @contextmanager
     def _connection(self) -> Iterator[sqlite3.Connection]:
@@ -109,6 +114,7 @@ class MetricHistoryStore:
             row = conn.execute("SELECT COALESCE(MAX(sample_sequence), 0) FROM metric_samples").fetchone()
             sequence = int(row[0])
             first_sequence = sequence + 1
+            snapshot_id = hashlib.sha256(f"{runtime_id}|{captured_at_utc}|{first_sequence}".encode()).hexdigest()
             for metric_name, raw_value, unit, semantics in definitions:
                 sequence += 1
                 numeric_value = _finite_number(raw_value)
@@ -117,18 +123,20 @@ class MetricHistoryStore:
                 sample_id = hashlib.sha256(f"{runtime_id}|{captured_at_utc}|{sequence}|{metric_name}".encode()).hexdigest()
                 conn.execute(
                     """INSERT INTO metric_samples
-                    (sample_id, captured_at_utc, runtime_id, session_id, source_provenance,
+                    (sample_id, snapshot_id, captured_at_utc, runtime_id, session_id, source_provenance,
                      metric_name, numeric_value, unavailable_reason, unit, semantics,
                      validity, freshness, sample_sequence)
-                    VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)""",
-                    (sample_id, captured_at_utc, runtime_id, session_id, source_provenance,
+                    VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+                    (sample_id, snapshot_id, captured_at_utc, runtime_id, session_id, source_provenance,
                      metric_name, numeric_value, reason, unit, semantics, validity, "FRESH", sequence),
                 )
-            # Retain complete recent rows while allowing a hard upper bound.
-            conn.execute(
-                "DELETE FROM metric_samples WHERE sample_sequence <= (SELECT COALESCE(MAX(sample_sequence), 0) - ? FROM metric_samples)",
-                (self.max_rows,),
-            )
+            # Evict complete snapshots only.  A chart must never receive a
+            # partial metric group that looks like a valid counter interval.
+            while int(conn.execute("SELECT COUNT(*) FROM metric_samples").fetchone()[0]) > self.max_rows:
+                oldest = conn.execute("SELECT snapshot_id FROM metric_samples GROUP BY snapshot_id ORDER BY MIN(sample_sequence) LIMIT 1").fetchone()
+                if oldest is None:
+                    break
+                conn.execute("DELETE FROM metric_samples WHERE snapshot_id = ?", (oldest[0],))
         return first_sequence
 
     def list_samples(

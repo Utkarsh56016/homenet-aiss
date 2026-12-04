@@ -850,3 +850,22 @@ Results and evidence locations are recorded in
 records were not edited. Detector-triggered containment remains
 `NOT_VALIDATED`, production enforcement remains `NOT_AUTHORIZED`, and M6 was
 not started.
+
+## M6 final dashboard/runtime audit (2026-12-05)
+
+The active `feat/m6-dashboard` worktree merged current `origin/main` normally
+at `e736205c5634cfbae638c09e4c1e0179403e0f83`. The read-only rootless M6
+dashboard/runtime increment is accepted with limitations: storage-layer
+operational-event pagination, complete-snapshot metric retention, trusted
+artifact-root launcher tests, legacy shadow contract markers and mobile
+overflow containment were verified. Focused M6/runtime tests passed 131; the
+full checkout remains intentionally non-green because governed historical
+artifact/workload inputs are absent. Current final acceptance is
+`M6_FINAL_ENGINEERING_RELEASE=PASS_WITH_DOCUMENTED_LIMITATIONS`.
+
+This does not change B6-B2 (`NO-GO`), RQ3 (`DEFERRED/NO-GO`), operational
+detector effectiveness (`NOT_VALIDATED`), live-source qualification
+(`NOT_EXECUTED`) or production enforcement (`NOT_AUTHORIZED`). Host sudoers
+contents were not readable without privilege and the noninteractive check was
+denied; current host status is `UNVERIFIED`, while historical cleanup evidence
+remains preserved.

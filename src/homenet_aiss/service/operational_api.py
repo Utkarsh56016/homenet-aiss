@@ -181,24 +181,27 @@ def create_operational_app(
     def operational_events(limit: int = Query(50, ge=1, le=500), offset: int = Query(0, ge=0),
                             source_label: str | None = Query(None),
                             source_provenance: str | None = Query(None)) -> dict[str, Any]:
-        raw_items, _ = store.list(limit=500, offset=0)
+        try:
+            raw_items, total, labels = store.list_filtered(
+                limit=limit,
+                offset=offset,
+                source_label=source_label,
+                source_provenance=source_provenance,
+            )
+        except ValueError as exc:
+            from fastapi import HTTPException
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
         # Derive provenance from the validated source label.  Never trust a
         # persisted free-form provenance field to turn replay into live data.
         items = []
         for raw_item in raw_items:
             item = dict(raw_item)
             item["source_provenance"] = source_provenance_for_label(item.get("source_label", "UNKNOWN"))
-            if source_label and item.get("source_label") != source_label:
-                continue
-            if source_provenance and item.get("source_provenance") != source_provenance:
-                continue
             items.append(item)
-        labels = sorted({item.get("source_label", "UNKNOWN") for item in items})
-        provenance = sorted({item.get("source_provenance", "UNKNOWN") for item in items})
-        page = items[offset : offset + limit]
+        provenance = sorted({source_provenance_for_label(label) for label in labels})
         return {
-            "items": page,
-            "total_count": len(items),
+            "items": items,
+            "total_count": total,
             "limit": limit,
             "offset": offset,
             "source_label": labels[0] if len(labels) == 1 else ("MIXED" if labels else "UNKNOWN"),

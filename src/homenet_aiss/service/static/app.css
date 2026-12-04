@@ -23,9 +23,9 @@
   --ease: cubic-bezier(.22,1,.36,1);
 }
 
-html { background: var(--bg); }
+html { background: var(--bg); overflow-x: hidden; }
 [hidden] { display: none !important; }
-body { min-width: 320px; min-height: 100vh; background: var(--bg); color: var(--text); font: 400 14px/1.45 var(--sans); }
+body { min-width: 320px; min-height: 100vh; background: var(--bg); color: var(--text); font: 400 14px/1.45 var(--sans); overflow-x: hidden; }
 button, input, select { font: inherit; }
 button { color: inherit; }
 button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }

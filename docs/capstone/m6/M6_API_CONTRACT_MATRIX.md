@@ -1,7 +1,8 @@
 # M6 API Contract Matrix
 
-Audited commit: `a48c0d14dc0f039fa5f0df595762d0c88ccd0457` (M6 dashboard
-implementation is the pending worktree change).
+Audited baseline: merge commit `e736205c5634cfbae638c09e4c1e0179403e0f83`
+plus the final audit amendments recorded in
+`M6_FINAL_RELEASE_ACCEPTANCE_20261205.md`.
 The source of truth for route shape is the paired OpenAPI snapshots in this
 directory; this matrix adds mode, persistence and dashboard interpretation.
 
@@ -14,10 +15,10 @@ directory; this matrix adds mode, persistence and dashboard interpretation.
 | POST | `/v1/demo/policy-simulation` | `PolicySimulationRequest` | hypothetical policy record; optional simulation persistence | yes, optional | `SIMULATED_OFFLINE` |
 | GET | `/v1/demo/policy-simulations` | correlation/limit/offset | persisted simulations | no | `OFFLINE_DEMO` |
 | GET | `/v1/failures` | correlation/limit/offset | failure records | no | `OFFLINE_DEMO` |
-| GET | `/v1/operational/events` | limit/offset/source_label/source_provenance | separate operational store; provenance is re-derived from the validated source label | no | `LIVE_PACKET_OBSERVATION`, `OFFLINE_REPLAY`, or `UNKNOWN` per record |
+| GET | `/v1/operational/events` | limit/offset/source_label/source_provenance | separate operational store; SQLite filters/counts/pages the complete retained set; provenance is re-derived from the validated source label | no | `LIVE_PACKET_OBSERVATION`, `OFFLINE_REPLAY`, or `UNKNOWN` per record |
 | GET | `/v1/operational/events/{event_id}` | event ID | separate operational store; provenance is re-derived | no | source-labelled event detail |
 | GET | `/v1/operational/health` | none | operational store health + static boundary | no | `SIMULATED_OFFLINE` |
-| GET | `/v1/operational/metrics/history` | window_seconds/source_provenance | empty `UNAVAILABLE` history; offline mode never invents telemetry | no | explicit idle/unsupported state |
+| GET | `/v1/operational/metrics/history` | window_seconds/source_provenance | bounded SQLite metric snapshots with group-coherent retention; empty `UNAVAILABLE` history in offline mode | no | explicit idle/unsupported state |
 | GET | `/v1/operational/actions` | limit/offset | operational action rows | no | `SIMULATED_OFFLINE` |
 | GET | `/v1/stages` | correlation/stage/limit/offset | six offline stage records | no | `OFFLINE_DEMO` |
 | GET | `/v1/devices` | none | nine governed device constants | no | `OFFLINE_DEMO` |
@@ -36,9 +37,9 @@ documentation routes.
 |---|---|---|---|---|---|
 | GET | `/health` | none | SQLite/service health | no | liveness only |
 | GET | `/v1/operational/health` | none | state/metrics + SQLite | no | primary telemetry summary |
-| GET | `/v1/operational/metrics/history` | window_seconds/source_provenance | bounded metric samples and safely derived counter rates | no | packet, queue and latency charts |
+| GET | `/v1/operational/metrics/history` | window_seconds/source_provenance | bounded SQLite metric samples, complete-snapshot retention and safely derived counter rates | no | packet, queue and latency charts |
 | GET | `/v1/operational/status` | none | atomic service state | no | lifecycle/status detail |
-| GET | `/v1/operational/events` | limit/offset/source_label/source_provenance | validated operational rows; server-side provenance derivation and bounded filtering | no | event history + derived provenance |
+| GET | `/v1/operational/events` | limit/offset/source_label/source_provenance | validated operational rows; server-side provenance derivation, bounded SQLite filtering and full-dataset counts | no | event history + derived provenance |
 | GET | `/v1/operational/events/{event_id}` | event ID | validated operational row; server-side provenance derivation | no | event detail + provenance |
 | GET | `/v1/operational/actions` | limit/offset | action lifecycle rows | no | action history; not submission |
 | GET | `/v1/operational/lifecycle` | limit | lifecycle JSONL | no | M4 transitions |
