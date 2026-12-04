@@ -118,6 +118,18 @@ def test_bridge_recovers_a_crash_after_durable_reservation(tmp_path):
     assert [call.operation for call in transport.calls] == ["status"]
 
 
+def test_bridge_journal_corruption_fails_closed(tmp_path):
+    path = tmp_path / "bridge.sqlite"
+    journal = BridgeJournal(path)
+    request = _request(action_id="bridge-corrupt")
+    journal.reserve(request)
+    import sqlite3
+    with sqlite3.connect(path) as db:
+        db.execute("UPDATE bridge_action SET receipt=? WHERE action_id=?", ("[]", request.action_id))
+    with pytest.raises(ActionBoundaryError, match="malformed"):
+        journal.reserve(request)
+
+
 def test_socket_bridge_authenticates_peer_and_bounds_endpoint(tmp_path):
     path = tmp_path / "bridge.sock"
     replies = []

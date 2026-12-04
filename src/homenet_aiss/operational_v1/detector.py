@@ -54,6 +54,7 @@ class OperationalDetector:
         self.model: IsolationForest | None = None
         self.threshold: float | None = None
         self.training_provenance: dict[str, str] = {}
+        self.artifact_sha256: str | None = None
 
     @property
     def ready(self) -> bool:
@@ -142,6 +143,7 @@ class OperationalDetector:
             destination,
         )
         digest = hashlib.sha256(destination.read_bytes()).hexdigest()
+        self.artifact_sha256 = digest
         return {**self.manifest(), "artifact_sha256": digest}
 
     @classmethod
@@ -157,4 +159,13 @@ class OperationalDetector:
         detector.model = payload["model"]
         detector.threshold = float(payload["threshold"])
         detector.training_provenance = dict(manifest.get("training_provenance", {}))
+        detector.artifact_sha256 = hashlib.sha256(Path(path).read_bytes()).hexdigest()
         return detector
+
+    def provenance_digest(self) -> str:
+        """Return the loaded artifact digest, or a manifest digest in memory."""
+        if not self.ready:
+            raise RuntimeError("operational detector is not fitted")
+        if self.artifact_sha256:
+            return self.artifact_sha256
+        return hashlib.sha256(self.manifest_json().encode()).hexdigest()

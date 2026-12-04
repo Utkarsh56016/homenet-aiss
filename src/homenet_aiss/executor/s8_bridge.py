@@ -258,17 +258,25 @@ class BridgeJournal:
             if row is not None:
                 if row[1] != digest:
                     raise ActionBoundaryError("action ID is already bound to a different request")
+                try:
+                    receipt = json.loads(row[4]) if row[4] else None
+                except (TypeError, json.JSONDecodeError) as exc:
+                    raise ActionBoundaryError("bridge journal receipt is corrupt") from exc
+                if receipt is not None and not isinstance(receipt, dict):
+                    raise ActionBoundaryError("bridge journal receipt is malformed")
                 return {"action_id": row[0], "request_digest": row[1], "approval_reference": row[2],
-                        "state": row[3], "receipt": json.loads(row[4]) if row[4] else None}
+                        "state": row[3], "receipt": receipt}
             db.execute("INSERT INTO bridge_action VALUES (?,?,?,?,?,?,?)",
                        (request.action_id, digest, request.authorization_reference or "", "PENDING", None, now, now))
         return None
 
     def seal(self, request: ActionRequest, receipt: ActionReceipt) -> None:
         with self._lock, self._connect() as db:
-            db.execute("UPDATE bridge_action SET state=?, receipt=?, updated_at=? WHERE action_id=? AND request_digest=?",
-                       (receipt.final_state, json.dumps(receipt.as_dict(), sort_keys=True), time.time(),
-                        request.action_id, request.digest()))
+            cursor = db.execute("UPDATE bridge_action SET state=?, receipt=?, updated_at=? WHERE action_id=? AND request_digest=?",
+                                (receipt.final_state, json.dumps(receipt.as_dict(), sort_keys=True), time.time(),
+                                 request.action_id, request.digest()))
+            if cursor.rowcount != 1:
+                raise ActionBoundaryError("bridge journal reservation is missing")
 
 
 def _receipt_from_payload(payload: dict[str, Any], request: ActionRequest, *, rollback: bool = False) -> ActionReceipt:

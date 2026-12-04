@@ -5,7 +5,6 @@ from __future__ import annotations
 from dataclasses import asdict, dataclass
 from datetime import datetime, timezone
 import hashlib
-import json
 from typing import Any
 
 from homenet_aiss.ingestion.packet_types import PacketMetadata
@@ -91,9 +90,7 @@ class OperationalPipeline:
             event_id = _stable_id(vector, score.model_version)
             action_id = "HN-AISS-ACTION-" + hashlib.sha256(f"{event_id}|{action}".encode()).hexdigest()[:24]
             requested_action = "BLOCK_CONTAIN" if action == "BLOCK_CONTAIN_PROPOSED" else "MONITOR"
-            model_provenance_sha256 = hashlib.sha256(
-                json.dumps(score.training_provenance, sort_keys=True, separators=(",", ":")).encode()
-            ).hexdigest()
+            model_provenance_sha256 = self.detector.provenance_digest()
             request_mode = self.action_execution_mode if requested_action == "BLOCK_CONTAIN" else "SIMULATED_OFFLINE"
             action_request = ActionRequest(
                 action_id=action_id,
