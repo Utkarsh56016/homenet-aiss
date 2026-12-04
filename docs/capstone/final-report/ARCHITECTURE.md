@@ -1,5 +1,7 @@
 # Architecture
 
+> **Current implementation status — 2026-12-05:** M6 dashboard is merged on `main` at `905657a69059aff585d85bb278e755f738d25139` and accepted as a rootless/read-only engineering release. The diagrams describe implemented, simulated and gated paths separately; no live detector-effectiveness or production-enforcement claim is made. See [M6 final acceptance](../m6/M6_FINAL_RELEASE_ACCEPTANCE_20261205.md) and [repository audit](../REPOSITORY_AUDIT_20261205.md).
+
 ## Master system architecture — functional blocks and evidence flow
 
 The diagram below covers the **intended end-to-end functional architecture** while marking the paths that are **actually supported, simulated, independently authorization-gated or not scientifically approved**. Solid arrows mean an implemented or documented data/control relationship; **dashed arrows are gated or proposed relationships, not evidence that autonomous enforcement or adaptation has been validated**.
@@ -65,7 +67,7 @@ flowchart TB
     LED["Lifecycle and evidence ledgers"]
     OA["Operational read-only FastAPI<br/>18-feature provenance"]
     FA["Offline demo FastAPI<br/>115-feature governed fixtures"]
-    DASH["M6 dual-mode dashboard<br/>charts, event explorer, panels<br/>implementation in progress"]
+    DASH["M6 dual-mode dashboard<br/>seven read-only views, charts, event explorer<br/>merged rootless engineering release"]
     DB --> OA
     MET --> OA
     LED --> OA
@@ -98,7 +100,7 @@ flowchart TB
   DE --> EVID
 ```
 
-**Interpretation:** The frozen offline IF/AE detector and the operational 18-feature IF are **not interchangeable**; canonical B6-B2 115-feature live compatibility is **NO-GO**. The operational service remains simulated/read-only by default. Isolated action-layer experiments do not establish autonomous detector-triggered containment; M5-L3 RATE_LIMIT was **inconclusive**. The M3 adaptation barrier exists, but **RQ3 remains deferred** and no model-update loop is approved. M6 is being implemented separately and is not yet an accepted deployment.
+**Interpretation:** The frozen offline IF/AE detector and the operational 18-feature IF are **not interchangeable**; canonical B6-B2 115-feature live compatibility is **NO-GO**. The operational service remains simulated/read-only by default. Isolated action-layer experiments do not establish autonomous detector-triggered containment; M5-L3 RATE_LIMIT was **inconclusive**. The M3 adaptation barrier exists, but **RQ3 remains deferred** and no model-update loop is approved. M6 is merged as a read-only, rootless engineering dashboard; it does not qualify live capture, detector effectiveness or production enforcement.
 
 
 ```mermaid
