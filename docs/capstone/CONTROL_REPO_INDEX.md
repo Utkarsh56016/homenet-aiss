@@ -54,3 +54,14 @@ M1 detector must use an independently sealed benign/held-out evaluation and froz
 No Jetson deployment; no uncontrolled host LAN/Internet mutation; no ARP spoofing as preferred scientific capture; no fake alert results; no calling DROP VLAN isolation; no claiming IF/AE agreement calibrated confidence; no treating vendor-risk guesses as exact CVE/CVSS; no mixing malicious honeypot data into trusted-benign normality training. Prior RQ1 H1 NOT_SUPPORTED, RQ2 H2 SUPPORTED and RQ4 frozen results remain unchanged. RQ3 remains deferred.
 
 **This index summarizes current control decisions; it is not an operator authorization, a grant of research approval, or a claim that the full vision has passed.**
+
+## Temporary passwordless sudo — mandatory final closeout
+
+**OPEN SECURITY CLEANUP REQUIREMENT (2026-12-04):** The operator reports enabling `NOPASSWD: ALL` for Linux account `mishaz` temporarily to unblock HomeNet-AiSS privileged lab testing. This is a user-reported host configuration, **not verified by this repository review**, not a security recommendation, and **not authorization to bypass experiment-specific safety/identity/watchdog/rollback gates**.
+
+**Mandatory reminder at HomeNet-AiSS project completion (M6/final delivery), and preferably immediately after privileged lab testing:** remind the operator to revoke unrestricted passwordless sudo. Codex/final handoff must make this a visible, unresolved security checklist item until **operator-supplied host evidence** verifies removal.
+
+**Required closeout:** identify the exact active rule and its origin via a privileged, reviewed sudoers inspection; remove/comment **only the temporary unrestricted rule**, leaving unrelated sudo policies unchanged; validate sudoers syntax with `visudo -c`; verify `sudo -k` then `sudo -n true` is denied (or otherwise proves unrestricted passwordless root is no longer available); record the sanitized verification result and timestamp. Do not copy sudoers contents, secrets, passwords, or sensitive host configuration into the public repo. If another independently permitted NOPASSWD rule makes `sudo -n true` succeed, document the specific rule/verification limitation rather than falsely marking cleanup passed.
+
+**Gate:** `HOST_UNRESTRICTED_NOPASSWD_REMOVAL` = `PENDING_OPERATOR_VERIFICATION`. Final project-security closeout cannot be marked PASS until this is resolved. This is distinct from, and must not alter, scientific experiment acceptance or historical results.
+
