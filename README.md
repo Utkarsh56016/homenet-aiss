@@ -7,7 +7,7 @@ HomeNet-AiSS investigates a practical question: **when IoT traffic appears anoma
 
 The project combines two **separate** evaluation surfaces: a reproducible **115-feature N-BaIoT offline research pipeline** (Isolation Forest, autoencoder and policies P0/P1/P2), and a **Linux x86_64 operational engineering pipeline** (bounded passive observation, independently versioned 18-feature windows, Isolation Forest scoring, simulated decisions, durable evidence and a read-only FastAPI service). Separately authorized, disposable-network tests assess the action layer. These components have **different evidence and validity boundaries**; they are not interchangeable.
 
-> **Status — 5 December 2026:** M0–M5 engineering is **`PASS_SCOPED_WITH_L3_INCONCLUSIVE`**. Research RQ1/RQ2/RQ4 findings are frozen; RQ3 is deferred. PR [#18](https://github.com/Utkarsh56016/homenet-aiss/pull/18) integrated the engineering work and M6 API/frontend audit; PR [#19](https://github.com/Utkarsh56016/homenet-aiss/pull/19) aligned control documentation. A lightweight dual-mode M6 dashboard is being developed on `feat/m6-dashboard` and **has not yet passed acceptance**. See [current control status](docs/capstone/CURRENT_CONTROL_STATUS_20261205.md).
+> **Status — 5 December 2026:** The integrated `main` branch is at merge commit `905657a69059aff585d85bb278e755f738d25139` (PR [#23](https://github.com/Utkarsh56016/homenet-aiss/pull/23)). M0–M5 engineering is **`PASS_SCOPED_WITH_L3_INCONCLUSIVE`**; M6 dashboard engineering is **`PASS_WITH_DOCUMENTED_LIMITATIONS`** and merged. M5-L3 RATE_LIMIT remains inconclusive. RQ1/RQ2/RQ4 findings remain frozen; RQ3 is deferred. Operational detector effectiveness and genuine detector-triggered containment remain `NOT_VALIDATED`; production enforcement remains `NOT_AUTHORIZED`; canonical B6-B2 remains `NO-GO`. The latest M6 full-suite count has an unresolved arithmetic discrepancy (618 collected vs reported totals summing to 619); see [repository audit](docs/capstone/REPOSITORY_AUDIT_20261205.md) and [current control status](docs/capstone/CURRENT_CONTROL_STATUS_20261205.md).
 
 ## System at a glance
 
@@ -123,7 +123,7 @@ flowchart TB
     LED["Lifecycle and evidence ledgers"]
     OA["Operational read-only FastAPI<br/>18-feature provenance"]
     FA["Offline demo FastAPI<br/>115-feature governed fixtures"]
-    DASH["M6 dual-mode dashboard<br/>charts, event explorer, panels<br/>implementation in progress"]
+    DASH["M6 dual-mode dashboard<br/>read-only charts, event explorer<br/>merged rootless engineering release"]
     DB --> OA
     MET --> OA
     LED --> OA
@@ -156,7 +156,7 @@ flowchart TB
   DE --> EVID
 ```
 
-**Interpretation:** The frozen offline IF/AE detector and the operational 18-feature IF are **not interchangeable**; canonical B6-B2 115-feature live compatibility is **NO-GO**. The operational service remains simulated/read-only by default. Isolated action-layer experiments do not establish autonomous detector-triggered containment; M5-L3 RATE_LIMIT was **inconclusive**. The M3 adaptation barrier exists, but **RQ3 remains deferred** and no model-update loop is approved. M6 is being implemented separately and is not yet an accepted deployment.
+**Interpretation:** The frozen offline IF/AE detector and the operational 18-feature IF are **not interchangeable**; canonical B6-B2 115-feature live compatibility is **NO-GO**. The operational service remains simulated/read-only by default. Isolated action-layer experiments do not establish autonomous detector-triggered containment; M5-L3 RATE_LIMIT was **inconclusive**. The M3 adaptation barrier exists, but **RQ3 remains deferred** and no model-update loop is approved. M6 is merged as a read-only, rootless engineering dashboard; it does not qualify live capture, detector effectiveness or production enforcement.
 
 
 ### 1. Top-level architecture and trust boundaries
@@ -277,7 +277,7 @@ Never merge the two modes' event counts, thresholds, model scores or provenance 
 | Experiments and research | `research/`, `experiments/` | Frozen contracts, experiment manifests, raw/derived evidence, findings and gates |
 | Engineering tests | `tests/` | API, contract, runtime, ingestion, network-action, safety and regression tests |
 
-The M6 dashboard work is extending the lightweight FastAPI-served HTML/CSS/JS UI, with read-only charts and filtered logs backed by actual retained telemetry. It remains under implementation until independently verified and accepted.
+The M6 dashboard is implemented and merged on `main` as a lightweight FastAPI-served HTML/CSS/JS UI. It provides seven read-only views, retained-metric charts, provenance-aware event filtering/detail, and explicit idle/unknown states. See the [M6 final release acceptance](docs/capstone/m6/M6_FINAL_RELEASE_ACCEPTANCE_20261205.md).
 
 ## Research methodology and findings
 
@@ -423,7 +423,7 @@ Representative **read-only operational routes** in the audited M6 baseline:
 | `GET /v1/deception/evidence` | Hashed, bounded interaction metadata |
 | `GET /v1/adaptation/status` | Deferred adaptation gate/read-only status |
 
-For the complete split API contracts, see [M6 contract matrix](docs/capstone/m6/M6_API_CONTRACT_MATRIX.md), [offline OpenAPI snapshot](docs/capstone/m6/M6_OPENAPI_OFFLINE.json), and [operational OpenAPI snapshot](docs/capstone/m6/M6_OPENAPI_OPERATIONAL.json). They document the **pre-dashboard implementation baseline**; revalidate after M6 API changes are merged.
+For the complete split API contracts, see [M6 contract matrix](docs/capstone/m6/M6_API_CONTRACT_MATRIX.md), [offline OpenAPI snapshot](docs/capstone/m6/M6_OPENAPI_OFFLINE.json), and [operational OpenAPI snapshot](docs/capstone/m6/M6_OPENAPI_OPERATIONAL.json). These are the merged M6 release contracts; revalidate them whenever API source changes.
 
 ## Experiments and engineering evidence
 
@@ -431,15 +431,17 @@ These are **different experiment populations and measurement boundaries**—do n
 
 | Evaluation | Observed result | Qualification |
 |---|---|---|
-| M1–M5 focused regressions | **110 passed** | Scoped engineering tests |
-| M1–M5 historical full suite | **548 passed, 33 governed failures** | Missing frozen artifacts/workloads remain failures |
-| Integration checkout full suite (trusted external resources) | **562 passed, 41 failed, 1 skipped** | Different artifact/environment prerequisites; not a clean full-suite PASS |
+| M1–M5 focused regressions | **110 passed** | Historical scoped engineering gate; see dated M1–M5 closure |
+| M1–M5 historical full suite | **548 passed, 33 governed failures** | Historical M1–M5 checkout; not the M6 full-suite run |
+| Integration checkout full suite (trusted external resources) | **562 passed, 41 failed, 1 skipped** | Historical integration checkout; different artifact/environment prerequisites |
 | M5 rootless complete nonadaptive pipeline, 1,000 inputs | **8,244.25 packets/s** mean | Synthetic bounded engineering benchmark, not physical capture capacity |
 | M5-L1 bounded live ingestion | **75/75 packets persisted**, zero measured application/kernel drops | 15 disposable-namespace sessions; RSS/FD telemetry unavailable |
 | M5-L2 BLOCK | **PASS_ACTION_LAYER** | Authorized isolated namespace traffic effect |
 | M5-L3 RATE_LIMIT | **INCONCLUSIVE_KERNEL_COUNTERS** | Zero reported tc counters, `not_in_hw`, 100/100 ICMP replies |
 | M5-L4 DNAT/deception | **PASS_ACTION_LAYER_AND_DECEPTION** | Isolated path only; ground truth unknown |
 | M5-L5 controller-crash recovery | **PASS_CONTROLLER_CRASH_RECOVERY** | Scoped watchdog/action recovery, not genuine detector-triggered containment |
+| M6 focused/runtime regression | **131 passed, 1 warning** | Final M6 audit selection; rootless/browser scope only |
+| M6 full checkout | **Reported as 580 passed, 38 failed, 1 skipped; control/PR snapshot says 579 passed** | 618 collected was recorded, but totals do not reconcile; exact raw pytest log must decide. Do not claim a clean full-suite PASS |
 
 Sources: [M1–M5 closure](docs/capstone/M1_M5_FINAL_ENGINEERING_CLOSURE_20261205.md), [M5 benchmark results](docs/capstone/m5/M5_BENCHMARK_RESULTS.md), [M5 live execution records](docs/capstone/m5/M5_LIVE_EXECUTION_RECORD_20261205.md), [Git alignment verification](docs/capstone/GITHUB_ALIGNMENT_AND_PRE_M6_BASELINE_20261205.md).
 
@@ -495,7 +497,7 @@ homenet-aiss/
 | Most recent agreed engineering status | [Current control status](docs/capstone/CURRENT_CONTROL_STATUS_20261205.md) |
 | Engineering governance and milestone controls | [Control repo index](docs/capstone/CONTROL_REPO_INDEX.md), [remaining-vision roadmap](docs/capstone/HOMENET_AISS_REMAINING_VISION_ROADMAP.md) |
 | Operational architecture, APIs and limitations | [Architecture](docs/capstone/final-report/ARCHITECTURE.md), [API contracts](docs/capstone/final-report/API_CONTRACTS.md), [limitations](docs/capstone/final-report/LIMITATIONS.md) |
-| M6 dashboard decisions | [M6 audit](docs/capstone/m6/M6_PRE_DESIGN_FASTAPI_FRONTEND_AUDIT.md), [frontend gaps](docs/capstone/m6/M6_FRONTEND_REUSE_AND_GAP_MATRIX.md), [owner decisions](docs/capstone/m6/M6_OWNER_DESIGN_DECISIONS.md) |
+| M6 dashboard decisions and acceptance | [M6 audit](docs/capstone/m6/M6_PRE_DESIGN_FASTAPI_FRONTEND_AUDIT.md), [M6 final acceptance](docs/capstone/m6/M6_FINAL_RELEASE_ACCEPTANCE_20261205.md), [frontend gaps](docs/capstone/m6/M6_FRONTEND_REUSE_AND_GAP_MATRIX.md), [owner decisions](docs/capstone/m6/M6_OWNER_DESIGN_DECISIONS.md) |
 | Frozen research claims and methodology | [RQ1](research/results/rq1-integrated-finding.md), [RQ2](research/gates/rq2-gate-closure.json), [RQ4](research/results/rq4/analysis/attempt_004-analysis.md), [research gates](research/gates/) |
 | Engineering acceptance, raw evidence and report material | [Acceptance matrix](docs/capstone/final-report/ACCEPTANCE_MATRIX.md), [claim-evidence index](docs/capstone/final-report/CLAIM_EVIDENCE_INDEX.md), [report handoff](docs/capstone/final-report/HOMENET_AISS_COMPLETE_ENGINEERING_AND_RESULTS_HANDOFF.md) |
 | Safe operation and authorized lab workflows | [Operational runbook](docs/capstone/LIVE_OPERATIONAL_V1_RUNBOOK.md), [M1/M2 operator runbook](docs/capstone/M1_M2_OPERATOR_RUNBOOK.md) |
