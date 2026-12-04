@@ -19,12 +19,51 @@ The 36 artifact-dependent failures cover ARM64 portability (3), running-service
 artifact checks (3), frozen evaluation/model loading (1 + 4), resource
 benchmark workload/preflight cases (19), and RQ4 primary workload/preflight
 cases (6). The five scikit-learn pin failures cover panel and launcher tests.
-The exact test names and tracebacks are retained in the external run log
-`/tmp/HN-AISS-full-suite-torch-20261204.txt`; this report does not turn them
-into passes or silently skip them.
+The exact test names and tracebacks are retained in the durable archive at
+`evidence/final-observability/test-logs/HN-AISS-full-suite-torch-20261204.txt`;
+this report does not turn them into passes or silently skip them.
+
+## Compatible-version rerun
+
+A separate disposable environment with `scikit-learn==1.9.0` and
+`torch==2.15.0+cpu` was then run without changing repository artifacts:
+
+```text
+483 passed, 33 failed, 8 warnings in 199.82s
+```
+
+All five panel/launcher failures caused solely by the `1.9.0` versus `1.9.1`
+pin were resolved. The remaining 33 failures are the artifact/workload class;
+their file-level expected hashes and provenance are in
+[`FROZEN_ARTIFACT_INVENTORY.md`](FROZEN_ARTIFACT_INVENTORY.md). The compatible
+rerun log is preserved at
+`evidence/final-observability/test-logs/HN-AISS-full-suite-sklearn190-20261204.txt`.
+
+After the provenance cleanup and two additional regression tests, the final
+branch rerun completed with:
+
+```text
+485 passed, 33 failed, 8 warnings in 192.31s
+```
+
+The final log is
+`manifests/HN-AISS-full-suite-sklearn190-cleanup-20261204.txt`; the failure
+class and unresolved file inventory are unchanged.
+
+After the final provenance-integrity hardening and its regression test, the
+exact committed implementation completed:
+
+```text
+486 passed, 33 failed, 8 warnings in 190.33s
+```
+
+The final committed-code log is
+`manifests/HN-AISS-full-suite-sklearn190-final-20261204.txt`; the additional
+passing test is the replay/live provenance mismatch rejection, and the 33
+remaining failures are unchanged frozen artifact/workload blockers.
 
 The separately scoped operational/action/capture regression gate remains
-`172 passed` in the release environment. The base release environment without
+`175 passed` after the replay-provenance integrity tests. The base release environment without
 Torch produced 22 collection errors; the isolated CPU-only Torch rerun proves
 that collection can proceed, but does not supply the intentionally absent
 research artifacts.

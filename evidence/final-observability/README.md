@@ -1,0 +1,33 @@
+# Final observability evidence archive
+
+This directory is the project-controlled durable location for the final
+observability cleanup. Raw evidence is intentionally ignored by Git because it
+contains host-specific namespace inodes, interface addresses, process IDs,
+SQLite journals, and other operator-machine metadata. The raw files remain on
+this laptop and are covered by `SHA256SUMS`.
+
+Sources copied without modification:
+
+- `benchmark/HN-AISS-BENCH-20261204-001` from `/tmp/HN-AISS-BENCH-20261204-001`
+- `benchmark/HN-AISS-BENCH-20261204-002` from `/tmp/HN-AISS-BENCH-20261204-002`
+- `test-logs/` from `/tmp/HN-AISS-full-suite-20261204.txt`,
+  `/tmp/HN-AISS-full-suite-torch-20261204.txt`, and
+  `/tmp/HN-AISS-full-suite-sklearn190-20261204.txt`, plus the final cleanup
+  rerun `/tmp/HN-AISS-full-suite-sklearn190-cleanup-20261204.txt` and the
+  exact committed-code rerun `/tmp/HN-AISS-full-suite-sklearn190-final-20261204.txt`
+- `stage-a/HN-AISS-R3-STAGE-A-20261204-tBZ5bY` from
+  `/home/mishaz/HN-AISS-R3-STAGE-A-20261204-tBZ5bY`
+- `stage-b/ISSUE16-BLOCK-003-N9bHfv` from `/tmp/homenet-aiss-stageb-N9bHfv`
+- `stage-b/ISSUE16-BLOCK-WATCH-001-Ewe8Pu` from `/tmp/homenet-aiss-stageb-block-watch-Ewe8Pu`
+- `stage-b/ISSUE16-PREFLIGHT-FAIL-pJGdnd` from `/tmp/homenet-aiss-stageb-pJGdnd`
+- `stage-b/ISSUE16-TC-WATCH-FAIL-NPiQ7q` from `/tmp/homenet-aiss-stageb-tc-NPiQ7q`
+- `stage-b/ISSUE16-TC-001-copYGL` from `/tmp/homenet-aiss-stageb-tc-copYGL`
+
+The Stage-A source directory is root-owned and one file,
+`R3-STAGE-A-20261204-tBZ5bY.json`, is not readable by the ordinary user. It
+was not altered or guessed; the preservation gap is recorded in `SHA256SUMS`
+and requires an operator with existing read authority to close. All other
+Stage-A files were copied and hashed.
+
+This archive is preservation-only. It does not authorize rerunning capture,
+namespace creation, firewall actions, or model evaluation.

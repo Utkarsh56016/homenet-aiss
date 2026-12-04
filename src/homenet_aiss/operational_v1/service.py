@@ -26,6 +26,7 @@ from homenet_aiss.ingestion.r3_authorization import (
 )
 from homenet_aiss.ingestion.sniffer import LiveSniffer, get_git_commit_sha, list_available_interfaces
 from homenet_aiss.operational_v1.pipeline import OperationalPipeline
+from homenet_aiss.operational_v1.contracts import OPERATIONAL_REPLAY_SOURCE_LABEL, OperationalWindowExtractor
 from homenet_aiss.operational_v1.provisioning import ModelProvisioningError, verify_and_load_model
 from homenet_aiss.operational_v1.runtime import OperationalRuntime, RuntimeState
 from homenet_aiss.operational_v1.store import OperationalEventStore
@@ -163,7 +164,11 @@ class OperationalService:
                     raise RuntimeError("capture filter does not match the sealed authorization")
             verified = verify_and_load_model(cfg.model, manifest_path=cfg.manifest)
             store = OperationalEventStore(cfg.db)
-            pipeline = OperationalPipeline(detector=verified.detector, store=store)
+            extractor = OperationalWindowExtractor(
+                source_label=(OPERATIONAL_REPLAY_SOURCE_LABEL if cfg.mode == "operational-replay"
+                              else "LIVE_PACKET_OBSERVATION")
+            )
+            pipeline = OperationalPipeline(detector=verified.detector, store=store, extractor=extractor)
             self.runtime = OperationalRuntime(pipeline, queue_size=cfg.queue_size)
             self.runtime.start()
             capture_state = "READY" if cfg.mode == "operational-replay" else "STARTING"

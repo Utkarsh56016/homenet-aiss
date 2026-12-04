@@ -17,7 +17,7 @@ import time
 
 from homenet_aiss.ingestion.packet_types import PacketMetadata
 from homenet_aiss.ingestion.sniffer import get_git_commit_sha
-from homenet_aiss.operational_v1.contracts import FEATURE_NAMES
+from homenet_aiss.operational_v1.contracts import FEATURE_NAMES, OPERATIONAL_REPLAY_SOURCE_LABEL, OperationalWindowExtractor
 from homenet_aiss.operational_v1.detector import OperationalDetector
 from homenet_aiss.operational_v1.metrics import NullOperationalMetrics, OperationalMetrics
 from homenet_aiss.operational_v1.pipeline import OperationalPipeline
@@ -75,7 +75,11 @@ def run_case(detector: OperationalDetector, *, packets: int, repetitions: int, i
     rows: list[dict[str, object]] = []
     for repetition in range(repetitions):
         metrics = OperationalMetrics() if instrumented else NullOperationalMetrics()
-        pipeline = OperationalPipeline(detector=detector, metrics=metrics)
+        pipeline = OperationalPipeline(
+            detector=detector,
+            metrics=metrics,
+            extractor=OperationalWindowExtractor(source_label=OPERATIONAL_REPLAY_SOURCE_LABEL),
+        )
         ingest_latencies: list[float] = []
         session = f"HN-AISS-BENCH-{repetition:03d}"
         started = time.monotonic()

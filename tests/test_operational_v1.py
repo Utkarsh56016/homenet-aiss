@@ -13,6 +13,7 @@ from scapy.layers.inet import ICMP, IP
 from scapy.layers.l2 import Ether
 from homenet_aiss.operational_v1.contracts import (
     FEATURE_NAMES,
+    OPERATIONAL_REPLAY_SOURCE_LABEL,
     OPERATIONAL_FEATURE_SCHEMA,
     OperationalPacket,
     OperationalWindowExtractor,
@@ -206,6 +207,37 @@ def test_pipeline_persists_idempotent_simulated_operational_event(tmp_path):
     assert store.list()[1] == 1
 
 
+def test_replay_event_provenance_cannot_be_labeled_as_live(tmp_path):
+    train, validation = _benign_rows()
+    detector = OperationalDetector()
+    detector.fit(train, validation)
+    store = OperationalEventStore(tmp_path / "replay.sqlite3")
+    pipeline = OperationalPipeline(
+        detector=detector,
+        store=store,
+        extractor=OperationalWindowExtractor(source_label=OPERATIONAL_REPLAY_SOURCE_LABEL),
+    )
+    pipeline.ingest(_packet(1000.0, session="REPLAY-001"))
+    pipeline.ingest(_packet(1001.0, n=110, session="REPLAY-001"))
+    record = pipeline.flush()[0].record
+    assert record["source_label"] == "OFFLINE_REPLAY"
+    assert record["source_provenance"] == "OFFLINE_REPLAY"
+    assert store.get(record["event_id"])["source_label"] == "OFFLINE_REPLAY"
+
+
+def test_store_rejects_replay_live_provenance_mismatch(tmp_path):
+    store = OperationalEventStore(tmp_path / "mismatch.sqlite3")
+    with pytest.raises(ValueError, match="source_provenance"):
+        store.append({
+            "event_id": "HN-AISS-OPS-MISMATCH-001",
+            "created_at_utc": "2026-12-04T00:00:00+00:00",
+            "source_label": "OFFLINE_REPLAY",
+            "source_provenance": "ACTUAL_LIVE",
+            "action_mode": "SIMULATED_OFFLINE",
+            "enforcement_status": "NOT_AUTHORIZED",
+        })
+
+
 def test_fixture_replay_is_idempotent_across_process_restart(tmp_path, capsys):
     """A restart retry may refresh runtime timestamps, but not event identity."""
     from homenet_aiss.operational_v1.cli import main
@@ -213,7 +245,10 @@ def test_fixture_replay_is_idempotent_across_process_restart(tmp_path, capsys):
     db = tmp_path / "restart.sqlite3"
     assert main(["replay", "--db", str(db)]) == 0
     assert main(["replay", "--db", str(db)]) == 0
-    assert OperationalEventStore(db).list()[1] == 1
+    items, total = OperationalEventStore(db).list()
+    assert total == 1
+    assert items[0]["source_label"] == "OFFLINE_REPLAY"
+    assert items[0]["source_provenance"] == "OFFLINE_REPLAY"
     capsys.readouterr()
 
 

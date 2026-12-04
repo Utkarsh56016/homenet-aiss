@@ -4,6 +4,9 @@ e4764305ed222b291fb0cb22642f185f45cbd2da1a6dcaf13f083c6879451383  docs/capstone/
 b6c5d34f8ba03eeff8e3aca187a5fa7c0b5c3d0c8ef6cb3d1acfed5db6b7dc24  docs/capstone/final-report/manifests/HN-AISS-BENCH-20261204-002-api-latency.json
 c109a9a396c189ae40ba2cbe63750ee435cdeb8655693c00160cf192cd060794  docs/capstone/final-report/manifests/HN-AISS-full-suite-release-20261204.txt
 8d4942e7a97bc57b9cb8029e0bb6fc6df12c392b2378f36a5fabd2c4d4faeaab  docs/capstone/final-report/manifests/HN-AISS-full-suite-torch-20261204.txt
+597b5e163dfea53aefb0316c618e33e63362c7cf4bdf2fdea56701074f0c4e04  docs/capstone/final-report/manifests/HN-AISS-full-suite-sklearn190-20261204.txt
+21cc92806dff8a2029aeff521d8cedcc06b9b15774a7af95635b8420731ec614  docs/capstone/final-report/manifests/HN-AISS-full-suite-sklearn190-cleanup-20261204.txt
+886604818bbdee5648a3b91b091819e80501413c8b6c80c3f575f03458ec58d6  docs/capstone/final-report/manifests/HN-AISS-full-suite-sklearn190-final-20261204.txt
 6b7aef30818f8a8486d3b9b20d1260b91fe0e43066ccc53aa07923c72a6385fe  docs/capstone/final-report/tables/observability_overhead.csv
 594858769e73679b4643b1f425ae3795a2d15efc99b97a53cb665b6e18dcfaf7  docs/capstone/final-report/figures/F12_observability_overhead.png
 d8a91c05fd48cddb435101e22349730041f752d6afb3691ee68c31bec0b263d6  docs/capstone/final-report/figures/F12_observability_overhead.pdf

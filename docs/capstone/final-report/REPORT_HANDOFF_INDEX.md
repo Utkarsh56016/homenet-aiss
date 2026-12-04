@@ -1,0 +1,48 @@
+# Final report handoff index
+
+## Read first
+
+1. [TEAMMATE_FINAL_REPORT_HANDOFF.md](TEAMMATE_FINAL_REPORT_HANDOFF.md)
+2. [EXECUTIVE_SUMMARY.md](EXECUTIVE_SUMMARY.md)
+3. [ACCEPTANCE_MATRIX.md](ACCEPTANCE_MATRIX.md)
+4. [FULL_SUITE_RESULTS.md](FULL_SUITE_RESULTS.md)
+5. [FROZEN_ARTIFACT_INVENTORY.md](FROZEN_ARTIFACT_INVENTORY.md)
+
+## Implementation and contracts
+
+- [ARCHITECTURE.md](ARCHITECTURE.md)
+- [API_CONTRACTS.md](API_CONTRACTS.md)
+- Source: `src/homenet_aiss/operational_v1/metrics.py`, `pipeline.py`,
+  `runtime.py`, `service.py`, `contracts.py`, `store.py`, `cli.py`
+- Capture/API source: `src/homenet_aiss/ingestion/sniffer.py` and
+  `src/homenet_aiss/service/operational_api.py`
+
+## Measurements and evidence
+
+- [BENCHMARK_METHODOLOGY.md](BENCHMARK_METHODOLOGY.md)
+- [BENCHMARK_RESULTS.md](BENCHMARK_RESULTS.md)
+- `tables/observability_overhead.csv`
+- `tables/frozen_artifact_inventory.csv`
+- `figures/F12_observability_overhead.png` and `.pdf`
+- `manifests/HN-AISS-BENCH-20261204-002-*`
+- `manifests/HN-AISS-full-suite-sklearn190-final-20261204.txt`
+- Durable raw archive: `evidence/final-observability/` (ignored raw files,
+  tracked `README.md` and `SHA256SUMS`)
+
+## Supported conclusions
+
+- The operational backend has bounded, truthful rootless observability and
+  replay/live source provenance labels.
+- The synthetic overhead benchmark is reproducible and performance-only.
+- Existing disposable Stage-A/B results remain preserved and scoped.
+- The compatible test environment resolves the five scikit-learn version
+  failures; 33 frozen artifact/workload failures remain.
+
+## Explicit limitations
+
+- Operational detector effectiveness is `NOT_VALIDATED`.
+- Genuine detector-triggered containment is `NOT_VALIDATED`.
+- Production enforcement remains inactive and `NOT_AUTHORIZED`.
+- Canonical B6-B2 remains `NO-GO`.
+- One Stage-A root-owned session JSON remains unreadable without operator read
+  authority; it is not regenerated or substituted.

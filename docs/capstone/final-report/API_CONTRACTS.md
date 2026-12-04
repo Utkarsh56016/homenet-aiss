@@ -10,13 +10,15 @@ explicit path; the API never creates a second database or starts a worker.
 |---|---|---|
 | `GET /v1/operational/health` | `HOMENET_AISS_OPERATIONAL_HEALTH_V1` | Flattened health, provenance, counters, queue, latency/resource metrics, policy/action availability |
 | `GET /v1/operational/status` | `HOMENET_AISS_OPERATIONAL_STATUS_V1` | Atomic `service-state.json` view plus enforcement boundary |
-| `GET /v1/operational/events` | paginated event list | Persisted operational events only; `source_label=LIVE_PACKET_OBSERVATION` |
+| `GET /v1/operational/events` | paginated event list | Persisted operational events only; response labels are derived from stored items (`LIVE_PACKET_OBSERVATION`, `OFFLINE_REPLAY`, `MIXED`, or `UNKNOWN`) |
 | `GET /v1/operational/actions` | paginated action list | Read-only simulated/action lifecycle history; never submits an action |
 
 All unsupported kernel counters are the string `UNKNOWN`; unavailable persisted
-metrics are `UNAVAILABLE`. `source_provenance` is `REPLAY` for offline replay
-and `ACTUAL_LIVE` only after the explicit capture authorization and backend
-start barrier. `enforcement_status` remains `NOT_AUTHORIZED` for this release.
+metrics are `UNAVAILABLE`. Stored replay events use `source_label` and
+`source_provenance` `OFFLINE_REPLAY`; actual capture uses
+`LIVE_PACKET_OBSERVATION` and `ACTUAL_LIVE` only after the explicit capture
+authorization and backend start barrier. `enforcement_status` remains
+`NOT_AUTHORIZED` for this release.
 
 ## Example: idle runtime
 

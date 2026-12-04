@@ -18,6 +18,17 @@ from homenet_aiss.ingestion.packet_types import PacketMetadata
 
 OPERATIONAL_FEATURE_SCHEMA = "LIVE_OPERATIONAL_V1_FEATURES_2026-12-04"
 OPERATIONAL_SOURCE_LABEL = "LIVE_PACKET_OBSERVATION"
+OPERATIONAL_REPLAY_SOURCE_LABEL = "OFFLINE_REPLAY"
+VALID_OPERATIONAL_SOURCE_LABELS = frozenset({OPERATIONAL_SOURCE_LABEL, OPERATIONAL_REPLAY_SOURCE_LABEL})
+SOURCE_PROVENANCE_BY_LABEL = {
+    OPERATIONAL_SOURCE_LABEL: "ACTUAL_LIVE",
+    OPERATIONAL_REPLAY_SOURCE_LABEL: "OFFLINE_REPLAY",
+}
+
+
+def source_provenance_for_label(source_label: str) -> str:
+    """Return the only truthful provenance value for an event source label."""
+    return SOURCE_PROVENANCE_BY_LABEL.get(source_label, "UNKNOWN")
 TIMESTAMP_ORIGIN = "B5_APPLICATION_OBSERVATION_UTC"
 WINDOW_SECONDS = 5.0
 INACTIVITY_TIMEOUT_SECONDS = 30.0
@@ -130,7 +141,7 @@ class OperationalFeatureVector:
             raise ValueError("operational features must be finite")
         if self.feature_schema != OPERATIONAL_FEATURE_SCHEMA:
             raise ValueError("unsupported operational feature schema")
-        if self.source_label != OPERATIONAL_SOURCE_LABEL:
+        if self.source_label not in VALID_OPERATIONAL_SOURCE_LABELS:
             raise ValueError("invalid operational source label")
 
     def as_dict(self) -> dict[str, Any]:
@@ -186,6 +197,7 @@ class OperationalWindowExtractor:
         inactivity_timeout_seconds: float = INACTIVITY_TIMEOUT_SECONDS,
         max_active_windows: int = MAX_ACTIVE_WINDOWS,
         max_packets_per_window: int = MAX_PACKETS_PER_WINDOW,
+        source_label: str = OPERATIONAL_SOURCE_LABEL,
     ) -> None:
         if window_seconds <= 0 or inactivity_timeout_seconds <= 0:
             raise ValueError("window and inactivity timeout must be positive")
@@ -193,6 +205,9 @@ class OperationalWindowExtractor:
         self.inactivity_timeout_seconds = float(inactivity_timeout_seconds)
         self.max_active_windows = int(max_active_windows)
         self.max_packets_per_window = int(max_packets_per_window)
+        if source_label not in VALID_OPERATIONAL_SOURCE_LABELS:
+            raise ValueError(f"unsupported operational source label: {source_label}")
+        self.source_label = source_label
         self._windows: dict[tuple[str, int], _WindowState] = {}
         self._last_epoch: float | None = None
         self.accepted_packets = 0
@@ -323,7 +338,7 @@ class OperationalWindowExtractor:
             event_end_utc=end,
             device_binding=state.device_binding or "UNKNOWN",
             feature_schema=OPERATIONAL_FEATURE_SCHEMA,
-            source_label=OPERATIONAL_SOURCE_LABEL,
+            source_label=self.source_label,
             timestamp_origin=TIMESTAMP_ORIGIN,
             features=features,
             complete=not reasons,

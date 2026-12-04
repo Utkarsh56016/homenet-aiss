@@ -318,12 +318,15 @@ and generated F12 figure. Metrics distinguish application queue drops and
 unsupported kernel counters (`UNKNOWN`); they do not claim capture
 completeness or detector effectiveness.
 
-The scoped rootless verification command passed 172 tests. One launcher safety
-test also passes. The dependency-aware full-suite rerun in an isolated
-CPU-only Torch environment completed with 475 passed and 41 failed; 36 failures
-are missing or integrity-invalid frozen research artifacts/workloads and 5 are
-the historical scikit-learn 1.9.0 versus installed 1.9.1 pin. The exact
-classification is in `docs/capstone/final-report/FULL_SUITE_RESULTS.md`.
+The scoped rootless verification command passed 175 tests, including replay/live
+provenance regressions. The dependency-aware baseline full-suite rerun in an
+isolated CPU-only Torch environment completed with 475 passed and 41 failed
+(36 missing/integrity-invalid frozen inputs and 5 scikit-learn pin failures).
+A separate environment with scikit-learn 1.9.0 resolved those five failures;
+the exact committed-code rerun completed with 486 passed and 33 frozen
+artifact/workload failures. Exact reports are
+in `docs/capstone/final-report/FULL_SUITE_RESULTS.md` and
+`FROZEN_ARTIFACT_INVENTORY.md`.
 No privileged experiment was run in this increment. Detector effectiveness and genuine detector-triggered containment remain
 `NOT_VALIDATED`; the production worker is inactive and `NOT_AUTHORIZED`;
 canonical B6-B2 remains `NO-GO`.
@@ -335,3 +338,24 @@ Five repetitions of 500 synthetic metadata packets measured 15,860.14 pps
 without telemetry and 15,663.14 pps with telemetry; this is overhead evidence
 only, not live capacity or detector validation. API health latency was 4.249758
 ms p50, 4.801719 ms p95 and 5.581190 ms p99 over 500 loopback requests.
+
+## Final evidence and provenance cleanup (2026-12-04)
+
+Copied benchmark runs, full-suite logs, and prior Stage-A/Stage-B evidence into
+the ignored project-controlled archive `evidence/final-observability/`, with
+tracked `README.md` and SHA-256 inventory. Originals were not modified. One
+root-owned Stage-A session JSON remains unreadable to the ordinary user and is
+explicitly recorded as a preservation gap; no substitute was generated.
+
+Replay provenance was corrected: fixture/service replay vectors now use
+`source_label=OFFLINE_REPLAY` and `source_provenance=OFFLINE_REPLAY`, while
+actual authorized capture retains `LIVE_PACKET_OBSERVATION`/`ACTUAL_LIVE`.
+The operational events API derives labels from stored records and reports
+`MIXED`/`UNKNOWN` rather than defaulting to live.
+
+The compatible scikit-learn 1.9.0 environment resolved the five version-pin
+failures. The original 475/41 baseline and its 36/5 classification remain
+preserved; the intermediate compatible rerun was 485 passed / 33 failed, and
+the exact committed-code rerun was 486 passed / 33 failed, with only frozen
+artifact/workload blockers remaining. See the report handoff index and frozen
+artifact CSV for exact paths and expected hashes.

@@ -14,6 +14,7 @@ from typing import Any
 from fastapi import FastAPI, Query
 from fastapi.responses import FileResponse, HTMLResponse
 
+from homenet_aiss.operational_v1.contracts import source_provenance_for_label
 from homenet_aiss.operational_v1.store import OperationalEventStore
 
 
@@ -121,13 +122,23 @@ def create_operational_app(runtime_dir: Path | str = "runtime_data") -> FastAPI:
 
     @app.get("/v1/operational/events")
     def operational_events(limit: int = Query(50, ge=1, le=500), offset: int = Query(0, ge=0)) -> dict[str, Any]:
-        items, total = store.list(limit=limit, offset=offset)
+        raw_items, total = store.list(limit=limit, offset=offset)
+        # Derive provenance from the validated source label.  Never trust a
+        # persisted free-form provenance field to turn replay into live data.
+        items = []
+        for raw_item in raw_items:
+            item = dict(raw_item)
+            item["source_provenance"] = source_provenance_for_label(item.get("source_label", "UNKNOWN"))
+            items.append(item)
+        labels = sorted({item.get("source_label", "UNKNOWN") for item in items})
+        provenance = sorted({item.get("source_provenance", "UNKNOWN") for item in items})
         return {
             "items": items,
             "total_count": total,
             "limit": limit,
             "offset": offset,
-            "source_label": "LIVE_PACKET_OBSERVATION",
+            "source_label": labels[0] if len(labels) == 1 else ("MIXED" if labels else "UNKNOWN"),
+            "source_provenance": provenance[0] if len(provenance) == 1 else ("MIXED" if provenance else "UNKNOWN"),
             "enforcement_status": "NOT_AUTHORIZED",
         }
 

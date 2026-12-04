@@ -7,8 +7,8 @@
 | Operational metrics | PASS (rootless) | Bounded counters, gauges, latency samples and UNKNOWN kernel values |
 | Operator lifecycle | PASS (rootless) | Start/status/health/restart/stop/recovery tests |
 | Model integrity | PASS (engineering) | Digest/schema/provenance verification |
-| Rootless regression | PASS | 172 scoped rootless tests; 1 launcher safety test passes and 3 launcher cases are Torch-blocked |
-| Full historical suite | BLOCKED | Isolated Torch run: 475 passed, 41 failed; 36 missing/integrity-invalid research artifacts and 5 scikit-learn 1.9.0-vs-1.9.1 pin failures |
+| Rootless regression | PASS | 175 scoped rootless tests; replay/live provenance regressions included |
+| Full historical suite | BLOCKED | Baseline 475/41 (36/5 classification); final compatible 1.9.0 rerun 486/33, with 33 frozen artifact/workload failures |
 | Stage-A live source | PASS, prior evidence | Corrective qualification evidence |
 | BLOCK | PASS, scoped prior evidence | Clean static effect; watchdog interval separately INCONCLUSIVE |
 | RATE_LIMIT | PASS, scoped prior evidence | Traffic effect and rollback evidence |

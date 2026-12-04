@@ -8,6 +8,8 @@
 | ISSUE16-BLOCK-WATCH-001 | Controller-death BLOCK recovery | SIGKILL + independent watchdog | Recovery PASS; during interval INCONCLUSIVE (1/3) | `/tmp/homenet-aiss-stageb-block-watch-Ewe8Pu` |
 | P0-ROOTLESS-001 | Service/model/API lifecycle | Operational replay, sealed model | PASS | Focused test suite and smoke logs |
 | HN-AISS-BENCH-20261204-002 | Telemetry overhead | Synthetic bounded metadata, rootless | Measured; performance-only | `/tmp/HN-AISS-BENCH-20261204-002` |
+| FULL-SUITE-BASELINE-20261204 | Historical regression classification | CPU-only Torch, installed scikit-learn 1.9.1 | 475 passed / 41 failed (36/5 split) | `manifests/HN-AISS-full-suite-torch-20261204.txt` |
+| FULL-SUITE-COMPAT-20261204 | Historical regression compatibility rerun | CPU-only Torch, scikit-learn 1.9.0 | 483 passed / 33 failed before cleanup; intermediate rerun 485/33; committed-code rerun 486/33; remaining failures are frozen inputs | `manifests/HN-AISS-full-suite-sklearn190-final-20261204.txt` |
 
 No new privileged experiment was run in this increment. Existing evidence is
 not overwritten.

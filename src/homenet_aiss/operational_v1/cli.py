@@ -12,7 +12,7 @@ import json
 from pathlib import Path
 
 from homenet_aiss.ingestion.packet_types import PacketMetadata
-from homenet_aiss.operational_v1.contracts import FEATURE_NAMES
+from homenet_aiss.operational_v1.contracts import FEATURE_NAMES, OPERATIONAL_REPLAY_SOURCE_LABEL, OperationalWindowExtractor
 from homenet_aiss.operational_v1.detector import OperationalDetector
 from homenet_aiss.operational_v1.pipeline import OperationalPipeline
 from homenet_aiss.operational_v1.store import OperationalEventStore
@@ -71,7 +71,11 @@ def main(argv: list[str] | None = None) -> int:
     validation = [[float(i + j) for j in range(len(FEATURE_NAMES))] for i in range(4, 8)]
     detector = OperationalDetector()
     detector.fit(train, validation, dataset_id="CLI_FIXTURE_ONLY")
-    pipeline = OperationalPipeline(detector=detector, store=OperationalEventStore(args.db))
+    pipeline = OperationalPipeline(
+        detector=detector,
+        store=OperationalEventStore(args.db),
+        extractor=OperationalWindowExtractor(source_label=OPERATIONAL_REPLAY_SOURCE_LABEL),
+    )
     for index in range(3):
         pipeline.ingest(_fixture_packet(index))
     records = pipeline.flush()

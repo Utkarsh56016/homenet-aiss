@@ -14,10 +14,11 @@
   validation are deferred.
 - Namespace enforcement is restricted to the reviewed disposable topology.
 - Historical research tests require sealed model/workload artifacts that are
-  not present in this checkout. An isolated CPU-only Torch environment ran the
-  full suite (475 passed, 41 failed); the failures are classified in
-  `FULL_SUITE_RESULTS.md`, including the panel's scikit-learn 1.9.0 pin versus
-  the installed 1.9.1.
+  not present in this checkout. The baseline CPU-only Torch run was 475 passed,
+  41 failed (36 artifact/workload, 5 version pin); a separate compatible
+  scikit-learn 1.9.0 rerun resolved the five version failures and produced 486
+  passed, 33 artifact/workload failures on the final committed branch. See `FULL_SUITE_RESULTS.md` and
+  `FROZEN_ARTIFACT_INVENTORY.md`.
 - No permanent service, host firewall change, Wi-Fi/VPN/DNS change or default
   route mutation is part of the P0 service.
 

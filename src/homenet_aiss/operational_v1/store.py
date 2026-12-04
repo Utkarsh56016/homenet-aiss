@@ -7,6 +7,8 @@ import sqlite3
 from pathlib import Path
 from typing import Any
 
+from homenet_aiss.operational_v1.contracts import VALID_OPERATIONAL_SOURCE_LABELS, source_provenance_for_label
+
 
 class OperationalEventStore:
     """Atomic, idempotent SQLite persistence isolated from frozen demo events."""
@@ -45,8 +47,10 @@ class OperationalEventStore:
         event_id = record.get("event_id")
         if not isinstance(event_id, str) or not event_id.startswith("HN-AISS-OPS-"):
             raise ValueError("operational event_id must start with HN-AISS-OPS-")
-        if record.get("source_label") != "LIVE_PACKET_OBSERVATION":
+        if record.get("source_label") not in VALID_OPERATIONAL_SOURCE_LABELS:
             raise ValueError("operational source_label is invalid")
+        if "source_provenance" in record and record.get("source_provenance") != source_provenance_for_label(record["source_label"]):
+            raise ValueError("operational source_provenance does not match source_label")
         if record.get("action_mode") != "SIMULATED_OFFLINE":
             raise ValueError("operational records are simulated-only")
         if record.get("enforcement_status") != "NOT_AUTHORIZED":

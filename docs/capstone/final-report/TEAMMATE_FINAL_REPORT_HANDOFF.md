@@ -33,11 +33,14 @@ artifact digest are in each benchmark/evidence manifest.
 Use [EXPERIMENT_MATRIX.md](EXPERIMENT_MATRIX.md),
 [BENCHMARK_METHODOLOGY.md](BENCHMARK_METHODOLOGY.md), and
 [ACCEPTANCE_MATRIX.md](ACCEPTANCE_MATRIX.md). Rootless P0 focused verification
-completed with 172 passing scoped tests. One launcher safety case also passes;
-three launcher cases reach the
-historical frozen panel path and are blocked by the absent optional Torch
-dependency; the full suite remains precisely classified as Torch-blocked
-rather than suppressed.
+completed with 175 passing scoped tests, including replay/live provenance
+regressions. The baseline full suite was 475 passed/41 failed. The first
+scikit-learn 1.9.0 rerun was 483 passed/33 failed; after the provenance
+regressions were added, the intermediate rerun was 485 passed/33 failed and
+the exact committed-code rerun was 486 passed/33 failed. All remaining
+failures require missing frozen artifacts or workloads. No tests were silently
+skipped; the remaining failures are precisely classified as unavailable or
+integrity-invalid frozen inputs rather than suppressed.
 
 ## Results and figures
 
@@ -54,10 +57,17 @@ do not convert a scoped disposable action into production containment.
 
 The complete dependency-aware full-suite classification is in
 [FULL_SUITE_RESULTS.md](FULL_SUITE_RESULTS.md). It records the isolated
-CPU-only Torch rerun separately from the 172-test operational gate.
+CPU-only Torch rerun separately from the 175-test operational gate.
+
+The exact frozen-input paths, expected hashes, presence state, and provenance
+are in [FROZEN_ARTIFACT_INVENTORY.md](FROZEN_ARTIFACT_INVENTORY.md) and its
+CSV inventory.
 
 Dashboard-facing endpoint schemas and representative provenance states are in
 [API_CONTRACTS.md](API_CONTRACTS.md).
+
+Use [REPORT_HANDOFF_INDEX.md](REPORT_HANDOFF_INDEX.md) for the exact document,
+figure, table, manifest, durable-evidence, conclusion, and limitation paths.
 
 ## Reproducibility
 
