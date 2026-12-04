@@ -2,7 +2,7 @@
 
 **Effective:** 2026-12-04  
 **Active delivery:** Linux x86_64 laptop only; original autonomous defence + deception + governed adaptation vision remains in scope  
-**Current development gate:** **M1 + M2 rootless engineering delivered; isolated qualification remains blocked/not authorized.** M0 closeout remains an engineering result with the documented 33 frozen-input failures and local-only verification of ignored raw evidence.
+**Current development gate:** **M3 engineering barrier and M4 rootless nonadaptive integration delivered; RQ3 adaptation and privileged detector-triggered containment remain gated.** M0 closeout remains an engineering result with the documented 33 frozen-input failures and local-only verification of ignored raw evidence.
 **Source branch:** `feat/issue16-operational-complete`; always verify live HEAD before new work.
 
 ## What to read first (in order)
@@ -26,6 +26,8 @@
 - The normal operational service remains **SIMULATED_OFFLINE / NOT_AUTHORIZED** for kernel execution; this is deliberate. No genuine detector-triggered containment/effectiveness evaluation is accepted.
 - M1 now has a fail-closed evaluation workflow and rootless proposal correlation, but effectiveness and autonomous containment remain `NOT_VALIDATED`.
 - M2 now has a loopback-only replaceable deception provider, hashed interaction evidence and dry-run REDIRECT contracts; namespace isolation and real REDIRECT remain `BLOCKED`/`NOT_AUTHORIZED`.
+- M3 now has a disabled-by-default provenance/candidate/promotion/rollback barrier; RQ3 remains `DEFERRED` and no trusted model is updated.
+- M4 now has a rootless nonadaptive closed-loop ledger and read-only lifecycle/adaptation status surfaces; privileged detector-triggered containment remains `NOT_VALIDATED`.
 - Historical canonical 115-feature B6-B2 remains **NO-GO**; separate 18-feature operational baseline is **not** N-BaIoT-equivalent.
 - Latest rootless evidence: 175 scoped operational/action tests pass; final compatible full suite is 486 PASS / 33 frozen-artifact failures; synthetic telemetry benchmark 15,860.14 vs 15,663.14 packets/s for the matched configuration.
 

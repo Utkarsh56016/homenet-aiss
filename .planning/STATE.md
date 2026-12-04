@@ -509,3 +509,32 @@ were removed.
 Status: `M2_PASS_SCOPED_NAMESPACE_DECEPTION_DNAT`. REDIRECT remains
 unimplemented for this cross-namespace topology; detector-triggered action,
 detector effectiveness, public exposure, and M3/M4 remain gated.
+
+## Codex Shot 2 — M3 + M4 (2026-12-04)
+
+The M3 engineering barrier is implemented in `src/homenet_aiss/adaptation/`.
+It records sealed evidence provenance, rejects UNKNOWN/ambiguous deception
+records and held-out contamination, requires benign false-positive and
+held-out guards, uses immutable candidate bytes, and persists audit/promotion/
+rollback events. Its default status is `DEFERRED`; `TEST_ONLY_APPROVED` exists
+only inside rootless contract tests. The frozen RQ3 adaptation contract remains
+unchanged and no trusted-benign IF/AE model, threshold or policy was modified.
+
+The M4 rootless nonadaptive closed loop is implemented in
+`src/homenet_aiss/operational_v1/closed_loop.py`. It composes B5 metadata,
+18-feature windows, genuine operational IF scoring, policy, the typed action
+gateway, SQLite persistence, lifecycle recovery evidence and sealed deception
+correlation. Duplicate actions, authorization rejection, rollback/expiry,
+ledger tamper, restart and pending-action recovery are covered by rootless
+tests. Read-only API/CLI status surfaces expose lifecycle and adaptation state.
+
+Focused M3/M4 tests: 16 passed; broader operational/M1/M2 subset: 43 passed;
+full repository run: 532 passed and 33 preserved governed frozen-artifact or
+workload failures. With warnings enabled, the SQLite resource leak was fixed;
+remaining actionable warnings are third-party Starlette/httpx and
+NumPy/joblib deprecations. Evidence manifest:
+`docs/capstone/M3_M4_ROOTLESS_EVIDENCE_20261204.json`.
+
+Status: `M3_ENGINEERING_BARRIER_PASS_RQ3_DEFERRED` /
+`M4_ROOTLESS_NONADAPTIVE_INTEGRATION_PASS`. Privileged detector-triggered
+containment, adaptive promotion, M5 and M6 remain out of scope and unvalidated.
