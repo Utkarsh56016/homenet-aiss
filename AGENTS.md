@@ -39,3 +39,12 @@ Experiment ID + Git commit + config + dataset/version/hash + seed + environment 
 GSD "Ship" means the engineering increment passed acceptance criteria. It does not mean a research gate passed, a hypothesis was supported, or a paper claim was validated.
 
 If the repository state and research methodology documents diverge, stop and surface the conflict before proceeding.
+
+
+## HomeNet-AiSS Active Control (2026-12-04)
+
+**Before any HomeNet-AiSS development, read [docs/capstone/CONTROL_REPO_INDEX.md](docs/capstone/CONTROL_REPO_INDEX.md) and [docs/capstone/HOMENET_AISS_REMAINING_VISION_ROADMAP.md](docs/capstone/HOMENET_AISS_REMAINING_VISION_ROADMAP.md).** These contain the current laptop-only M0–M6 implementation direction, while approved research gates control scientific methodology. Do not take older August GSD/B-phase, Jetson or Phase-0 wording as active delivery status.
+
+**Current:** M0 evidence/observability cleanup **IN PROGRESS**, pending Codex's final report. **Next Codex batching:** M1+M2 (autonomous defence + isolated deception), M3+M4 (research-gated adaptation + closed loop), M5+M6 (research evaluation + dashboard/laptop IoT demo). Each milestone has an independent gate. In every batch: Inspect → Discuss → Plan → Execute → Unit/contract tests → Integration tests → separately approved isolated live qualification → Verify → evidence freeze → Ship. Existing GSD workflow still applies when invoked; do not silently claim any research hypothesis passed.
+
+Key nonnegotiables: preserved RQ1/RQ2/RQ4 outcomes and B6-B2 NO-GO; RQ3 adaptation remains deferred until a separately approved research protocol; operational model effectiveness and detector-triggered containment remain NOT_VALIDATED. Fail closed, no uncontrolled network mutation, and do not treat broad task instructions as Stage-B action-specific approval. Default network enforcement stays NOT_AUTHORIZED. No Jetson/JetPack/ARM64 deployment. Do not overwrite dirty manuscript or immutable experiment evidence.
