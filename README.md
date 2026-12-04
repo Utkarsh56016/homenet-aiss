@@ -4,6 +4,23 @@
 
 HomeNet-AiSS is a research prototype for anomaly detection and contextual IoT response. Its supported demonstration is offline: frozen device-specific Isolation Forest and autoencoder models score N-BaIoT feature vectors, compare detector agreement, and evaluate policies using binary context. Actions are simulated; no live network enforcement is implied.
 
+## Implementation modes and documentation
+
+| Mode | Implementation | What it demonstrates | Boundary |
+|---|---|---|---|
+| Frozen offline research/demo | `src/homenet_aiss/service/api.py` and the N-BaIoT 115-feature IF/AE artifacts | Reproducible offline scoring and hypothetical P0/P1/P2 decision comparisons | No live packet inference or enforcement |
+| Operational laptop backend | `src/homenet_aiss/service/operational_api.py`, `src/homenet_aiss/operational_v1/` | Bounded 18-feature observation/scoring, runtime telemetry, state, ledger and read-only APIs | Effectiveness not validated; actions normally simulated/not authorized |
+| Isolated laboratory action layer | `src/homenet_aiss/executor/` and `src/homenet_aiss/deception/` | Previously approved scoped BLOCK, DNAT/deception, watchdog/crash recovery experiments | Not a production or autonomously triggered protection service |
+| M6 dashboard | `docs/capstone/m6/` and development branch `feat/m6-dashboard` | Owner-approved lightweight dual-mode operational/research dashboard, work underway | Pending implementation tests and owner acceptance |
+
+**Start reading:** [current status](docs/capstone/CURRENT_CONTROL_STATUS_20261205.md) → [control index](docs/capstone/CONTROL_REPO_INDEX.md) → [architecture](docs/capstone/final-report/ARCHITECTURE.md) → [acceptance matrix](docs/capstone/final-report/ACCEPTANCE_MATRIX.md) → [limitations](docs/capstone/final-report/LIMITATIONS.md). For reproducible research outcomes, consult the approved `research/gates/` and `research/results/` rather than treating demo traces as scientific results.
+
+**Operational setup:** Follow [live operational runbook](docs/capstone/LIVE_OPERATIONAL_V1_RUNBOOK.md) and [M1/M2 operator runbook](docs/capstone/M1_M2_OPERATOR_RUNBOOK.md). Do not start passive capture, network namespaces or the S8 worker without the exact reviewed authorization. The operational and offline FastAPI applications are separate; consult the [M6 API matrix](docs/capstone/m6/M6_API_CONTRACT_MATRIX.md) rather than assuming they share routes.
+
+**Reporting and experiments:** [Complete report handoff](docs/capstone/final-report/HOMENET_AISS_COMPLETE_ENGINEERING_AND_RESULTS_HANDOFF.md), [M5 acceptance](docs/capstone/m5/M5_FINAL_ACCEPTANCE.md), [claim-evidence index](docs/capstone/final-report/CLAIM_EVIDENCE_INDEX.md), and [research manuscript evidence](research/manuscript-evidence/). Raw evidence remains immutable and independently tracked; missing governed artifacts must not be fabricated or silently replaced.
+
+**Engineering verification:** Scoped regression results and full-suite limitations appear in [the GitHub alignment record](docs/capstone/GITHUB_ALIGNMENT_AND_PRE_M6_BASELINE_20261205.md) and [current control status](docs/capstone/CURRENT_CONTROL_STATUS_20261205.md). A test failure caused by missing historical models is still a failure; do not report the full suite as green.
+
 ## Setup
 
 Use a supported Python environment (project metadata requires Python 3.10 or newer) and install dependencies using `python -m pip install -e '.[dev]'`. Dependency availability depends on platform; the project has not established a compatible stack for every Jetson/JetPack version. Run `python -m pytest` for the test suite. Some research tests require locally provisioned artifacts and datasets.
