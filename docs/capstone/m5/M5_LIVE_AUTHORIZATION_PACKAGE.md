@@ -61,3 +61,10 @@ relevant record. The post-creation seal must then be completed and verified
 before the action begins. General sudo availability or the chat instruction
 alone is not substituted for those fields. If any record is not explicitly
 approved, the run stops and no privileged mutation is attempted.
+
+The package records remain unchanged and are still not a blanket approval for
+L2-L5. The M5 one-shot operator instruction was used as the direct bounded
+approval for the passive L1 execution only; its actual identities, watchdog
+receipts and manifests are recorded in
+[`M5_LIVE_EXECUTION_RECORD_20261204.md`](M5_LIVE_EXECUTION_RECORD_20261204.md).
+No action-layer mutation was performed under that instruction.

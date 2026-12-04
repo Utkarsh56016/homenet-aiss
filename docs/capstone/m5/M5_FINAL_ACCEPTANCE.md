@@ -7,14 +7,14 @@
 | Gate | Decision | Evidence / limitation |
 |---|---|---|
 | Synthetic ingestion/extraction | PASS_SCOPED | Five repetitions at three bounded levels; zero drops |
-| Live namespace ingestion | NOT_EVALUATED | Requires a new Stage-A authorization and timing package |
+| Live namespace ingestion | PASS_SCOPED_INGESTION; RESOURCE_PARTIAL | 15 bounded sessions passed; RSS/file-descriptor telemetry remains UNKNOWN. See `M5_LIVE_EXECUTION_RECORD_20261204.md`. |
 | Operational IF load/inference | PASS_SCOPED | Frozen operational artifact; no effectiveness claim |
 | Policy/persistence overhead | PASS_SCOPED | Matched rootless pipeline and SQLite samples |
 | API/SQLite | PASS_SCOPED | TestClient only; no loopback-server claim |
-| S8 bridge timing | NOT_EVALUATED as fresh M5 group | Prior S8 action qualification remains separate |
-| RATE_LIMIT | NOT_EVALUATED as fresh M5 group | Prior Stage-B evidence remains separate |
+| S8 bridge timing | BLOCKED_PENDING_INDEPENDENT_REVIEW | Prior S8 action qualification remains separate |
+| RATE_LIMIT | BLOCKED_PENDING_INDEPENDENT_REVIEW | Prior Stage-B evidence remains separate |
 | Deception provider | PASS_SCOPED | Loopback-only, five runs, hashed evidence, ground truth UNKNOWN |
-| DNAT timing | NOT_EVALUATED | No new privileged NAT run |
+| DNAT timing | BLOCKED_PENDING_INDEPENDENT_REVIEW | No fresh reviewer-approved NAT run |
 | Fault/recovery | PASS_SCOPED | Ledger restart/idempotency timing; kernel recovery remains prior evidence |
 | Evidence integrity | PASS | Raw run SHA-256 manifest verifies |
 | Reproducibility | PASS_SCOPED | Script, command, environment and seed retained |
@@ -29,10 +29,13 @@ tuning, RQ3 adaptation, or a claim of autonomous detector-triggered response.
 
 The required read-only preflight passed at
 `/home/mishaz/HN-AISS-M5-LIVE-PREFLIGHT-20261204-c55e8bfb/` (manifest
-`7557a53462071bd545b407cb1e6fd4b1176047f1a4cb34e47ab1a6062ae01771`). Fresh
-M5-L1 through M5-L4 execution is not claimed: no completed action-specific
-approval record was available, so no privileged mutation was performed. M5-L5
-remains INCONCLUSIVE based on the prior controller-death interval. See
+`7557a53462071bd545b407cb1e6fd4b1176047f1a4cb34e47ab1a6062ae01771`). M5-L1
+was then executed under the one-shot operator authorization in the reviewed
+`a473beb...` worktree; its external manifests and limitations are recorded in
+`M5_LIVE_EXECUTION_RECORD_20261204.md`. Fresh M5-L2 through M5-L4 remain
+blocked pending independent reviewer approval, and M5-L5 remains blocked for
+the same reason with the prior controller-death interval still INCONCLUSIVE.
+See
 [`M5_LIVE_CLOSEOUT.md`](M5_LIVE_CLOSEOUT.md).
 
 ## Regression verification

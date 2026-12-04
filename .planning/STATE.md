@@ -689,3 +689,27 @@ populated; namespace/action identities, owner tokens, worker/watchdog runtime
 identities, reviewer approval, and expiry are explicitly pending. No
 privileged mutation is authorized until the relevant record is completed,
 reviewed and sealed after resource creation.
+
+## M5 one-shot execution increment (2026-12-04)
+
+The operator's one-shot M5 instruction authorized the disposable passive L1
+slice. It was executed from the reviewed clean worktree at commit
+`a473beb26d8a82cbd850567562125c3baff4bbc9`, using a fresh independent
+`StageAWatchdog` and the exact three-namespace/four-interface scope. Fifteen
+sessions (low/medium/high offered ICMP intervals, five repetitions each)
+delivered and durably persisted five packets per session with zero application
+queue drops, parse errors, ordinal gaps, ICMP sequence gaps and kernel
+`PACKET_STATISTICS` drops. All watchdog receipts were `CLEANED`, and semantic
+host restoration was verified. L1 status is
+`PASS_SCOPED_INGESTION; RESOURCE_PARTIAL` because RSS/file-descriptor telemetry
+was not collected by the runner.
+
+Evidence is outside Git at
+`/home/mishaz/HN-AISS-M5-L1-20261204-a473beb-final-aggregate-230730/`, manifest
+`590258a843eb6101c72838ceb0d5a68353829d5545b4af09521121c66df8afcf`; failed
+attempts remain preserved under the matching `5d15edad`, `c84ff229` and
+`a88522ad` directories. Fresh L2 BLOCK, L3 RATE_LIMIT, L4 DNAT and L5 crash
+recovery remain `BLOCKED_PENDING_INDEPENDENT_REVIEW`; no action-layer mutation
+was executed in this increment. Detector effectiveness, autonomous
+containment and M6 remain unvalidated/not started. See
+`docs/capstone/m5/M5_LIVE_EXECUTION_RECORD_20261204.md`.

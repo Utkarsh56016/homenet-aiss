@@ -59,9 +59,18 @@ different workload sweep and explicit complete-pipeline persistence.
 
 ## Live closeout
 
-The fresh M5 live preflight found host namespace inode `4026531833`, no
-pre-existing `hn-aiss-*` namespaces or `ha-*` interfaces, and equal semantic
-host baselines before/after. No live capture or privileged action was started
-because a completed action-specific approval record was not present. Prior
-Stage-A/B/C and S8 results remain references only; they are not fresh M5
-repetitions. See [`M5_LIVE_CLOSEOUT.md`](M5_LIVE_CLOSEOUT.md).
+The bounded M5-L1 execution used the reviewed `a473beb...` source in a
+disposable three-namespace topology. Fifteen sessions (three offered ICMP
+intervals × five) delivered and durably persisted five packets each with zero
+application/kernel drops and complete windows. Watchdog receipts were
+`CLEANED`; semantic host snapshots were restored. Kernel timestamp support was
+`SO_TIMESTAMPNS_KERNEL` / `CLOCK_REALTIME` / nanoseconds. RSS and file-descriptor
+telemetry were not collected, so this is not a full capacity qualification.
+The external aggregate manifest is
+`590258a843eb6101c72838ceb0d5a68353829d5545b4af09521121c66df8afcf`; exact
+paths and failed attempts are in
+[`M5_LIVE_EXECUTION_RECORD_20261204.md`](M5_LIVE_EXECUTION_RECORD_20261204.md).
+
+L2 BLOCK, L3 RATE_LIMIT, L4 DNAT and L5 crash recovery were not executed:
+their independent-review gates remain incomplete. Prior Stage-A/B/C and S8
+results remain separate references and are not pooled with these L1 samples.

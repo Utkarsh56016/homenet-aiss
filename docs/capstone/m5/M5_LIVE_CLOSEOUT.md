@@ -2,13 +2,12 @@
 
 ## Scope and decision
 
-This closeout is bound to commit
-`a473beb26d8a82cbd850567562125c3baff4bbc9`. The required read-only host
-preflight completed successfully, but no new namespace, capture, nftables, tc,
-DNAT or watchdog mutation was performed: the repository requires a fresh,
-action-specific approval record for each privileged experiment and no signed
-record was present in the checkout. The result is **PARTIAL / READY FOR
-OPERATOR AUTHORIZATION**, not a claim that the outstanding live groups passed.
+This closeout is bound to the reviewed execution source
+`a473beb26d8a82cbd850567562125c3baff4bbc9`. The operator's one-shot M5
+authorization permitted the disposable passive L1 slice, which was executed
+with a fresh watchdog and immutable evidence. The action groups remain gated by
+their independent-review contracts. The result is **PARTIAL**: L1 ingestion is
+scoped-pass with a resource-telemetry limitation; L2-L5 are not evaluated.
 
 Preflight evidence is outside Git at
 `/home/mishaz/HN-AISS-M5-LIVE-PREFLIGHT-20261204-c55e8bfb/` with manifest
@@ -31,11 +30,11 @@ The sealed M5-001 raw run remains unchanged and verifies at
 
 | Group | Decision | Evidence and limitation |
 |---|---|---|
-| M5-L1 live capture/ingestion | **BLOCKED_PENDING_AUTHORIZATION** | Preflight complete; no namespace or capture socket opened. Prior Stage-A evidence is separate. |
-| M5-L2 BLOCK timing | **NOT_EVALUATED (fresh M5)** | Prior S8 action evidence is a separate qualification. |
-| M5-L3 RATE_LIMIT | **NOT_EVALUATED (fresh M5)** | Prior Stage-B tc evidence is separate. |
-| M5-L4 DNAT/deception timing | **NOT_EVALUATED (fresh M5)** | Prior M2 evidence proves bounded traffic effect only. |
-| M5-L5 controller-crash recovery | **INCONCLUSIVE (prior evidence)** | Watchdog/journal cleanup mechanics passed, but the prior interval observed 1/3 replies. |
+| M5-L1 live capture/ingestion | **PASS_SCOPED_INGESTION; RESOURCE_PARTIAL** | 15/15 bounded sessions passed with 5/5 packets and exact cleanup; RSS/FD telemetry was not collected. See `M5_LIVE_EXECUTION_RECORD_20261204.md`. |
+| M5-L2 BLOCK timing | **BLOCKED_PENDING_INDEPENDENT_REVIEW** | No fresh action-specific reviewer approval; prior S8 action evidence is separate. |
+| M5-L3 RATE_LIMIT | **BLOCKED_PENDING_INDEPENDENT_REVIEW** | No fresh action-specific reviewer approval; prior Stage-B tc evidence is separate. |
+| M5-L4 DNAT/deception timing | **BLOCKED_PENDING_INDEPENDENT_REVIEW** | No fresh action-specific reviewer approval; prior M2 evidence is separate. |
+| M5-L5 controller-crash recovery | **BLOCKED_PENDING_INDEPENDENT_REVIEW** | No fresh crash-case reviewer approval; prior interval remains inconclusive. |
 
 ## Prior evidence retained as non-pooled references
 
@@ -74,3 +73,6 @@ effectiveness claim follows from this closeout.
 
 The actionable five-record package is
 [`M5_LIVE_AUTHORIZATION_PACKAGE.md`](M5_LIVE_AUTHORIZATION_PACKAGE.md).
+
+The exact L1 execution record, run identifiers and external manifests are in
+[`M5_LIVE_EXECUTION_RECORD_20261204.md`](M5_LIVE_EXECUTION_RECORD_20261204.md).
