@@ -222,4 +222,22 @@ passing. No Stage-B kernel action was executed: the required fresh approval
 must bind exact namespace/interface identities, owner, TTL, timeout evidence,
 watchdog, rollback and host snapshots.
 
-Status: `ISSUE16_ROOTLESS_PASS_STAGE_B_BLOCKED_ACTION_APPROVAL_PENDING`.
+Status: `ISSUE16_STAGE_B_BLOCK_PASS_RATE_LIMIT_PENDING`.
+
+## Issue #16 Stage-B BLOCK qualification (2026-12-04)
+
+At commit `6829547d717bbfe6eb0b1c8f99c0554b6b8c456d`, an action-specific
+approval bound the reviewed receiver namespace (`4026533203`), host identity,
+owner token, 10-second absolute expiry, topology hash, timeout evidence and
+emergency review. The disposable source→gateway→receiver topology passed
+3/3 ICMP before apply, 0/3 during the receiver-only nftables BLOCK, and 3/3
+after exact owned-table rollback. The journal ended in
+`OBJECT_ABSENCE_VERIFIED`; receiver read-back was metainfo-only after cleanup.
+Host links/routes/rules were exact, host nftables were structurally identical
+when dynamic counters were ignored, and all owned namespaces were removed.
+Immutable evidence: `/tmp/homenet-aiss-stageb-N9bHfv` (SHA256SUMS digest
+`70adff9c99cda8817d561b093fc33f0e9487a87dce9467fe98fae7be8aef521a`).
+
+This is a scoped disposable BLOCK result only. RATE_LIMIT was not run;
+independent crash-surviving watchdog behavior and live detector-triggered
+actions remain pending and unauthorized. Canonical B6-B2 remains NO-GO.

@@ -2,7 +2,9 @@
 
 This is an operator procedure, not an automatic command. It must be copied to
 a fresh evidence directory and approved with the exact current commit before
-any privileged action.
+any privileged action. Issue #16 BLOCK was subsequently qualified once in
+`/tmp/homenet-aiss-stageb-N9bHfv`; that evidence is immutable and is not a
+substitute for a new approval on a later run.
 
 ## Rootless preflight
 
@@ -102,6 +104,9 @@ sudo systemctl stop homenet-s8-worker.service
 
 Require owned namespace/veth absence, empty receiver action state, restored
 connectivity, byte-for-byte host snapshots except explicitly documented dynamic
-counters, and a verified immutable manifest. Any mismatch is `FAILED` or
-`INCONCLUSIVE`, never PASS.
+metadata (DHCP lifetimes and nft counters), and a verified immutable manifest.
+The completed BLOCK evidence recorded 3/3 before, 0/3 during, and 3/3 after;
+the receiver nftables read-back returned to the metainfo-only baseline. Any
+mismatch is `FAILED` or `INCONCLUSIVE`, never PASS. RATE_LIMIT remains a
+separate qualification and must not reuse the BLOCK evidence.
 
