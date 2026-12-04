@@ -2,7 +2,7 @@
 
 **Effective:** 2026-12-04  
 **Active delivery:** Linux x86_64 laptop only; original autonomous defence + deception + governed adaptation vision remains in scope  
-**Current development gate:** **M0 IN PROGRESS** — awaiting Codex's evidence-preservation / final-cleanup report. **Do not auto-promote to PASS.**  
+**Current development gate:** **M0 ENGINEERING_CLOSEOUT_ACCEPTED_WITH_LIMITATIONS** following evidence cleanup commit `e1ed1818603ab01fc36849750542eb4168e7e44a`. **Next: M1+M2 combined scoped Codex shot.** The historical full suite still has 33 frozen-input failures; ignored raw archive checksums were reported locally and are not independently hash-verified from GitHub.  
 **Source branch:** `feat/issue16-operational-complete`; always verify live HEAD before new work.
 
 ## What to read first (in order)
