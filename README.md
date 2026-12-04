@@ -260,7 +260,7 @@ For exact definitions and the evaluated contract, see [RQ2 gate closure](researc
 | Interpretation | Frozen offline scientific results / demo | Engineering observation and limited lab qualification |
 | Network enforcement | None | Default `NOT_AUTHORIZED`; separate gated S8 action system |
 
-Never merge the two modes' event counts, thresholds, model scores or provenance in one apparently live series. `OFFLINE_DEMO`, `OFFLINE_REPLAY`, `LIVE_PACKET_OBSERVATION`, `SHADOW_NO_ACTION`, `SIMULATED_OFFLINE`, `UNKNOWN` and `INCONCLUSIVE` have different meanings. The M6 audit documents a pre-implementation source-label defect on one offline operational-events endpoint; do not infer it has been fixed before the dashboard branch is verified.
+Never merge the two modes' event counts, thresholds, model scores or provenance in one apparently live series. `OFFLINE_DEMO`, `OFFLINE_REPLAY`, `LIVE_PACKET_OBSERVATION`, `SHADOW_NO_ACTION`, `SIMULATED_OFFLINE`, `UNKNOWN` and `INCONCLUSIVE` have different meanings. The M6 final audit repaired the source-label/provenance boundary: provenance is re-derived from validated source labels, replay cannot be promoted to live, and unrecognized labels remain `UNKNOWN`.
 
 ## Core components
 
