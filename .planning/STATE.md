@@ -18,6 +18,8 @@ progress:
 
 # Project State: HomeNet-AiSS
 
+> **CURRENT STATUS ENTRYPOINT (2026-12-04):** [Control Repository Index](../docs/capstone/CONTROL_REPO_INDEX.md) and [Remaining Vision Roadmap](../docs/capstone/HOMENET_AISS_REMAINING_VISION_ROADMAP.md). **M0 remains IN PROGRESS** until the ongoing Codex cleanup evidence is reviewed. The historical GSD YAML and older B6-B1 / Jetson sections below are retained as snapshots and are not the current development task. Next batches: **M1+M2 → M3+M4 → M5+M6**, each with separate acceptance gates.
+
 ## Current offline engineering acceptance (2026-11-29)
 
 DRY_RUN_CORE_ACCEPTED for the tested offline engineering scope; evidence and independent gate status are recorded in `docs/capstone/FINAL_CAPSTONE_READINESS.md` and `TEST_EVIDENCE.md`. Synthetic OOD remains unapproved, B6-B2 remains NOT_AUTHORIZED, and no live enforcement or Jetson performance claim is made.
