@@ -7,6 +7,12 @@ the documented owner-authorized read-only probes; no privileged mutation was
 run. Stage B enforcement and Stage C deception /
 redirect are explicitly outside this package.
 
+The historical Stage-A template remains unchanged as a reusable precreation
+contract. The separately authorized M1 action-layer qualification executed at
+commit `887a70472c8ad8d6355b9a6789a36009db4871a` is recorded in
+[`M1_M2_FINAL_STAGE_BC_QUALIFICATION_20261204.md`](M1_M2_FINAL_STAGE_BC_QUALIFICATION_20261204.md);
+it does not authorize detector-triggered actions or M2 redirect.
+
 Read-only preflight completed at `2026-12-04T04:09:46Z` under the owner-approved
 read-only gate. It is recorded in
 [`M1_M2_STAGE_B_READ_ONLY_PREFLIGHT.md`](M1_M2_STAGE_B_READ_ONLY_PREFLIGHT.md)

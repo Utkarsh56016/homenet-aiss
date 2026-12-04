@@ -75,3 +75,23 @@ firewall flush or delete an unqualified table. Use only the exact owned-object
 rollback recorded in the signed authorization, then verify object absence,
 three-of-three connectivity recovery and host-state equality. Preserve the
 failed attempt and mark the qualification `INCONCLUSIVE` or `BLOCKED`.
+
+## Recorded Stage-B result (2026-12-04)
+
+The owner-authorized disposable action-layer run at commit
+`887a70472c8ad8d6355b9a6789a36009db4871a` is sealed at
+`/home/mishaz/HN-AISS-M1-STAGE-B-20261204-a74kdq6w`. It observed BLOCK
+0%→100%→0% loss and RATE_LIMIT 0% baseline/8% bounded-flood loss with
+638 tc drops. Independent watchdogs removed only the owned nft table and tc
+objects, and the canonical host digest matched before, after and post-cleanup.
+This qualifies the action layer only; no detector-triggered action or
+controller-crash recovery claim follows.
+
+## Stage-C stop condition
+
+Do not execute or claim M2 qualification from this runbook. The current
+provider binds only `127.0.0.1`, while the current redirect executor is
+explicitly dry-run. A future Stage-C package must first review a
+namespace-local listener and an owner-scoped DNAT/REDIRECT transport, then
+bind actual namespace identities, listener addresses, return path, TTL,
+watchdog and host baseline in a new evidence directory.

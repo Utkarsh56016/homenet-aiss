@@ -1,11 +1,12 @@
-# M1 autonomous-defence acceptance — Shot 1
+# M1 autonomous-defence acceptance — Stage-B qualification
 
 Date: 2026-12-04. Branch: `feat/issue16-operational-complete`. Current
-review commit: `b1ffc88` (full SHA recorded after commit/push).
+review commit: `887a70472c8ad8d6355b9a6789a36009db4871a`.
 
 ## Independent gate
 
-**Decision: `BLOCKED` for qualification; `TESTED_ROOTLESS` for engineering.**
+**Decision: `PASS_ACTION_LAYER_ONLY`; detector effectiveness and genuine
+detector-triggered containment remain unvalidated.**
 
 | Capability | Status | Evidence / limitation |
 |---|---|---|
@@ -14,7 +15,10 @@ review commit: `b1ffc88` (full SHA recorded after commit/push).
 | Missing evidence handling | `IMPLEMENTED` | Returns `DETECTOR_EFFECTIVENESS_NOT_VALIDATED`; no fabricated metrics |
 | Packet → score → policy proposal | `IMPLEMENTED`, `TESTED_ROOTLESS` | Existing pipeline plus M1/M2 integration test |
 | Proposal → authorization → executor boundary | `IMPLEMENTED`, `TESTED_ROOTLESS` | `ActionGateway`, typed receipts and negative authorization tests |
-| Kernel BLOCK/RATE_LIMIT from genuine detector output | `NOT_VALIDATED` | No fresh action-specific authorization; prior action-layer evidence is not detector-triggered evidence |
+| Namespace-local BLOCK | `PASS_ACTION_LAYER_ONLY` | Fresh sealed run: 0% → 100% → 0% loss; exact owned table removed by independent watchdog |
+| Namespace-local RATE_LIMIT | `PASS_ACTION_LAYER_ONLY` | Fresh sealed run: 0% baseline, 8% bounded-flood loss, 638 tc drops; exact owned filter/qdisc removed |
+| Kernel BLOCK/RATE_LIMIT from genuine detector output | `NOT_VALIDATED` | `detector-correlation.json` is `NOT_OBSERVED`; no score or policy was forced |
+| Controller-crash recovery | `NOT_VALIDATED` | The run qualified watchdog expiry, not controller termination |
 | Autonomous containment effectiveness | `NOT_VALIDATED` | No independent sealed operational held-out dataset |
 | Production worker | `NOT_AUTHORIZED` | Remains inactive and outside FastAPI/detector process |
 
@@ -26,6 +30,9 @@ These changes improve safety but do not create an independent held-out
 operational dataset or authorize detector-triggered kernel execution. The full
 matrix is in [`M1_M2_GAP_CLOSURE_MATRIX.md`](M1_M2_GAP_CLOSURE_MATRIX.md).
 
+The Stage-B sealed evidence is recorded in
+[`M1_M2_FINAL_STAGE_BC_QUALIFICATION_20261204.md`](M1_M2_FINAL_STAGE_BC_QUALIFICATION_20261204.md)
+and remains outside Git at `/home/mishaz/HN-AISS-M1-STAGE-B-20261204-a74kdq6w`.
 The evaluation workflow trains only on the declared benign train split, selects
 the threshold from benign validation, and scores disjoint held-out sessions.
 `FIXTURE_ONLY` or unavailable evidence produces an explicit negative gate.
@@ -33,8 +40,8 @@ No synthetic fixture result is presented as attack-detection effectiveness.
 
 ## Required next authorization
 
-Before any M1 lab qualification, the operator must approve a fresh exact
+The action-layer qualification does not authorize detector-triggered
+containment, the production worker, or host enforcement. Any future
+detector-triggered or crash-recovery experiment requires a fresh exact
 namespace/interface/action scope, detector artifact and evidence manifest,
-maximum TTL, independent watchdog, rollback command and host baseline. The
-approval must explicitly state whether the detector is allowed to propose or
-apply an action. Rootless tests do not satisfy that gate.
+maximum TTL, independent watchdog, rollback command and host baseline.

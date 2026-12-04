@@ -1,7 +1,7 @@
-# M2 deception acceptance — Shot 1
+# M2 deception acceptance — Stage-C review
 
 Date: 2026-12-04. Branch: `feat/issue16-operational-complete`. Current
-review commit: `b1ffc88` (full SHA recorded after commit/push).
+review commit: `887a70472c8ad8d6355b9a6789a36009db4871a`.
 
 ## Independent gate
 
@@ -23,6 +23,12 @@ Honeypot interactions are evidence, not automatic malicious labels, and are
 not used for trusted-benign detector retraining. The loopback provider is a
 rootless engineering rehearsal and must not be described as an isolated
 honeypot qualification.
+
+The final Stage-C review remains **BLOCKED**. No Stage-C namespace, listener,
+NAT rule or redirect was executed. `LoopbackDeceptionProvider` rejects a
+namespace address and `RedirectGateway` has only the dry-run executor, so
+there is no truthful TCP traffic-effect or rollback evidence. See
+[`M1_M2_FINAL_STAGE_BC_QUALIFICATION_20261204.md`](M1_M2_FINAL_STAGE_BC_QUALIFICATION_20261204.md).
 
 ## Gap-closure update
 

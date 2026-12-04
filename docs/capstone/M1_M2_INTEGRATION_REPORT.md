@@ -69,3 +69,22 @@ unavailable, and no approved disposable namespace currently exists.
 - No isolated honeypot, namespace containment, REDIRECT effect, or internet
   exposure test is claimed.
 - RQ3 adaptation remains deferred and honeypot evidence is not training data.
+
+## Final Stage-B/Stage-C qualification increment (2026-12-04)
+
+At reviewed commit `887a70472c8ad8d6355b9a6789a36009db4871a`, the owner-authorized
+disposable action-layer run completed in
+`/home/mishaz/HN-AISS-M1-STAGE-B-20261204-a74kdq6w`. Namespace-local BLOCK and
+RATE_LIMIT effects were observed and rolled back by independent watchdogs;
+the before/after/post-cleanup host digest was identical and the evidence
+manifest verified. This is `M1_ACTION_LAYER_PASS`, not detector-triggered
+containment: no score was forced, the detector correlation is
+`NOT_OBSERVED`, and the production worker was inactive.
+
+The final M2 gate is `BLOCKED`. No listener, NAT rule, redirect, TCP
+interaction, or protected-network isolation experiment was run because the
+current provider is loopback-only and the only redirect executor is the
+explicit dry-run implementation. The combined decision is therefore
+`M1_ACTION_LAYER_PASS / M1_EFFECTIVENESS_NOT_VALIDATED / M2_BLOCKED`.
+The complete record and artifact hashes are in
+[`M1_M2_FINAL_STAGE_BC_QUALIFICATION_20261204.md`](M1_M2_FINAL_STAGE_BC_QUALIFICATION_20261204.md).

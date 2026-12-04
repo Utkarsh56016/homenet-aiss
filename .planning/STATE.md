@@ -473,3 +473,22 @@ to `/proc/1/ns/net` using the owner-authorized read-only check. No namespace,
 interface, route, forwarding, firewall, capture socket or traffic generator
 was executed. Stage-B enforcement and Stage-C deception/redirect remain out
 of scope, and the historical M1/M2 gate statuses and evidence are unchanged.
+
+## M1/M2 final Stage-B and Stage-C qualification (2026-12-04)
+
+At reviewed commit `887a70472c8ad8d6355b9a6789a36009db4871a`, the owner-
+authorized disposable action-layer run is sealed at
+`/home/mishaz/HN-AISS-M1-STAGE-B-20261204-a74kdq6w`. Namespace-local BLOCK
+measured 0% → 100% → 0% ICMP loss; RATE_LIMIT measured 0% baseline, 8%
+bounded-flood loss and 638 tc drops, then recovered. Independent watchdogs
+verified exact owned-object absence, post-cleanup namespaces were absent, and
+the canonical host digest matched before/after/post-cleanup. This is
+`M1_ACTION_LAYER_PASS` only: detector correlation is `NOT_OBSERVED`, detector
+effectiveness and controller-crash recovery are `NOT_VALIDATED`, and the
+production worker stayed inactive.
+
+M2 Stage-C remains `BLOCKED`: the only provider binds loopback and the only
+redirect executor is the explicit dry-run path, so no real listener, NAT,
+traffic effect or rollback was executed. The complete gate record is
+`docs/capstone/M1_M2_FINAL_STAGE_BC_QUALIFICATION_20261204.md`. B6-B2 remains
+NO-GO and no M3/M4 work is entered.
