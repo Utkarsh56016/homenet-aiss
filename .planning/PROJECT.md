@@ -141,3 +141,10 @@ This document evolves at phase transitions and milestone boundaries.
 
 ---
 *Last updated: 2026-08-14 after initialization*
+
+
+## Binding current implementation scope (2026-12-04)
+
+**Current delivery target: Linux x86_64 laptop only. Jetson Nano/JetPack/ARM64 deployment and benchmarking are not required.** Jetson mentions earlier in this historical GSD project brief describe original intent and must not be interpreted as current implementation obligations. Preserve old research evidence without rewriting its scientific claims.
+
+**Remaining original-vision requirements are NOT cancelled:** autonomous defence under validated policy and scoped execution, isolated deception/honeypot and authorized REDIRECT, separately governed adversarial adaptation and re-evaluation, integrated tests, research benchmarking, and genuine laptop dashboard/physical IoT demonstration. The controlling engineering continuation and exit criteria are in `docs/capstone/HOMENET_AISS_REMAINING_VISION_ROADMAP.md` (M0–M6); the research roadmap and gates continue to control methodology and claims. In particular, RQ3 is deferred pending explicit research approval, canonical B6-B2 remains NO-GO, and live autonomous enforcement remains unvalidated and disabled by default.
