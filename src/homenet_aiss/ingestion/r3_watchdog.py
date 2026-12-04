@@ -16,6 +16,7 @@ import hashlib
 import json
 import multiprocessing
 import os
+import argparse
 from pathlib import Path
 import subprocess
 import tempfile
@@ -226,6 +227,21 @@ class StageAWatchdog:
                 interfaces=self._claimed_interfaces,
             )
 
+    def _fail_without_cleanup(self, reason: str, error: BaseException) -> WatchdogReceipt:
+        started = self.utc_clock()
+        self._state = self.FAILED
+        self._receipt = WatchdogReceipt(
+            status="FAILED",
+            reason=reason,
+            owner_token=self.scope.owner_token,
+            started_utc=started,
+            finished_utc=self.utc_clock(),
+            error=str(error),
+        )
+        self._event("FAILED", error=str(error), receipt=self._receipt.as_dict())
+        _write_atomic(self.receipt_path, self._receipt.as_dict())
+        return self._receipt
+
     def _verify_owned(self, snapshot: TopologySnapshot) -> None:
         self._host_matches(snapshot)
         if not self._claimed_namespaces and not self._claimed_interfaces:
@@ -300,6 +316,14 @@ class StageAWatchdog:
 
     def run_until_terminal(self, *, poll_seconds: float = 0.05) -> WatchdogReceipt:
         while True:
+            if self._state == self.ARMED:
+                try:
+                    # Observe setup progress independently of the controller.
+                    # An empty snapshot is valid before namespace creation;
+                    # malformed or changed identities are terminal failures.
+                    self.claim(self.backend.snapshot())
+                except WatchdogError as exc:
+                    return self._fail_without_cleanup("IDENTITY_UNCERTAIN", exc)
             result = self.tick()
             if result is not None:
                 return result
@@ -337,6 +361,45 @@ def _watchdog_child(watchdog: StageAWatchdog, poll_seconds: float) -> None:
             raise
 
 
+def main(argv: list[str] | None = None) -> int:
+    """Run the independent fixed-backend watchdog from an operator config.
+
+    The config is deliberately narrow and must be created from a signed
+    authorization record.  This entry point never creates resources; it only
+    observes the approved names and can delete them after identity checks.
+    """
+    parser = argparse.ArgumentParser(prog="homenet-aiss-stage-a-watchdog")
+    parser.add_argument("--config", type=Path, required=True)
+    args = parser.parse_args(argv)
+    try:
+        payload = json.loads(args.config.read_text(encoding="utf-8"))
+        scope = WatchdogScope(
+            host_namespace_inode=int(payload["host_namespace_inode"]),
+            namespace_names=tuple(payload["namespace_names"]),
+            interface_names=tuple(payload["interface_names"]),
+            host_before_digest=str(payload["host_before_digest"]),
+            owner_token=str(payload["owner_token"]),
+        )
+        backend = IpNamespaceBackend(
+            ip_path=str(payload.get("ip_path", "/usr/bin/ip")),
+            nft_path=str(payload.get("nft_path", "/usr/bin/nft")),
+            host_namespace_inode=scope.host_namespace_inode,
+            host_state_digest=scope.host_before_digest,
+        )
+        watchdog = StageAWatchdog(
+            backend,
+            scope,
+            Path(payload["evidence_dir"]),
+            deadline_monotonic=time.monotonic() + min(float(payload["max_duration_seconds"]), 30.0),
+        )
+        watchdog.arm()
+        receipt = watchdog.run_until_terminal(poll_seconds=0.1)
+        return 0 if receipt.status == "CLEANED" else 2
+    except (KeyError, TypeError, ValueError, OSError, WatchdogError, json.JSONDecodeError) as exc:
+        print(f"stage-a watchdog refused to run: {exc}", flush=True)
+        return 2
+
+
 class IpNamespaceBackend:
     """Fixed-argv backend for a separately authorized operator watchdog.
 
@@ -367,8 +430,22 @@ class IpNamespaceBackend:
         return result.stdout
 
     def _host_digest(self) -> str:
+        raw_links = self._run((self.ip_path, "-j", "-d", "link", "show"))
+        try:
+            links = json.loads(raw_links)
+        except json.JSONDecodeError as exc:
+            raise WatchdogError("malformed host link JSON") from exc
+        if not isinstance(links, list):
+            raise WatchdogError("unexpected host link JSON")
+        # A setup in progress may briefly expose an approved veth on the host.
+        # Exclude only the four fixed Stage-A names; every other host-link
+        # change remains visible in the baseline digest and fails closed.
+        filtered_links = [
+            link for link in links
+            if not isinstance(link, dict) or link.get("ifname") not in {"ha-s0", "ha-gs", "ha-gr", "ha-r0"}
+        ]
         parts = [
-            self._run((self.ip_path, "-j", "-d", "link", "show")),
+            json.dumps(filtered_links, sort_keys=True, separators=(",", ":")),
             self._run((self.ip_path, "-j", "-4", "addr", "show")),
             self._run((self.ip_path, "-j", "-4", "route", "show", "table", "all")),
             self._run((self.nft_path, "-j", "-a", "-y", "list", "ruleset")),
@@ -432,4 +509,9 @@ __all__ = [
     "WatchdogError",
     "WatchdogReceipt",
     "WatchdogScope",
+    "main",
 ]
+
+
+if __name__ == "__main__":  # pragma: no cover - exercised by operator process
+    raise SystemExit(main())
