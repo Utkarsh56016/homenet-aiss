@@ -16,7 +16,7 @@ The operator must fill and sign every value below before resource creation.
 
 | Field | Required value |
 |---|---|
-| Git commit | `8417dc14b3ec1dbdb7df53603f093d744a71a36a` |
+| Qualification source commit (preflight) | `8417dc14b3ec1dbdb7df53603f093d744a71a36a` |
 | Host identity | Self namespace inode observed as `4026531833`; `/proc/1/ns/net` returned `Permission denied`; externally established initial-host inode remains `UNKNOWN` and must be supplied after approval |
 | Namespaces | `hn-aiss-source`, `hn-aiss-gateway`, `hn-aiss-receiver` only |
 | Veths | `ha-s0`, `ha-gs`, `ha-gr`, `ha-r0` only |
@@ -36,6 +36,10 @@ The host read-only inventory also observed `/usr/bin/ip` (iproute2 7.3.0),
 `/usr/bin/nft` (1.1.7) and `/usr/bin/tcpdump` (4.99.7/libpcap 1.11.0), but the
 unprivileged nftables inventory returned `Operation not permitted`. These are
 candidate tool identities, not an approved baseline.
+
+The final package revision is documentation-only relative to the qualification
+source commit above. The operator must regenerate and re-sign the package if
+the source or current HEAD changes before approval.
 
 ## Post-creation identity seal
 
