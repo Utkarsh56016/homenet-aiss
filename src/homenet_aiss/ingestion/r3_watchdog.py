@@ -37,6 +37,35 @@ def _canonical(value: Mapping[str, Any]) -> bytes:
     return json.dumps(value, sort_keys=True, separators=(",", ":")).encode("utf-8")
 
 
+def _canonical_nft_ruleset(raw: str) -> str:
+    """Canonicalize a read-only nft snapshot without treating counters as config.
+
+    Rule packet/byte counters are mutable kernel telemetry and can change
+    between the preflight and the watchdog's first read even when no process
+    modified the ruleset.  Preserve the counter object and every other field,
+    but remove only those two dynamic values.  Any table, chain, rule,
+    expression, handle, policy, or other structural change remains visible.
+    """
+    try:
+        payload = json.loads(raw)
+    except json.JSONDecodeError as exc:
+        raise WatchdogError("malformed host nftables JSON") from exc
+
+    def scrub(value: Any) -> Any:
+        if isinstance(value, list):
+            return [scrub(item) for item in value]
+        if isinstance(value, dict):
+            result = {key: scrub(item) for key, item in value.items()}
+            counter = result.get("counter")
+            if isinstance(counter, dict):
+                counter.pop("packets", None)
+                counter.pop("bytes", None)
+            return result
+        return value
+
+    return json.dumps(scrub(payload), sort_keys=True, separators=(",", ":"))
+
+
 def _write_atomic(path: Path, payload: Mapping[str, Any]) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     fd, temp_name = tempfile.mkstemp(prefix=f".{path.name}.", dir=path.parent)
@@ -452,7 +481,7 @@ class IpNamespaceBackend:
             json.dumps(filtered_links, sort_keys=True, separators=(",", ":")),
             self._run((self.ip_path, "-j", "-4", "addr", "show")),
             self._run((self.ip_path, "-j", "-4", "route", "show", "table", "all")),
-            self._run((self.nft_path, "-j", "-a", "-y", "list", "ruleset")),
+            _canonical_nft_ruleset(self._run((self.nft_path, "-j", "-a", "-y", "list", "ruleset"))),
         ]
         return hashlib.sha256("\n".join(parts).encode("utf-8")).hexdigest()
 

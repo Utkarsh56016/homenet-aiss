@@ -29,8 +29,13 @@ permissions. Never reuse a sealed or failed evidence directory. Record:
 
 The watchdog host digest is the SHA-256 of canonical JSON for the host link
 snapshot after removing only those four approved veth names, followed by the
-exact IPv4 address, route-table and nftables JSON outputs separated by newline.
-Any other link/address/route/ruleset difference is a restoration failure.
+exact IPv4 address and route-table outputs and a canonical nftables JSON
+snapshot separated by newline.  In the nftables portion only mutable rule
+counter `packets`/`bytes` values are omitted; the counter object and every
+table, chain, handle, expression, policy and other configuration field remain
+covered. Any other link/address/route/ruleset difference is a restoration
+failure. This prevents normal host-service counter telemetry from invalidating
+the preflight while retaining fail-closed detection of configuration changes.
 
 The ordinary-account check is not evidence that the process namespace is the
 initial host namespace. The privileged PID-1 check and ordinary self check must

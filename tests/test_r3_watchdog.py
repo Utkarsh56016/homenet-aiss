@@ -17,6 +17,7 @@ from homenet_aiss.ingestion.r3_watchdog import (
     WatchdogScope,
     IpNamespaceBackend,
 )
+from homenet_aiss.ingestion.r3_watchdog import _canonical_nft_ruleset
 
 
 HOST = 4026531833
@@ -187,3 +188,15 @@ def test_fixed_backend_allows_only_pinned_ip_and_nft(monkeypatch):
     with pytest.raises(WatchdogError, match="unapproved executable"):
         backend._run(("/bin/sh", "-c", "echo unsafe"))
     assert len(calls) == 2
+
+
+def test_nft_baseline_ignores_only_dynamic_counter_values():
+    before = {"nftables": [{"rule": {"handle": 7, "expr": [{"counter": {"packets": 1, "bytes": 64}}, {"accept": None}]}}]}
+    after = {"nftables": [{"rule": {"handle": 7, "expr": [{"counter": {"packets": 99, "bytes": 4096}}, {"accept": None}]}}]}
+    assert _canonical_nft_ruleset(json.dumps(before)) == _canonical_nft_ruleset(json.dumps(after))
+
+
+def test_nft_baseline_rejects_structural_or_configuration_changes():
+    before = {"nftables": [{"rule": {"handle": 7, "expr": [{"counter": {"packets": 1, "bytes": 64}}, {"accept": None}]}}]}
+    changed = {"nftables": [{"rule": {"handle": 7, "expr": [{"counter": {"packets": 99, "bytes": 4096}}, {"drop": None}]}}]}
+    assert _canonical_nft_ruleset(json.dumps(before)) != _canonical_nft_ruleset(json.dumps(changed))
