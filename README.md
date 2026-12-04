@@ -1,47 +1,387 @@
 # HomeNet-AiSS
 
-> **CURRENT STATUS — 2026-12-05:** PR #18 merged M0–M5 engineering and the M6 Phase 0 audit into `main` at `a48c0d14dc0f039fa5f0df595762d0c88ccd0457`. M0–M5 is `PASS_SCOPED_WITH_L3_INCONCLUSIVE`; M6 dual-mode dashboard development is owner-approved on `feat/m6-dashboard` but not accepted. B6-B2 is NO-GO, RQ3 deferred, detector effectiveness/automatic containment NOT_VALIDATED, and production enforcement NOT_AUTHORIZED. See [current control status](docs/capstone/CURRENT_CONTROL_STATUS_20261205.md). Older milestones below are historical snapshots.
+**HomeNet-AiSS — Autonomous, Interoperable Security System for Smart Home IoT Networks**  
+*A research-driven IoT anomaly-detection, contextual-response and controlled network-security engineering prototype.*
 
-HomeNet-AiSS is a research prototype for anomaly detection and contextual IoT response. Its supported demonstration is offline: frozen device-specific Isolation Forest and autoencoder models score N-BaIoT feature vectors, compare detector agreement, and evaluate policies using binary context. Actions are simulated; no live network enforcement is implied.
+HomeNet-AiSS investigates a practical question: **when IoT traffic appears anomalous, can a lightweight detector and a contextual policy reduce unnecessary disruption without exceeding the computing and operational safety limits of a home-network edge platform?**
 
-## Implementation modes and documentation
+The project combines two **separate** evaluation surfaces: a reproducible **115-feature N-BaIoT offline research pipeline** (Isolation Forest, autoencoder and policies P0/P1/P2), and a **Linux x86_64 operational engineering pipeline** (bounded passive observation, independently versioned 18-feature windows, Isolation Forest scoring, simulated decisions, durable evidence and a read-only FastAPI service). Separately authorized, disposable-network tests assess the action layer. These components have **different evidence and validity boundaries**; they are not interchangeable.
 
-| Mode | Implementation | What it demonstrates | Boundary |
-|---|---|---|---|
-| Frozen offline research/demo | `src/homenet_aiss/service/api.py` and the N-BaIoT 115-feature IF/AE artifacts | Reproducible offline scoring and hypothetical P0/P1/P2 decision comparisons | No live packet inference or enforcement |
-| Operational laptop backend | `src/homenet_aiss/service/operational_api.py`, `src/homenet_aiss/operational_v1/` | Bounded 18-feature observation/scoring, runtime telemetry, state, ledger and read-only APIs | Effectiveness not validated; actions normally simulated/not authorized |
-| Isolated laboratory action layer | `src/homenet_aiss/executor/` and `src/homenet_aiss/deception/` | Previously approved scoped BLOCK, DNAT/deception, watchdog/crash recovery experiments | Not a production or autonomously triggered protection service |
-| M6 dashboard | `docs/capstone/m6/` and development branch `feat/m6-dashboard` | Owner-approved lightweight dual-mode operational/research dashboard, work underway | Pending implementation tests and owner acceptance |
+> **Status — 5 December 2026:** M0–M5 engineering is **`PASS_SCOPED_WITH_L3_INCONCLUSIVE`**. Research RQ1/RQ2/RQ4 findings are frozen; RQ3 is deferred. PR [#18](https://github.com/Utkarsh56016/homenet-aiss/pull/18) integrated the engineering work and M6 API/frontend audit; PR [#19](https://github.com/Utkarsh56016/homenet-aiss/pull/19) aligned control documentation. A lightweight dual-mode M6 dashboard is being developed on `feat/m6-dashboard` and **has not yet passed acceptance**. See [current control status](docs/capstone/CURRENT_CONTROL_STATUS_20261205.md).
 
-**Start reading:** [current status](docs/capstone/CURRENT_CONTROL_STATUS_20261205.md) → [control index](docs/capstone/CONTROL_REPO_INDEX.md) → [architecture](docs/capstone/final-report/ARCHITECTURE.md) → [acceptance matrix](docs/capstone/final-report/ACCEPTANCE_MATRIX.md) → [limitations](docs/capstone/final-report/LIMITATIONS.md). For reproducible research outcomes, consult the approved `research/gates/` and `research/results/` rather than treating demo traces as scientific results.
+## Contents
 
-**Operational setup:** Follow [live operational runbook](docs/capstone/LIVE_OPERATIONAL_V1_RUNBOOK.md) and [M1/M2 operator runbook](docs/capstone/M1_M2_OPERATOR_RUNBOOK.md). Do not start passive capture, network namespaces or the S8 worker without the exact reviewed authorization. The operational and offline FastAPI applications are separate; consult the [M6 API matrix](docs/capstone/m6/M6_API_CONTRACT_MATRIX.md) rather than assuming they share routes.
+- [What the project does](#what-the-project-does)
+- [Architecture](#architecture)
+- [Two distinct inference and data contracts](#two-distinct-inference-and-data-contracts)
+- [Core components](#core-components)
+- [Research methodology and findings](#research-methodology-and-findings)
+- [Getting started](#getting-started)
+- [Operational service and API](#operational-service-and-api)
+- [Experiments and engineering evidence](#experiments-and-engineering-evidence)
+- [Repository layout](#repository-layout)
+- [Security and scientific boundaries](#security-and-scientific-boundaries)
+- [Documentation and contribution workflow](#documentation-and-contribution-workflow)
 
-**Reporting and experiments:** [Complete report handoff](docs/capstone/final-report/HOMENET_AISS_COMPLETE_ENGINEERING_AND_RESULTS_HANDOFF.md), [M5 acceptance](docs/capstone/m5/M5_FINAL_ACCEPTANCE.md), [claim-evidence index](docs/capstone/final-report/CLAIM_EVIDENCE_INDEX.md), and [research manuscript evidence](research/manuscript-evidence/). Raw evidence remains immutable and independently tracked; missing governed artifacts must not be fabricated or silently replaced.
+## What the project does
 
-**Engineering verification:** Scoped regression results and full-suite limitations appear in [the GitHub alignment record](docs/capstone/GITHUB_ALIGNMENT_AND_PRE_M6_BASELINE_20261205.md) and [current control status](docs/capstone/CURRENT_CONTROL_STATUS_20261205.md). A test failure caused by missing historical models is still a failure; do not report the full suite as green.
+The capstone addresses three distinct problems:
 
-## Setup
+1. **Detection and resource cost:** Compare Isolation Forest (IF), autoencoder (AE) and simple IF/AE fusion against the same frozen IoT dataset/split, and measure their computational trade-offs.
+2. **Decision quality:** Compare a threshold-only action policy (P0), a contextual policy (P1), and a detector-agreement-gated contextual policy (P2) for unnecessary containment and action severity.
+3. **Systems engineering:** Build and characterize an observable, restart-safe and fail-closed operational pipeline on a Linux laptop, with separately authorized, reversible network-action experiments.
 
-Use a supported Python environment (project metadata requires Python 3.10 or newer) and install dependencies using `python -m pip install -e '.[dev]'`. Dependency availability depends on platform; the project has not established a compatible stack for every Jetson/JetPack version. Run `python -m pytest` for the test suite. Some research tests require locally provisioned artifacts and datasets.
+The intended wider research vision also includes deception-assisted adaptation. Its engineering safety barrier exists, but **RQ3 adaptation was not scientifically authorized or demonstrated**. No result in this repository establishes a fully autonomous, production-ready home-network defense system.
 
-Frozen model files are intentionally excluded from Git. To recover them, obtain a trusted copy of `experiments/track_a/HN-AISS-P1B-20260816-001/attempt_001/` from the original experiment archive, preserve its directory structure, and place it at the same path in this checkout. The tracked `research/contracts/track-a-freeze-manifest.json` records hashes; the runtime verifies the required preprocessor, Isolation Forest and autoencoder checkpoint against this manifest before loading. Use only a trusted archive: these serialized model files are executable deserialization inputs. Missing or mismatched files cause an error. Do not train substitutes or relabel new artifacts as frozen results.
+**Active target:** Linux x86_64 laptop. Physical Jetson Nano deployment and ARM64 performance claims are outside the currently accepted execution scope.
 
-With matching artifacts installed, run:
+## Architecture
 
-```sh
-python -m homenet_aiss.demo --device Danmini_Doorbell --input fixtures/demo/danmini_validation_sample_10.csv --limit 2
-homenet-aiss-api --host 127.0.0.1 --port 8000
+### 1. Top-level architecture and trust boundaries
+
+The project deliberately separates the frozen scientific evaluation from operational traffic handling. The shared idea is *anomaly evidence → contextual decision → traceable outcome*; the data schema, model artifacts and validity claims differ.
+
+```mermaid
+flowchart TB
+    subgraph OFF["Offline research and demonstration — 115 features"]
+      D["N-BaIoT source records<br/>9 devices / governed splits"]
+      F["Train-only preprocessing<br/>115-feature schema"]
+      M["Frozen per-device IF + AE"]
+      C["Validation-derived thresholds<br/>binary detector agreement"]
+      P["P0 / P1 / P2 policy evaluation"]
+      R["Offline metrics, simulations<br/>and frozen research evidence"]
+      D --> F --> M --> C --> P --> R
+    end
+
+    subgraph OP["Operational laptop engineering — 18 features"]
+      S["Approved B5 passive capture<br/>or operational replay"]
+      Q["Bounded ingestion queue"]
+      W["18-feature event-time windows"]
+      I["Verified operational IF artifact"]
+      O["Operational policy and typed action proposal"]
+      G["Fail-closed action gateway<br/>simulation by default"]
+      DB[("Operational SQLite and<br/>lifecycle/evidence records")]
+      S --> Q --> W --> I --> O --> G
+      W --> DB
+      I --> DB
+      O --> DB
+      G --> DB
+    end
+
+    subgraph UI["Read-only observation"]
+      ST["Runtime state and<br/>bounded metrics"]
+      API["Operational FastAPI API"]
+      CON["M6 monitoring console<br/>implementation in progress"]
+      DB --> API
+      ST --> API
+      API --> CON
+    end
+
+    subgraph LAB["Separate authorized disposable testbed"]
+      EX["Owner-scoped S8 nft/tc/NAT worker"]
+      WD["Independent watchdog<br/>expiry / rollback / verification"]
+      EV["Sealed lab evidence"]
+      EX --> EV
+      WD --> EX
+    end
+
+    G -. "No default privilege;<br/>separate action authorization" .-> EX
 ```
 
-Open `http://127.0.0.1:8000/` for the offline console. See [demo runtime](docs/demo-runtime.md), [service](docs/application-service.md), [web console](docs/web-console.md), and [live ingestion](docs/LIVE_INGESTION_RUNBOOK.md). Live packet capture is separate from inference. A validated live 115-feature adapter is not available; the B6-B2 research gate remains closed. RQ3 adaptation and physical Jetson benchmarking remain deferred. See the [implementation audit](docs/capstone/CURRENT_IMPLEMENTATION_AUDIT.md) for evidence and limitations.
+**Critical separation:** The 115-feature research pipeline is not a live packet adapter. The operational 18-feature model is not a validated replacement for the frozen N-BaIoT detector. The dashboard reads evidence; it does not grant authorization or actuate network changes.
 
-To recover one device and seed from a trusted extracted `attempt_001` directory without deserializing it:
+### 2. Operational packet-to-record path
 
-```sh
-python -m homenet_aiss.demo.recover_artifacts /path/to/trusted/attempt_001 --device Danmini_Doorbell --seed 42
+```mermaid
+flowchart LR
+  CAP["B5 capture<br/>or replay"] --> QUE["Bounded queue"]
+  QUE --> WIN["18-feature windows"]
+  WIN --> IF["Operational IF"]
+  IF --> POL["Contextual policy"]
+  POL --> ACT["Typed gateway"]
+  ACT -->|"default"| SIM["SIMULATED_OFFLINE receipt"]
+  WIN --> SQL[("SQLite")]
+  IF --> SQL
+  POL --> SQL
+  SIM --> SQL
+  SQL --> READ["Read-only FastAPI"]
+  MET["State / metrics / provenance"] --> READ
 ```
 
-The command verifies the frozen manifest and each source file against its SHA-256, refuses to overwrite a different existing destination, and copies only the three required files. Re-run it for other approved devices/seeds. A hash establishes identity against the tracked manifest, not the trustworthiness of pickle files or the manifest's origin; use a trusted repository and archive. Model loading occurs only when the demo runs.
+The supervised operator process owns the child service's PID/start-time identity, supports bounded termination and recovery, checks model artifact identity, and publishes atomic runtime state/metrics. The runtime does **not** spawn an unrestricted privileged worker.
 
-The service requires a trusted checkout containing contracts, fixtures, and recovered model artifacts. For a non-editable wheel set `HOMENET_AISS_RESOURCE_ROOT` to that checkout; the wheel contains the static console files. Frozen scikit-learn pickle compatibility depends on the original library version; the local model reports scikit-learn 1.9.0, while a fresh unconstrained resolution selected 1.9.1 and warned about version incompatibility. Match the original recorded environment before relying on results.
+The optional S8 action execution system uses a separate worker, exact-scoped authorization, owned resources, an independent watchdog, TTL and rollback. Its previously accepted BLOCK/DNAT/crash measurements were **controlled action-layer experiments**, not proof of detector-triggered autonomous containment.
+
+### 3. Offline decision model
+
+The frozen research policy suite uses binary anomaly trigger `A`, contextual risk `R = V + D`, and binary IF/AE model-agreement signal `C`. The context variables `V` (vulnerability exposure) and `D` (device criticality) are controlled scenario inputs, **not verified device-specific CVE scores**. `C` is **uncalibrated model agreement**, not a probability of correctness.
+
+| Policy | Rule (summary) | Meaning |
+|---|---|---|
+| **P0** | Anomaly → `BLOCK_CONTAIN`; otherwise `MONITOR` | Threshold-only baseline |
+| **P1** | Anomaly + risk 0–1 → `RATE_LIMIT`; risk 2 → `BLOCK_CONTAIN` | Contextual baseline |
+| **P2** | P1 with action-severity demotion when IF/AE disagree | Detector-consensus-gated contextual policy |
+
+For exact definitions and the evaluated contract, see [RQ2 gate closure](research/gates/rq2-gate-closure.json) and [section evidence packs](research/manuscript-evidence/section-evidence-packs.md). These offline decisions are **analytical/simulated actions**.
+
+## Two distinct inference and data contracts
+
+| Property | Frozen offline research/demo | Operational laptop path |
+|---|---|---|
+| Source | N-BaIoT feature-vector records / approved fixtures | Operational replay or separately authorized B5 capture |
+| Features | 115 frozen schema features | Independently versioned 18-feature event-time windows |
+| Detector | Per-device IF and AE; OR/AND comparisons | Verified operational Isolation Forest artifact |
+| Thresholds | Per-device, validation-derived (primary `q=0.01`) | Separate operational artifact/threshold |
+| Policy | P0/P1/P2; binary detector agreement | Operational risk policy and proposed actions |
+| Persistence | Demo decisions/stages/simulations and research experiment outputs | Operational SQLite, metrics/state, action/lifecycle ledger, deception evidence |
+| API | `service.api.create_app` | `service.operational_api.create_operational_app` |
+| Interpretation | Frozen offline scientific results / demo | Engineering observation and limited lab qualification |
+| Network enforcement | None | Default `NOT_AUTHORIZED`; separate gated S8 action system |
+
+Never merge the two modes' event counts, thresholds, model scores or provenance in one apparently live series. `OFFLINE_DEMO`, `OFFLINE_REPLAY`, `LIVE_PACKET_OBSERVATION`, `SHADOW_NO_ACTION`, `SIMULATED_OFFLINE`, `UNKNOWN` and `INCONCLUSIVE` have different meanings. The M6 audit documents a pre-implementation source-label defect on one offline operational-events endpoint; do not infer it has been fixed before the dashboard branch is verified.
+
+## Core components
+
+| Subsystem | Primary implementation | Responsibility |
+|---|---|---|
+| Offline data, models and policies | `src/homenet_aiss/demo/`, `src/homenet_aiss/policies/` | Frozen IF/AE scoring, thresholds, consensus and P0/P1/P2 demonstrations |
+| Passive capture and provenance | `src/homenet_aiss/ingestion/` | B5 capture lifecycle, observed metadata, source qualification and authorization checks |
+| Operational model and runtime | `src/homenet_aiss/operational_v1/` | 18-feature windows, validated model loading, queues, policy, persistence and metrics |
+| Supervisor and CLI | `src/homenet_aiss/operator_runtime.py`, `operator_cli.py` | Owned process lifecycle, recovery and local commands |
+| Simulated and gated network actions | `src/homenet_aiss/executor/` | Typed actions; separately authorized nft/tc workers, time-bounded cleanup |
+| Deception and evidence | `src/homenet_aiss/deception/` | Loopback provider, namespace/DNAT contracts and tamper-evident evidence |
+| Adaptation safety barrier | `src/homenet_aiss/adaptation/` | Provenance, candidate and promotion gates; disabled research adaptation |
+| FastAPI service and existing console | `src/homenet_aiss/service/` | Separate offline and operational apps; shared static assets in audited baseline |
+| Experiments and research | `research/`, `experiments/` | Frozen contracts, experiment manifests, raw/derived evidence, findings and gates |
+| Engineering tests | `tests/` | API, contract, runtime, ingestion, network-action, safety and regression tests |
+
+The M6 dashboard work is extending the lightweight FastAPI-served HTML/CSS/JS UI, with read-only charts and filtered logs backed by actual retained telemetry. It remains under implementation until independently verified and accepted.
+
+## Research methodology and findings
+
+**Dataset:** [N-BaIoT](https://archive.ics.uci.edu/dataset/442/detection+of+iot+botnet+attacks+n+baiot) (9 IoT devices, 115 features, Mirai/BASHLITE-family attack records). Benign data is divided per device into a **source-order contiguous 60% train / 20% validation / 20% final test** split, without shuffling. Scaling/imputation statistics are fitted on training benign only; thresholds are derived from benign validation only. The final evaluation contains **111,193 benign** and **6,506,674 attack** rows across 80 attack source-file strata, totaling **6,617,867 rows**. These are offline benchmark records, not collected live packets.
+
+### RQ1 — Detector accuracy versus cost
+
+At primary validation quantile `q=0.01`:
+
+| Detector policy | Macro-F1 (mean ± sample SD across 5 AE seeds) | Macro benign FPR | x86 single-vector pipeline latency |
+|---|---:|---:|---:|
+| AE | **0.816423 ± 0.010233** | 0.0097 | 1.45 ms |
+| IF | 0.283235 ± 0.000000 | 0.0088 | 15.36 ms |
+| IF OR AE | 0.816374 ± 0.010233 | 0.0162 | 15.85 ms |
+| IF AND AE | 0.283247 ± 0.000000 | 0.0023 | 15.85 ms |
+
+**Finding:** Standalone AE produced the strongest observed Macro-F1/resource-cost balance and strictly dominated OR fusion on the evaluated objectives; the predeclared fusion-benefit hypothesis **H1 was not supported**. CPU measurements used a single-threaded **AMD Ryzen 5 5600H** x86 host, not Jetson.
+
+Sources: [RQ1 integrated finding](research/results/rq1-integrated-finding.md), [RQ1 gate closure](research/gates/rq1-gate-closure.json).
+
+### RQ2 — Contextual policy and detector consensus
+
+For the matched `P2 − P1` comparison, across the five AE realizations:
+
+- Unnecessary benign containment difference: **ΔUCR = −0.00322 ± 0.00004** (cross-seed mean ± sample SD).
+- Every per-seed moving-block bootstrap interval lay below zero; the governed matched-null test reported **p ≈ 0.00050 per seed**.
+- Observed attack containment difference: **ΔACR = 0.00000 ± 0.00000** across governed attack strata.
+- Benign action-severity difference: **ΔACS = −0.00643 ± 0.00008**.
+
+**Finding:** H2 was supported **within the governed controlled offline evaluation**. A zero observed attack-containment difference is **not** a proof of equivalence or non-inferiority, and the controlled action-rate effects do not establish real-world firewall effectiveness.
+
+Source: [RQ2 gate closure and exact statistical scope](research/gates/rq2-gate-closure.json).
+
+### RQ4 — Integrated systems operating envelope
+
+A separate, frozen **single-worker CPU-only** x86 benchmark evaluated **360 conditions** (9 devices × 8 offered rates × 5 repetitions):
+
+| Offered records/s | Completed records/s | Mean input-record drop rate | Main observation |
+|---:|---:|---:|---|
+| 40 | 40.00 | 0% | Unsaturated |
+| 50 | 49.95 | 0% | Highest tested unsaturated point |
+| 60 | 57.56 | 0% | Backlog and CPU saturation transition |
+| 100 | 57.40 | 0% | Queue delay grows |
+| 200 | 57.21 | 21.36% | Queue-full `DROP_NEW` behavior |
+
+Observed saturation transition bracket: **50–60 records/s**. Worker service time stayed roughly **16.9–17.6 ms median**, while queue waiting dominated under overload. These are *input records/s in a synthetic processing benchmark*, not network packet/s. No post-hoc pass/fail capacity threshold was imposed, and no physical Jetson feasibility claim follows.
+
+Source: [RQ4 accepted analysis](research/results/rq4/analysis/attempt_004-analysis.md).
+
+## Getting started
+
+### Requirements
+
+- Linux x86_64 recommended for the verified operational engineering target.
+- Python **3.10+** per package metadata; specific historical frozen artifacts may require their recorded Python/scikit-learn/PyTorch environment.
+- An isolated Python environment.
+- Trusted model artifacts (deliberately **not** committed to Git) for frozen offline inference or operational model execution.
+
+```bash
+git clone https://github.com/Utkarsh56016/homenet-aiss.git
+cd homenet-aiss
+
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -e '.[dev]'
+```
+
+For frozen AE research/demo execution, provision a compatible Torch environment separately with the `research` extra and the recorded dependency versions. The operational runtime itself is designed to be Torch-free. Never load untrusted pickle/joblib model files.
+
+### Run the safe offline demonstration
+
+Provision a **trusted, checksum-matched** copy of the frozen artifact archive first (see [artifact recovery](docs/RECOVERY_ARTIFACT_REQUIREMENTS.md)). Then:
+
+```bash
+# Safe preflight; no packet capture or firewall activity
+bash scripts/homenet-aiss.sh verify
+
+# Loopback-only offline demo server + one governed fixture request
+bash scripts/homenet-aiss.sh up
+# Open http://127.0.0.1:8000/
+
+bash scripts/homenet-aiss.sh status
+bash scripts/homenet-aiss.sh logs
+bash scripts/homenet-aiss.sh down
+```
+
+The launcher deliberately supports **only `OFFLINE_DEMO / SIMULATED_OFFLINE`**. Its `up` preflight fails closed if required trusted resources are absent. Do not use that script to start live capture or privileged experiments.
+
+For direct frozen vector scoring, after matching artifact provisioning:
+
+```bash
+python -m homenet_aiss.demo --device Danmini_Doorbell \
+  --input fixtures/demo/danmini_validation_sample_10.csv --limit 2
+```
+
+Restore one approved device/seed checkpoint from a trusted extracted `attempt_001` directory without silently generating substitute models:
+
+```bash
+python -m homenet_aiss.demo.recover_artifacts \
+  /path/to/trusted/attempt_001 --device Danmini_Doorbell --seed 42
+```
+
+### Test the repository
+
+```bash
+python -m pytest
+```
+
+The full suite is **not expected to be all green** in a clean checkout without governed frozen experiment workloads, snapshots and model artifacts. See [full-suite classification](docs/capstone/final-report/FULL_SUITE_RESULTS.md) and [frozen-artifact inventory](docs/capstone/final-report/FROZEN_ARTIFACT_INVENTORY.md). Do not regenerate test evidence to make missing fixtures pass.
+
+## Operational service and API
+
+The operational backend is a **different application and data store** from the frozen demo API. It does not silently load the 115-feature research models.
+
+### Safe inspection and model verification
+
+```bash
+homenet-aiss doctor
+homenet-aiss model verify --model /path/to/trusted/operational-model
+```
+
+The model verifier checks the versioned artifact's schema and integrity. The operator CLI supports modes `offline`, `operational-replay`, `passive-live` and `authorized-lab`, but **passive-live and authorized-lab require additional reviewed authorization**. See the [operational runbook](docs/capstone/LIVE_OPERATIONAL_V1_RUNBOOK.md) for exact source, artifact, duration and safety requirements; do not infer that a mode name grants permission.
+
+```bash
+# Read-only operational API on local loopback; does not start packet capture
+homenet-aiss-operational-api
+# http://127.0.0.1:8000/docs
+```
+
+This API is intended for local controlled access. The operational service and API must reference the **same runtime directory** for meaningful state: the CLI API entrypoint above uses its documented default `runtime_data`; consult the runbook or application factory before using a different runtime directory.
+
+Representative **read-only operational routes** in the audited M6 baseline:
+
+| Route | Purpose |
+|---|---|
+| `GET /health` | API liveness / store health |
+| `GET /v1/operational/health` | Runtime, model, capture, counters, queue and resource summaries |
+| `GET /v1/operational/status` | Runtime state and explicit enforcement boundary |
+| `GET /v1/operational/events` | Paginated persisted operational event records |
+| `GET /v1/operational/actions` | Persisted action history; **not** an execution endpoint |
+| `GET /v1/operational/lifecycle` | Closed-loop lifecycle ledger |
+| `GET /v1/deception/health` | Deception provider state |
+| `GET /v1/deception/evidence` | Hashed, bounded interaction metadata |
+| `GET /v1/adaptation/status` | Deferred adaptation gate/read-only status |
+
+For the complete split API contracts, see [M6 contract matrix](docs/capstone/m6/M6_API_CONTRACT_MATRIX.md), [offline OpenAPI snapshot](docs/capstone/m6/M6_OPENAPI_OFFLINE.json), and [operational OpenAPI snapshot](docs/capstone/m6/M6_OPENAPI_OPERATIONAL.json). They document the **pre-dashboard implementation baseline**; revalidate after M6 API changes are merged.
+
+## Experiments and engineering evidence
+
+These are **different experiment populations and measurement boundaries**—do not combine their rates or latencies in a single performance claim.
+
+| Evaluation | Observed result | Qualification |
+|---|---|---|
+| M1–M5 focused regressions | **110 passed** | Scoped engineering tests |
+| M1–M5 historical full suite | **548 passed, 33 governed failures** | Missing frozen artifacts/workloads remain failures |
+| Integration checkout full suite (trusted external resources) | **562 passed, 41 failed, 1 skipped** | Different artifact/environment prerequisites; not a clean full-suite PASS |
+| M5 rootless complete nonadaptive pipeline, 1,000 inputs | **8,244.25 packets/s** mean | Synthetic bounded engineering benchmark, not physical capture capacity |
+| M5-L1 bounded live ingestion | **75/75 packets persisted**, zero measured application/kernel drops | 15 disposable-namespace sessions; RSS/FD telemetry unavailable |
+| M5-L2 BLOCK | **PASS_ACTION_LAYER** | Authorized isolated namespace traffic effect |
+| M5-L3 RATE_LIMIT | **INCONCLUSIVE_KERNEL_COUNTERS** | Zero reported tc counters, `not_in_hw`, 100/100 ICMP replies |
+| M5-L4 DNAT/deception | **PASS_ACTION_LAYER_AND_DECEPTION** | Isolated path only; ground truth unknown |
+| M5-L5 controller-crash recovery | **PASS_CONTROLLER_CRASH_RECOVERY** | Scoped watchdog/action recovery, not genuine detector-triggered containment |
+
+Sources: [M1–M5 closure](docs/capstone/M1_M5_FINAL_ENGINEERING_CLOSURE_20261205.md), [M5 benchmark results](docs/capstone/m5/M5_BENCHMARK_RESULTS.md), [M5 live execution records](docs/capstone/m5/M5_LIVE_EXECUTION_RECORD_20261205.md), [Git alignment verification](docs/capstone/GITHUB_ALIGNMENT_AND_PRE_M6_BASELINE_20261205.md).
+
+Measured charts and derived data are in [M5 derived artifacts](docs/capstone/m5/derived/) and [RQ4 analysis figures](research/results/rq4/analysis/figures/). [The final-report index](docs/capstone/final-report/REPORT_HANDOFF_INDEX.md) links result tables, evidence, manifests and figures. Some original experiment directories and large frozen model artifacts are intentionally outside Git; a checked-in summary is not a replacement for its raw evidence.
+
+## Repository layout
+
+```text
+homenet-aiss/
+├── src/homenet_aiss/
+│   ├── demo/                 # Frozen offline model/demo workflow
+│   ├── policies/             # Contextual policy evaluation
+│   ├── ingestion/            # B5 capture, R3 qualification, provenance
+│   ├── operational_v1/       # 18-feature runtime, IF, metrics, persistence
+│   ├── operator_cli.py       # Supervised operational lifecycle CLI
+│   ├── operator_runtime.py   # Owned service process management
+│   ├── executor/             # Gated nft/tc action workers and watchdogs
+│   ├── deception/            # Provider, NAT contracts, evidence
+│   ├── adaptation/           # Candidate / promotion safety barriers
+│   └── service/              # Offline + operational FastAPI; static frontend
+├── research/
+│   ├── contracts/            # Frozen scientific/data/experiment contracts
+│   ├── gates/                # Research approval and NO-GO decisions
+│   ├── results/              # Frozen findings and derived figures
+│   └── manuscript-evidence/  # Paper claim/figure/table traceability
+├── experiments/              # Versioned runs and evidence references
+├── tests/                    # Unit, integration, safety and contract tests
+├── scripts/                  # Safe demo launcher and specific lab scripts
+├── docs/capstone/
+│   ├── m5/                   # Systems/live action evidence
+│   ├── m6/                   # API/frontend audit and dashboard work scope
+│   └── final-report/         # Report handoff, acceptance, limitations
+├── manuscript/               # Research-paper source and Overleaf package
+└── .planning/                # GSD plans, state and historical roadmap
+```
+
+## Security and scientific boundaries
+
+- **Read-only is not enforcement.** The FastAPI operational API reports evidence; network actions are not exposed as dashboard controls.
+- **No production auto-containment.** The privileged worker is inactive by default; any lab action requires specific authorization, ownership, timeout, watchdog and cleanup verification.
+- **No calibrated-confidence claim.** IF/AE binary agreement is an uncalibrated reliability proxy in the controlled offline policy study.
+- **No feature-schema substitution.** N-BaIoT's frozen 115-feature vectors cannot be inferred from the independently versioned 18-feature operational windows. B6-B2 remains `NO-GO`.
+- **No unapproved adaptation.** Honeypot evidence cannot be used to retrain a trusted benign-normality detector without a separately approved protocol and benign-safety evaluation.
+- **No false device-vulnerability attribution.** Binary controlled vulnerability context and vendor-level heuristics are not exact firmware-CVE/CVSS knowledge.
+- **No false network isolation wording.** BLOCK, RATE_LIMIT and DNAT are specific action semantics; a firewall DROP is not VLAN quarantine.
+- **No synthetic-to-live metric relabeling.** Frozen offline F1, synthetic processing records/s, live capture packets and lab action success are different evidence classes.
+- **No unrestricted sudo.** The temporary passwordless sudo rule was reported removed after M5; see [verified historical cleanup record](docs/capstone/M1_M5_FINAL_ENGINEERING_CLOSURE_20261205.md). New privileged work requires fresh independent safety review.
+
+## Documentation and contribution workflow
+
+| Need | Start here |
+|---|---|
+| Most recent agreed engineering status | [Current control status](docs/capstone/CURRENT_CONTROL_STATUS_20261205.md) |
+| Engineering governance and milestone controls | [Control repo index](docs/capstone/CONTROL_REPO_INDEX.md), [remaining-vision roadmap](docs/capstone/HOMENET_AISS_REMAINING_VISION_ROADMAP.md) |
+| Operational architecture, APIs and limitations | [Architecture](docs/capstone/final-report/ARCHITECTURE.md), [API contracts](docs/capstone/final-report/API_CONTRACTS.md), [limitations](docs/capstone/final-report/LIMITATIONS.md) |
+| M6 dashboard decisions | [M6 audit](docs/capstone/m6/M6_PRE_DESIGN_FASTAPI_FRONTEND_AUDIT.md), [frontend gaps](docs/capstone/m6/M6_FRONTEND_REUSE_AND_GAP_MATRIX.md), [owner decisions](docs/capstone/m6/M6_OWNER_DESIGN_DECISIONS.md) |
+| Frozen research claims and methodology | [RQ1](research/results/rq1-integrated-finding.md), [RQ2](research/gates/rq2-gate-closure.json), [RQ4](research/results/rq4/analysis/attempt_004-analysis.md), [research gates](research/gates/) |
+| Engineering acceptance, raw evidence and report material | [Acceptance matrix](docs/capstone/final-report/ACCEPTANCE_MATRIX.md), [claim-evidence index](docs/capstone/final-report/CLAIM_EVIDENCE_INDEX.md), [report handoff](docs/capstone/final-report/HOMENET_AISS_COMPLETE_ENGINEERING_AND_RESULTS_HANDOFF.md) |
+| Safe operation and authorized lab workflows | [Operational runbook](docs/capstone/LIVE_OPERATIONAL_V1_RUNBOOK.md), [M1/M2 operator runbook](docs/capstone/M1_M2_OPERATOR_RUNBOOK.md) |
+
+Use the repository's GSD and [`AGENTS.md`](AGENTS.md) workflow for substantial changes: **Inspect → Discuss → Plan → Execute → Verify → Ship**. Ship refers to a verified engineering increment, **not** approval of a scientific hypothesis. For publication-grade experiments, every claim must trace to an experiment ID, Git commit, configuration, dataset/artifact hashes, seed, execution environment and immutable raw outputs.
+
+**Contributions:** Focus on scoped, testable changes. Do not edit accepted research results or historical evidence to make a demonstration appear stronger. Develop M6 on its dedicated feature branch/worktree; keep manuscript work separate. Open PRs against `main` with test output, API/source provenance changes and explicit limitations.
+
+---
+
+*HomeNet-AiSS is a capstone research and controlled engineering project. Evidence supports the specific findings and scoped experiments documented above, not a general production-security guarantee.*
