@@ -262,3 +262,25 @@ Immutable evidence: `/tmp/homenet-aiss-stageb-N9bHfv` (SHA256SUMS digest
 This is a scoped disposable BLOCK result only. RATE_LIMIT was not run;
 independent crash-surviving watchdog behavior and live detector-triggered
 actions remain pending and unauthorized. Canonical B6-B2 remains NO-GO.
+
+## Issue #16 final BLOCK watchdog qualification increment (2026-12-04)
+
+A fresh action-specific approval created a new disposable source → gateway →
+receiver topology and bound owner `eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee`, the
+actual receiver namespace inode, host identity, topology digest, kernel-timeout
+evidence, emergency review and a 12-second absolute expiry. The independent
+watchdog observed the journal transition `QUEUED → INSTALLING → ACTIVE`, then
+the controller was SIGKILLed. It removed the owned nftables table and persisted
+`OBJECT_ABSENCE_VERIFIED`; receiver connectivity was restored and the host
+comparison passed for links, addresses, routes, rules, structural nftables,
+namespace inventory and owned-resource absence.
+
+Evidence is immutable at `/tmp/homenet-aiss-stageb-block-watch-Ewe8Pu` with
+SHA256SUMS digest
+`e54538f85b455fa997106ccc11630e7914fb9385710b80e6c6b1bd5e1021e209`.
+The recovery mechanics are accepted as a scoped disposable watchdog result.
+The three-packet during probe observed one reply (1/3), so the containment
+interval is explicitly `INCONCLUSIVE`; the prior static BLOCK evidence at
+`/tmp/homenet-aiss-stageb-N9bHfv` remains the authoritative 0/3 traffic-effect
+qualification. This does not qualify detector-triggered containment or enable
+the production worker.

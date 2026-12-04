@@ -205,6 +205,17 @@ def test_pipeline_persists_idempotent_simulated_operational_event(tmp_path):
     assert store.list()[1] == 1
 
 
+def test_fixture_replay_is_idempotent_across_process_restart(tmp_path, capsys):
+    """A restart retry may refresh runtime timestamps, but not event identity."""
+    from homenet_aiss.operational_v1.cli import main
+
+    db = tmp_path / "restart.sqlite3"
+    assert main(["replay", "--db", str(db)]) == 0
+    assert main(["replay", "--db", str(db)]) == 0
+    assert OperationalEventStore(db).list()[1] == 1
+    capsys.readouterr()
+
+
 def test_uncertain_window_is_excluded_from_inference():
     train, validation = _benign_rows()
     detector = OperationalDetector()

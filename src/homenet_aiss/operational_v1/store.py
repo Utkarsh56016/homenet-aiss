@@ -55,7 +55,14 @@ class OperationalEventStore:
         with self._connection() as conn:
             row = conn.execute("SELECT record_json FROM operational_events WHERE event_id=?", (event_id,)).fetchone()
             if row is not None:
-                if row["record_json"] != encoded:
+                # A process restart may retry the same deterministic fixture or
+                # window.  Runtime persistence timestamps are intentionally
+                # refreshed on each attempt, but every identity, feature,
+                # detector, policy and receipt field must remain byte-stable.
+                # Compare a narrowly canonicalized form rather than weakening
+                # idempotency for arbitrary content changes.
+                previous = json.loads(row["record_json"])
+                if self._retry_canonical(previous) != self._retry_canonical(record):
                     raise ValueError("operational event id reused with different content")
                 return event_id
             conn.execute(
@@ -63,6 +70,22 @@ class OperationalEventStore:
                 (event_id, record.get("created_at_utc", ""), record["source_label"], encoded),
             )
         return event_id
+
+    @staticmethod
+    def _retry_canonical(record: dict[str, Any]) -> str:
+        """Return the retry-comparison form for an operational event.
+
+        Only persistence-time fields are volatile across a restart.  Stable
+        event IDs, packet/window provenance, model output, policy and receipt
+        identity remain part of the comparison and therefore cannot be
+        replaced by a different event under the same ID.
+        """
+        canonical = json.loads(json.dumps(record, sort_keys=True))
+        canonical.pop("created_at_utc", None)
+        receipt = canonical.get("action_receipt")
+        if isinstance(receipt, dict):
+            receipt.pop("expires_at_utc", None)
+        return json.dumps(canonical, sort_keys=True, separators=(",", ":"))
 
     def get(self, event_id: str) -> dict[str, Any] | None:
         with self._connection() as conn:

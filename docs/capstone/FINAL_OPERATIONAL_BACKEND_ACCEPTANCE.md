@@ -39,7 +39,7 @@ starts the S8 worker and never invokes privileged commands.
 | tc RATE_LIMIT transport | PASS (rootless) | `tests/test_tc_lab.py` |
 | Real nftables BLOCK apply | PASS (bounded disposable lab) | Issue #16 Stage-B evidence `S8-STAGE-B-20261204-ISSUE16-003`; receiver-only owner `cccc…`; 3/3 before, 0/3 during, 3/3 after |
 | Real tc RATE_LIMIT apply | PASS (bounded disposable lab) | `/tmp/homenet-aiss-stageb-tc-copYGL`; 16 kbit/s ingress police, 85 kernel drops, restored after expiry |
-| Independent watchdog | PASS for tc lease, BLOCK not independently crash-tested | Separate watchdog survived controller SIGKILL and verified tc object absence |
+| Independent watchdog | PASS for tc lease; PASS for BLOCK recovery mechanics | Separate watchdog survived controller SIGKILL and verified tc object absence. A fresh BLOCK run also removed the owned nftables objects and persisted `OBJECT_ABSENCE_VERIFIED`; its short during probe was partial (1/3 replies) and is not a clean containment sample. |
 | Stage-B BLOCK traffic-effect qualification | PASS (scoped) | `/tmp/homenet-aiss-stageb-N9bHfv`; kernel/read-back, journal, rollback and host-state comparison sealed |
 | Stage-B RATE_LIMIT traffic-effect qualification | PASS (scoped) | Fresh owner/TTL approval, actual ingress read-back, bounded workload and cleanup evidence |
 | API/dashboard telemetry | PASS (read-only) | `/v1/operational/health`, `/events`, `/actions` |
@@ -94,10 +94,12 @@ cases with separate owners and evidence directories.
   source→gateway→receiver namespaces. No host firewall or physical interface
   was changed. RATE_LIMIT was qualified separately with a fresh owner and
   evidence directory.
-- The live BLOCK check used the supervised worker's controller tick and the
-  kernel timed-set layer. A crash-surviving watchdog was not independently
-  exercised for BLOCK in this qualification. The tc lease watchdog was
-  independently exercised after controller SIGKILL.
+- The static BLOCK qualification remains the clean 3/3 → 0/3 → 3/3 traffic
+  result. A separate controller-death BLOCK run exercised the independent
+  watchdog and journal recovery; it restored connectivity and proved owned
+  object absence after SIGKILL, but its three-packet during probe was 1/3 and
+  is therefore `INCONCLUSIVE` for the containment interval. The tc lease
+  watchdog remains independently exercised after controller SIGKILL.
 - The S8 kernel driver and worker are separately supervised and are not called
   by FastAPI or the operational detector.
 - No legitimate suspicious workload dataset is currently sealed for detector
