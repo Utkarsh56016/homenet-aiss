@@ -7,7 +7,7 @@
     "m3_m4_focused": "16 passed",
     "m3_m4_operational_regression": "43 passed",
     "broader_m1_m2_action_subset": "68 passed",
-    "full_suite": "532 passed, 33 failed, 32084 warnings"
+    "full_suite": "532 passed, 33 failed, 73 warnings (warnings enabled)"
   },
   "failure_classification": {
     "count": 33,
@@ -18,8 +18,14 @@
     "resource_warning_regression": "REPAIRED",
     "resource_warning_error_subset": "PASS",
     "remaining_actionable_warnings": [
-      "Starlette/httpx TestClient deprecation",
-      "NumPy/joblib array-shape deprecation"
+      "joblib/NumPy array-shape deprecation (repeated across research tests)",
+      "Starlette HTTP_422_UNPROCESSABLE_ENTITY deprecation",
+      "Python multiprocessing fork-from-multithreaded-process deprecation",
+      "existing test/service subprocess and file/database cleanup ResourceWarnings"
+    ],
+    "resolved": [
+      "OperationalEventStore and SQLiteEventStore connections now commit/rollback and close",
+      "RepresentativeWorkloadGenerator benign CSV stream now closes"
     ]
   },
   "implementation_sha256": {

@@ -529,10 +529,11 @@ ledger tamper, restart and pending-action recovery are covered by rootless
 tests. Read-only API/CLI status surfaces expose lifecycle and adaptation state.
 
 Focused M3/M4 tests: 16 passed; broader operational/M1/M2 subset: 43 passed;
-full repository run: 532 passed and 33 preserved governed frozen-artifact or
-workload failures. With warnings enabled, the SQLite resource leak was fixed;
-remaining actionable warnings are third-party Starlette/httpx and
-NumPy/joblib deprecations. Evidence manifest:
+full repository run: 532 passed, 33 preserved governed frozen-artifact or
+workload failures and 73 warnings with warnings enabled. The SQLite resource
+leak and workload-generator file leak were fixed; remaining warnings are
+joblib/NumPy and Starlette deprecations plus existing subprocess/file/database
+cleanup warnings in historical service/worker tests. Evidence manifest:
 `docs/capstone/M3_M4_ROOTLESS_EVIDENCE_20261204.json`.
 
 Status: `M3_ENGINEERING_BARRIER_PASS_RQ3_DEFERRED` /
