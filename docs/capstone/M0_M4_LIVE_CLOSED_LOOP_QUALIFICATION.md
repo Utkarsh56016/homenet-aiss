@@ -1,7 +1,8 @@
 # Final M0–M4 live closed-loop qualification
 
-**Implementation commit reviewed:** `58a67e453bea9d31c4d6146b6b1836b8f5c14da2`
-**Qualification record commit:** `34678f840284eec73b3d1b6da3b618c4408adaed`
+**Implementation baseline:** `58a67e453bea9d31c4d6146b6b1836b8f5c14da2`
+**Bridge implementation commit:** `f371cbf3c06becca2a4d1bb103100bda3693b895`
+**Final regression repair commit:** `c2ab28ba7d8ad8743d8394344f45e82b9fca9975`
 **Branch:** `feat/issue16-operational-complete`
 **Decision:** `BLOCKED — LIVE_ACTION_AUTHORIZATION_AND_KERNEL_QUALIFICATION_PENDING`
 
