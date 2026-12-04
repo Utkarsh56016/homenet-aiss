@@ -141,7 +141,12 @@ class OperationalService:
                     raise RuntimeError(f"capture interface is unavailable: {cfg.interface}")
                 if cfg.authorization is None:
                     raise RuntimeError("passive-live and authorized-lab require an authorization bundle")
-                _load_authorization(cfg.authorization, get_git_commit_sha() or "")
+                bundle = _load_authorization(cfg.authorization, get_git_commit_sha() or "")
+                seal = bundle.post_creation
+                if seal is None or cfg.interface != "ha-r0":
+                    raise RuntimeError("capture interface is outside the sealed receiver scope")
+                if cfg.bpf_filter != seal.bpf_filter:
+                    raise RuntimeError("capture filter does not match the sealed authorization")
             verified = verify_and_load_model(cfg.model, manifest_path=cfg.manifest)
             store = OperationalEventStore(cfg.db)
             pipeline = OperationalPipeline(detector=verified.detector, store=store)
