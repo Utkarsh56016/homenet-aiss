@@ -1,5 +1,10 @@
 > **NEXT MILESTONE — laptop-only controlled testbed (2026-11-29):** The offline sprint achieved DRY_RUN_CORE_ACCEPTED. Jetson deployment is removed from the active execution track by the project owner. Do not reopen the accepted offline release except for defects. Execute S0–S9 in [LAPTOP_ONLY_CONTROLLED_TESTBED_ROADMAP.md](LAPTOP_ONLY_CONTROLLED_TESTBED_ROADMAP.md) one step at a time. The next step is S1 host/preflight inventory; no network changes or research-gated work are authorized by this plan update. See [STATUS_REPORT_2026-11-29.md](STATUS_REPORT_2026-11-29.md).
 
+> **Historical plan notice — 2026-12-05:** The S0–S9 / M0-in-progress statements in this document are preserved as a 2026-11-29 planning snapshot. M0–M5 scoped engineering and M6 dashboard engineering have since been delivered and integrated on `main`. Current status and remaining report/demo work are controlled by [CURRENT_CONTROL_STATUS_20261205.md](CURRENT_CONTROL_STATUS_20261205.md), [HOMENET_AISS_REMAINING_VISION_ROADMAP.md](HOMENET_AISS_REMAINING_VISION_ROADMAP.md), and [REPOSITORY_AUDIT_20261205.md](REPOSITORY_AUDIT_20261205.md).
+
+---
+
+
 ---
 
 # Sprint completion status — 2026-11-29
