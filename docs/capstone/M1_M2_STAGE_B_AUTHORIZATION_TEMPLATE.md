@@ -11,7 +11,7 @@ The operator must fill and sign every value below before resource creation.
 
 | Field | Required value |
 |---|---|
-| Git commit | `864c1486e0e01b53523738859e3dc2c640c8f294` or the reviewed replacement commit |
+| Git commit | `b1ffc88` or the reviewed replacement commit; replace with the final pushed SHA before approval |
 | Host identity | Actual host namespace inode, boot ID, kernel and tool versions; obtained read-only and independently recorded |
 | Namespaces | `hn-aiss-source`, `hn-aiss-gateway`, `hn-aiss-receiver` only |
 | Veths | `ha-s0`, `ha-gs`, `ha-gr`, `ha-r0` only |

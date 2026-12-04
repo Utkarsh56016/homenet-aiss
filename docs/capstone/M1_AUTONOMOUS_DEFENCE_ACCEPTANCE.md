@@ -1,7 +1,7 @@
 # M1 autonomous-defence acceptance — Shot 1
 
 Date: 2026-12-04. Branch: `feat/issue16-operational-complete`. Current
-review commit: `864c1486e0e01b53523738859e3dc2c640c8f294`.
+review commit: `b1ffc88` (full SHA recorded after commit/push).
 
 ## Independent gate
 
