@@ -1,6 +1,6 @@
 # HomeNet-AiSS
 
-**Home Network — Autonomous and Intelligent Security System**  
+**HomeNet-AiSS — Autonomous, Interoperable Security System for Smart Home IoT Networks**  
 *A research-driven IoT anomaly-detection, contextual-response and controlled network-security engineering prototype.*
 
 HomeNet-AiSS investigates a practical question: **when IoT traffic appears anomalous, can a lightweight detector and a contextual policy reduce unnecessary disruption without exceeding the computing and operational safety limits of a home-network edge platform?**
