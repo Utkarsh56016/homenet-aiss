@@ -2,6 +2,8 @@
 
 Status: `ENGINEERING_READY_FOR_DASHBOARD_HANDOFF`
 
+Implementation commit: `6ad41d4` (superseded only if this report is amended at ship).
+
 This increment delivers the read-only M6 operator console on the `feat/m6-dashboard`
 branch. It does not enable live packet inference, kernel enforcement, S8 actions,
 or any privileged networking operation.
