@@ -342,3 +342,10 @@ ms p50, 4.801719 ms p95 and 5.581190 ms p99 over 500 loopback requests.
 **Canonical remaining engineering plan:** `docs/capstone/HOMENET_AISS_REMAINING_VISION_ROADMAP.md` (M0–M6). Current gate: **M0 observability/evidence cleanup pending latest Codex completion report**; M1 operational detector effectiveness + supervised autonomous defence, M2 deception, M3 adaptation (RQ3 protocol still DEFERRED), M4 closed loop, M5 evaluation, M6 dashboard and laptop IoT demo. See roadmap for exact exit criteria. This does not supersede frozen scientific gates.
 
 **Current delivery target:** Linux laptop only; no Jetson deployment. Previously implemented isolated network-control drivers and observability are **not** equivalent to integrated autonomous defence or honeypot/adaptation functionality. Keep default execution non-enforcing. Verify branch and latest evidence before updating milestone status.
+
+
+## Approved batched Codex delivery strategy (2026-12-04)
+
+The binding execution order is **M0 closeout → Codex Shot 1 (M1 + M2) → Codex Shot 2 (M3 + M4) → final Codex shot (M5 + M6)**. This updates *engineering work batching*, not scientific RQs or research gates. Follow `docs/capstone/HOMENET_AISS_REMAINING_VISION_ROADMAP.md#binding-codex-execution-workflow-approved-2026-12-04` for objectives, scoped authorization, internal sequence and independent milestone exit criteria.
+
+Every shot uses **Inspect → GSD Discuss → Plan → Execute → focused unit/contract tests → integration tests → separately authorized isolated live qualification → Verify → evidence freeze → Ship**. M1 and M2 must each be graded independently even when implemented in one prompt; same for M3/M4 and M5/M6. RQ3 remains deferred without protocol approval, and unvalidated detector decisions cannot activate uncontrolled enforcement. The pending M0 Codex cleanup report controls when Shot 1 can begin; do not prematurely change M0 status to PASS.
