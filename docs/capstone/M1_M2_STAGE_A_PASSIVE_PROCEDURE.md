@@ -1,7 +1,7 @@
 # M1/M2 Stage-A disposable namespace and passive ICMP procedure
 
 **Review state:** `STAGE_A_PREPARED_NOT_APPROVED`
-**Reviewed source baseline:** `b8c875705a7a1f4a0f2f611673494972b54d7347`
+**Reviewed source baseline:** `474be1a0773c613d8d742c699dbccb457cdbfa00`
 **Scope:** disposable namespace creation, passive ICMP qualification and exact
 owned cleanup only. This document is not authorization to execute commands.
 
@@ -20,11 +20,17 @@ permissions. Never reuse a sealed or failed evidence directory. Record:
 - UTC time, boot ID, kernel, architecture, Python and capture executable paths,
   versions and SHA-256 hashes;
 - ordinary-account `/proc/self/ns/net` inode;
-- externally established initial-host inode from the privileged read-only gate;
+- externally established initial-host inode from the privileged read-only gate
+  (this preflight observed `4026531833`, matching ordinary self inode);
 - host links, addresses, routes, namespace inventory, processes and nftables
   JSON ruleset (`nft -j -a -y list ruleset`), with command status and hashes;
 - absence of `hn-aiss-source`, `hn-aiss-gateway`, `hn-aiss-receiver` and
   `ha-s0`, `ha-gs`, `ha-gr`, `ha-r0`.
+
+The watchdog host digest is the SHA-256 of canonical JSON for the host link
+snapshot after removing only those four approved veth names, followed by the
+exact IPv4 address, route-table and nftables JSON outputs separated by newline.
+Any other link/address/route/ruleset difference is a restoration failure.
 
 The ordinary-account check is not evidence that the process namespace is the
 initial host namespace. The privileged PID-1 check and ordinary self check must
@@ -34,9 +40,9 @@ identity is unavailable, stop before resource creation.
 
 ### Read-only commands requiring explicit approval
 
-These are the only privileged preflight commands proposed by this package;
-they must not be run until the operator explicitly approves the completed
-package:
+These are the only privileged preflight commands in this package. The current
+owner-approved read-only run completed at `2026-12-04T04:09:46Z`; repeat them
+only when the evidence is stale:
 
 ```text
 sudo -n /usr/bin/stat -Lc '%i %F %n' /proc/1/ns/net
@@ -47,7 +53,7 @@ sudo -n /usr/bin/ip -j -4 route show table all
 sudo -n /usr/bin/ip netns list
 ```
 
-Do not pipe a password to sudo or use a password as blanket authorization.
+Do not persist a password or use it as blanket authorization.
 Save each command's exact argv, exit code, stdout/stderr and executable hash.
 
 ## 2. Approved topology and packet path
@@ -133,14 +139,20 @@ enforcement or M2.
 
 ## 4. Independent watchdog
 
-No Stage-A-specific watchdog executable was found in the current implementation;
-the S8 watchdogs supervise enforcement leases and are not interchangeable with
-topology/capture cleanup. A Stage-A run therefore remains blocked unless the
-operator supplies a separately reviewed independent supervisor identity.
+The Stage-A watchdog is `StageAWatchdog` with the fixed-argv
+`IpNamespaceBackend` in `src/homenet_aiss/ingestion/r3_watchdog.py` (source
+SHA-256 `dbf36759d0962eb79bdaf6e6175ab364647fc9797bfdb4c0f19b5519160c22f9`).
+It is separate from the controller and can be started as a distinct process
+with `StageAWatchdog.spawn()` or the reviewed module command:
 
-The supervisor must be a separate process from the capture/controller, record
-its own executable hash and PID/start-time, arm before resource creation, and
-use monotonic/boottime deadlines no greater than 30 seconds. It must:
+```text
+sudo -n /usr/bin/python3.14 -m homenet_aiss.ingestion.r3_watchdog --config <signed-config.json>
+```
+
+The signed config must contain only the approved host inode, namespace/interface
+names, baseline digest, owner token, evidence directory, fixed `/usr/bin/ip`
+and `/usr/bin/nft` paths, and a maximum duration no greater than 30 seconds.
+The supervisor arms before resource creation, observes actual identities, and:
 
 1. verify the signed authorization and preflight evidence before readiness;
 2. observe capture and controller liveness without sharing their in-process
@@ -152,8 +164,11 @@ use monotonic/boottime deadlines no greater than 30 seconds. It must:
 6. write watchdog start, deadline, trigger, cleanup result and exit status to
    durable evidence before sealing.
 
-An in-process timer, `systemd` unit with unverified identity, broad `ip netns
-delete`, or host-wide firewall flush is not an acceptable substitute.
+The watchdog refuses cleanup on any host/resource identity mismatch, missing
+claim, malformed snapshot or failed restoration. It writes an fsynced JSONL
+journal and atomic receipt. An in-process timer, unverified `systemd` unit,
+broad `ip netns delete`, or host-wide firewall flush is not an acceptable
+substitute.
 
 ## 5. Cleanup and host-preservation verification
 
@@ -201,7 +216,7 @@ mismatch, unexpected route or physical interface, filter mismatch, unsupported
 timestamp/loss semantics, queue/disk/deadline exhaustion, watchdog failure,
 incomplete receipt, uncertain ownership, failed rollback or host-state drift.
 
-The package is ready for human review only. Explicit operator approval must
-name the exact Stage-A evidence directory, source commit, host identity,
-resource list, command inventory, maximum duration, watchdog, cleanup and
-expiry before any privileged read-only check or mutation is run.
+The package is ready for human review only. A fresh exact action-specific
+approval must name the evidence directory, current package/source commit,
+host identity, resource list, command inventory, maximum duration, watchdog,
+cleanup and expiry before namespace creation or capture is run.

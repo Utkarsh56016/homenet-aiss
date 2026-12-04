@@ -6,11 +6,34 @@ was executed.
 
 This historical preflight remains immutable as an observation record. The
 Stage-A package refresh is reviewed against baseline commit
-`b8c875705a7a1f4a0f2f611673494972b54d7347`; it does not retroactively change
-the observations or authorize execution. The refreshed package is
+`474be1a0773c613d8d742c699dbccb457cdbfa00`; it does not retroactively change
+the historical observations or authorize resource creation. The refreshed package is
 [`M1_M2_STAGE_B_AUTHORIZATION_TEMPLATE.md`](M1_M2_STAGE_B_AUTHORIZATION_TEMPLATE.md)
 and the exact Stage-A procedure is
 [`M1_M2_STAGE_A_PASSIVE_PROCEDURE.md`](M1_M2_STAGE_A_PASSIVE_PROCEDURE.md).
+
+## Owner-authorized read-only refresh — 2026-12-04T04:09:46Z
+
+The ordinary account first received `sudo: a password is required` for all
+six probes. After explicit owner authorization for the documented read-only
+gate, the same fixed commands completed with exit code 0 and no mutation:
+
+- PID-1 network namespace inode: `4026531833`, matching ordinary
+  `/proc/self/ns/net` inode `4026531833`;
+- nftables JSON snapshot: 176 entries, raw SHA-256
+  `bda2ff29e637f6a895e88ed019bfd165da53d1ad84cf4891c9ca04883363a284`;
+- host link inventory: `lo`, `eno1`, `wlan0`, `virbr0`, `docker0`,
+  `CloudflareWARP`; approved `ha-*` links absent;
+- host IPv4 address records: 5; route records: 182; one existing default
+  route via `wlan0` was observed and is outside the disposable topology;
+- `ip netns list`: empty;
+- combined links/addresses/routes/nft baseline digest:
+  `248350ea16bd827f6ad1341b2689f41b3ab81c068d7cce27c9f7767f2977ecc8`.
+
+Raw command outputs and the immutable manifest are preserved at
+`/home/mishaz/HN-AISS-M1-M2-STAGE-A-20261204-fg06TR/`. No namespace,
+interface, route, forwarding, firewall, capture or traffic-generator command
+was executed.
 
 ## Host observations
 

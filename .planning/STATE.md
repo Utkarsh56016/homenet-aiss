@@ -432,18 +432,21 @@ external host identity before any privileged action.
 ## Stage-A package refresh (2026-12-04)
 
 The Stage-A-only disposable namespace and passive ICMP package was refreshed
-against reviewed source baseline
-`b8c875705a7a1f4a0f2f611673494972b54d7347`. The package is
+against reviewed implementation commit
+`474be1a0773c613d8d742c699dbccb457cdbfa00`. The package is
 `STAGE_A_PREPARED_NOT_APPROVED`; its proposed expiry is
-`2026-12-04T04:25:59Z`. It adds an exact fixed-argv topology procedure,
-post-creation identity seal, 30-second bounded capture, independent watchdog
-requirements, owned cleanup and host-state comparison in
+`2026-12-04T04:45:19Z`. The owner-authorized read-only preflight independently
+observed PID-1 and ordinary self namespace inode `4026531833`, a 176-entry
+nftables baseline, no approved namespaces/interfaces, and host baseline digest
+`85be6df1db76d1f96501fbe1a29afe6c89b9b1a825d9a4394f5a03543577ec14` (the
+watchdog digest excludes only approved veth names while setup is in progress).
+The package adds an exact fixed-argv topology procedure, post-creation identity
+seal, 30-second bounded capture, independent `StageAWatchdog`, owned cleanup
+and host-state comparison in
 `docs/capstone/M1_M2_STAGE_A_PASSIVE_PROCEDURE.md`.
 
-The ordinary-account `/proc/self/ns/net` inode remains recorded only as a
-process observation; `/proc/1/ns/net` and the host nftables baseline remain
-unresolved without explicit approval for narrowly scoped privileged read-only
-commands. No privileged command, namespace/interface/routing/firewall change,
-capture socket or traffic generator was executed. Stage-B enforcement and
-Stage-C deception/redirect remain out of scope, and the historical M1/M2 gate
-statuses and evidence are unchanged.
+The ordinary-account `/proc/self/ns/net` observation was independently matched
+to `/proc/1/ns/net` using the owner-authorized read-only check. No namespace,
+interface, route, forwarding, firewall, capture socket or traffic generator
+was executed. Stage-B enforcement and Stage-C deception/redirect remain out
+of scope, and the historical M1/M2 gate statuses and evidence are unchanged.
