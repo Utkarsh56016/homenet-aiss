@@ -21,7 +21,7 @@ progress:
 ## Current authoritative delivery state — 2026-12-05
 
 **Canonical branch:** `main`  
-**Canonical HEAD:** `c9d4a710420f15b4fbc36b08aee7c9f156713f28` (PR #24 documentation/control refresh after M6 PR #23).  
+**Canonical HEAD:** latest `main` after PR #24 documentation/control refresh and follow-up consistency commits; fetch live HEAD before work.  
 **Latest integrated increment:** PR #23 — M6 final dashboard release audit and hardening.  
 **Current delivery milestone:** `M6_FINAL_ENGINEERING_RELEASE_MERGED`.
 
