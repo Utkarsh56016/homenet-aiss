@@ -7,7 +7,7 @@
 | Operational metrics | PASS (rootless) | Bounded counters, gauges, latency samples and UNKNOWN kernel values |
 | Operator lifecycle | PASS (rootless) | Start/status/health/restart/stop/recovery tests |
 | Model integrity | PASS (engineering) | Digest/schema/provenance verification |
-| Rootless regression | PASS | 173 scoped rootless tests; 3 launcher cases are Torch-blocked |
+| Rootless regression | PASS | 172 scoped rootless tests; 1 launcher safety test passes and 3 launcher cases are Torch-blocked |
 | Full historical suite | BLOCKED | 22 collection errors, all `ModuleNotFoundError: torch` in the optional research/demo dependency |
 | Stage-A live source | PASS, prior evidence | Corrective qualification evidence |
 | BLOCK | PASS, scoped prior evidence | Clean static effect; watchdog interval separately INCONCLUSIVE |

@@ -33,7 +33,8 @@ artifact digest are in each benchmark/evidence manifest.
 Use [EXPERIMENT_MATRIX.md](EXPERIMENT_MATRIX.md),
 [BENCHMARK_METHODOLOGY.md](BENCHMARK_METHODOLOGY.md), and
 [ACCEPTANCE_MATRIX.md](ACCEPTANCE_MATRIX.md). Rootless P0 focused verification
-completed with 173 passing scoped tests. Three launcher cases reach the
+completed with 172 passing scoped tests. One launcher safety case also passes;
+three launcher cases reach the
 historical frozen panel path and are blocked by the absent optional Torch
 dependency; the full suite remains precisely classified as Torch-blocked
 rather than suppressed.

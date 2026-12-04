@@ -318,10 +318,18 @@ and generated F12 figure. Metrics distinguish application queue drops and
 unsupported kernel counters (`UNKNOWN`); they do not claim capture
 completeness or detector effectiveness.
 
-The scoped rootless verification command passed 173 tests. Three launcher tests
-remain blocked because the optional historical Torch dependency is absent in
+The scoped rootless verification command passed 172 tests. One launcher safety
+test also passes; three launcher tests remain blocked because the optional historical Torch dependency is absent in
 the minimal release environment; they are reported as environment blockers,
 not skipped. No privileged experiment was run in this increment. Detector
 effectiveness and genuine detector-triggered containment remain
 `NOT_VALIDATED`; the production worker is inactive and `NOT_AUTHORIZED`;
 canonical B6-B2 remains `NO-GO`.
+
+Final rootless benchmark `HN-AISS-BENCH-20261204-002` was run against commit
+`16c2f9bcbe452dfdbf92e6adbe259b53b69f4be1` using the sealed operational model
+digest `0fb0e241c6b91233400b3dfedab1c7a0acd9461157e0476d57c3fa52a8ce16a7`.
+Five repetitions of 500 synthetic metadata packets measured 15,860.14 pps
+without telemetry and 15,663.14 pps with telemetry; this is overhead evidence
+only, not live capacity or detector validation. API health latency was 4.249758
+ms p50, 4.801719 ms p95 and 5.581190 ms p99 over 500 loopback requests.
