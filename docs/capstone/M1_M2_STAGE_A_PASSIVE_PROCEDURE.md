@@ -1,9 +1,11 @@
 # M1/M2 Stage-A disposable namespace and passive ICMP procedure
 
-**Review state:** `STAGE_A_PREPARED_NOT_APPROVED`
-**Reviewed source baseline:** `474be1a0773c613d8d742c699dbccb457cdbfa00`
+**Review state:** `STAGE_A_LIVE_QUALIFIED_BOUNDED_PASSIVE_ONLY`
+**Reviewed source baseline:** `a58147a47c1e060f008b1ee59d5b34169ae0662c`
 **Scope:** disposable namespace creation, passive ICMP qualification and exact
-owned cleanup only. This document is not authorization to execute commands.
+owned cleanup only. The completed acceptance record is
+`docs/capstone/M1_M2_STAGE_A_ACCEPTANCE_20261204.md`; any future run still
+requires a fresh action-specific authorization record.
 
 Stage B enforcement (`BLOCK`, `RATE_LIMIT`, nftables/tc), Stage C deception or
 redirect (`REDIRECT`, `DNAT`, honeypot listeners), the production worker and
@@ -151,7 +153,7 @@ enforcement or M2.
 
 The Stage-A watchdog is `StageAWatchdog` with the fixed-argv
 `IpNamespaceBackend` in `src/homenet_aiss/ingestion/r3_watchdog.py` (source
-SHA-256 `dbf36759d0962eb79bdaf6e6175ab364647fc9797bfdb4c0f19b5519160c22f9`).
+SHA-256 `9b5643b03b3c1a199177b3679c1c68a2ff06941644dd3c4428121d9e5f3b7ba2`).
 It is separate from the controller and can be started as a distinct process
 with `StageAWatchdog.spawn()` or the reviewed module command:
 

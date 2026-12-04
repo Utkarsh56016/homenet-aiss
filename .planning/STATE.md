@@ -199,6 +199,29 @@ This does not qualify the canonical 115-feature path, authorize S8, or claim
 attack-detection effectiveness or containment. Evidence:
 `/home/mishaz/HN-AISS-R3-STAGE-A-20261204-tBZ5bY`.
 
+## R3 Stage-A final passive qualification (2026-12-04)
+
+The final authorized bounded passive run is recorded in
+`docs/capstone/M1_M2_STAGE_A_ACCEPTANCE_20261204.md`.
+
+Experiment `R3-STAGE-A-20261204-gzlkqklc` ran at commit
+`a58147a47c1e060f008b1ee59d5b34169ae0662c` in the approved disposable
+source → gateway → receiver topology. Five source ICMP requests (sequences
+1–5) were all durably observed on receiver `ha-r0`, with kernel timestamp
+support, five kernel packets, zero kernel drops, zero application drops,
+zero parse errors, no duplicate or ordinal/sequence gaps, and a verified
+capture-ready barrier. Three of three probes passed before and five of five
+passed during capture. The independent watchdog expired at the 30-second
+deadline, removed only its claimed resources, and persisted a `CLEANED`
+receipt. Post-cleanup namespaces are absent and the canonical host digest is
+equal before and after. The immutable evidence manifest is
+`12848e0661e6b888ddc172de9bb79e82a37333627150aa1fbdcd5fe749c5e4e4` at
+`/home/mishaz/HN-AISS-M1-M2-STAGE-A-20261204-gzlkqklc`.
+
+Decision: `LIVE_SOURCE_QUALIFIED` for this bounded passive Stage-A source
+only. Canonical B6-B2 remains NO-GO; no detector-effectiveness, enforcement,
+production-worker, or M3/M4 claim follows from this run.
+
 ## Final operational backend integration (2026-12-04)
 
 The operational 18-feature detector now has a typed, fail-closed
