@@ -1,6 +1,7 @@
 # Final M0–M4 live closed-loop qualification
 
-**Commit reviewed:** `58a67e453bea9d31c4d6146b6b1836b8f5c14da2`
+**Implementation commit reviewed:** `58a67e453bea9d31c4d6146b6b1836b8f5c14da2`
+**Qualification record commit:** `34678f840284eec73b3d1b6da3b618c4408adaed`
 **Branch:** `feat/issue16-operational-complete`
 **Decision:** `BLOCKED — LIVE_DETECTOR_TO_KERNEL_BRIDGE_NOT_AUTHORIZED`
 
