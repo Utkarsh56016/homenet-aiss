@@ -13,6 +13,7 @@ The project combines two **separate** evaluation surfaces: a reproducible **115-
 
 - [What the project does](#what-the-project-does)
 - [Architecture](#architecture)
+- [Master system architecture](#master-system-architecture--functional-blocks-and-evidence-flow)
 - [Two distinct inference and data contracts](#two-distinct-inference-and-data-contracts)
 - [Core components](#core-components)
 - [Research methodology and findings](#research-methodology-and-findings)
@@ -36,6 +37,107 @@ The intended wider research vision also includes deception-assisted adaptation. 
 **Active target:** Linux x86_64 laptop. Physical Jetson Nano deployment and ARM64 performance claims are outside the currently accepted execution scope.
 
 ## Architecture
+
+## Master system architecture — functional blocks and evidence flow
+
+The diagram below covers the **intended end-to-end functional architecture** while marking the paths that are **actually supported, simulated, independently authorization-gated or not scientifically approved**. Solid arrows mean an implemented or documented data/control relationship; **dashed arrows are gated or proposed relationships, not evidence that autonomous enforcement or adaptation has been validated**.
+
+```mermaid
+flowchart TB
+  subgraph SRC["1 · Sources and input context"]
+    NB["N-BaIoT benchmark<br/>115-feature records"]
+    RP["Operational replay<br/>or fixture source"]
+    LV["B5 passive packet observation<br/>authorized capture only"]
+    CTX["Context inputs<br/>risk, device criticality, policy"]
+  end
+
+  subgraph RS["2 · Frozen offline research"]
+    SPL["Governed device splits<br/>train / validation / final test"]
+    PRE["Train-only preprocessing<br/>frozen 115-feature contract"]
+    DET["Per-device IF + AE<br/>independent frozen artifacts"]
+    THR["Validation-only thresholds<br/>detector agreement, not confidence"]
+    POL["P0 / P1 / P2 offline policy comparison"]
+    RES["RQ1 + RQ2 findings<br/>frozen statistics, tables and figures"]
+    NB --> SPL --> PRE --> DET --> THR --> POL --> RES
+  end
+
+  subgraph OP["3 · Laptop operational path — independently versioned"]
+    ING["B5 ingestion / provenance<br/>capture lifecycle"]
+    QUE["Bounded packet queue<br/>drop and freshness accounting"]
+    FEAT["18-feature event-time<br/>window extractor"]
+    OIF["Verified operational IF<br/>artifact + threshold"]
+    OPL["Contextual operational policy<br/>typed action proposal"]
+    GW["Fail-closed action gateway"]
+    SIM["SIMULATED_OFFLINE<br/>default action receipt"]
+    RP --> ING
+    LV --> ING
+    ING --> QUE --> FEAT --> OIF --> OPL --> GW --> SIM
+  end
+
+  subgraph ACT["4 · Separate privileged lab boundary"]
+    AUTH["Exact action authorization<br/>namespace, owner, TTL, scope"]
+    BR["Opt-in S8 worker bridge<br/>inactive by default"]
+    WRK["Independently supervised<br/>network action worker"]
+    NW["Namespace-only BLOCK / tc<br/>DNAT action qualification"]
+    WD["Independent watchdog<br/>verify, expire, rollback"]
+    AUTH -. "explicit approval" .-> BR
+    BR -. "supervised execution" .-> WRK
+    WRK --> NW
+    WD --> WRK
+  end
+
+  subgraph DEC["5 · Deception and guarded adaptation"]
+    HP["Isolated SSH / Telnet / HTTP<br/>deception provider"]
+    DE["Hashed interaction evidence<br/>session + provenance"]
+    SEP["Separate trusted-benign<br/>and adversarial evidence zones"]
+    CAD["Candidate / promotion / rollback<br/>engineering barrier"]
+    NO["RQ3 adaptation deferred<br/>no approved model update"]
+    HP --> DE --> SEP
+    SEP -. "research approval required" .-> CAD
+    CAD -. "NO-GO" .-> NO
+  end
+
+  subgraph STORE["6 · Persistence, service and operator view"]
+    DB[("Operational SQLite<br/>events / decisions / action records")]
+    MET["Runtime state / bounded metrics<br/>UNKNOWN and freshness preserved"]
+    LED["Lifecycle and evidence ledgers"]
+    OA["Operational read-only FastAPI<br/>18-feature provenance"]
+    FA["Offline demo FastAPI<br/>115-feature governed fixtures"]
+    DASH["M6 dual-mode dashboard<br/>charts, event explorer, panels<br/>implementation in progress"]
+    DB --> OA
+    MET --> OA
+    LED --> OA
+    OA --> DASH
+    FA --> DASH
+  end
+
+  subgraph GOV["7 · Reproducibility and claim governance"]
+    TST["Rootless API, safety, regression<br/>and isolated qualification tests"]
+    EVID["Experiment ID · commit · config<br/>seed · dataset hashes · environment"]
+    FREEZE["Raw evidence + SHA-256 manifests<br/>derived outputs kept distinct"]
+    GATE["Research gates / acceptance matrix<br/>claim-evidence ledger / paper"]
+    TST --> EVID --> FREEZE --> GATE
+  end
+
+  CTX --> POL
+  CTX --> OPL
+  RES --> FA
+  FEAT --> DB
+  OIF --> DB
+  OPL --> DB
+  SIM --> DB
+  GW -. "NOT_AUTHORIZED by default" .-> BR
+  NW -. "separately qualified receipts" .-> LED
+  WD --> LED
+  NW -. "isolated lab DNAT only" .-> HP
+  DE --> LED
+  DB --> EVID
+  RES --> EVID
+  DE --> EVID
+```
+
+**Interpretation:** The frozen offline IF/AE detector and the operational 18-feature IF are **not interchangeable**; canonical B6-B2 115-feature live compatibility is **NO-GO**. The operational service remains simulated/read-only by default. Isolated action-layer experiments do not establish autonomous detector-triggered containment; M5-L3 RATE_LIMIT was **inconclusive**. The M3 adaptation barrier exists, but **RQ3 remains deferred** and no model-update loop is approved. M6 is being implemented separately and is not yet an accepted deployment.
+
 
 ### 1. Top-level architecture and trust boundaries
 
