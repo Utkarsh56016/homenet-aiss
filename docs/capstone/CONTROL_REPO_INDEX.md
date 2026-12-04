@@ -16,6 +16,7 @@
 | 5. Evidence and release boundaries | [final-report/ACCEPTANCE_MATRIX.md](final-report/ACCEPTANCE_MATRIX.md), [final-report/LIMITATIONS.md](final-report/LIMITATIONS.md), [final-report/FULL_SUITE_RESULTS.md](final-report/FULL_SUITE_RESULTS.md) | Actual tested versus unsupported capabilities, regressions and scientific limitations |
 | 6. Operator safety | [ISSUE16_STAGE_B_RUNBOOK.md](ISSUE16_STAGE_B_RUNBOOK.md), [FINAL_LAPTOP_OPERATIONAL_ACCEPTANCE.md](FINAL_LAPTOP_OPERATIONAL_ACCEPTANCE.md), `research/gates/s8-stage-b-action-approval-template.json` | Explicit namespace-only approvals, TTL, rollback, traffic-effect and host-state evidence |
 | 7. Report handoff | [final-report/TEAMMATE_FINAL_REPORT_HANDOFF.md](final-report/TEAMMATE_FINAL_REPORT_HANDOFF.md) | Report inputs, benchmark plots, missing evidence and wording constraints |
+| 8. S8 bridge | [S8_WORKER_BRIDGE_CONTRACT.md](S8_WORKER_BRIDGE_CONTRACT.md), [S8_BRIDGE_LIVE_AUTHORIZATION_TEMPLATE.md](S8_BRIDGE_LIVE_AUTHORIZATION_TEMPLATE.md) | Authenticated opt-in bridge contract and required per-run approval record |
 
 **Control audit:** [CONTROL_AUDIT_20261204.md](CONTROL_AUDIT_20261204.md) records reviewed surfaces, conflicts and corrections. It is a documentation audit, not a new test run.
 
@@ -36,9 +37,11 @@
   governed frozen-artifact/workload tests remained unavailable. See
   `M0_M4_FINAL_BACKEND_INTEGRATION_ACCEPTANCE.md`; this does not change the
   scoped live/action or scientific gates above.
-- The final live-loop review confirms no operational-to-S8 worker bridge is
-  enabled; detector-triggered kernel execution remains `BLOCKED` pending a
-  separately reviewed bridge and fresh action-specific authorization.
+- The final live-loop review confirms the operational-to-S8 worker bridge is
+  implemented and rootless-verified but remains opt-in and disabled; genuine
+  detector-triggered kernel execution remains `BLOCKED` pending fresh
+  action-specific authorization and live kernel evidence. See
+  `S8_WORKER_BRIDGE_CONTRACT.md`.
 
 ## Approved implementation batches
 

@@ -13,10 +13,12 @@ from pathlib import Path
 import sqlite3
 import stat
 import sys
+import threading
 import time
 
 from .network_actions import ActionError, ActionRequest, _validate
 from .s8_kernel import COMMAND_TIMEOUT, MAX_TTL, NFT, receiver, run, sha256, table_name
+from .s8_bridge import BridgeEnvelope, BridgeServer
 
 ROOT = Path("/var/lib/homenet-s8")
 APPROVAL = ROOT / "approval.json"
@@ -45,6 +47,15 @@ class Approval:
     reviewer: str
     valid_until: int
     ttl: int
+    # These fields are optional for backwards-compatible offline approvals.
+    # They become mandatory when the worker bridge is enabled.
+    request_digest_sha256: str = ""
+    model_provenance_sha256: str = ""
+    bridge_socket: str = ""
+    approval_reference: str = ""
+    expires_at_utc: str = ""
+    watchdog_id: str = ""
+    worker_identity: str = ""
 
     def validate(self):
         _validate(ActionRequest(self.action_id, ttl_seconds=self.ttl))
@@ -59,6 +70,49 @@ class Approval:
                 raise ActionError("reviewed topology, timeout and emergency evidence required")
         if not isinstance(self.reviewer, str) or not self.reviewer.strip() or type(self.valid_until) is not int:
             raise ActionError("named R3 reviewer and expiry required")
+
+    def validate_bridge(self, envelope: BridgeEnvelope):
+        """Bind a bridge request to this exact root-owned approval."""
+        envelope.validate()
+        if envelope.approval != self.__dict__:
+            raise ActionError("bridge approval does not match the worker approval")
+        request = envelope.request
+        required = {"action_id", "event_id", "device_identity", "source_identity", "feature_window_id",
+                    "action", "namespace", "interface", "source", "destination", "protocol",
+                    "ttl_seconds", "authorization_reference", "execution_mode",
+                    "model_version", "model_provenance_sha256"}
+        if set(request) != required:
+            raise ActionError("bridge request fields are not exact")
+        if request["action"] != "BLOCK_CONTAIN" or request["execution_mode"] != "LAB_EXECUTE":
+            raise ActionError("bridge action is not an approved BLOCK_CONTAIN")
+        if request["source_identity"] != "LIVE_PACKET_OBSERVATION":
+            raise ActionError("bridge source is not actual live packet observation")
+        if (request["action_id"] != self.action_id or not self.approval_reference
+                or request["authorization_reference"] != self.approval_reference):
+            raise ActionError("bridge action or authorization ID mismatch")
+        low = ActionRequest(action_id=self.action_id, ttl_seconds=request["ttl_seconds"])
+        _validate(low)
+        if not self.request_digest_sha256 or sha256(request) != self.request_digest_sha256:
+            raise ActionError("bridge request digest is not approved")
+        if (envelope.model_provenance_sha256 != self.model_provenance_sha256
+                or request["model_provenance_sha256"] != self.model_provenance_sha256
+                or not request["model_version"] or not self.model_provenance_sha256):
+            raise ActionError("bridge model provenance is not approved")
+        if not self.watchdog_id or not self.worker_identity or not self.bridge_socket or not self.expires_at_utc:
+            raise ActionError("bridge approval is missing watchdog, worker or socket identity")
+        if envelope.model_version != request["model_version"]:
+            raise ActionError("bridge model version does not match request")
+        if envelope.source_provenance != "ACTUAL_LIVE":
+            raise ActionError("bridge source is not actual live capture")
+        if type(request["ttl_seconds"]) is not int or request["ttl_seconds"] != self.ttl:
+            raise ActionError("bridge TTL does not match approval")
+        if not envelope.event_id == request["event_id"] or not envelope.feature_window_id == request["feature_window_id"]:
+            raise ActionError("bridge correlation does not match request")
+        # Keep this explicit so a future refactor cannot silently broaden the
+        # fixed receiver scope accepted by the worker.
+        if (request["namespace"], request["interface"], request["source"], request["destination"], request["protocol"]) != (
+                "hn-aiss-receiver", "ha-r0", "10.250.42.10", "10.250.42.20", "icmp-echo-request"):
+            raise ActionError("bridge target scope is not approved")
 
     @property
     def digest(self):
@@ -232,15 +286,86 @@ def tick(db, approved, kernel, *, wall=time.time, boot=elapsed):
         raise ActionError("unexpected journal state")
 
 
-def serve(db, approved, kernel, pause=time.sleep):
+def _bridge_receipt(db, approved, *, status):
+    current = row(db)
+    if status == "ACTIVE":
+        return {"status": "APPLIED", "effect": "KERNEL_NFTABLES_BLOCK", "owner": approved.owner,
+                "expires_at_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(current["deadline"])),
+                "state": status}
+    if status == "OBJECT_ABSENCE_VERIFIED":
+        return {"status": "ROLLED_BACK", "effect": "KERNEL_NFTABLES_BLOCK_REMOVED", "owner": approved.owner,
+                "expires_at_utc": None, "state": status}
+    return {"status": status, "effect": "UNKNOWN", "owner": approved.owner, "expires_at_utc": None, "state": status}
+
+
+def _handle_bridge(db_path, approved, kernel, envelope):
+    """Handle one authenticated bridge request from a non-privileged client."""
+    approved.validate_bridge(envelope)
+    deadline = time.monotonic() + min(approved.ttl + LEASE, 12)
+    if envelope.operation == "submit":
+        with journal(db_path) as db:
+            submit(db, approved)
+        wanted = "ACTIVE"
+    elif envelope.operation == "rollback":
+        with journal(db_path) as db:
+            current = row(db)
+            check_identity(current, approved)
+            if current is None:
+                raise ActionError("no approved action in journal")
+            with db:
+                db.execute("UPDATE action SET cancel=1 WHERE slot=1")
+        wanted = "OBJECT_ABSENCE_VERIFIED"
+    elif envelope.operation == "status":
+        wanted = None
+    else:
+        raise ActionError("unsupported bridge operation")
+    while time.monotonic() < deadline:
+        with journal(db_path) as db:
+            current = row(db)
+            check_identity(current, approved)
+            state = current["state"] if current is not None else None
+            if wanted is None or state in {wanted, "RECOVERY_FAILED", "CANCELLED"}:
+                if state is None:
+                    raise ActionError("no approved action in journal")
+                if state == "RECOVERY_FAILED":
+                    raise ActionError("worker recovery failed")
+                if state == "CANCELLED" and wanted != "OBJECT_ABSENCE_VERIFIED":
+                    raise ActionError("worker cancelled action")
+                return {"receipt": _bridge_receipt(db, approved, status=state)}
+        time.sleep(0.05)
+    raise ActionError("worker did not reach a bounded bridge state")
+
+
+def serve(db, approved, kernel, pause=time.sleep, *, bridge_socket=None, bridge_uid=None, db_path=None):
     with db:
         db.execute("DELETE FROM lease")
     # Never replay a queued or uncertain apply after a worker restart.
     recover(db, approved, kernel)
     if sha256(kernel.inventory()) != approved.topology_sha256 or kernel.objects():
         raise ActionError("receiver baseline differs from reviewed empty ruleset/topology")
+    bridge = None
+    bridge_thread = None
+    bridge_failure = []
+    if bridge_socket is not None:
+        if bridge_uid is None or db_path is None:
+            raise ActionError("bridge socket requires an exact client UID and journal path")
+        bridge = BridgeServer(bridge_socket, lambda envelope: _handle_bridge(db_path, approved, kernel, envelope),
+                              allowed_uid=bridge_uid)
+        def _bridge_loop():
+            while True:
+                try:
+                    bridge.serve_once()
+                except (ActionError, OSError) as exc:
+                    if bridge is None or bridge._stop.is_set():
+                        return
+                    bridge_failure.append(exc)
+                    return
+        bridge_thread = threading.Thread(target=_bridge_loop, name="homenet-s8-bridge", daemon=True)
+        bridge_thread.start()
     try:
         while True:
+            if bridge_failure:
+                raise ActionError(f"bridge listener failed: {bridge_failure[0]}")
             if row(db) is None and time.time() >= approved.valid_until:
                 raise ActionError("approval expired")
             with db:
@@ -249,6 +374,10 @@ def serve(db, approved, kernel, pause=time.sleep):
             tick(db, approved, kernel)
             pause(0.2)
     finally:
+        if bridge is not None:
+            bridge.close()
+            if bridge_thread is not None:
+                bridge_thread.join(timeout=2)
         with db:
             db.execute("DELETE FROM lease")
         recover(db, approved, kernel)
@@ -276,6 +405,8 @@ def main(argv=None):
     parser.add_argument("--wait", action="store_true", help="keep the submitter attached until action terminates")
     parser.add_argument("--host-inode", type=int)
     parser.add_argument("--receiver-inode", type=int)
+    parser.add_argument("--bridge-socket", type=Path)
+    parser.add_argument("--bridge-uid", type=int)
     args = parser.parse_args(argv)
     try:
         if args.command == "inventory":
@@ -310,7 +441,8 @@ def main(argv=None):
                         recover(db, approved, kernel)
                         if approval() != approved:
                             raise ActionError("approval changed during worker startup")
-                        serve(db, approved, kernel)
+                        serve(db, approved, kernel, bridge_socket=args.bridge_socket,
+                              bridge_uid=args.bridge_uid, db_path=DB)
             finally:
                 os.close(fd)
         else:

@@ -40,6 +40,8 @@ class OperationalPipeline:
         action_gateway: ActionGateway | None = None,
         policy: OperationalRiskPolicy | None = None,
         metrics: OperationalMetrics | None = None,
+        action_execution_mode: str = "SIMULATED_OFFLINE",
+        action_authorization_reference: str | None = None,
     ) -> None:
         self.extractor = extractor or OperationalWindowExtractor()
         self.detector = detector or OperationalDetector()
@@ -47,6 +49,12 @@ class OperationalPipeline:
         self.action_gateway = action_gateway or ActionGateway(store=store)
         self.policy = policy or OperationalRiskPolicy()
         self.metrics = metrics or OperationalMetrics()
+        if action_execution_mode not in {"SIMULATED_OFFLINE", "LAB_EXECUTE"}:
+            raise ValueError("unsupported action execution mode")
+        if action_execution_mode == "LAB_EXECUTE" and not action_authorization_reference:
+            raise ValueError("LAB_EXECUTE requires an action-specific authorization reference")
+        self.action_execution_mode = action_execution_mode
+        self.action_authorization_reference = action_authorization_reference
 
     def ingest(self, packet: PacketMetadata) -> list[OperationalDecision]:
         received = monotonic()
@@ -83,6 +91,10 @@ class OperationalPipeline:
             event_id = _stable_id(vector, score.model_version)
             action_id = "HN-AISS-ACTION-" + hashlib.sha256(f"{event_id}|{action}".encode()).hexdigest()[:24]
             requested_action = "BLOCK_CONTAIN" if action == "BLOCK_CONTAIN_PROPOSED" else "MONITOR"
+            model_provenance_sha256 = hashlib.sha256(
+                json.dumps(score.training_provenance, sort_keys=True, separators=(",", ":")).encode()
+            ).hexdigest()
+            request_mode = self.action_execution_mode if requested_action == "BLOCK_CONTAIN" else "SIMULATED_OFFLINE"
             action_request = ActionRequest(
                 action_id=action_id,
                 event_id=event_id,
@@ -90,7 +102,10 @@ class OperationalPipeline:
                 source_identity=vector.source_label,
                 feature_window_id=vector.window_id,
                 action=requested_action,
-                execution_mode="SIMULATED_OFFLINE",
+                execution_mode=request_mode,
+                authorization_reference=self.action_authorization_reference if request_mode == "LAB_EXECUTE" else None,
+                model_version=score.model_version,
+                model_provenance_sha256=model_provenance_sha256,
             )
             action_started = monotonic()
             receipt = self.action_gateway.submit(action_request)
@@ -132,14 +147,14 @@ class OperationalPipeline:
                 "action_request": asdict(action_request),
                 "authorization_reference": action_request.authorization_reference,
                 "action_id": action_id,
-                "action_mode": "SIMULATED_OFFLINE",
-                "enforcement_status": "NOT_AUTHORIZED",
+                "action_mode": action_request.execution_mode,
+                "enforcement_status": "AUTHORIZED_EXECUTION" if receipt.execution_mode == "LAB_EXECUTE" else "NOT_AUTHORIZED",
                 "action_receipt": {
                     "receipt_id": receipt_id,
                     **receipt.as_dict(),
                     "requested_action": action,
-                    "mode": "SIMULATED_OFFLINE",
-                    "message": "Operational proposal only; S8 enforcement is unavailable and was not called.",
+                    "mode": receipt.execution_mode,
+                    "message": "Operational proposal was routed through the explicitly configured action boundary.",
                 },
             }
             if self.store is not None:

@@ -96,8 +96,10 @@ not detector-effectiveness or autonomous-containment validation.
 
 The final live closed-loop review is recorded in
 `../M0_M4_LIVE_CLOSED_LOOP_QUALIFICATION.md`. Read-only preflight succeeded,
-but the production bridge from operational actions to the separately supervised
-S8 worker is intentionally absent and no detector-triggered kernel action was
-executed. Keep the result `BLOCKED`, not PASS; the existing Stage-A/B/C records
-remain separate scoped evidence.
+and the opt-in production bridge from operational actions to the separately
+supervised S8 worker is now rootless-verified. No detector-triggered kernel
+action was executed because fresh action-specific approval and live identity
+seals are still missing. Keep the result `BLOCKED`, not PASS; the existing
+Stage-A/B/C records remain separate scoped evidence. See
+`../S8_WORKER_BRIDGE_CONTRACT.md`.
 

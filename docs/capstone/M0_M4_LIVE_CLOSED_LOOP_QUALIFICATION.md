@@ -3,7 +3,7 @@
 **Implementation commit reviewed:** `58a67e453bea9d31c4d6146b6b1836b8f5c14da2`
 **Qualification record commit:** `34678f840284eec73b3d1b6da3b618c4408adaed`
 **Branch:** `feat/issue16-operational-complete`
-**Decision:** `BLOCKED — LIVE_DETECTOR_TO_KERNEL_BRIDGE_NOT_AUTHORIZED`
+**Decision:** `BLOCKED — LIVE_ACTION_AUTHORIZATION_AND_KERNEL_QUALIFICATION_PENDING`
 
 ## Preflight
 
@@ -17,14 +17,14 @@ No network mutation was performed.
 ## Execution-path finding
 
 The operational path produces genuine 18-feature scores and policy proposals,
-but its default `ActionGateway` is `SIMULATED_OFFLINE`. The available
-`S8ActionExecutorAdapter` explicitly accepts only the in-memory fake backend;
-`executor/s8_1.py` hard-disables apply/rollback/recover, while `s8_worker.py`
-is a separately supervised root-owned process requiring an exact approval file,
-durable journal, pinned namespace and independent watchdog. No reviewed bridge
-maps an operational action request to that worker. Therefore a fresh
-detector-triggered kernel experiment cannot be safely or honestly executed from
-this branch.
+but its default `ActionGateway` remains `SIMULATED_OFFLINE`. The reviewed
+`S8WorkerBridgeExecutor` now provides a narrowly scoped authenticated Unix
+socket, durable request journal and worker-side provenance/scope checks. It is
+opt-in only; `executor/s8_1.py` remains fail-closed and `s8_worker.py` still
+requires an exact root-owned approval file, durable journal, pinned namespace
+and independent watchdog. No fresh action-specific approval or disposable
+post-creation identity seal exists for the current run, so no live
+detector-triggered kernel experiment was executed.
 
 ## Gate decisions
 
@@ -33,13 +33,14 @@ this branch.
 | M0 backend reliability | PASS, 87 focused rootless tests |
 | M1 real packet → operational model | PASS, prior Stage-A scoped evidence |
 | M1 genuine policy decision | PASS, engineering proposal path |
-| M1 detector-triggered kernel action | BLOCKED, no authorized production bridge |
+| M1 detector-triggered kernel action | BLOCKED, bridge rootless-verified; fresh authorization/live worker pending |
 | M1 kernel traffic effect | PASS, prior action-layer evidence only |
 | M1 controller-crash recovery | INCONCLUSIVE / NOT_VALIDATED |
 | M2 deception/DNAT | PASS_SCOPED, prior sealed evidence |
 | M2 session/action correlation | PASS, rootless and prior scoped evidence |
 | M3 adaptation barrier | PASS, default `DEFERRED` |
 | M4 nonadaptive closed loop | PASS, rootless |
+| S8 bridge rootless engineering | PASS |
 | M4 live closed loop | BLOCKED |
 | Active backend regressions | PASS, focused suite |
 | Historical frozen research suite | BLOCKED, 33 governed failures |
@@ -48,3 +49,6 @@ this branch.
 
 No detector score, threshold, model artifact, research split or policy was
 altered to induce an action. M5/M6 remain unopened.
+
+The bridge contract and unfilled per-run authorization template are
+`S8_WORKER_BRIDGE_CONTRACT.md` and `S8_BRIDGE_LIVE_AUTHORIZATION_TEMPLATE.md`.

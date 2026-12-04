@@ -1,9 +1,9 @@
 """Rootless M4 closed-loop orchestration and recovery ledger.
 
 This façade composes the already reviewed observation, operational detector,
-policy, typed action gateway, deception evidence and SQLite interfaces.  It
-does not select a detector anomaly, enable LAB_EXECUTE, or infer ground truth;
-the default action gateway remains simulated and non-enforcing.
+policy, typed action gateway, deception evidence and SQLite interfaces. The
+default action gateway remains simulated and non-enforcing; any LAB_EXECUTE
+executor must be explicitly injected and independently authorized.
 """
 
 from __future__ import annotations

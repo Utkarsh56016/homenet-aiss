@@ -599,3 +599,15 @@ detector-triggered action-specific authorization or safe bridge exists in this
 branch, so live closed-loop qualification is `BLOCKED`, not PASS. Prior
 Stage-A/B/C evidence and the 1/3 controller-death observation remain separate
 scoped/inconclusive records. M5/M6 were not started.
+
+## S8 worker bridge implementation (2026-12-04)
+
+`src/homenet_aiss/executor/s8_bridge.py` now provides an opt-in,
+authenticated Unix-socket bridge with bounded frames, exact live provenance,
+model/request digest binding, durable idempotency and pending-request recovery.
+`s8_worker` exposes the corresponding optional listener only after its existing
+root-owned approval, pinned receiver, topology and empty-ruleset checks pass.
+The normal operational gateway remains simulated and the production worker is
+inactive. Rootless bridge/worker-handler tests pass; no live bridge, namespace,
+nftables rule or detector-triggered action was executed. Live M0–M4 remains
+`BLOCKED` pending fresh action-specific approval and kernel qualification.

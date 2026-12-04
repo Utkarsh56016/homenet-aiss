@@ -54,6 +54,8 @@ class ActionRequest:
     ttl_seconds: int = 30
     authorization_reference: str | None = None
     execution_mode: str = "SIMULATED_OFFLINE"
+    model_version: str | None = None
+    model_provenance_sha256: str | None = None
 
     def validate(self) -> None:
         if not self.action_id or len(self.action_id) > 128:
@@ -74,6 +76,13 @@ class ActionRequest:
             raise ActionBoundaryError("unknown execution mode")
         if self.execution_mode == "LAB_EXECUTE" and not self.authorization_reference:
             raise ActionBoundaryError("LAB_EXECUTE requires an authorization reference")
+        if self.model_version is not None and (not isinstance(self.model_version, str) or not self.model_version.strip() or len(self.model_version) > 256):
+            raise ActionBoundaryError("model version is invalid")
+        if self.model_provenance_sha256 is not None and (
+                not isinstance(self.model_provenance_sha256, str)
+                or len(self.model_provenance_sha256) != 64
+                or any(char not in "0123456789abcdef" for char in self.model_provenance_sha256)):
+            raise ActionBoundaryError("model provenance digest is invalid")
 
     def digest(self) -> str:
         self.validate()

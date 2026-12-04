@@ -1,8 +1,8 @@
-"""Adapter between operational action requests and the reviewed S8 boundary.
+"""Legacy rootless adapter between operational requests and S8 test doubles.
 
-The adapter is intentionally limited to rootless test execution.  Production
-Stage-B actions remain owned by the independently supervised ``s8_worker``
-process and cannot be reached through the operational FastAPI process.
+This module deliberately remains fake-backend-only. The separately reviewed
+opt-in production seam is :mod:`homenet_aiss.executor.s8_bridge`; the normal
+FastAPI process still has no privileges and defaults to simulation.
 """
 
 from __future__ import annotations
