@@ -118,3 +118,8 @@ D2 M5Stick WPA2 association update (newer evidence supersedes the earlier pre-as
 
 
 D2 DHCP/IP diagnosis: `ip -4 addr show dev wlan2` returned no IPv4 address. M5Stick station `f0:24:f9:9b:33:b4` remained authorized/associated for 179 seconds with signal -24 dBm (average -21 dBm), RX 1,263 packets and TX 33 packets. The only running dnsmasq processes use libvirt's `/var/lib/libvirt/dnsmasq/default.conf`; the only UDP/67 listener is bound to `virbr0`, not `wlan2`. No demo DHCP service/configuration for `wlan2` was found in the supplied output. This establishes successful Wi-Fi/WPA2 association but an unconfigured AP-side IPv4/DHCP path; no DHCP exchange or client IP is evidenced. Pods-only would be a separate simulated network and cannot validate the physical M5Stick Wi-Fi path. Preferred proposed topology: physical M5Stick + T3U AP for the wireless edge, isolated `wlan2` subnet/DHCP, and HomeNet-AiSS backend containerized if desired. No network changes have been made; explicit operator approval is required before configuring the lab subnet/DHCP.
+
+
+### D3/D4 approved isolated addressing and DHCP scope
+
+The operator approved a narrow physical-lab configuration: assign `192.168.77.1/24` to `wlan2` and run a dedicated dnsmasq instance with DHCP pool `192.168.77.100-192.168.77.150`, bound exclusively to `wlan2` and `192.168.77.1`. Preserve `wlan0`, `virbr0` and the existing libvirt dnsmasq process. No forwarding, NAT, bridge, firewall mutation, DNS forwarding or upstream route is authorized by this scope. Recheck the proposed subnet and interface state before mutation. This records approval only; D3/D4 remain pending execution and lease/reachability evidence.
