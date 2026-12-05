@@ -928,7 +928,7 @@ packet generation, live capture, firewall action or S8 operation is approved
 by this tracker. Existing namespace-specific R3/M5 authorization does not
 cover the physical `wlan2` interface.
 
-The attempted interface-combination extraction returned no matching section; AP/monitor concurrency remains unknown. AP-only operation does not require a concurrent monitor interface; capture visibility must be tested empirically.
+The attempted interface-combination extraction returned no matching section; AP/monitor concurrency remains unknown. A `fixed 2000` mBm transmit-power request emitted no visible error, but `iw dev wlan2 info` still reported 30.00 dBm; treat the requested cap as NOT VERIFIED and actual/configured TX power as UNKNOWN. Resolve this before client qualification. AP-only operation does not require a concurrent monitor interface; capture visibility must be tested empirically.
 
 Next: finish D0 read-only host/firewall/routing/NetworkManager audit; draft
 and review a fresh physical-interface-specific topology, isolation and
