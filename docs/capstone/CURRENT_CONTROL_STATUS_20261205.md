@@ -153,3 +153,8 @@ The operator verified `wlan6` has `192.168.77.1/24` and the connected route `192
 ### D4 dnsmasq AppArmor denial confirmed — 2026-12-05
 
 Unix ownership/modes are valid for root: `/etc/homenet-aiss-demo` is root:root 0700, the config is root:root 0600, and `sudo head` reads it. Kernel audit explicitly records AppArmor `DENIED operation=open profile=dnsmasq` for `/etc/homenet-aiss-demo/dnsmasq-wlan6.conf` with requested/denied read permission. The blocker is the loaded dnsmasq AppArmor policy, not ordinary filesystem permissions. DHCP is not running; no lease is evidenced. Inspect the exact loaded profile and local includes. Use an already allowed config path if explicitly covered, or add exact-path local policy rules for this config and dedicated lease file. Do not disable AppArmor or modify libvirt dnsmasq.
+
+
+### D4 client association PASS; DHCP exchange unresolved — 2026-12-05
+
+Observed: T3U AP `wlan6` is active on channel 6; client `f0:24:f9:9b:33:b4` is authenticated/associated/authorized with signal average -21 dBm. Dedicated dnsmasq is running and bound to UDP/67 on wlan6; libvirt dnsmasq remains on virbr0. Dedicated lease file is empty; neighbour entry `192.168.77.136 FAILED` exists. Wi-Fi association and WPA authorization PASS. DHCP lease acquisition is not established. The neighbour entry does not prove the client's IP or cause. Next capture DHCP and ARP packets on wlan6 during a controlled reconnect and inspect dnsmasq foreground logs. No networking changes until the packet sequence identifies the fault.
