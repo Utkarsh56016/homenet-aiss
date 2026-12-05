@@ -950,3 +950,6 @@ Physical demo TX-power qualification: The requested TX-power cap is NOT VERIFIED
 
 
 > **PHYSICAL DEMO USB TOPOLOGY RECHECK — 2026-12-05:** `lsusb -t` reports the T3U on USB 002/002 at `5000M` SuperSpeed, using `rtw88_8822bu`; recent 15-minute kernel filter returned no matching USB/driver events. Current USB transport appears healthy; prior 06:42 disconnect remains unexplained and may have been deliberate reconnect (confirmation pending). Do not change driver, kernel or USB power management based on current evidence. Investigate station identity, WPA association lifecycle, hostapd events and idle/power-save behavior next.
+
+
+> **PHYSICAL DEMO D2 FIVE-SAMPLE CHECK — 2026-12-05:** Five `iw dev wlan2 station dump` samples at 10-second intervals from 07:58:00 to 07:58:40 IST were empty. Hostapd logged a probe request from unidentified MAC `c2:b3:d9:af:94:b9`, reported signal -85, and issued a probe response request with `noack=1`; driver command acceptance does not prove over-air ACK. A foreign-interface scan event on `wlan0` was also logged and is not itself an AP failure. No client association, DHCP, IP, data packet, capture or backend inference is evidenced. Diagnose the pre-association stage by connecting one identified client at close range while observing hostapd events and station state; do not change driver or network configuration yet.
