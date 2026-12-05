@@ -49,7 +49,8 @@ Source: terminal output supplied in the project conversation on 2026-12-05. This
 | WARP policy routing | Rule for fwmark `0x100cf`; routing table `65743` contains WARP routes |
 | Regulatory domain | `IN`; T3U PHY reports 2.4 GHz availability |
 | RF kill | Both Wi-Fi PHYs unblocked |
-| `hostapd` | Not installed |
+| `hostapd` | Installed by operator; `hostapd v2.12-hostap_2_12+` verified |
+| NetworkManager ownership of `wlan2` | `GENERAL.NM-MANAGED: yes`; disconnected; no active connection |
 | `dnsmasq` | Installed, version `2.93-1` |
 | `iw`, `nmcli`, `nft` | Installed |
 | NetworkManager | Active; `wlan2` disconnected |
@@ -209,6 +210,7 @@ These are hypotheses until verified.
 
 - Actual nftables/iptables forwarding policy and whether it currently constrains the lab subnet.
 - Actual AP startup behavior and station association stability.
+- AP/monitor concurrency remains UNKNOWN: the attempted `sed` extraction returned no lines because its end-pattern did not match; the full `iw phy phy2 info` output has not yet been inspected. The demo only needs AP mode initially; capture will be tested on the AP interface.
 - Whether station-to-station unicast traffic is visible to the host packet-capture hook.
 - Whether B5 accepts `wlan2` as a live source without code changes and what authorization schema applies.
 - Whether the current operational model scores the predeclared physical traffic above or below its frozen threshold.
@@ -231,6 +233,9 @@ These are hypotheses until verified.
 | Date | Decision / event | Result |
 |---|---|---|
 | 2026-12-05 | Initial operator-supplied read-only host preflight recorded | T3U identified; hostapd absent; dnsmasq present; IPv4 forwarding already enabled; firewall state unknown |
-| 2026-12-05 | Physical demo workstream opened | Planning only; no package install, AP configuration, capture, traffic generation or network mutation |
+| 2026-12-05 | Physical demo workstream opened | Planning only; no AP configuration, capture, traffic generation or network mutation |
+| 2026-12-05 | Operator installed and verified hostapd | `hostapd v2.12-hostap_2_12+`; package installation is complete; daemon has not been started |
+| 2026-12-05 | Rechecked T3U / NetworkManager state | USB ID `2357:0138`, driver `rtw88_8822bu`; AP and monitor modes listed; `wlan2` is disconnected but NetworkManager-managed; AP/monitor concurrency remains unknown |
+| 2026-12-05 | PR #26 merged | Physical-demo tracker and control-state references are now on `main`; no host networking mutation performed |
 
 Update this section after each gate. Link raw evidence and manifests; never overwrite failed or inconclusive runs.
