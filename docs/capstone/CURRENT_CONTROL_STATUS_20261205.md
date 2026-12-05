@@ -128,3 +128,8 @@ The operator approved a narrow physical-lab configuration: assign `192.168.77.1/
 ### D3 preflight interface disappearance — 2026-12-05
 
 The attempted D3 preflight exited before `ip addr add`. The subsequent operator output shows `nmcli device show wlan2` -> `Device 'wlan2' not found` and `iw dev wlan2 station dump` -> `No such device (-19)`; no route for `192.168.77.0/24` exists. The libvirt dnsmasq processes on `virbr0` remain present. A hostapd process remains in the process table, but this alone does not prove that the wireless netdev exists or that the AP is functioning. Root cause is unknown; T3U USB presence, current wireless interface names and kernel disconnect/reset events must be checked read-only. No IP/DHCP/network changes were applied. D3/D4 remain BLOCKED pending recovery and re-identification of the AP interface.
+
+
+### D3 T3U re-enumeration and wlan6 state — 2026-12-05
+
+Correction: `lsusb -nn` is unsupported by this host's `lsusb`; therefore the derived `T3U NOT DETECTED` message is invalid. The USB topology does show a device on bus 002/port 002 at 5000M with driver `rtw88_8822bu`. The wireless stack now exposes `phy#6 / wlan6` in managed mode, with `wlan6` DOWN; `wlan2` is absent. The earlier hostapd process is also absent. Kernel history records repeated USB disconnect/re-enumeration and Realtek register-write timeout (-110) events. Current working hypothesis: adapter re-enumeration/interface recreation changed the interface name, with USB/driver instability as a contributing concern. Confirm `wlan6` maps to USB bus 002/port 002 using sysfs and ethtool before any configuration. No AP address or DHCP configuration has been applied. D3/D4 remain blocked.
