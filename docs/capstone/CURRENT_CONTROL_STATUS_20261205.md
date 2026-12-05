@@ -86,7 +86,7 @@ A separate controlled physical-demo workstream has been opened in
 [the live physical demo tracker](demo/LIVE_PHYSICAL_DEMO_TRACKER_20261205.md),
 tracking ID `DEMO-PHYSICAL-20261205-001`.
 
-Current state is `PLANNING_AND_READ_ONLY_PREFLIGHT`; AP execution has not started.
+Current state is `D2_AP_STARTED_CLIENT_ASSOCIATION_PENDING`. Operator output confirms hostapd `AP-ENABLED` on `wlan2` (AP mode, channel 6 / 2437 MHz). The interface is UP but has no IPv4 address; station dump was empty at the time checked. No DHCP, bridge, NAT, route, firewall or packet-capture operation has been performed.
 The operator-provided preflight identifies TP-Link USB adapter `2357:0138`
 using `rtw88_8822bu`, with AP and monitor modes listed. `hostapd v2.12-hostap_2_12+`
 has since been installed and verified but not started. `wlan2` is disconnected
