@@ -250,4 +250,7 @@ These are hypotheses until verified.
 
 | 2026-12-05 | D2 AP restart verified after stopping stale hostapd process | Operator reports stopping the previous hostapd process and restarting. Uploaded debug log confirms `wlan2: AP-ENABLED`, `Setup of interface done`, channel 6 / 2437 MHz, WPA2 PSK configured (9-character temporary credential; value intentionally not recorded), and a received probe request followed by a probe response. This is unsealed console evidence, not a hash-sealed experiment artifact. No station association is shown; no DHCP, IP assignment, routing, bridge, NAT, firewall or packet capture is evidenced. TX-power readback remains 30.00 dBm; requested 20 dBm cap remains NOT VERIFIED. |
 
+
+| 2026-12-05 | Client disconnect symptom reported | Operator reports clients connect briefly and then disconnect from the AP. Root cause is UNKNOWN. Diagnosis is in progress; no driver/configuration/network changes made in response. Next evidence required: hostapd event sequence for one MacBook attempt, contemporaneous `iw dev wlan2 station dump`, interface counters, and kernel/rtw88 messages. Test one client at a time; distinguish association, WPA handshake, and post-authentication disconnect. |
+
 Update this section after each gate. Link raw evidence and manifests; never overwrite failed or inconclusive runs.
