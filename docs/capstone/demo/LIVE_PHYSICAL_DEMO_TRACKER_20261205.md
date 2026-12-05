@@ -1,0 +1,236 @@
+# HomeNet-AiSS — Live Physical Demonstration Tracker
+
+**Workstream:** `DEMO-PHYSICAL-20261205-001`  
+**Checkpoint:** 2026-12-05  
+**Control repository:** `Utkarsh56016/homenet-aiss`  
+**Baseline branch / commit:** `main` / `6c4bc58169a05ec8506f009f7c0b85934b77aa2d`  
+**Status:** `PLANNING_AND_READ_ONLY_PREFLIGHT`  
+**Execution status:** `NOT_STARTED`  
+**Network mutation status:** `NONE`
+
+> This is a physical-demo engineering workstream, not a new research result or a reopening of M0–M6. The M6 dashboard release remains accepted within its existing rootless/read-only boundary. This tracker governs preparation and evidence for a controlled laptop + M5StickC Plus2 + authorized MacBook demonstration. It does not authorize host networking changes, packet generation, live capture, firewall changes, S8 actions, or production enforcement.
+
+## 1. Demonstration objective
+
+Prepare a controlled, isolated physical IoT testbed in which:
+
+1. An M5StickC Plus2 acts as a real Wi-Fi IoT endpoint.
+2. An operator-controlled MacBook generates bounded, predeclared traffic only to that endpoint.
+3. The Linux laptop hosts or observes the lab network and captures actual traffic.
+4. The HomeNet-AiSS operational path is evaluated for packet observation, metadata extraction, the independent 18-feature `LIVE_OPERATIONAL_V1` contract, Isolation Forest score/threshold output, policy proposal, persistence and dashboard representation.
+5. The normal action gateway remains `SIMULATED_OFFLINE`; no live firewall action is implied or enabled by this demonstration.
+
+The purpose is to demonstrate a traceable physical packet-to-dashboard path. A single demonstration session is an engineering demonstration, not a detector-effectiveness study and not evidence of accuracy, precision, recall, autonomous containment or production readiness.
+
+## 2. Proposed equipment and roles
+
+| Equipment | Intended role | Current evidence |
+|---|---|---|
+| Linux laptop | HomeNet-AiSS host, AP/observation point, operational backend and dashboard | Host network snapshot supplied by operator |
+| TP-Link Archer T3U | Dedicated 2.4 GHz lab radio | USB ID `2357:0138`; driver `rtw88_8822bu`; firmware `30.20.0` |
+| M5StickC Plus2 | Physical IoT target | Hardware available; firmware and network behavior not yet qualified |
+| Teammate's MacBook | Authorized, bounded traffic-generation client | Planned; exact owner/device identity and client address to be recorded before a run |
+
+The earlier read-only wireless capability inspection reported AP and monitor modes as advertised for the T3U PHY. Actual hostapd startup, client association, station-to-station packet visibility and capture behavior have **not** been tested.
+
+## 3. Operator-supplied host preflight snapshot
+
+Source: terminal output supplied in the project conversation on 2026-12-05. This is a recorded observation, not a sealed experiment artifact. A sanitized machine-readable preflight log and SHA-256 manifest must be created before the first network mutation.
+
+| Item | Observed state |
+|---|---|
+| USB adapter | TP-Link 802.11ac NIC, `2357:0138` |
+| Driver / kernel | `rtw88_8822bu` / `7.3.6-arch1-1` |
+| Firmware | `30.20.0` |
+| USB wireless interface | `wlan2`, currently DOWN / disconnected |
+| Built-in Wi-Fi | `wlan0`, connected to `EACCESS-M1`, address `172.16.39.245/20` |
+| Default route | `172.16.32.1 dev wlan0` |
+| VPN | Cloudflare WARP interface `CloudflareWARP`, active |
+| WARP policy routing | Rule for fwmark `0x100cf`; routing table `65743` contains WARP routes |
+| Regulatory domain | `IN`; T3U PHY reports 2.4 GHz availability |
+| RF kill | Both Wi-Fi PHYs unblocked |
+| `hostapd` | Not installed |
+| `dnsmasq` | Installed, version `2.93-1` |
+| `iw`, `nmcli`, `nft` | Installed |
+| NetworkManager | Active; `wlan2` disconnected |
+| IPv4 forwarding | **Already enabled**: `net.ipv4.ip_forward=1` |
+| IPv6 forwarding | Disabled: `net.ipv6.conf.all.forwarding=0` |
+| Firewall ruleset | **UNKNOWN** — no `nft list ruleset` / equivalent baseline was included |
+| Current sudoers state | `HOST_SUDO_CURRENT_STATE=UNVERIFIED` in the latest M6 control record; this snapshot does not change that |
+
+### Immediate safety implications
+
+- Do not change, disconnect, reconfigure or route around `wlan0`, Cloudflare WARP, the current default route, Docker, libvirt or unrelated host networking.
+- Do not assume that the lab is isolated merely because it uses a separate SSID or subnet. IPv4 forwarding is already enabled globally and the current nftables ruleset is unknown.
+- Do not toggle global IPv4 forwarding as a convenience fix. First inspect the existing forwarding and firewall policy and design explicit lab-only containment with a reversible baseline.
+- Do not bridge the lab AP to `wlan0`, WARP, Docker, libvirt, a phone hotspot or another upstream network.
+- Do not install packages or create AP profiles until the read-only firewall, routing and NetworkManager preflight is reviewed.
+- Do not reuse the old namespace-specific R3/M5 authorization records for a physical Wi-Fi interface. The physical interface, topology, identities, capture filter, duration, resource bounds, watchdog/stop procedure and rollback require a fresh scope-specific approval.
+
+## 4. Architecture under evaluation
+
+The candidate topology is a dedicated AP on `wlan2`, with the built-in `wlan0` retained solely for the laptop's existing management/Internet connectivity. The AP must not forward lab traffic to any upstream interface.
+
+Candidate logical path:
+
+```text
+MacBook (authorized traffic client)          M5StickC Plus2 (IoT target)
+                 \\                                  /
+                  \\                                /
+                   TP-Link T3U / wlan2 (AP)
+                              |
+                  packet visibility qualification
+                              |
+                    B5 / approved capture source
+                              |
+                     PacketMetadata + provenance
+                              |
+                 LIVE_OPERATIONAL_V1 (18 features)
+                              |
+                 Operational Isolation Forest
+                              |
+                  score + frozen threshold
+                              |
+                  contextual policy proposal
+                              |
+                 SIMULATED_OFFLINE action receipt
+                              |
+                    SQLite / read-only API
+                              |
+                       M6 dashboard
+```
+
+### Critical topology uncertainty
+
+Two wireless stations on the same BSS may exchange unicast frames through AP/driver/bridge forwarding without those frames appearing at the laptop's ordinary IP packet-capture hook in the way required by B5. AP mode being advertised does not prove observation of station-to-station traffic.
+
+Before connecting the live backend, perform a bounded packet-visibility qualification with a known client/server exchange and compare:
+- sender-side transmitted packet counters;
+- target-side received/request counters;
+- packet capture records on the actual candidate interface(s);
+- kernel capture-drop counters, where supported;
+- packet timestamps and source/destination/protocol attribution.
+
+If visibility is incomplete, stop and revise the topology. Do not silently label partial AP telemetry as complete bidirectional traffic. A routed/bridged alternative must be designed and separately reviewed; no host route or firewall changes are authorized by this tracker.
+
+## 5. Demonstration scope and claim boundaries
+
+### In scope, after gates pass
+
+- M5Stick Wi-Fi association and a small, documented endpoint such as health/telemetry and a bounded echo/request handler.
+- Benign periodic traffic to establish a visible baseline.
+- A predeclared, rate- and duration-bounded traffic burst or connection pattern from the authorized MacBook, restricted to the M5Stick's verified lab address and exposed test service.
+- Genuine packet capture, packet metadata and provenance checks.
+- Operational 18-feature extraction, genuine model inference with the existing verified artifact and unchanged threshold, policy proposal and persisted event.
+- Dashboard display of records from the same live capture session, with accurate `LIVE_PACKET_OBSERVATION` provenance.
+- Honest `SIMULATED_OFFLINE` action state and recovery/cleanup verification.
+
+### Explicitly out of scope
+
+- Connecting the operational 18-feature model to the frozen 115-feature IF/AE research path.
+- Claiming canonical B6-B2 compatibility; B6-B2 remains `NO-GO`.
+- Threshold tuning or changing model artifacts to force an alert.
+- Claiming detector effectiveness from a single demo; effectiveness remains `NOT_VALIDATED`.
+- Claiming genuine detector-triggered containment or production enforcement; both remain `NOT_VALIDATED` / `NOT_AUTHORIZED`.
+- Enabling S8, nftables BLOCK, tc RATE_LIMIT, DNAT or other kernel actions in this physical demo.
+- Unbounded scanning, exploit attempts, credential attacks, public targets or traffic outside the isolated M5Stick endpoint.
+- Deception exposure outside the isolated testbed. Existing M5 namespace DNAT evidence is not automatic approval for a physical-device deception deployment.
+
+A real detector score may remain below threshold. If so, preserve and present the observed result; do not force a score, tune the threshold, relabel the event or fabricate an alert.
+
+## 6. Work gates and acceptance criteria
+
+| Gate | Work | Required evidence | Status |
+|---|---|---|---|
+| D0 | Read-only host/network safety audit | Interface/PHY inventory, regulatory state, NetworkManager profiles, full routes/rules, nftables and available legacy firewall baselines, forwarding sysctls, WARP state, host baseline manifest | **IN PROGRESS — partial snapshot only** |
+| D1 | Physical AP design and authorization | Exact AP interface, address plan, no-uplink/no-forwarding design, bounded DHCP scope, firewall isolation, stop/rollback plan, operator approval | **NOT STARTED** |
+| D2 | AP bring-up and client association | hostapd config/hash, service logs, station list, DHCP leases, client identities and address mapping, before/after host baseline | **NOT STARTED** |
+| D3 | Packet visibility | Sender/target/capture counter reconciliation, capture timestamps, supported kernel-drop counters, direction and protocol validation | **NOT STARTED** |
+| D4 | Live operational ingestion | Approved capture source, actual interface/filter/duration, LIVE provenance, queue/drop accounting, source-to-event trace | **NOT STARTED** |
+| D5 | Model/policy/dashboard trace | Verified model + manifest digests, unchanged threshold, 18-feature schema, genuine scores, policy result, SQLite event ID and matching dashboard record | **NOT STARTED** |
+| D6 | Demo rehearsal and cleanup | Bounded scenario record, timing/metrics, complete logs, stop/rollback, host state restored, evidence hashes and demo runbook | **NOT STARTED** |
+
+No gate is PASS until its evidence is present and reviewed. A package install or AP beacon alone does not pass D2/D3.
+
+## 7. Required metrics and evidence
+
+For each actual run, create a fresh experiment ID using the project convention `HN-AISS-<PHASE>-<YYYYMMDD>-<NNN>`. The workstream ID above is a tracking identifier, not an experiment ID.
+
+Record at minimum:
+
+- exact Git commit, dirty/clean state, runtime configuration and experiment ID;
+- laptop OS/kernel, adapter USB ID, driver/firmware, PHY/interface, regulatory domain and AP channel/width;
+- AP configuration hash, DHCP lease mapping and device identity evidence;
+- capture executable/library versions and hashes, BPF filter, timestamp source/resolution and capture interface;
+- sender packet/byte counts, target request/packet counts, captured packet/byte counts, kernel/application drops and any sequence gaps;
+- queue depth/high-water, capture-to-event delay, feature-window close delay, inference latency and event persistence latency;
+- model and manifest SHA-256, feature contract/version, unchanged threshold, score and policy output;
+- event provenance, action mode/authorization state and exact dashboard record correlation;
+- host network baseline before/after, cleanup receipts, raw logs and SHA-256 manifest.
+
+Keep raw evidence immutable and separate from derived plots/tables. Unknown counters remain `UNKNOWN`; do not convert missing telemetry into zero. Do not claim precision/recall/F1 or general detector effectiveness from this demonstration.
+
+## 8. Immediate next actions
+
+1. Complete D0 using read-only commands. In particular, capture the full nftables ruleset and identify any active legacy iptables backend without changing it.
+2. Inspect NetworkManager ownership/autoconnect for `wlan2`, the T3U's exact PHY/interface combinations, hostapd package availability/version and the driver/AP-mode limitations.
+3. Inspect the existing HomeNet B5 live capture and `LIVE_OPERATIONAL_V1` startup contracts to determine whether the physical `wlan2` source is supported. The current runbook's namespace-specific `ha-r0` examples do not by themselves authorize or prove physical-interface support.
+4. Resolve the station-to-station capture visibility question before connecting model inference.
+5. Draft a physical-testbed-specific authorization and rollback record. Do not execute D1/D2 until the operator has reviewed the exact plan.
+6. Only after D3, integrate the actual source with the operational runtime and M6 dashboard. Keep actions simulated.
+
+## 9. Current facts / hypotheses / assumptions / unknowns
+
+### Facts
+
+- The operator-provided snapshot identifies TP-Link USB ID `2357:0138` with driver `rtw88_8822bu`.
+- `wlan2` was DOWN/disconnected at the snapshot.
+- `hostapd` was absent; `dnsmasq`, `iw`, `nmcli` and `nft` were installed.
+- The laptop's existing `wlan0` and Cloudflare WARP were active.
+- Global IPv4 forwarding was already enabled at the snapshot.
+- The current firewall ruleset was not supplied.
+- No AP, client, capture or operational live-ingestion experiment has been executed under this workstream.
+
+### Hypotheses
+
+- The T3U/driver may host the isolated 2.4 GHz AP successfully.
+- B5 or an explicitly reviewed capture adapter may be able to observe the required traffic from the AP interface.
+- The existing operational runtime may be adaptable to a physical interface after contract and safety review.
+
+These are hypotheses until verified.
+
+### Assumptions to verify
+
+- The M5StickC Plus2 firmware can join the selected 2.4 GHz security configuration and expose the planned bounded test service.
+- The teammate's MacBook can join the same isolated AP and run the fixed traffic scenario.
+- The laptop can host the AP while preserving its existing `wlan0`/WARP connectivity.
+
+### Unknowns
+
+- Actual nftables/iptables forwarding policy and whether it currently constrains the lab subnet.
+- Actual AP startup behavior and station association stability.
+- Whether station-to-station unicast traffic is visible to the host packet-capture hook.
+- Whether B5 accepts `wlan2` as a live source without code changes and what authorization schema applies.
+- Whether the current operational model scores the predeclared physical traffic above or below its frozen threshold.
+- End-to-end capture, inference, persistence and dashboard latency on this physical topology.
+
+## 10. Control and research invariants
+
+- Research methodology and frozen research gates remain authoritative. This workstream does not change RQs, hypotheses, datasets, splits, metrics or thresholds.
+- The operational 18-feature model remains separate from the frozen 115-feature IF/AE research models.
+- No detector score is treated as calibrated confidence.
+- No threshold/model retraining is permitted to make the demo appear successful.
+- No malicious/deception evidence is mixed into trusted-benign normality learning.
+- No host networking, WARP, default-route, firewall or service changes occur without exact reviewed scope and rollback.
+- S8 remains opt-in/inactive; this demonstration uses simulated action receipts only.
+- The host sudoers state remains `UNVERIFIED`; do not re-enable unrestricted passwordless sudo.
+- A successful GSD engineering gate does not establish a scientific hypothesis or detector-effectiveness claim.
+
+## 11. Evidence and decision log
+
+| Date | Decision / event | Result |
+|---|---|---|
+| 2026-12-05 | Initial operator-supplied read-only host preflight recorded | T3U identified; hostapd absent; dnsmasq present; IPv4 forwarding already enabled; firewall state unknown |
+| 2026-12-05 | Physical demo workstream opened | Planning only; no package install, AP configuration, capture, traffic generation or network mutation |
+
+Update this section after each gate. Link raw evidence and manifests; never overwrite failed or inconclusive runs.
