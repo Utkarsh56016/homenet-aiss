@@ -143,3 +143,8 @@ USB ID `2357:0138` is present at bus 002/device 004. Both `wlan6` and `phy6` res
 ### D3 hostapd AP-ENABLED on wlan6 — 2026-12-05
 
 The operator supplied the hostapd debug log for `/etc/homenet-aiss-demo/hostapd-wlan6.conf`. The config uses `interface=wlan6`; hostapd initialized `rtw88_8822bu` on phy6, switched nl80211 to AP mode, configured SSID `HomeNet-AiSS-Lab`, channel 6 / 2437 MHz and WPA2-PSK, then reported `wlan6: AP-ENABLED` and `Setup of interface done.` Physical AP activation is PASS. The `ctrl_iface not configured!` notice means no hostapd control socket was configured and did not prevent activation. Still NOT VERIFIED: AP IPv4 address, DHCP service/lease, M5Stick association/reachability, live packet capture, backend ingestion and dashboard live telemetry. Next: inspect wlan6 IPv4, lab subnet route and UDP/67 listener; only then configure the isolated `192.168.77.0/24` lab subnet and dedicated DHCP. No changes to wlan0/default route, virbr0, NAT, forwarding or firewall.
+
+
+### D4 AP IPv4 assigned on wlan6 — 2026-12-05
+
+The operator verified `wlan6` has `192.168.77.1/24` and the connected route `192.168.77.0/24 dev wlan6 proto kernel scope link src 192.168.77.1`; AP IPv4 addressing is PASS. The root-invoked dnsmasq syntax test returned `cannot read /etc/homenet-aiss-demo/dnsmasq-wlan6.conf: Permission denied`. The cause is unknown; DHCP has not started and no lease is evidenced. Inspect path traversal, ownership, ACLs and root readability before changing anything. Do not alter libvirt dnsmasq or apply recursive permission changes.
