@@ -908,12 +908,12 @@ remains preserved.
 
 Opened tracking record `DEMO-PHYSICAL-20261205-001` in
 `docs/capstone/demo/LIVE_PHYSICAL_DEMO_TRACKER_20261205.md`. The workstream
-is in `PLANNING_AND_READ_ONLY_PREFLIGHT`; no physical testbed execution or
-host-network mutation has occurred.
+is in `PLANNING_AND_READ_ONLY_PREFLIGHT`; AP execution has not started. The
+operator installed `hostapd v2.12-hostap_2_12+`; the daemon remains stopped.
 
 Operator-supplied baseline: TP-Link USB NIC `2357:0138`, driver
 `rtw88_8822bu`, firmware `30.20.0`, kernel `7.3.6-arch1-1`; `wlan2`
-DOWN/disconnected; `hostapd` absent; `dnsmasq` present; `wlan0` connected
+DOWN/disconnected and NetworkManager-managed; `hostapd v2.12-hostap_2_12+` installed but not started; `dnsmasq` present; `wlan0` connected
 to `EACCESS-M1`; Cloudflare WARP active with policy-routing table 65743;
 IPv4 forwarding already enabled and IPv6 forwarding disabled. The full
 nftables/legacy firewall state is unknown and must be inspected read-only
@@ -925,7 +925,9 @@ packet generation, live capture, firewall action or S8 operation is approved
 by this tracker. Existing namespace-specific R3/M5 authorization does not
 cover the physical `wlan2` interface.
 
-Next: complete D0 read-only host/firewall/routing/NetworkManager audit; draft
+The attempted interface-combination extraction returned no matching section; AP/monitor concurrency remains unknown. AP-only operation does not require a concurrent monitor interface; capture visibility must be tested empirically.
+
+Next: finish D0 read-only host/firewall/routing/NetworkManager audit; draft
 and review a fresh physical-interface-specific topology, isolation and
 rollback record; then qualify AP/client association and actual packet
 visibility before any live backend integration. Preserve the separate
