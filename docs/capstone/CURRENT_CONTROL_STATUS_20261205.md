@@ -86,7 +86,7 @@ A separate controlled physical-demo workstream has been opened in
 [the live physical demo tracker](demo/LIVE_PHYSICAL_DEMO_TRACKER_20261205.md),
 tracking ID `DEMO-PHYSICAL-20261205-001`.
 
-Current state is `D2_AP_STARTED_CLIENT_ASSOCIATION_PENDING`. Operator output confirms hostapd `AP-ENABLED` on `wlan2` (AP mode, channel 6 / 2437 MHz). The interface is UP but has no IPv4 address; station dump was empty at the time checked. No DHCP, bridge, NAT, route, firewall or packet-capture operation has been performed.
+Current state is `D2_AP_BROADCAST_VERIFIED_CLIENT_ASSOCIATION_PENDING`. After stopping a stale hostapd process, the operator restarted hostapd successfully. The uploaded debug log confirms `wlan2: AP-ENABLED`, AP setup complete on channel 6 / 2437 MHz, and probe-request/probe-response handling. This is console evidence, not a hash-sealed experiment artifact. No client association is yet evidenced. No DHCP, client IP assignment, bridge, NAT, route, firewall or packet-capture operation has been performed.
 The operator-provided preflight identifies TP-Link USB adapter `2357:0138`
 using `rtw88_8822bu`, with AP and monitor modes listed. `hostapd v2.12-hostap_2_12+`
 has since been installed and verified but not started. `wlan2` is disconnected
@@ -116,3 +116,6 @@ B6-B2 compatibility and production enforcement claims remain unchanged.
 
 
 The physical-demo tracking PR #26 has been merged. The AP transmit-power cap attempts (`fixed 2000` and `limit 2000` mBm) returned success/no visible error, but `wlan2` readback remained `30.00 dBm`; the 20 dBm cap is NOT VERIFIED. The `rtw88_8822bu` driver may be ignoring requested TX-power changes (consistent with a September 2026 upstream patch discussion for RTL8822BU), but this is not confirmed for the installed kernel. No driver/module modifications were made. Client qualification is paused pending per-PHY regulatory/driver diagnostics. Subsequent readiness updates are recorded in the tracker on `main`.
+
+
+The AP was restarted using a shorter temporary WPA2 credential (9 characters); its value is deliberately omitted from Git. Rotate it before any wider/public demonstration and do not commit secrets.
