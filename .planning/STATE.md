@@ -941,3 +941,6 @@ containment claim is supported by a single demo.
 
 
 Physical demo TX-power qualification: The requested TX-power cap is NOT VERIFIED: `fixed 2000` and `limit 2000` mBm returned without visible error, but `iw dev wlan2 info` remains at 30.00 dBm. A September 2026 rtw88 patch discussion documents a possible silent-ignore behavior for requested power on RTL8822BU-class hardware; exact local-kernel applicability is unknown. No driver/module changes. Do not claim 20 dBm or RF compliance from software readback.
+
+
+> **PHYSICAL DEMO D2 UPDATE — 2026-12-05:** Operator stopped the stale hostapd process and restarted the AP. Uploaded debug log confirms `wlan2: AP-ENABLED`, setup complete on channel 6 / 2437 MHz, and probe request/probe response handling. This is operator-supplied, unsealed console evidence; it does not prove client association. No DHCP, client IP assignment, routing, bridge, NAT, firewall or packet capture is evidenced. The shorter temporary WPA2 credential is configured but intentionally not stored in Git. TX-power cap remains NOT VERIFIED because readback remains 30.00 dBm. Next: associate the authorized MacBook and M5Stick, then verify station entries and RX/TX counters before any IP, DHCP, routing or backend changes. Preserve `wlan0`, WARP, Docker, libvirt and existing host routes.
