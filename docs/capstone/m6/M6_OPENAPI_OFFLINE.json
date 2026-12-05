@@ -617,6 +617,81 @@
         ]
       }
     },
+    "/v1/deception/evidence": {
+      "get": {
+        "description": "Return no deception records without starting a provider or listener.",
+        "operationId": "deception_evidence_v1_deception_evidence_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 100,
+              "maximum": 500,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "minimum": 0,
+              "title": "Offset",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Deception Evidence",
+        "tags": [
+          "Deception"
+        ]
+      }
+    },
+    "/v1/deception/health": {
+      "get": {
+        "description": "Expose the offline app's stopped, non-enforcing deception boundary.",
+        "operationId": "deception_health_v1_deception_health_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Deception Health",
+        "tags": [
+          "Deception"
+        ]
+      }
+    },
     "/v1/decisions": {
       "post": {
         "description": "Evaluates a 115-feature IoT traffic record and optionally persists the decision event.",
@@ -1076,6 +1151,66 @@
         ]
       }
     },
+    "/v1/lab/observation": {
+      "get": {
+        "description": "Read only the evidence file selected in the operator environment.",
+        "operationId": "lab_observation_v1_lab_observation_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Lab Observation",
+        "tags": [
+          "Lab Observation"
+        ]
+      }
+    },
+    "/v1/lab/shadow": {
+      "get": {
+        "description": "Read an operator-configured experimental shadow database, without inference.",
+        "operationId": "lab_shadow_v1_lab_shadow_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Lab Shadow",
+        "tags": [
+          "Lab Shadow"
+        ]
+      }
+    },
+    "/v1/lab/shadow-v2": {
+      "get": {
+        "description": "Read only an operator-configured V2 SQLite result store.",
+        "operationId": "lab_shadow_v2_v1_lab_shadow_v2_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Lab Shadow V2",
+        "tags": [
+          "Lab Shadow"
+        ]
+      }
+    },
     "/v1/operational/actions": {
       "get": {
         "description": "Expose action lifecycle records without submitting network actions.",
@@ -1162,6 +1297,38 @@
               "title": "Offset",
               "type": "integer"
             }
+          },
+          {
+            "in": "query",
+            "name": "source_label",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Source Label"
+            }
+          },
+          {
+            "in": "query",
+            "name": "source_provenance",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Source Provenance"
+            }
           }
         ],
         "responses": {
@@ -1194,6 +1361,51 @@
         ]
       }
     },
+    "/v1/operational/events/{event_id}": {
+      "get": {
+        "description": "Return one operational record with provenance derived from its source label.",
+        "operationId": "get_operational_event_v1_operational_events__event_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "event_id",
+            "required": true,
+            "schema": {
+              "title": "Event Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Get Operational Event V1 Operational Events  Event Id  Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Operational Event",
+        "tags": [
+          "Operational V1"
+        ]
+      }
+    },
     "/v1/operational/health": {
       "get": {
         "description": "Return operational-store health and explicit qualification boundaries.",
@@ -1213,6 +1425,70 @@
           }
         },
         "summary": "Operational Health",
+        "tags": [
+          "Operational V1"
+        ]
+      }
+    },
+    "/v1/operational/metrics/history": {
+      "get": {
+        "description": "Offline mode has no operational sampler and never invents history.",
+        "operationId": "operational_metric_history_v1_operational_metrics_history_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "window_seconds",
+            "required": false,
+            "schema": {
+              "default": 300,
+              "maximum": 900,
+              "minimum": 1,
+              "title": "Window Seconds",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "source_provenance",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Source Provenance"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Operational Metric History V1 Operational Metrics History Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Operational Metric History",
         "tags": [
           "Operational V1"
         ]

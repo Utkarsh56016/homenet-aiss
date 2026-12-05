@@ -15,10 +15,13 @@ DEFERRED/NO-GO; production enforcement is NOT_AUTHORIZED.
 **M6:** `PASS_WITH_DOCUMENTED_LIMITATIONS` as a read-only/rootless engineering
 release. The final report is
 [M6_FINAL_RELEASE_ACCEPTANCE_20261205.md](../m6/M6_FINAL_RELEASE_ACCEPTANCE_20261205.md).
-The focused M6/runtime selection reports 131 passed. The full-suite total is
-UNRECONCILED: the acceptance says 618 collected / 580 passed / 38 failed /
-1 skipped, while the PR/control snapshot says 579 / 38 / 1. The exact raw
-pytest log must be checked before final publication.
+The focused M6/runtime selection reports 131 passed. The source-level audit
+supersedes the prior unresolved count: a clean `origin/main` run at
+`7b84eae6671182a2583b02d5e6051e60e4d89260` collected **619** tests and
+completed with **580 passed / 38 governed frozen-input failures / 1 skipped**.
+The exact raw pytest log and eight-file failure classification are preserved in
+`/home/mishaz/HN-AISS-SOURCE-AUDIT-20261205-7b84eae/` and
+`docs/capstone/SOURCE_LEVEL_AUDIT_20261205.md`.
 
 Use [REPOSITORY_AUDIT_20261205.md](../REPOSITORY_AUDIT_20261205.md) for the
 current GitHub inventory, architecture summary, control drift and next actions.

@@ -35,9 +35,9 @@ Read-only OpenAPI snapshots were generated from the two application factories
 at this commit (without starting a server):
 
 * [`M6_OPENAPI_OFFLINE.json`](M6_OPENAPI_OFFLINE.json), SHA-256
-  `85334109b7d919a710ae9f60b8bf29d94ac7256054c1012015c40755469e3131`.
+  `b153a59da74efb83f38a8eb58c9d593b4e647be7d3a61c27cdb2c77da68657a7`.
 * [`M6_OPENAPI_OPERATIONAL.json`](M6_OPENAPI_OPERATIONAL.json), SHA-256
-  `61d5b49dda69d03f14bb863bb49883e39de86b54cbf8c01636e640872a9285f8`.
+  `6ce3a9dc43cc200e0628b908e3d7eefe7ecbf1a9fcdd94f20b0938bbb206a4be`.
 
 The snapshots are descriptive artifacts, not a new API contract.
 

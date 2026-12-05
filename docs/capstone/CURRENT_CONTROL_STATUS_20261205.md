@@ -39,17 +39,13 @@ scientific qualification.
 
 ## M6 final audit checkpoint (2026-12-05)
 
-The final M6 audit branch was merged by PR #23 into `main` at
-`905657a69059aff585d85bb278e755f738d25139` (feature head
-`45c76682a22c83d5f00e920666109b91957118c6`). Repairs include storage-layer
-event pagination, group-coherent metric retention, trusted artifact-root
-handling in launcher tests, and mobile overflow correction. The rootless
-M6/runtime selection passed 131 tests. The M6 full-suite records conflict:
-the final acceptance reports 618 collected / 580 passed / 38 failed / 1 skipped
-(which sums to 619), while this earlier control snapshot and the PR body report
-579 / 38 / 1 (which sums to 618). Treat the exact count as UNRECONCILED until
-the raw pytest output is checked. Historical 33-failure M0–M5 reports remain
-unchanged and are not relabeled.
+The source-level audit ran from a clean `origin/main` checkout at
+`7b84eae6671182a2583b02d5e6051e60e4d89260`. The rootless M0–M6/action/runtime
+selection completed **282 passed, 1 skipped**. The exact full-suite result is
+verified as **619 collected / 580 passed / 38 governed frozen-input failures /
+1 skipped**. Historical 33-failure M0–M5 reports remain unchanged and are not
+relabeled. See [source-level audit](SOURCE_LEVEL_AUDIT_20261205.md) for raw-log
+and failure-classification paths.
 
 M6 is accepted only as a read-only rootless dashboard/runtime increment.
 `LIVE_CAPTURE_QUALIFICATION=NOT_EXECUTED`, `AUTONOMOUS_ENFORCEMENT=NOT_AUTHORIZED`,

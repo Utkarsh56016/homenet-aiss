@@ -212,3 +212,12 @@ remains preserved. Current host sudoers contents were not readable without
 privilege; a noninteractive sudo check was denied, so
 `HOST_SUDO_CURRENT_STATE=UNVERIFIED` and the historical cleanup record remains
 the only committed security evidence.
+
+## Source-level audit supersession — 2026-12-05
+
+The clean `origin/main` audit run collected **619** tests and completed with
+**580 passed, 38 governed frozen-input failures, and 1 skipped**. Focused
+M0–M6/action/runtime checks completed **282 passed, 1 skipped**. Raw logs and
+browser evidence are preserved at
+`/home/mishaz/HN-AISS-SOURCE-AUDIT-20261205-7b84eae/`; see
+`docs/capstone/SOURCE_LEVEL_AUDIT_20261205.md` for the exact classification.

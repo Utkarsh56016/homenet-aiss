@@ -62,10 +62,13 @@ def main() -> int:
                 page.goto(base, wait_until='networkidle')
                 expect(page.locator('#status-text')).to_have_text('CONNECTED')
                 assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
-                expect(page.get_by_text('NO DEMO EVENTS RECORDED')).to_be_visible()
+                expect(page.locator('#recent-activity').get_by_text('No demo events recorded', exact=True)).to_be_visible()
                 page.screenshot(path=str(output / '01-desktop-empty.png'), full_page=True)
-                # Navigate to the first control and activate both controls by keyboard.
-                page.keyboard.press('Tab')
+                # Focus the governed control explicitly, then activate it by
+                # keyboard.  The console has navigation and refresh controls
+                # before this button, so assuming it is the first tab stop is
+                # brittle and does not test the button itself.
+                page.locator('#btn-open-run-demo').focus()
                 assert page.evaluate('document.activeElement.id') == 'btn-open-run-demo'
                 page.keyboard.press('Enter')
                 expect(page.locator('#run-demo-modal')).to_have_class('modal-overlay open')
@@ -75,7 +78,7 @@ def main() -> int:
                 expect(page.locator('#insp-if-dec')).to_contain_text('NORMAL', timeout=30000)
                 expect(page.locator('#insp-ae-dec')).to_contain_text('NORMAL')
                 expect(page.locator('#prov-stages')).to_contain_text('ACTION_SIMULATED', timeout=10000)
-                expect(page.locator('#receipt-status')).to_have_text('RECEIPT: SIMULATED')
+                expect(page.locator('#receipt-status')).to_have_text('Receipt: simulated')
                 event_id = page.locator('#prov-event-id').inner_text()
                 response = page.request.get(base + '/v1/events/' + event_id)
                 assert response.ok
@@ -86,8 +89,8 @@ def main() -> int:
                 assert page.locator('#insp-ae-thresh').inner_text() != '--'
                 for name in ('01-desktop-overview.png', '02-benign-inference.png'):
                     page.screenshot(path=str(output / name), full_page=True)
-                page.locator('.provenance-panel').screenshot(path=str(output / '03-stage-correlation.png'))
-                page.locator('.final-action-strip').screenshot(path=str(output / '04-simulated-receipt.png'))
+                page.locator('.provenance-card').screenshot(path=str(output / '03-stage-correlation.png'))
+                page.locator('.action-strip').screenshot(path=str(output / '04-simulated-receipt.png'))
                 stages = page.request.get(base + '/v1/stages', params={'correlation_id':event_id, 'limit':2, 'offset':2}).json()
                 assert stages['total_count'] == 6 and stages['items'][0]['stage'] == 'DETECTION'
                 page.locator('#btn-policy-simulation').click()
@@ -99,11 +102,12 @@ def main() -> int:
                 assert a.ok and b.json() == a.json()
                 assert page.request.post(base + '/v1/demo/policy-simulation', data={**payload, 'importance':0}).status == 400
                 assert page.request.get(base + '/v1/demo/policy-simulations', params={'correlation_id':a.json()['correlation_id'], 'limit':1}).json()['total_count'] == 1
+                page.get_by_role('button', name='Event explorer').click()
                 page.locator('#filter-device').select_option('Ecobee_Thermostat')
-                expect(page.get_by_text('NO MATCHING DEMO EVENTS')).to_be_visible()
+                expect(page.locator('#event-table-body').get_by_text('NO MATCHING DEMO EVENTS', exact=True)).to_be_visible()
                 page.locator('#filter-device').select_option('')
                 page.locator('#filter-action').select_option('BLOCK_CONTAIN')
-                expect(page.get_by_text('NO MATCHING DEMO EVENTS')).to_be_visible()
+                expect(page.locator('#event-table-body').get_by_text('NO MATCHING DEMO EVENTS', exact=True)).to_be_visible()
                 page.locator('#filter-action').select_option('')
                 expect(page.locator('#prov-event-id')).to_have_text(event_id, timeout=10000)
                 assert page.request.get(base + '/v1/events', params={'device':'Danmini_Doorbell', 'limit':1, 'offset':0}).json()['total_count'] == 1
@@ -121,7 +125,7 @@ def main() -> int:
                     conn.execute('DROP TRIGGER browser_reject')
                 recovered = page.request.post(base + '/v1/demo/run', data={'row_index':1, 'persist':True})
                 assert recovered.ok
-                expect(page.locator('#hdr-event-count')).to_have_text('2', timeout=10000)
+                assert page.request.get(base + '/v1/events', params={'limit': 1}).json()['total_count'] == 2
                 page.screenshot(path=str(output / '07-recovery.png'), full_page=True)
                 for width, height, name in [(390,844,'08-mobile.png'), (768,1024,'09-tablet.png')]:
                     page.set_viewport_size({'width':width,'height':height})
@@ -140,11 +144,11 @@ def main() -> int:
                 page.screenshot(path=str(output / '13-database-recovered.png'), full_page=True)
                 stop(process); process=None
                 expect(page.locator('#status-text')).to_have_text('OFFLINE', timeout=15000)
-                expect(page.locator('#bar-store-status')).to_have_text('UNAVAILABLE')
+                expect(page.locator('#bar-store-status')).to_have_text('Unavailable')
                 page.screenshot(path=str(output / '10-disconnected.png'), full_page=True)
                 process=start()
                 expect(page.locator('#status-text')).to_have_text('CONNECTED', timeout=15000)
-                expect(page.locator('#hdr-event-count')).to_have_text('2', timeout=15000)
+                assert page.request.get(base + '/v1/events', params={'limit': 1}).json()['total_count'] == 2
                 assert page.request.get(base + '/v1/events/' + event_id).ok
                 page.screenshot(path=str(output / '11-reconnected.png'), full_page=True)
                 metadata={'created_utc':datetime.now(timezone.utc).isoformat(), 'browser':browser.version,

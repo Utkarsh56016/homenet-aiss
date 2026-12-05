@@ -86,3 +86,13 @@ frozen artifacts or relabel governed failures as passes. The M6 focused result
 and browser acceptance are separate scoped results, not a full-suite PASS.
 See [M6 final release acceptance](../m6/M6_FINAL_RELEASE_ACCEPTANCE_20261205.md)
 and [repository audit](../REPOSITORY_AUDIT_20261205.md).
+
+## Source-level audit addendum — 2026-12-05
+
+The clean `origin/main` source-level audit reran the full suite and recorded
+**619 collected / 580 passed / 38 governed frozen-input failures / 1 skipped**.
+Raw output is preserved at
+`/home/mishaz/HN-AISS-SOURCE-AUDIT-20261205-7b84eae/pytest-full-suite.txt`.
+The eight-file failure classification and SHA-256 manifest are in
+`docs/capstone/SOURCE_LEVEL_AUDIT_20261205.md`; the historical run above is
+retained unchanged.
