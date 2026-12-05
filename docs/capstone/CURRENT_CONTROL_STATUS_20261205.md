@@ -123,3 +123,8 @@ D2 DHCP/IP diagnosis: `ip -4 addr show dev wlan2` returned no IPv4 address. M5St
 ### D3/D4 approved isolated addressing and DHCP scope
 
 The operator approved a narrow physical-lab configuration: assign `192.168.77.1/24` to `wlan2` and run a dedicated dnsmasq instance with DHCP pool `192.168.77.100-192.168.77.150`, bound exclusively to `wlan2` and `192.168.77.1`. Preserve `wlan0`, `virbr0` and the existing libvirt dnsmasq process. No forwarding, NAT, bridge, firewall mutation, DNS forwarding or upstream route is authorized by this scope. Recheck the proposed subnet and interface state before mutation. This records approval only; D3/D4 remain pending execution and lease/reachability evidence.
+
+
+### D3 preflight interface disappearance — 2026-12-05
+
+The attempted D3 preflight exited before `ip addr add`. The subsequent operator output shows `nmcli device show wlan2` -> `Device 'wlan2' not found` and `iw dev wlan2 station dump` -> `No such device (-19)`; no route for `192.168.77.0/24` exists. The libvirt dnsmasq processes on `virbr0` remain present. A hostapd process remains in the process table, but this alone does not prove that the wireless netdev exists or that the AP is functioning. Root cause is unknown; T3U USB presence, current wireless interface names and kernel disconnect/reset events must be checked read-only. No IP/DHCP/network changes were applied. D3/D4 remain BLOCKED pending recovery and re-identification of the AP interface.
