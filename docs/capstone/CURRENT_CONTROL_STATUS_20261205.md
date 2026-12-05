@@ -133,3 +133,8 @@ The attempted D3 preflight exited before `ip addr add`. The subsequent operator 
 ### D3 T3U re-enumeration and wlan6 state — 2026-12-05
 
 Correction: `lsusb -nn` is unsupported by this host's `lsusb`; therefore the derived `T3U NOT DETECTED` message is invalid. The USB topology does show a device on bus 002/port 002 at 5000M with driver `rtw88_8822bu`. The wireless stack now exposes `phy#6 / wlan6` in managed mode, with `wlan6` DOWN; `wlan2` is absent. The earlier hostapd process is also absent. Kernel history records repeated USB disconnect/re-enumeration and Realtek register-write timeout (-110) events. Current working hypothesis: adapter re-enumeration/interface recreation changed the interface name, with USB/driver instability as a contributing concern. Confirm `wlan6` maps to USB bus 002/port 002 using sysfs and ethtool before any configuration. No AP address or DHCP configuration has been applied. D3/D4 remain blocked.
+
+
+### D3 verified T3U mapping to wlan6 — 2026-12-05
+
+USB ID `2357:0138` is present at bus 002/device 004. Both `wlan6` and `phy6` resolve to USB device path `.../usb2/2-2/2-2:1.0`. Driver is `rtw88_8822bu` version `7.3.6-arch1-1`, firmware `30.20.0`; permanent MAC `30:68:93:b5:1d:80`; current MAC `06:55:e5:55:05:71`. AP mode is supported. The interface is currently DOWN and managed mode; old `wlan2` and old hostapd process are absent. T3U identity is now confirmed as `wlan6`. Next controlled recovery: ensure only wlan6 is unmanaged by NetworkManager, use a separate hostapd config copy with `interface=wlan6`, verify AP-ENABLED, then apply `192.168.77.1/24` and isolated DHCP on wlan6. No other host network changes are in scope.
