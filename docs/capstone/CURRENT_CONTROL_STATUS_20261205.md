@@ -138,3 +138,8 @@ Correction: `lsusb -nn` is unsupported by this host's `lsusb`; therefore the der
 ### D3 verified T3U mapping to wlan6 — 2026-12-05
 
 USB ID `2357:0138` is present at bus 002/device 004. Both `wlan6` and `phy6` resolve to USB device path `.../usb2/2-2/2-2:1.0`. Driver is `rtw88_8822bu` version `7.3.6-arch1-1`, firmware `30.20.0`; permanent MAC `30:68:93:b5:1d:80`; current MAC `06:55:e5:55:05:71`. AP mode is supported. The interface is currently DOWN and managed mode; old `wlan2` and old hostapd process are absent. T3U identity is now confirmed as `wlan6`. Next controlled recovery: ensure only wlan6 is unmanaged by NetworkManager, use a separate hostapd config copy with `interface=wlan6`, verify AP-ENABLED, then apply `192.168.77.1/24` and isolated DHCP on wlan6. No other host network changes are in scope.
+
+
+### D3 hostapd AP-ENABLED on wlan6 — 2026-12-05
+
+The operator supplied the hostapd debug log for `/etc/homenet-aiss-demo/hostapd-wlan6.conf`. The config uses `interface=wlan6`; hostapd initialized `rtw88_8822bu` on phy6, switched nl80211 to AP mode, configured SSID `HomeNet-AiSS-Lab`, channel 6 / 2437 MHz and WPA2-PSK, then reported `wlan6: AP-ENABLED` and `Setup of interface done.` Physical AP activation is PASS. The `ctrl_iface not configured!` notice means no hostapd control socket was configured and did not prevent activation. Still NOT VERIFIED: AP IPv4 address, DHCP service/lease, M5Stick association/reachability, live packet capture, backend ingestion and dashboard live telemetry. Next: inspect wlan6 IPv4, lab subnet route and UDP/67 listener; only then configure the isolated `192.168.77.0/24` lab subnet and dedicated DHCP. No changes to wlan0/default route, virbr0, NAT, forwarding or firewall.
