@@ -334,3 +334,35 @@ A successful two-laptop exercise can demonstrate a real client, isolated lab con
 3. Confirm `ping 192.168.77.1` and bidirectional packet visibility.
 4. Inspect whether the existing backend has a supported, provenance-safe live telemetry ingestion path before promising dashboard live charts.
 5. If no live detector path exists, demonstrate live packet observation separately and use the explicitly labelled offline dashboard fixture for the detector/event workflow.
+
+
+## Selected panel path: two-laptop live B5 observer lane — 2026-12-05
+
+Owner selected Option A: Linux laptop + TP-Link T3U AP + MacBook static client. The objective is to make the dashboard visibly update when the MacBook generates a bounded, authorized reconnaissance workload against the Linux lab host.
+
+### Existing implementation verified from current main source
+
+- Offline console route `GET /v1/lab/observation` in `src/homenet_aiss/service/api.py` calls the bounded read-only `service.live_observer.snapshot` loader using operator-configured `HOMENET_AISS_OBSERVER_ROOT` and `HOMENET_AISS_OBSERVER_FILE`.
+- `src/homenet_aiss/service/live_observer.py` accepts only a direct-child JSONL file in an owner-controlled, non-group/world-writable directory under the current user's home; it validates a single B5 session, file ownership/mode, regular-file/no-symlink/no-hardlink conditions, 4 MiB maximum and bounded 50-packet/device presentation. Response explicitly reports `inference=NOT_PERFORMED` and timestamp basis `B5_PROCESSING_TIME`.
+- Existing frontend has a Live packet observation panel in the Offline research demo view and polls `/v1/lab/observation` every 3 seconds when running in offline mode. In `LIVE_OPERATIONAL_V1` mode, `refreshLab()` deliberately marks this panel inactive. Therefore launch the offline console/API on a separate loopback port for the live observer panel; do not try to use the operational M6 dashboard's detector/metric charts as live packet charts.
+- B5 CLI `python -m homenet_aiss.ingestion.cli` provides bounded passive Scapy capture on an explicitly selected interface with BPF and JSONL output. Its banner explicitly says `PASSIVE_OBSERVATION (NO 115-FEATURE EXTRACTION)`.
+
+### Demo topology and traffic
+
+- Linux laptop: T3U AP `wlan6=192.168.77.1/24`; B5 passive observer on `wlan6`; offline FastAPI console bound only to `127.0.0.1` on a free local port (suggest 8001); browser on Linux opens that console.
+- MacBook: joins `HomeNet-AiSS-Lab`, static `192.168.77.2/24`, no router/DNS.
+- First verify MacBook can ping `192.168.77.1`.
+- Capture filter should be restricted to the lab client (for example `host 192.168.77.2 or arp`) and a fresh, unique JSONL file under a mode-0700 directory owned by the API user. Capture should be time-bounded and stopped cleanly so a final `SESSION_STOP` is written.
+- During capture, MacBook runs a low-rate TCP connect scan against only `192.168.77.1` (e.g. `nmap -sT -Pn -p 1-100 192.168.77.1`) and optionally a few HTTP requests to an explicitly started lab-only test listener. No flooding, exploit payloads, external targets or enforcement.
+
+### What moves on screen / claim boundary
+
+The **Live packet observation** panel in the Offline research demo view should update its B5 session status, packet count, last-event time and bounded recent packet metadata on the existing 3-second polling interval. This is actual packet observation if the fresh B5 JSONL is produced by the live capture process and verified in the same run. It is NOT live detector inference: the panel returns `inference=NOT_PERFORMED`; it does not update the operational detector score/risk/action charts. Keep the frozen 115-feature IF/AE fixture demonstration as a separate OFFLINE_DEMO lane. Do not call the scan a detected attack or claim an autonomous response. This two-laptop demonstration proves a controlled external client generated packets visible to the passive observer, not detector effectiveness, canonical B6-B2 compatibility, M5Stick behavior or enforcement.
+
+### Capture privilege and ownership
+
+The observer API rejects files not owned by its own UID. Do not run the JSONL capture as root and expect the unprivileged API to read it. The B5 runbook documents CAP_NET_RAW as the capture privilege. Before granting any capability, inspect the venv Python symlink target; avoid applying capabilities to a shared system Python binary. Prefer a dedicated copied venv interpreter/capture launcher with narrowly scoped `CAP_NET_RAW`, or another operator-reviewed way to give only the capture process raw-socket access while keeping the JSONL directory/file owned by the API user. Remove any temporary capability after the demo. Never run the FastAPI server as root.
+
+### Current acceptance state
+
+Selected design is documented, not yet executed. AP activation and AP IPv4 are verified; MacBook static connectivity, B5 capture on wlan6, live observer UI update, clean SESSION_STOP and evidence/hash capture are still PENDING. The M6 operational dashboard's detector/metrics views remain separate and must not be labelled as moving from this passive observer lane.
