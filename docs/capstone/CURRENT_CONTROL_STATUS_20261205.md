@@ -86,7 +86,7 @@ A separate controlled physical-demo workstream has been opened in
 [the live physical demo tracker](demo/LIVE_PHYSICAL_DEMO_TRACKER_20261205.md),
 tracking ID `DEMO-PHYSICAL-20261205-001`.
 
-Current state is `D2_AP_BROADCAST_VERIFIED_CLIENT_ASSOCIATION_PENDING`. The operator stopped a stale hostapd process and restarted it successfully. The uploaded debug log confirms `wlan2: AP-ENABLED`, AP setup complete on channel 6 / 2437 MHz, WPA2 configured, and probe-request/probe-response handling. This is operator-supplied console evidence, not a hash-sealed experiment artifact. No authenticated client association is yet evidenced.
+Current state is `D2_AP_RUNNING_ONE_STATION_USB_STABILITY_UNRESOLVED`. The AP remains UP on channel 6 / 2437 MHz. Current `iw` output reports 20.00 dBm TX power (driver readback only; not an RF measurement). One station is authenticated, authorized and associated, but its identity is not yet mapped to the MacBook or M5Stick. The station reports -25 dBm signal, 444 s connected time, 209111 ms inactive time, 4,057 RX packets, 38 TX packets, 0 TX retries, 18 TX failures and 98 miscellaneous RX drops. Interface counters show zero RX/TX errors and drops. Kernel logs show USB disconnect/re-enumeration for TP-Link ID `2357:0138` and `rtw88_8822bu` register-write timeout `-110`. USB/driver interruption is a plausible stability contributor, not a confirmed root cause. These are operator-supplied console readings, not sealed experiment evidence.
 
 The operator has configured and started the dedicated AP on `wlan2`; this is the only reported host-network mutation for this workstream. The shorter temporary WPA2 credential is 9 characters; its value is intentionally omitted from Git. `wlan2` was initially NetworkManager-managed; its current NM-managed state has not been re-read. No DHCP service, client IP assignment, routing, bridge, NAT, firewall change or packet capture has been performed. Existing `wlan0`, WARP, Docker, libvirt and host routes must remain untouched.
 
@@ -103,3 +103,6 @@ The physical-demo tracking PR #26 has been merged. The AP transmit-power cap att
 
 
 The AP was restarted using a shorter temporary WPA2 credential (9 characters); its value is deliberately omitted from Git. Rotate it before any wider/public demonstration and do not commit secrets.
+
+
+D2 diagnostic update: preserve the currently working AP and do not change driver/channel/security settings yet. Next, identify which physical client corresponds to the one associated MAC, inspect `lsusb -t` and recent USB/rtw88 kernel events, and capture one controlled association attempt for the other client. The USB disconnect is a hypothesis to investigate, not a final root-cause finding.
