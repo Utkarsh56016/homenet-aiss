@@ -115,4 +115,4 @@ and read-only M6 dashboard. Detector effectiveness, autonomous containment,
 B6-B2 compatibility and production enforcement claims remain unchanged.
 
 
-The physical-demo tracking PR #26 has been merged. The AP transmit-power cap attempt (`fixed 2000` mBm) did not change the reported `wlan2` readback (`30.00 dBm`); actual/configured power is UNKNOWN and the 20 dBm cap is not accepted as verified. Client qualification is paused pending per-PHY regulatory/driver diagnostics. Subsequent readiness updates are recorded in the tracker on `main`.
+The physical-demo tracking PR #26 has been merged. The AP transmit-power cap attempts (`fixed 2000` and `limit 2000` mBm) returned success/no visible error, but `wlan2` readback remained `30.00 dBm`; the 20 dBm cap is NOT VERIFIED. The `rtw88_8822bu` driver may be ignoring requested TX-power changes (consistent with a September 2026 upstream patch discussion for RTL8822BU), but this is not confirmed for the installed kernel. No driver/module modifications were made. Client qualification is paused pending per-PHY regulatory/driver diagnostics. Subsequent readiness updates are recorded in the tracker on `main`.
