@@ -4,11 +4,11 @@
 **Checkpoint:** 2026-12-05  
 **Control repository:** `Utkarsh56016/homenet-aiss`  
 **Baseline branch / commit:** `main` / `6c4bc58169a05ec8506f009f7c0b85934b77aa2d`  
-**Status:** `PLANNING_AND_READ_ONLY_PREFLIGHT`  
-**Execution status:** `NOT_STARTED`  
-**Network mutation status:** `NONE`
+**Status:** `D2_AP_BROADCAST_VERIFIED_CLIENT_ASSOCIATION_PENDING`  
+**Execution status:** `AP_STARTED`  
+**Network mutation status:** `WLAN2_AP_CONFIGURATION_AND_START_ONLY`
 
-> This is a physical-demo engineering workstream, not a new research result or a reopening of M0–M6. The M6 dashboard release remains accepted within its existing rootless/read-only boundary. This tracker governs preparation and evidence for a controlled laptop + M5StickC Plus2 + authorized MacBook demonstration. It does not authorize host networking changes, packet generation, live capture, firewall changes, S8 actions, or production enforcement.
+> This is a physical-demo engineering workstream, not a new research result or a reopening of M0–M6. The M6 dashboard release remains accepted within its existing rootless/read-only boundary. This tracker governs preparation and evidence for a controlled laptop + M5StickC Plus2 + authorized MacBook demonstration. The operator has configured and started the dedicated AP on `wlan2`. This checkpoint does not authorize DHCP, routing, bridging, NAT, firewall changes, packet generation, live capture, S8 actions, or production enforcement.
 
 ## 1. Demonstration objective
 
@@ -31,7 +31,7 @@ The purpose is to demonstrate a traceable physical packet-to-dashboard path. A s
 | M5StickC Plus2 | Physical IoT target | Hardware available; firmware and network behavior not yet qualified |
 | Teammate's MacBook | Authorized, bounded traffic-generation client | Planned; exact owner/device identity and client address to be recorded before a run |
 
-The earlier read-only wireless capability inspection reported AP and monitor modes as advertised for the T3U PHY. Actual hostapd startup, client association, station-to-station packet visibility and capture behavior have **not** been tested.
+The T3U PHY advertises AP and monitor modes. Actual hostapd startup is now verified from the operator-supplied log; client association, station-to-station packet visibility and capture behavior remain **untested**.
 
 ## 3. Operator-supplied host preflight snapshot
 
@@ -49,8 +49,8 @@ Source: terminal output supplied in the project conversation on 2026-12-05. This
 | WARP policy routing | Rule for fwmark `0x100cf`; routing table `65743` contains WARP routes |
 | Regulatory domain | `IN`; T3U PHY reports 2.4 GHz availability |
 | RF kill | Both Wi-Fi PHYs unblocked |
-| `hostapd` | Installed by operator; `hostapd v2.12-hostap_2_12+` verified |
-| NetworkManager ownership of `wlan2` | `GENERAL.NM-MANAGED: yes`; disconnected; no active connection |
+| `hostapd` | Installed; `hostapd v2.12-hostap_2_12+`; successful foreground AP startup verified |
+| NetworkManager ownership of `wlan2` | Initially `GENERAL.NM-MANAGED: yes`; operator was instructed to mark `wlan2` unmanaged before AP startup; current NM state not re-read |
 | `dnsmasq` | Installed, version `2.93-1` |
 | `iw`, `nmcli`, `nft` | Installed |
 | NetworkManager | Active; `wlan2` disconnected |
@@ -65,12 +65,12 @@ Source: terminal output supplied in the project conversation on 2026-12-05. This
 - Do not assume that the lab is isolated merely because it uses a separate SSID or subnet. IPv4 forwarding is already enabled globally and the current nftables ruleset is unknown.
 - Do not toggle global IPv4 forwarding as a convenience fix. First inspect the existing forwarding and firewall policy and design explicit lab-only containment with a reversible baseline.
 - Do not bridge the lab AP to `wlan0`, WARP, Docker, libvirt, a phone hotspot or another upstream network.
-- Do not install packages or create AP profiles until the read-only firewall, routing and NetworkManager preflight is reviewed.
+- Do not add DHCP, forwarding, routing, bridging, NAT or firewall rules until the complete firewall/routing baseline and lab-only isolation design are reviewed.
 - Do not reuse the old namespace-specific R3/M5 authorization records for a physical Wi-Fi interface. The physical interface, topology, identities, capture filter, duration, resource bounds, watchdog/stop procedure and rollback require a fresh scope-specific approval.
 
 ## 4. Architecture under evaluation
 
-The candidate topology is a dedicated AP on `wlan2`, with the built-in `wlan0` retained solely for the laptop's existing management/Internet connectivity. The AP must not forward lab traffic to any upstream interface.
+The active candidate topology is a dedicated AP on `wlan2`, with built-in `wlan0` retained for the laptop's existing management/Internet connectivity. No lab gateway, DHCP, forwarding, bridge or upstream path has been configured; do not assume isolation until the existing forwarding/firewall state and station traffic path are verified.
 
 Candidate logical path:
 
@@ -246,5 +246,8 @@ These are hypotheses until verified.
 
 
 | 2026-12-05 | TX-power limit readback rechecked | `iw dev wlan2 set txpower limit 2000` returned exit code 0, but `iw dev wlan2 info` continued to report 30.00 dBm on channel 6. `iw phy phy2 info` reports channel 6 max 30.0 dBm. The 20 dBm cap remains NOT VERIFIED. A September 2026 rtw88 patch discussion describes requested mac80211 TX power being silently ignored on RTL8822BU-class hardware; treat this as a plausible driver explanation, not proof of the exact local kernel build. No driver/module changes made. India G.S.R. 45(E) table specifies 1 W (30 dBm) maximum transmitter output and 4 W (36 dBm) maximum EIRP for the 2.4 GHz band, with antenna gain included in EIRP and type-approval conditions; software readback is not an RF measurement or a device-compliance certificate. |
+
+
+| 2026-12-05 | D2 AP restart verified after stopping stale hostapd process | Operator reports stopping the previous hostapd process and restarting. Uploaded debug log confirms `wlan2: AP-ENABLED`, `Setup of interface done`, channel 6 / 2437 MHz, WPA2 PSK configured (9-character temporary credential; value intentionally not recorded), and a received probe request followed by a probe response. This is unsealed console evidence, not a hash-sealed experiment artifact. No station association is shown; no DHCP, IP assignment, routing, bridge, NAT, firewall or packet capture is evidenced. TX-power readback remains 30.00 dBm; requested 20 dBm cap remains NOT VERIFIED. |
 
 Update this section after each gate. Link raw evidence and manifests; never overwrite failed or inconclusive runs.
