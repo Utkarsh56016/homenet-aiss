@@ -305,3 +305,32 @@ The operator's read-only diagnostics show ordinary Unix permissions are not the 
 ### D4 client association PASS; DHCP exchange unresolved — 2026-12-05
 
 Operator diagnostics show T3U AP `wlan6` broadcasting `HomeNet-AiSS-Lab` on channel 6. Client MAC `f0:24:f9:9b:33:b4` is authenticated, associated and authorized; signal average -21 dBm, no TX retries/failures reported in this snapshot. Dedicated dnsmasq process is running with UDP/67 bound to `wlan6`; libvirt dnsmasq remains separately bound to `virbr0`. Dedicated lease file is empty. Neighbour table contains `192.168.77.136 FAILED`. Therefore 802.11 association/WPA authorization are PASS, DHCP lease acquisition is NOT VERIFIED/NOT PASS. The FAILED neighbour entry alone does not establish the client's assigned address or the reason DHCP failed. Next controlled diagnostic: capture `udp port 67 or 68 or arp` on wlan6 while the M5 disconnects/reconnects; inspect foreground dnsmasq logs and classify whether DHCPDISCOVER/OFFER/REQUEST/ACK are observed. Do not change AP, DHCP config, routes, NAT, forwarding or firewall until packet evidence identifies the failing exchange.
+
+
+## Two-laptop fallback plan — 2026-12-05
+
+The M5Stick DHCP path is currently blocked: the T3U AP is active, the client has associated/authenticated/authorized, and dedicated dnsmasq is listening on wlan6, but the lease file is empty and the neighbour entry is FAILED. To avoid spending the final-demo window on Bruce/DHCP troubleshooting, the preferred fallback is a two-laptop controlled lab.
+
+### Preferred setup: Linux AP + MacBook static client
+
+- Linux laptop: HomeNet-AiSS host, T3U AP on `wlan6`, address `192.168.77.1/24`, packet capture point, backend/dashboard host.
+- MacBook: controlled client/traffic generator, manually configure IPv4 `192.168.77.2/24`, no router and no DNS. This bypasses DHCP while preserving the already activated isolated WPA2 AP.
+- Keep the existing AP and dnsmasq running; static client address is outside the configured DHCP pool (.100-.150).
+- Validate with ping to `192.168.77.1`, then capture traffic on `wlan6` while generating low-impact, explicitly authorized traffic to the Linux lab host.
+
+### Alternative setups
+
+1. Direct Ethernet between the two laptops with static addresses on a dedicated link; preferred if a cable/adapters are available and the T3U AP proves unstable.
+2. Both laptops on the phone hotspot only if client-to-client connectivity is verified; hotspot client isolation may prevent peer traffic.
+
+### Scientific/demo claim boundary
+
+A successful two-laptop exercise can demonstrate a real client, isolated lab connectivity, actual packet observation, and controlled traffic generation. It does NOT by itself demonstrate M5Stick/IoT-device behaviour, live detector inference, detector effectiveness, autonomous containment, or live dashboard ingestion. Prior M6/source audit records say live capture and packet-to-detector integration are not qualified; operational APIs are read-only. Dashboard charts must retain their true provenance (live only where a verified live source exists; otherwise explicitly OFFLINE_DEMO/SIMULATED_OFFLINE). Do not label the two-laptop client as an IoT device or claim detector-triggered defence unless a real supported path and evidence establish it.
+
+### Next gate
+
+1. Connect MacBook to `HomeNet-AiSS-Lab`.
+2. Configure Mac IPv4 manually as `192.168.77.2/24`; leave router/DNS blank.
+3. Confirm `ping 192.168.77.1` and bidirectional packet visibility.
+4. Inspect whether the existing backend has a supported, provenance-safe live telemetry ingestion path before promising dashboard live charts.
+5. If no live detector path exists, demonstrate live packet observation separately and use the explicitly labelled offline dashboard fixture for the detector/event workflow.
