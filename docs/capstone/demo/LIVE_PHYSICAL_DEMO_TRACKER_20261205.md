@@ -244,4 +244,7 @@ These are hypotheses until verified.
 
 | 2026-12-05 | AP transmit-power cap attempt | Operator ran `sudo iw dev wlan2 set txpower fixed 2000`; command emitted no visible error, but subsequent `iw dev wlan2 info` still reported `txpower 30.00 dBm`. Requested 20 dBm is NOT VERIFIED/APPLIED. Treat actual/configured TX power as UNKNOWN pending readback and per-PHY regulatory/driver diagnostics; do not claim a 20 dBm cap. |
 
+
+| 2026-12-05 | TX-power limit readback rechecked | `iw dev wlan2 set txpower limit 2000` returned exit code 0, but `iw dev wlan2 info` continued to report 30.00 dBm on channel 6. `iw phy phy2 info` reports channel 6 max 30.0 dBm. The 20 dBm cap remains NOT VERIFIED. A September 2026 rtw88 patch discussion describes requested mac80211 TX power being silently ignored on RTL8822BU-class hardware; treat this as a plausible driver explanation, not proof of the exact local kernel build. No driver/module changes made. India G.S.R. 45(E) table specifies 1 W (30 dBm) maximum transmitter output and 4 W (36 dBm) maximum EIRP for the 2.4 GHz band, with antenna gain included in EIRP and type-approval conditions; software readback is not an RF measurement or a device-compliance certificate. |
+
 Update this section after each gate. Link raw evidence and manifests; never overwrite failed or inconclusive runs.
