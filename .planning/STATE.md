@@ -908,8 +908,11 @@ remains preserved.
 
 Opened tracking record `DEMO-PHYSICAL-20261205-001` in
 `docs/capstone/demo/LIVE_PHYSICAL_DEMO_TRACKER_20261205.md`. The workstream
-is in `PLANNING_AND_READ_ONLY_PREFLIGHT`; AP execution has not started. The
-operator installed `hostapd v2.12-hostap_2_12+`; the daemon remains stopped.
+is at `D2_AP_STARTED_CLIENT_ASSOCIATION_PENDING`. Operator output confirms
+`hostapd v2.12-hostap_2_12+` reached `AP-ENABLED` on `wlan2` (channel 6,
+2437 MHz); interface UP, no IPv4 address, and no associated stations in the
+reported station dump. DHCP, bridging, NAT, routes, firewall and capture have
+not been configured or changed.
 
 Operator-supplied baseline: TP-Link USB NIC `2357:0138`, driver
 `rtw88_8822bu`, firmware `30.20.0`, kernel `7.3.6-arch1-1`; `wlan2`
