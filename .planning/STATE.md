@@ -980,3 +980,6 @@ Physical demo TX-power qualification: The requested TX-power cap is NOT VERIFIED
 
 
 > **PHYSICAL DEMO D4 APPARMOR DENIAL — 2026-12-05:** File ownership/modes are root:root 0700 directory and root:root 0600 config; `sudo head` can read it. Kernel audit explicitly shows AppArmor DENIED open/read under profile `dnsmasq` for `/etc/homenet-aiss-demo/dnsmasq-wlan6.conf`. Thus the cause is the dnsmasq AppArmor policy, not ordinary Unix permissions. DHCP remains stopped; no lease exists. Inspect loaded profile/local include and allowed config/lease paths. Prefer an allowed config directory if profile confirms it; otherwise add narrow exact-path local policy rules. Never disable AppArmor, unconfine dnsmasq or modify libvirt dnsmasq.
+
+
+> **PHYSICAL DEMO D4 ASSOCIATION PASS DHCP PENDING — 2026-12-05:** wlan6 AP active; client MAC f0:24:f9:9b:33:b4 is authenticated, associated and authorized (signal avg -21 dBm). Dedicated dnsmasq runs with UDP/67 bound to wlan6; libvirt dnsmasq remains on virbr0. Dedicated lease file is empty; neighbour entry 192.168.77.136 FAILED. Wi-Fi/WPA association PASS, DHCP lease NOT ESTABLISHED. Next capture DHCP/ARP on wlan6 during M5 reconnect and inspect dnsmasq logs. Do not alter network configuration before evidence identifies the failure.
