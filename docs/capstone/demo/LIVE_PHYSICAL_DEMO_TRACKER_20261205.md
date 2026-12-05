@@ -241,4 +241,7 @@ These are hypotheses until verified.
 
 | 2026-12-05 | D2 AP startup verified | Operator output confirms `hostapd v2.12` reached `wlan2: AP-ENABLED`; `iw dev wlan2 info` reports AP mode/channel 6 (2437 MHz), interface UP; no IPv4 address; station dump empty at capture time. Hostapd observed a probe request from a client MAC, but no association was evidenced. No DHCP, routing, NAT, bridge or firewall changes were made. |
 
+
+| 2026-12-05 | AP transmit-power cap attempt | Operator ran `sudo iw dev wlan2 set txpower fixed 2000`; command emitted no visible error, but subsequent `iw dev wlan2 info` still reported `txpower 30.00 dBm`. Requested 20 dBm is NOT VERIFIED/APPLIED. Treat actual/configured TX power as UNKNOWN pending readback and per-PHY regulatory/driver diagnostics; do not claim a 20 dBm cap. |
+
 Update this section after each gate. Link raw evidence and manifests; never overwrite failed or inconclusive runs.
