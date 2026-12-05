@@ -117,3 +117,41 @@ Before M1/M2 execution, inspect current head and clean/dirty state and independe
 
 **Final security gate:** `HOST_UNRESTRICTED_NOPASSWD_REMOVAL = PENDING_OPERATOR_VERIFICATION` until host-side evidence is provided. Never mark this PASS from a documentation edit alone. It is a host hardening closeout obligation, not an M1/M2 research-result claim.
 
+
+
+## Controlled physical panel-demo workstream (opened 2026-12-05)
+
+M0–M6 engineering acceptance remains unchanged. The current presentation
+preparation is tracked separately in
+[the live physical demo tracker](demo/LIVE_PHYSICAL_DEMO_TRACKER_20261205.md)
+under `DEMO-PHYSICAL-20261205-001`.
+
+The candidate testbed uses the Linux laptop, TP-Link Archer T3U
+(`2357:0138`, `rtw88_8822bu`), M5StickC Plus2 and an operator-authorized
+MacBook. The initial operator-supplied snapshot reports `wlan2` DOWN,
+`hostapd` absent, `dnsmasq` installed, Cloudflare WARP and `wlan0`
+active, and `net.ipv4.ip_forward=1`. The nftables/legacy firewall baseline
+has not yet been captured. Therefore the AP topology is not yet authorized
+or configured.
+
+The immediate sequence is: (D0) read-only host/firewall/routing audit; (D1)
+exact isolated-AP topology and rollback authorization; (D2) AP/client
+qualification; (D3) empirical station-to-station packet-visibility
+qualification; (D4) approved live ingestion; (D5) verified operational
+18-feature score/policy/persistence/dashboard trace; (D6) bounded rehearsal,
+cleanup and evidence sealing.
+
+Do not assume that AP mode guarantees that unicast traffic between wireless
+stations is visible to the host capture hook. Prove packet visibility and
+reconcile sender, receiver and capture counters before integrating the
+operational detector. Do not change `wlan0`, Cloudflare WARP, the default
+route, global forwarding or unrelated host networking as a shortcut. No
+Internet bridge, NAT/uplink forwarding, S8 action or production enforcement
+is in scope. The operational action gateway remains
+`SIMULATED_OFFLINE`.
+
+The physical demonstration is an engineering presentation, not a new
+research experiment unless a separate protocol and approval explicitly
+define it. Preserve the existing 18-feature/115-feature separation, frozen
+thresholds and all research claim boundaries. A successful GSD Ship gate
+does not validate detector effectiveness or autonomous defence.

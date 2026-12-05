@@ -902,3 +902,34 @@ detector effectiveness (`NOT_VALIDATED`), live-source qualification
 contents were not readable without privilege and the noninteractive check was
 denied; current host status is `UNVERIFIED`, while historical cleanup evidence
 remains preserved.
+
+
+## Live physical panel-demo workstream (2026-12-05)
+
+Opened tracking record `DEMO-PHYSICAL-20261205-001` in
+`docs/capstone/demo/LIVE_PHYSICAL_DEMO_TRACKER_20261205.md`. The workstream
+is in `PLANNING_AND_READ_ONLY_PREFLIGHT`; no physical testbed execution or
+host-network mutation has occurred.
+
+Operator-supplied baseline: TP-Link USB NIC `2357:0138`, driver
+`rtw88_8822bu`, firmware `30.20.0`, kernel `7.3.6-arch1-1`; `wlan2`
+DOWN/disconnected; `hostapd` absent; `dnsmasq` present; `wlan0` connected
+to `EACCESS-M1`; Cloudflare WARP active with policy-routing table 65743;
+IPv4 forwarding already enabled and IPv6 forwarding disabled. The full
+nftables/legacy firewall state is unknown and must be inspected read-only
+before AP planning. Current sudoers state remains `UNVERIFIED`.
+
+Do not modify `wlan0`, WARP, the default route, global forwarding or
+unrelated host networking. No AP package install/configuration, DHCP start,
+packet generation, live capture, firewall action or S8 operation is approved
+by this tracker. Existing namespace-specific R3/M5 authorization does not
+cover the physical `wlan2` interface.
+
+Next: complete D0 read-only host/firewall/routing/NetworkManager audit; draft
+and review a fresh physical-interface-specific topology, isolation and
+rollback record; then qualify AP/client association and actual packet
+visibility before any live backend integration. Preserve the separate
+18-feature operational and 115-feature offline research paths. The planned
+demo uses genuine operational scores and the frozen threshold with
+`SIMULATED_OFFLINE` actions only; no detector-effectiveness or autonomous
+containment claim is supported by a single demo.

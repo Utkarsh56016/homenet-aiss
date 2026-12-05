@@ -21,6 +21,7 @@
 | 6. Operator safety | [ISSUE16_STAGE_B_RUNBOOK.md](ISSUE16_STAGE_B_RUNBOOK.md), [FINAL_LAPTOP_OPERATIONAL_ACCEPTANCE.md](FINAL_LAPTOP_OPERATIONAL_ACCEPTANCE.md), `research/gates/s8-stage-b-action-approval-template.json` | Explicit namespace-only approvals, TTL, rollback, traffic-effect and host-state evidence |
 | 7. Report handoff | [final-report/TEAMMATE_FINAL_REPORT_HANDOFF.md](final-report/TEAMMATE_FINAL_REPORT_HANDOFF.md) | Report inputs, benchmark plots, missing evidence and wording constraints |
 | 8. S8 bridge | [S8_WORKER_BRIDGE_CONTRACT.md](S8_WORKER_BRIDGE_CONTRACT.md), [S8_BRIDGE_LIVE_AUTHORIZATION_TEMPLATE.md](S8_BRIDGE_LIVE_AUTHORIZATION_TEMPLATE.md) | Authenticated opt-in bridge contract and required per-run approval record |
+| 9. Physical panel demo | [Live physical demo tracker](demo/LIVE_PHYSICAL_DEMO_TRACKER_20261205.md) | T3U/M5StickC Plus2/MacBook topology, read-only preflight, safety gates, packet-visibility qualification and evidence plan |
 
 **Control audit:** [CONTROL_AUDIT_20261204.md](CONTROL_AUDIT_20261204.md) records reviewed surfaces, conflicts and corrections. It is a documentation audit, not a new test run.
 
@@ -32,6 +33,7 @@
 - M6 dashboard: `PASS_WITH_DOCUMENTED_LIMITATIONS`, merged to `main` by PR #23. Seven read-only views, bounded SQLite metric history, provenance-safe event pagination and responsive browser acceptance are documented in the final M6 report.
 - M6/source-level audit selection: **282 passed, 1 skipped**. The clean `origin/main` full suite is verified as **619 collected / 580 passed / 38 governed frozen-input failures / 1 skipped**. Raw logs and the exact eight-file failure classification are in [SOURCE_LEVEL_AUDIT_20261205.md](SOURCE_LEVEL_AUDIT_20261205.md); the historical 33-failure M0–M5 classification remains unchanged.
 - Research/operational gates remain separate: RQ3 DEFERRED/NO-GO; B6-B2 NO-GO; detector effectiveness NOT_VALIDATED; genuine detector-triggered containment NOT_VALIDATED; production enforcement NOT_AUTHORIZED.
+- Physical panel demo workstream `DEMO-PHYSICAL-20261205-001` is in `PLANNING_AND_READ_ONLY_PREFLIGHT`; no AP, capture, packet-generation or host-network mutation has been executed. See [live physical demo tracker](demo/LIVE_PHYSICAL_DEMO_TRACKER_20261205.md).
 
 The detailed GitHub tree, branch/PR inventory and documentation-drift findings are in [REPOSITORY_AUDIT_20261205.md](REPOSITORY_AUDIT_20261205.md).
 
