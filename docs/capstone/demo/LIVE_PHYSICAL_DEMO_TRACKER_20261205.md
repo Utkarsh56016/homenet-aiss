@@ -238,4 +238,7 @@ These are hypotheses until verified.
 | 2026-12-05 | Rechecked T3U / NetworkManager state | USB ID `2357:0138`, driver `rtw88_8822bu`; AP and monitor modes listed; `wlan2` is disconnected but NetworkManager-managed; AP/monitor concurrency remains unknown |
 | 2026-12-05 | PR #26 merged | Physical-demo tracker and control-state references are now on `main`; no host networking mutation performed |
 
+
+| 2026-12-05 | D2 AP startup verified | Operator output confirms `hostapd v2.12` reached `wlan2: AP-ENABLED`; `iw dev wlan2 info` reports AP mode/channel 6 (2437 MHz), interface UP; no IPv4 address; station dump empty at capture time. Hostapd observed a probe request from a client MAC, but no association was evidenced. No DHCP, routing, NAT, bridge or firewall changes were made. |
+
 Update this section after each gate. Link raw evidence and manifests; never overwrite failed or inconclusive runs.
