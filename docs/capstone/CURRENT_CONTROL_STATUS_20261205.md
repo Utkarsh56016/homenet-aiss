@@ -86,27 +86,11 @@ A separate controlled physical-demo workstream has been opened in
 [the live physical demo tracker](demo/LIVE_PHYSICAL_DEMO_TRACKER_20261205.md),
 tracking ID `DEMO-PHYSICAL-20261205-001`.
 
-Current state is `D2_AP_BROADCAST_VERIFIED_CLIENT_ASSOCIATION_PENDING`. After stopping a stale hostapd process, the operator restarted hostapd successfully. The uploaded debug log confirms `wlan2: AP-ENABLED`, AP setup complete on channel 6 / 2437 MHz, and probe-request/probe-response handling. This is console evidence, not a hash-sealed experiment artifact. No client association is yet evidenced. No DHCP, client IP assignment, bridge, NAT, route, firewall or packet-capture operation has been performed.
-The operator-provided preflight identifies TP-Link USB adapter `2357:0138`
-using `rtw88_8822bu`, with AP and monitor modes listed. `hostapd v2.12-hostap_2_12+`
-has since been installed and verified but not started. `wlan2` is disconnected
-and NetworkManager-managed. AP/monitor concurrency remains unknown because the
-interface-combination extraction did not return the relevant section. `dnsmasq`
-is installed; existing `wlan0` and Cloudflare WARP remain active; global IPv4
-forwarding is already enabled. The full firewall policy must remain part of the
-pre-start isolation review.
+Current state is `D2_AP_BROADCAST_VERIFIED_CLIENT_ASSOCIATION_PENDING`. The operator stopped a stale hostapd process and restarted it successfully. The uploaded debug log confirms `wlan2: AP-ENABLED`, AP setup complete on channel 6 / 2437 MHz, WPA2 configured, and probe-request/probe-response handling. This is operator-supplied console evidence, not a hash-sealed experiment artifact. No authenticated client association is yet evidenced.
 
-Only the `hostapd` package installation has occurred. No AP configuration,
-daemon start, DHCP service start, packet generation, live capture, firewall
-change, route change or other host-network mutation has been performed for
-this workstream. The existing M6 dashboard
-and M0–M5/research acceptance decisions are unchanged.
+The operator has configured and started the dedicated AP on `wlan2`; this is the only reported host-network mutation for this workstream. The shorter temporary WPA2 credential is 9 characters; its value is intentionally omitted from Git. `wlan2` was initially NetworkManager-managed; its current NM-managed state has not been re-read. No DHCP service, client IP assignment, routing, bridge, NAT, firewall change or packet capture has been performed. Existing `wlan0`, WARP, Docker, libvirt and host routes must remain untouched.
 
-The next gate is a read-only D0 host/network safety audit, including the
-complete firewall ruleset, routing/policy-routing state, NetworkManager
-profiles and interface ownership. A fresh physical-interface-specific
-authorization and rollback plan is required before AP bring-up. The existing
-namespace-specific R3/M5 approvals do not authorize this physical testbed.
+D0 remains incomplete for any additional network changes: inspect the complete firewall ruleset, routing/policy-routing state, NetworkManager profiles and interface ownership. The immediate next gate is association-only verification for the authorized MacBook and M5Stick; do not add DHCP, forwarding, routes, bridges, NAT or firewall rules until the lab-only isolation and rollback design is reviewed. Namespace-specific R3/M5 approvals do not authorize those physical-network changes.
 
 The planned presentation path is physical traffic -> verified packet
 observation -> separate 18-feature operational pipeline -> genuine score and
@@ -115,7 +99,7 @@ and read-only M6 dashboard. Detector effectiveness, autonomous containment,
 B6-B2 compatibility and production enforcement claims remain unchanged.
 
 
-The physical-demo tracking PR #26 has been merged. The AP transmit-power cap attempts (`fixed 2000` and `limit 2000` mBm) returned success/no visible error, but `wlan2` readback remained `30.00 dBm`; the 20 dBm cap is NOT VERIFIED. The `rtw88_8822bu` driver may be ignoring requested TX-power changes (consistent with a September 2026 upstream patch discussion for RTL8822BU), but this is not confirmed for the installed kernel. No driver/module modifications were made. Client qualification is paused pending per-PHY regulatory/driver diagnostics. Subsequent readiness updates are recorded in the tracker on `main`.
+The physical-demo tracking PR #26 has been merged. The AP transmit-power cap attempts (`fixed 2000` and `limit 2000` mBm) returned success/no visible error, but `wlan2` readback remained `30.00 dBm`; the 20 dBm cap is NOT VERIFIED. The `rtw88_8822bu` driver may be ignoring requested TX-power changes (consistent with a September 2026 upstream patch discussion for RTL8822BU), but this is not confirmed for the installed kernel. No driver/module modifications were made. Client association-only checks may proceed, but do not claim that the requested 20 dBm cap is active. Before any wider/public demonstration, verify the adapter's applicable certification and antenna/EIRP limits; no RF measurement has been made. Subsequent readiness updates are recorded in the tracker on `main`.
 
 
 The AP was restarted using a shorter temporary WPA2 credential (9 characters); its value is deliberately omitted from Git. Rotate it before any wider/public demonstration and do not commit secrets.
