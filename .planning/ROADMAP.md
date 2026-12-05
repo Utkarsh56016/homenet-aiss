@@ -6,7 +6,7 @@
 
 # Roadmap: HomeNet-AiSS
 
-> **CURRENT DELIVERY STATUS (2026-12-05):** M0–M5 scoped engineering closure and M6 dashboard release are complete and merged. Remaining work is report/test-count reconciliation, evidence packaging and panel-demo preparation, while research gates remain unchanged. The detailed engineering matrix is in [Remaining Vision Roadmap](../docs/capstone/HOMENET_AISS_REMAINING_VISION_ROADMAP.md). Historical phase descriptions below are preserved for provenance, not as current implementation tasks.
+> **CURRENT DELIVERY STATUS (2026-12-05):** M0–M5 scoped engineering closure and M6 dashboard release are complete and merged. The source-level audit verified 619 collected / 580 passed / 38 governed frozen-input failures / 1 skipped and repaired only stale browser-test selectors and OpenAPI snapshots. Remaining work is report/evidence packaging and panel-demo preparation, while research gates remain unchanged. See [Source-Level Audit](../docs/capstone/SOURCE_LEVEL_AUDIT_20261205.md) and [Remaining Vision Roadmap](../docs/capstone/HOMENET_AISS_REMAINING_VISION_ROADMAP.md). Historical phase descriptions below are preserved for provenance, not as current implementation tasks.
 
 **HISTORICAL CODEX BATCH PLAN:** M0 → [M1+M2] → [M3+M4] → [M5+M6] has been executed. Each milestone retains its own acceptance gate. Any new work must start from current `main`, inspect existing state, and avoid reopening frozen research or privileged gates.
 

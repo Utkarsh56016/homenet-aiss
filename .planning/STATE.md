@@ -44,7 +44,7 @@ progress:
 | Genuine detector-triggered containment | NOT_VALIDATED |
 | Production enforcement | NOT_AUTHORIZED |
 
-**Test-count reconciliation:** M6 final acceptance records 618 collected and 580 passed / 38 failed / 1 skipped, which sums to 619. The PR body and earlier control snapshot say 579 / 38 / 1, which sums to 618. The raw pytest log must be inspected before publishing a definitive total. The 131-test M6 focused/runtime selection is reported as passing.
+**Test-count reconciliation (verified by source-level audit):** The clean `origin/main` checkout collected **619** tests and completed with **580 passed, 38 governed frozen-input failures, 1 skipped**. Raw output and the failure classification are preserved in [SOURCE_LEVEL_AUDIT_20261205.md](../docs/capstone/SOURCE_LEVEL_AUDIT_20261205.md) and its external evidence directory. The focused M0–M6/action/runtime selection completed **282 passed, 1 skipped**. The historical 33-failure M0–M5 count remains unchanged as a dated result.
 
 **Next work:** verify the raw M6 test log and update report material; finalize the teammate report handoff; prepare a repeatable, evidence-accurate panel demo. Do not reopen dashboard implementation without a demonstrated defect or approved requirement.
 

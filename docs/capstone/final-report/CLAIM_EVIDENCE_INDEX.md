@@ -23,6 +23,17 @@
 | M5-L1 live ingestion | `m5/M5_LIVE_EXECUTION_RECORD_20261204.md`, B5 capture/runtime contracts | `HN-AISS-M5-L1-20261204-a473beb`, aggregate manifest `590258a843eb6101c72838ceb0d5a68353829d5545b4af09521121c66df8afcf` | PASS_SCOPED_INGESTION; RESOURCE_PARTIAL | Fifteen bounded disposable-namespace sessions delivered and persisted 75/75 packets with zero measured application/kernel drops; RSS/file-descriptor telemetry is UNKNOWN and no detector-effectiveness or action claim follows. |
 | M5 live closeout preflight | `m5/M5_LIVE_CLOSEOUT.md` | `/home/mishaz/HN-AISS-M5-LIVE-PREFLIGHT-20261204-c55e8bfb`, manifest `7557a53462071bd545b407cb1e6fd4b1176047f1a4cb34e47ab1a6062ae01771` | PARTIAL / AUTHORIZATION PENDING | Host identity and semantic before/after preservation verified; no fresh privileged live measurement claimed. |
 
+## 2026-12-05 source-level audit
+
+The engineering consistency audit is recorded in
+[`../SOURCE_LEVEL_AUDIT_20261205.md`](../SOURCE_LEVEL_AUDIT_20261205.md). It
+verified the clean `origin/main` source at `7b84eae6671182a2583b02d5e6051e60e4d89260`,
+the exact full-suite result (**619 collected / 580 passed / 38 governed
+frozen-input failures / 1 skipped**), focused rootless result (**282 passed / 1
+skipped**), OpenAPI snapshot parity, and browser acceptance. This is an
+engineering audit claim only; it does not alter detector, RQ3, B6-B2 or
+production-enforcement gates.
+
 ## 2026-12-05 M5-L2–L5 addendum
 
 The independent approval and fresh external evidence are indexed in

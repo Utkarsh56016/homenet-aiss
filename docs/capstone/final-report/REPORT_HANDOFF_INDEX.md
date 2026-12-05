@@ -5,7 +5,7 @@
 - Canonical `main`: `905657a69059aff585d85bb278e755f738d25139` (M6 PR #23 merged).
 - M0–M5: scoped engineering closure; M5-L3 remains inconclusive.
 - M6: `PASS_WITH_DOCUMENTED_LIMITATIONS`, read-only/rootless dashboard release.
-- Full M6 suite count: UNRECONCILED pending raw pytest log (618 collected vs result categories reported as 619 in one acceptance record).
+- Current source-level audit: clean `origin/main` at `7b84eae6671182a2583b02d5e6051e60e4d89260`; **619 collected / 580 passed / 38 governed frozen-input failures / 1 skipped**. Raw logs and browser evidence are in `/home/mishaz/HN-AISS-SOURCE-AUDIT-20261205-7b84eae/`; see [SOURCE_LEVEL_AUDIT_20261205.md](../SOURCE_LEVEL_AUDIT_20261205.md). Historical M6 counts remain preserved below.
 - Start with [repository audit](../REPOSITORY_AUDIT_20261205.md), [M6 final acceptance](../m6/M6_FINAL_RELEASE_ACCEPTANCE_20261205.md), and [current teammate handoff](TEAMMATE_FINAL_REPORT_HANDOFF.md).
 
 ## Read first

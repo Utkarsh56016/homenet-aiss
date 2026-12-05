@@ -30,7 +30,7 @@
 - M5 rootless benchmark: `PASS_SCOPED_ROOTLESS_ENGINEERING`; M5-L1 ingestion: `PASS_SCOPED_INGESTION; RESOURCE_PARTIAL`.
 - M5-L2 BLOCK: `PASS_ACTION_LAYER`; M5-L3 RATE_LIMIT: `INCONCLUSIVE_KERNEL_COUNTERS`; M5-L4 DNAT/deception: `PASS_ACTION_LAYER_AND_DECEPTION`; M5-L5 controller crash: `PASS_CONTROLLER_CRASH_RECOVERY`.
 - M6 dashboard: `PASS_WITH_DOCUMENTED_LIMITATIONS`, merged to `main` by PR #23. Seven read-only views, bounded SQLite metric history, provenance-safe event pagination and responsive browser acceptance are documented in the final M6 report.
-- M6 focused/runtime selection: 131 passed. Full-suite count is currently unreconciled: M6 acceptance says 618 collected / 580 passed / 38 failed / 1 skipped, while the PR/control snapshot says 579 / 38 / 1. Do not publish a definitive count until the raw pytest log is checked.
+- M6/source-level audit selection: **282 passed, 1 skipped**. The clean `origin/main` full suite is verified as **619 collected / 580 passed / 38 governed frozen-input failures / 1 skipped**. Raw logs and the exact eight-file failure classification are in [SOURCE_LEVEL_AUDIT_20261205.md](SOURCE_LEVEL_AUDIT_20261205.md); the historical 33-failure M0–M5 classification remains unchanged.
 - Research/operational gates remain separate: RQ3 DEFERRED/NO-GO; B6-B2 NO-GO; detector effectiveness NOT_VALIDATED; genuine detector-triggered containment NOT_VALIDATED; production enforcement NOT_AUTHORIZED.
 
 The detailed GitHub tree, branch/PR inventory and documentation-drift findings are in [REPOSITORY_AUDIT_20261205.md](REPOSITORY_AUDIT_20261205.md).

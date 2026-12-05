@@ -114,3 +114,14 @@ and label the full-suite count UNRECONCILED.
 This audit did not rerun tests or modify frozen artifacts, research findings,
 thresholds, raw evidence or host state. All original acceptance outputs remain
 preserved as recorded.
+
+## Source-level audit supersession — 2026-12-05
+
+The source-level audit reran the suite from a clean `origin/main` checkout at
+`7b84eae6671182a2583b02d5e6051e60e4d89260` and captured raw output outside Git
+under `/home/mishaz/HN-AISS-SOURCE-AUDIT-20261205-7b84eae/`. That run collected
+**619** tests and completed with **580 passed, 38 governed frozen-input
+failures, and 1 skipped**. The focused M0–M6/action/runtime selection completed
+**282 passed, 1 skipped**. The eight-file failure classification and evidence
+manifest are recorded in `docs/capstone/SOURCE_LEVEL_AUDIT_20261205.md`; the
+historical counts above remain preserved as prior-run records.
