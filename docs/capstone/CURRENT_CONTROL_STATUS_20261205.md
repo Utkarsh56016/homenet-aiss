@@ -78,3 +78,34 @@ The audit observed eight open pull requests, three open issues (including comple
 ## Authority and next gate
 
 Research methodology and gates control publication claims. Current runtime contracts and tests control engineering descriptions. Scoped isolated action-layer PASS must not be called autonomous operational containment. M6 is merged and accepted only as a rootless/read-only engineering release. Preserve negative findings, unknowns and raw evidence. The current host sudoers state remains UNVERIFIED in the M6 acceptance; do not infer present host privilege state from historical cleanup evidence. Historical dated project files may contain earlier `IN PROGRESS` / `NOT STARTED` statements; interpret them as archived checkpoints, not the current authority.
+
+
+## Live physical panel demonstration (2026-12-05)
+
+A separate controlled physical-demo workstream has been opened in
+[the live physical demo tracker](demo/LIVE_PHYSICAL_DEMO_TRACKER_20261205.md),
+tracking ID `DEMO-PHYSICAL-20261205-001`.
+
+Current state is `PLANNING_AND_READ_ONLY_PREFLIGHT`; execution has not started.
+The operator-provided preflight identifies TP-Link USB adapter `2357:0138`
+using `rtw88_8822bu`, `wlan2` DOWN/disconnected, `hostapd` absent,
+`dnsmasq` installed, existing `wlan0` and Cloudflare WARP connectivity,
+and global IPv4 forwarding already enabled. The current nftables/legacy
+firewall policy was not included and remains UNKNOWN.
+
+No package installation, AP configuration, DHCP service start, packet
+generation, live capture, firewall change, route change or other host-network
+mutation has been performed for this workstream. The existing M6 dashboard
+and M0–M5/research acceptance decisions are unchanged.
+
+The next gate is a read-only D0 host/network safety audit, including the
+complete firewall ruleset, routing/policy-routing state, NetworkManager
+profiles and interface ownership. A fresh physical-interface-specific
+authorization and rollback plan is required before AP bring-up. The existing
+namespace-specific R3/M5 approvals do not authorize this physical testbed.
+
+The planned presentation path is physical traffic -> verified packet
+observation -> separate 18-feature operational pipeline -> genuine score and
+frozen threshold -> policy proposal -> `SIMULATED_OFFLINE` receipt -> SQLite
+and read-only M6 dashboard. Detector effectiveness, autonomous containment,
+B6-B2 compatibility and production enforcement claims remain unchanged.
