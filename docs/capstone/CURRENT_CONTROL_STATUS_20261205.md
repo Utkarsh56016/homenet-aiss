@@ -148,3 +148,8 @@ The operator supplied the hostapd debug log for `/etc/homenet-aiss-demo/hostapd-
 ### D4 AP IPv4 assigned on wlan6 — 2026-12-05
 
 The operator verified `wlan6` has `192.168.77.1/24` and the connected route `192.168.77.0/24 dev wlan6 proto kernel scope link src 192.168.77.1`; AP IPv4 addressing is PASS. The root-invoked dnsmasq syntax test returned `cannot read /etc/homenet-aiss-demo/dnsmasq-wlan6.conf: Permission denied`. The cause is unknown; DHCP has not started and no lease is evidenced. Inspect path traversal, ownership, ACLs and root readability before changing anything. Do not alter libvirt dnsmasq or apply recursive permission changes.
+
+
+### D4 dnsmasq AppArmor denial confirmed — 2026-12-05
+
+Unix ownership/modes are valid for root: `/etc/homenet-aiss-demo` is root:root 0700, the config is root:root 0600, and `sudo head` reads it. Kernel audit explicitly records AppArmor `DENIED operation=open profile=dnsmasq` for `/etc/homenet-aiss-demo/dnsmasq-wlan6.conf` with requested/denied read permission. The blocker is the loaded dnsmasq AppArmor policy, not ordinary filesystem permissions. DHCP is not running; no lease is evidenced. Inspect the exact loaded profile and local includes. Use an already allowed config path if explicitly covered, or add exact-path local policy rules for this config and dedicated lease file. Do not disable AppArmor or modify libvirt dnsmasq.
