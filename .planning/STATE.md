@@ -977,3 +977,6 @@ Physical demo TX-power qualification: The requested TX-power cap is NOT VERIFIED
 
 
 > **PHYSICAL DEMO D4 AP IPV4 ASSIGNED — 2026-12-05:** Operator output confirms wlan6 has 192.168.77.1/24 and connected route 192.168.77.0/24 via wlan6. AP IPv4 assignment PASS. `sudo dnsmasq --test --conf-file=/etc/homenet-aiss-demo/dnsmasq-wlan6.conf` returned Permission denied reading the config. Root cause unknown; DHCP is not running and no client lease is evidenced. Next inspect namei path permissions, stat ownership/mode, ACLs and root readability. Do not recursively chmod or modify libvirt dnsmasq.
+
+
+> **PHYSICAL DEMO D4 APPARMOR DENIAL — 2026-12-05:** File ownership/modes are root:root 0700 directory and root:root 0600 config; `sudo head` can read it. Kernel audit explicitly shows AppArmor DENIED open/read under profile `dnsmasq` for `/etc/homenet-aiss-demo/dnsmasq-wlan6.conf`. Thus the cause is the dnsmasq AppArmor policy, not ordinary Unix permissions. DHCP remains stopped; no lease exists. Inspect loaded profile/local include and allowed config/lease paths. Prefer an allowed config directory if profile confirms it; otherwise add narrow exact-path local policy rules. Never disable AppArmor, unconfine dnsmasq or modify libvirt dnsmasq.
