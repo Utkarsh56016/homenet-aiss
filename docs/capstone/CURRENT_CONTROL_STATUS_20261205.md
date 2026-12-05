@@ -106,3 +106,6 @@ The AP was restarted using a shorter temporary WPA2 credential (9 characters); i
 
 
 D2 diagnostic update: preserve the currently working AP and do not change driver/channel/security settings yet. Next, identify which physical client corresponds to the one associated MAC, inspect `lsusb -t` and recent USB/rtw88 kernel events, and capture one controlled association attempt for the other client. The USB disconnect is a hypothesis to investigate, not a final root-cause finding.
+
+
+Current USB topology recheck: `lsusb -t` reports the T3U/`rtw88_8822bu` on bus 002 port 002 at `5000M` SuperSpeed; sysfs path ends in `usb2/2-2/2-2:1.0`. The last-15-minute kernel filter returned no USB/rtw88 matches. This supports a currently healthy USB transport and does not justify driver, kernel or USB power-management changes. The earlier 06:42 disconnect/re-enumeration is unexplained; whether it was an intentional unplug/replug is not yet confirmed. Next investigation is client lifecycle/WPA/idle behavior, mapping the single associated station to its physical client, and contemporaneous hostapd plus station-counter observations.
