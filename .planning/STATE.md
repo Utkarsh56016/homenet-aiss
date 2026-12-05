@@ -938,3 +938,6 @@ visibility before any live backend integration. Preserve the separate
 demo uses genuine operational scores and the frozen threshold with
 `SIMULATED_OFFLINE` actions only; no detector-effectiveness or autonomous
 containment claim is supported by a single demo.
+
+
+Physical demo TX-power qualification: The requested TX-power cap is NOT VERIFIED: `fixed 2000` and `limit 2000` mBm returned without visible error, but `iw dev wlan2 info` remains at 30.00 dBm. A September 2026 rtw88 patch discussion documents a possible silent-ignore behavior for requested power on RTL8822BU-class hardware; exact local-kernel applicability is unknown. No driver/module changes. Do not claim 20 dBm or RF compliance from software readback.
